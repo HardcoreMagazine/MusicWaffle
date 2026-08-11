@@ -99,7 +99,7 @@ The original specs are written on Windows 10 machine, adjustment them for cross-
 6.2) run exe file and follow the steps, adjust settings if needed (such as "installation path").
 6.3) after the installer is finished: optionally, toggle "Run MusicWaffle" checkbox to run the application after the install is closed; default="off" (do not run, just close the installer).
 
-[I suspect the Windows installation process would require a 3rd party tool, such as InnoDB or similar]
+[I suspect the installation process would require a 3rd party tool, such as 'Qt installer framework' (its cross-platform)]
 
 
 # 7. User interface components
