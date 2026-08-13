@@ -17,7 +17,16 @@
         <vm:MainViewModel />
     </Design.DataContext>
     
-    <Grid RowDefinitions="0.02*,0.88*,0.1*" ColumnDefinitions="2*,6*,2*">
+    <Grid RowDefinitions="0.02*,0.9*,0.08*" ColumnDefinitions="2*,6*,2*">
+        <!--Layout split: 
+            left panel 20% width (WIP: min=20%, adjustable, up to x%)
+            mid panel 60% width (WIP: max=60%, non-user-adjustable, min to y%)
+            right panel 20% width (WIP: min=20%, adjustable, up to z%)
+            
+            top row: 2% of total window height (non-adjustable)
+            mid row: 90% of total window height (non-adjustable)
+            bottom row: 8% of total window height (non-adjustable)
+        -->
         
         <!--LEFT SIDE-->
         <Border Grid.Column="0" Grid.Row="0" Background="LightCoral">
