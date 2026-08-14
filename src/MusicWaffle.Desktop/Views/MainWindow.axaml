@@ -3,21 +3,56 @@
         xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        WindowDecorations="None"
         WindowState="Maximized"
         MinWidth="1280"
         MinHeight="720"
-        WindowDecorations="None"
         mc:Ignorable="d"
         x:Class="MusicWaffle.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="MusicWaffle">
+    <!--TODO: app icon-->
+
+    <!--TODO: light mode skin-->
+    <Window.Styles>
+        <!-- Global text properties -->
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="#f0d9c4" />
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        
+        <!--Main grid properties-->
+        <Style Selector="Grid.main-grid">
+            <!--default background color for the entire window-->
+            <Setter Property="Background" Value="#141414"/>
+        </Style>
+        
+        <!--left side middle panel, tree navigation-->
+        <Style Selector="TreeView.nav-panel-group">
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+        
+        <!--left side middle panel, tree navigation-->
+        <Style Selector="TreeViewItem.nav-item">
+            <!-- <Setter Property="FontSize" Value="13" /> -->
+        </Style>
+        
+        <!-- Adjustments for central table structure -->
+        <Style Selector="TableViewRow">
+            <!--TODO while this row height is correct, it blocks content display-->
+            <!-- <Setter Property="Height" Value="22"/>  -->
+        </Style>
+    </Window.Styles>
     
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
     
-    <Grid RowDefinitions="0.02*,0.9*,0.08*" ColumnDefinitions="2*,6*,2*">
+    <Grid RowDefinitions="0.02*,0.9*,0.08*" 
+          ColumnDefinitions="2*,6*,2*" 
+          Classes="main-grid">
         <!--Layout split: 
             left panel 20% width (WIP: min=20%, adjustable, up to x%)
             mid panel 60% width (WIP: max=60%, non-user-adjustable, min to y%)
@@ -28,54 +63,155 @@
             bottom row: 8% of total window height (non-adjustable)
         -->
         
-        <!--LEFT SIDE-->
-        <Border Grid.Column="0" Grid.Row="0" Background="LightCoral">
-            <!-- Window Title Bar & Menu-->
-            <TextBlock Text="Music Player" 
-                       VerticalAlignment="Center" 
-                       Margin="10,0,0,0" 
-                       FontSize="12" />
-            <!--MENU BUTTON HERE-->
-        </Border>
-        <Border Grid.Column="0" Grid.Row="1" Background="Red" />
-        <Border Grid.Column="0" Grid.Row="2" Background="DarkRed" />
-
-        <!--MIDDLE-->
-        <Border Grid.Column="1" Grid.Row="0" Background="Green" />
-        <Border Grid.Column="1" Grid.Row="1" Background="DarkSeaGreen" />
-        <Border Grid.Column="1" Grid.Row="2" Background="MediumSeaGreen" />
+        <!--HEADER-->
+        <!-- Window Title Bar & Menu-->
+        <StackPanel Grid.Column="0" Grid.Row="0" Orientation="Horizontal" Spacing="8">
+            <!--Window name-->
+            <TextBlock Text="MusicWaffle" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="12" />
+            <!-- Application Menu -->
+            <DockPanel>
+                <Menu DockPanel.Dock="Top">
+                    <MenuItem Header="M"> <!--TODO menu icon instead of "M"-->
+                        <MenuItem Header="About"/>
+                    </MenuItem>
+                </Menu>
+            </DockPanel>
+            <!--TODO: maximize/restore on double-click anywhere-2 in this area-->
+        </StackPanel>
+        <!-- Empty space -->
+        <StackPanel Grid.Column="1" Grid.Row="0" /> <!--TODO: maximize/restore on double-click anywhere in this area-->
+        <!-- Window Controls (minimize, maximize, close) -->
+        <StackPanel Grid.Column="2" Grid.Row="0" 
+                    Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" 
+                    Spacing="5" Margin="0,0,5,0">
+            <Button Content="v" FontSize="12" Width="25" Height="25" Click="MinimizeBtnOnClick"/>
+            <Button Content="^" FontSize="12" Width="25" Height="25" Click="MaximizeBtnOnClick" />
+            <Button Content="x" FontSize="12" Width="25" Height="25" Click="CloseBtnOnClick" />
+            <!--TODO: maximize/restore on double mouse click anywhere-3 in this area-->
+        </StackPanel>
+        <!--END HEADER-->
         
-        <!--RIGHT SIDE-->
-        <Border Grid.Column="2" Grid.Row="0" Background="Blue">
-            <!-- Window Controls (minimize, maximize, close -->
-            <StackPanel Orientation="Horizontal" 
-                        HorizontalAlignment="Right" 
-                        VerticalAlignment="Center" 
-                        Spacing="5" Margin="0,0,5,0">
-                <Button Content="v" FontSize="12" Width="25" Height="25" Background="Gray" Foreground="Black"/>
-                <Button Content="^" FontSize="12" Width="25" Height="25" Background="Gray" Foreground="Black"/>
-                <Button Content="x" FontSize="12" Width="25" Height="25" Background="Gray" Foreground="Black"/>
+        <!--BODY-->
+        <!-- Navigation panel -->
+        <StackPanel Grid.Column="0" Grid.Row="1" Background="#252525">
+            <StackPanel Margin="8,16" Spacing="20">
+                <!--Library-->
+                <TreeView Classes="nav-panel-group">
+                    <TreeViewItem Header="Library" IsExpanded="True">
+                        <!--this 'Music' node shows the entire audio library, it's not the same as 'Music' folder in 'Computer' group-->
+                        <TreeViewItem Classes="nav-item" Header="Music" /> 
+                        <TreeViewItem Classes="nav-item" Header="Podcasts" />
+                        <TreeViewItem Classes="nav-item" Header="Audiobooks" />
+                        <TreeViewItem Classes="nav-item" Header="Playback History" />
+                        <!--TODO: custom images/icons before Header text-->
+                    </TreeViewItem>
+                </TreeView>
+                <!--Playlists-->
+                <TreeView Classes="nav-panel-group">
+                    <TreeViewItem Header="Playlists" IsExpanded="True">
+                        <TreeViewItem Classes="nav-item" Header="Playlist Explorer" />
+                        <TreeViewItem Classes="nav-item" Header="Recently Added" />
+                        <TreeViewItem Classes="nav-item" Header="Top 25 Most Played" />
+                    </TreeViewItem>
+                </TreeView>
+                <!--Services-->
+                <TreeView Classes="nav-panel-group">
+                    <TreeViewItem Header="Services" IsExpanded="True">
+                        <TreeViewItem Classes="nav-item" Header="SoundCloud Search" />
+                        <TreeViewItem Classes="nav-item" Header="Upcoming Releases" />
+                    </TreeViewItem>
+                </TreeView>
+                <!--Computer-->
+                <TreeView Classes="nav-panel-group">
+                    <TreeViewItem Header="Computer" IsExpanded="True">
+                        <!--TODO: dynamically built "This Computer" / "Home" tree-->
+                        <TreeViewItem Classes="nav-item" Header="TODO" />
+                    </TreeViewItem>
+                </TreeView>
             </StackPanel>
-        </Border>
-        <Border Grid.Column="2" Grid.Row="1" Background="DarkSlateBlue" />
-        <Border Grid.Column="2" Grid.Row="2" Background="LightSkyBlue" />
-        
-        <!--~1~ Window decorations @1@
-        <Grid RowDefinitions="Auto,*">
-            <Grid Height="24" Background="#1e1e1e" ColumnDefinitions="*,Auto" Margin="10,5">
-                <TextBlock Grid.Column="0" Text="MusicWaffle" VerticalAlignment="Center" Margin="8,0"/>
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button Name="MinimizeButton" Content="🗕" />
-                    <Button Name="MaximizeButton" Content="🗖" />
-                    <Button Name="CloseButton" Content="✕" />
-                </StackPanel>
-            </Grid>
-            <ContentControl Grid.Row="1"/>
-        </Grid>
+        </StackPanel>
+        <!-- Main table, displays tracks in currently selected folder -->
+        <StackPanel Grid.Column="1" Grid.Row="1">
+            <TableView Margin="10,0" ItemsSource="{Binding Tracks}">
+                <TableView.Columns>
+                    <TableViewColumn Header="Filename" Binding="{Binding Filename}" />
+                    <TableViewColumn Header="Title" Binding="{Binding Title}" />
+                    <TableViewColumn Header="Artist" Binding="{Binding Artist}" />
+                    <TableViewColumn Header="Album" Binding="{Binding Album}" />
+                    <TableViewColumn Header="Time" Binding="{Binding Title}" />
+                    <TableViewColumn Header="Lyrics" Binding="{Binding HasLyrics}" />
+                    <TableViewColumn Header="Play Count" Binding="{Binding PlayCount}" />
+                    <TableViewColumn Header="Date Added" Binding="{Binding DateAdded}" />
+                </TableView.Columns>
+            </TableView>
+        </StackPanel>
+        <!--Grid: top side: upcoming tracks (includes currently playing); bottom side: grid (tabs): track info, lyrics-->
+        <Grid Grid.Column="2" Grid.Row="1" RowDefinitions="0.35*,0.65*" ColumnDefinitions="*" Background="#292929">
+            <!--Layout split: 1 column, 2 rows: top 35% of container height, bottom 65% of container height-->
+            <!--Upcoming tracks-->
+            <StackPanel Grid.Row="0" Margin="5,0">
+                <TextBlock>Upcoming tracks</TextBlock>
 
-        ~1~ Main Content Area @1@
+                <!--<StackPanel Height="150" Background="#292929" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal" Margin="5" Background="#be680d">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                            <TextBlock Text="Example Title" FontWeight="Bold"/>
+                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
+                        </StackPanel>
+                        <TextBlock Text="1:54" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                            <TextBlock Text="Example Title2" FontWeight="Bold"/>
+                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
+                        </StackPanel>
+                        <TextBlock Text="1:05" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                            <TextBlock Text="Example Title3" FontWeight="Bold"/>
+                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
+                        </StackPanel>
+                        <TextBlock Text="1:51" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                            <TextBlock Text="Example Title4" FontWeight="Bold"/>
+                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
+                        </StackPanel>
+                        <TextBlock Text="2:54" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </StackPanel>-->
+                
+            </StackPanel>
+            
+            <!--Tabbed window (2 tabs): Track Information & Lyrics-->
+            <Border Grid.Row="1" Background="Red">
+            </Border>
+        </Grid>
+        <!--END BODY-->
+
+        <!--FOOTER-->
+        <!--Playback controls: previous track (and start current playback from the beginning); play/pause; next track -->
+        <StackPanel Grid.Column="0" Grid.Row="2" 
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="24">
+            <Button>PT/RP</Button>
+            <Button>P/PL</Button>
+            <Button>NT</Button>
+        </StackPanel>
+        <!-- Progress bar & 'currently playing' information -->
+        <Border Grid.Column="1" Grid.Row="2" Background="MediumSeaGreen" />
+        <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
+            equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->
+        <Border Grid.Column="2" Grid.Row="2" Background="LightSkyBlue" />
+        <!--END FOOTER-->
+        
+        <!--~1~ Main Content Area @1@
         <Grid Grid.Row="1" Grid.Column="0" ColumnDefinitions="Auto,*,Auto">
             ~1~ Left Sidebar @1@
+
             <StackPanel Grid.Column="0" Width="200" Background="#252525" Margin="5">
                 <Expander Header="Library" IsExpanded="True">
                     <StackPanel>
@@ -85,7 +221,6 @@
                         <TextBlock Text="History" Margin="10,5"/>
                     </StackPanel>
                 </Expander>
-
                 <Expander Header="Playlists" IsExpanded="True">
                     <StackPanel>
                         <TextBlock Text="Playlist Explorer" Margin="10,5"/>
@@ -93,14 +228,12 @@
                         <TextBlock Text="Top 25 Most Played" Margin="10,5"/>
                     </StackPanel>
                 </Expander>
-
                 <Expander Header="Services" IsExpanded="True">
                     <StackPanel>
                         <TextBlock Text="SoundCloud Search" Margin="10,5"/>
                         <TextBlock Text="Upcoming Releases" Margin="10,5"/>
                     </StackPanel>
                 </Expander>
-
                 <Expander Header="Computer" IsExpanded="True">
                     <StackPanel>
                         <Expander Header="Music">
@@ -149,39 +282,6 @@
                 <TextBlock Text="Upcoming Tracks" FontWeight="Bold" Margin="0,0,0,10"/>
                 
                 ~1~ Upcoming Tracks List @1@
-                <StackPanel Height="150" Background="#292929" Margin="0,0,0,10">
-                    <StackPanel Orientation="Horizontal" Margin="5" Background="#be680d">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-                            <TextBlock Text="Example Title" FontWeight="Bold"/>
-                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock Text="1:54" HorizontalAlignment="Right"/>
-                    </StackPanel>
-                    
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-                            <TextBlock Text="Example Title2" FontWeight="Bold"/>
-                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock Text="1:05" HorizontalAlignment="Right"/>
-                    </StackPanel>
-                    
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-                            <TextBlock Text="Example Title3" FontWeight="Bold"/>
-                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock Text="1:51" HorizontalAlignment="Right"/>
-                    </StackPanel>
-                    
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-                            <TextBlock Text="Example Title4" FontWeight="Bold"/>
-                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock Text="2:54" HorizontalAlignment="Right"/>
-                    </StackPanel>
-                </StackPanel>
 
                 ~1~ Tab Controls @1@
                 <StackPanel>
