@@ -4,15 +4,13 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:system="clr-namespace:System;assembly=System.Runtime"
-        WindowDecorations="None"
         WindowState="Maximized"
         MinWidth="1280"
         MinHeight="720"
+        Title="{Binding $parent[Window].Title}"
         mc:Ignorable="d"
         x:Class="MusicWaffle.Desktop.Views.MainWindow"
-        x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="MusicWaffle">
+        x:DataType="vm:MainViewModel">
     <!--TODO: app icon-->
     
     <Design.DataContext>
@@ -20,57 +18,44 @@
     </Design.DataContext>
     
     <!--TODO: light mode skin-->
-    <Window.Styles>
-        <!-- Global text properties -->
-        <Style Selector="TextBlock">
-            <Setter Property="Foreground" Value="#f0d9c4" />
-            <Setter Property="Opacity" Value="0.7" />
-            <Setter Property="FontSize" Value="14"/>
-        </Style>
-        
-        <!--Main grid properties-->
-        <Style Selector="Grid.main-grid">
-            <!--default background color for the entire window-->
-            <Setter Property="Background" Value="#141414"/>
-        </Style>
-        
-        <!--Nav panel-->
+    <!--<Window.Styles>
+        ~1~Nav panel@1@
         <Style Selector="StackPanel.nav-panel">
             <Setter Property="Background" Value="#252525"/>
         </Style>
         
-        <!--left side middle panel, tree navigation-->
+        ~1~left side middle panel, tree navigation@1@
         <Style Selector="TreeView.nav-panel-group">
             <Setter Property="FontSize" Value="12.5" />
         </Style>
         
-        <!--left side middle panel, tree navigation-->
+        ~1~left side middle panel, tree navigation@1@
         <Style Selector="TreeViewItem.nav-item">
-            <!-- <Setter Property="FontSize" Value="13" /> -->
+            ~1~ <Setter Property="FontSize" Value="13" /> @1@
         </Style>
         
-        <!-- Adjustments for central table structure -->
+        ~1~ Adjustments for central table structure @1@
         <Style Selector="StackPanel.main-table">
             <Setter Property="Background" Value="#292929"/>
         </Style>
         
         <Style Selector="TableViewColumnHeader">
             <Setter Property="Background" Value="#292929"/>
-            <!--TODO this solution only colors part of the table header, but expected the entire header-->
+            ~1~TODO this solution only colors part of the table header, but expected the entire header@1@
         </Style>
         
         <Style Selector="TableViewRow">
-            <!--TODO while this row height is correct, it blocks content display-->
-            <!-- <Setter Property="Height" Value="22"/> -->
+            ~1~TODO while this row height is correct, it blocks content display@1@
+            ~1~ <Setter Property="Height" Value="22"/> @1@
         </Style>
         
-        <!-- Bars between header & body, body & footer -->
+        ~1~ Bars between header & body, body & footer @1@
         <Style Selector="TextBlock.in-between-rows">
             <Setter Property="Background" Value="#202020" />
             <Setter Property="Opacity" Value="0.5" />
             <Setter Property="Padding" Value="10,4" />
         </Style>
-    </Window.Styles>
+    </Window.Styles>-->
     
     <Grid RowDefinitions="0.048*, 0.023*, 0.845*, 0.018*, 0.066*" 
           ColumnDefinitions="2*,6*,2*" 
@@ -93,16 +78,16 @@
         <StackPanel Grid.Column="0" Grid.Row="0" 
                     Orientation="Horizontal" Spacing="8"
                     ><!--DoubleTapped="TitleBarOnDoubleClick"-->
-            <!--Window name-->
+            <!--~1~Window name@1@
             <TextBlock Text="MusicWaffle" VerticalAlignment="Center" Margin="10,0" />
-            <!-- Application Menu -->
+            ~1~ Application Menu @1@
             <DockPanel>
                 <Menu DockPanel.Dock="Top">
-                    <MenuItem Header="v"> <!--TODO menu icon instead of "M"-->
+                    <MenuItem Header="v"> ~1~TODO menu icon instead of "M"@1@
                         <MenuItem Header="About" Click="AboutMenuOnClick"/>
                     </MenuItem>
                 </Menu>
-            </DockPanel>
+            </DockPanel>-->
         </StackPanel>
         <!-- Empty space -->
         <StackPanel Grid.Column="1" Grid.Row="0" /><!-- DoubleTapped="TitleBarOnDoubleClick"-->
@@ -111,9 +96,9 @@
                     Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" 
                     Spacing="5" Margin="0,0,5,0"
                     ><!--DoubleTapped="TitleBarOnDoubleClick"-->
-            <Button Content="v" FontSize="12" Click="MinimizeBtnOnClick"/>
-            <Button Content="^" FontSize="12" Click="MaximizeBtnOnClick" />
-            <Button Content="x" FontSize="12" Click="CloseBtnOnClick" />
+            <!--<Button Content="v" FontSize="12" Click="MinimizeWindow"/>
+            <Button Content="^" FontSize="12" Click="MaximizeWindow" />
+            <Button Content="x" FontSize="12" Click="CloseWindow" />-->
         </StackPanel>
         <!--END HEADER-->
         
@@ -280,7 +265,26 @@
         </Grid>
         <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
             equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->
-        <Border Grid.Column="2" Grid.Row="4" Background="LightSkyBlue" />
+        <StackPanel Grid.Column="2" Grid.Row="4" Orientation="Horizontal" Spacing="12"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Button>M/UM</Button>
+            <Slider Orientation="Horizontal" Minimum="0" Maximum="100" Value="50" Width="100" 
+                    Foreground="#be680d" Background="#f0d9c4">
+                <Slider.Resources>
+                    <!--Slider button size-->
+                    <system:Double x:Key="SliderHorizontalThumbWidth">14</system:Double>
+                    <system:Double x:Key="SliderHorizontalThumbHeight">14</system:Double>
+                    <!--Slider button color-->
+                    <SolidColorBrush x:Key="SliderThumbBackground" Color="#be680d" />
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#be680d" />
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#be680d" />
+                </Slider.Resources>
+            </Slider>
+            <Button>EQ</Button> <!--equalizer: open window btn-->
+            <Button>R</Button> <!--repeat toggle-->
+            <Button>S</Button> <!--shuffle toggle-->
+        </StackPanel>
+        
         <!--END FOOTER-->
         
         <!--

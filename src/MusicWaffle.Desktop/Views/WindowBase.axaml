@@ -1,0 +1,25 @@
+﻿<Window xmlns="https://github.com/avaloniaui" 
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        Width="800" 
+        Height="600"
+        mc:Ignorable="d" 
+        x:Class="MusicWaffle.Desktop.Views.WindowBase"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="MusicWaffle">
+    <!--TODO app logo-->
+
+    <!-- Globally shared styles -->
+    <Window.Styles>
+        <!--<Style Selector="Window">
+            <Setter Property="Background" Value="#141414"/>
+        </Style>-->
+        <Style Selector="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#f0d9c4" />
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+    </Window.Styles>
+
+</Window>
