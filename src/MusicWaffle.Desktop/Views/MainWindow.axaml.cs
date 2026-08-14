@@ -1,5 +1,6 @@
 using System;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 
 namespace MusicWaffle.Desktop.Views;
@@ -27,5 +28,15 @@ public partial class MainWindow : Window
     private void MinimizeBtnOnClick(object? sender, RoutedEventArgs e)
     {
         WindowState = WindowState.Minimized;
+    }
+
+    private void TitleBarOnDoubleClick(object? sender, TappedEventArgs e)
+    {
+        MaximizeBtnOnClick(sender, e);
+    }
+
+    private void AboutMenuOnClick(object? sender, RoutedEventArgs e)
+    {
+        //TODO create new "about" window.
     }
 }
