@@ -37,6 +37,6 @@ public partial class MainWindow : Window
 
     private void AboutMenuOnClick(object? sender, RoutedEventArgs e)
     {
-        //TODO create new "about" window.
+        new AboutWindow().Show(this);
     }
 }
