@@ -10,11 +10,6 @@
     </Application.DataTemplates>
 
     <Application.Styles>
-        <FluentTheme>
-            <FluentTheme.Palettes>
-                <ColorPaletteResources x:Key="Light" Accent="#ffbe680d" AltHigh="White" AltLow="White" AltMedium="White" AltMediumHigh="White" AltMediumLow="White" BaseHigh="Black" BaseLow="#ffb4b4b4" BaseMedium="#ff777777" BaseMediumHigh="#ff4e4e4e" BaseMediumLow="#ff626262" ChromeAltLow="#ff4e4e4e" ChromeBlackHigh="Black" ChromeBlackLow="#ffb4b4b4" ChromeBlackMedium="#ff4e4e4e" ChromeBlackMediumLow="#ff777777" ChromeDisabledHigh="#ffb4b4b4" ChromeDisabledLow="#ff777777" ChromeGray="#ff626262" ChromeHigh="#ffb4b4b4" ChromeLow="#ffe3e3e3" ChromeMedium="#ffdadada" ChromeMediumLow="#ffe3e3e3" ChromeWhite="White" ListLow="#ffdadada" ListMedium="#ffb4b4b4" RegionColor="#ffebebeb" />
-                <ColorPaletteResources x:Key="Dark" Accent="#ffbe680d" AltHigh="Black" AltLow="Black" AltMedium="Black" AltMediumHigh="Black" AltMediumLow="Black" BaseHigh="White" BaseLow="#ff464646" BaseMedium="#ffa4a4a4" BaseMediumHigh="#ffbbbbbb" BaseMediumLow="#ff757575" ChromeAltLow="#ffbbbbbb" ChromeBlackHigh="Black" ChromeBlackLow="#ffbbbbbb" ChromeBlackMedium="Black" ChromeBlackMediumLow="Black" ChromeDisabledHigh="#ff464646" ChromeDisabledLow="#ffa4a4a4" ChromeGray="#ff8c8c8c" ChromeHigh="#ff8c8c8c" ChromeLow="#ff1e1e1e" ChromeMedium="#ff282828" ChromeMediumLow="#ff3c3c3c" ChromeWhite="White" ListLow="#ff282828" ListMedium="#ff464646" RegionColor="#ff141414" />
-            </FluentTheme.Palettes>
-        </FluentTheme>
+        
     </Application.Styles>
 </Application>

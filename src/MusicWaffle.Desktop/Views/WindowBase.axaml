@@ -9,17 +9,4 @@
         Icon="/Assets/avalonia-logo.ico"
         Title="MusicWaffle">
     <!--TODO app logo-->
-
-    <!-- Globally shared styles -->
-    <Window.Styles>
-        <!--<Style Selector="Window">
-            <Setter Property="Background" Value="#141414"/>
-        </Style>-->
-        <Style Selector="TextBlock">
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="#f0d9c4" />
-            <Setter Property="Opacity" Value="0.7" />
-        </Style>
-    </Window.Styles>
-
 </Window>
