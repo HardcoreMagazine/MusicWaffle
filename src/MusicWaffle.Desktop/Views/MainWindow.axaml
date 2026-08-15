@@ -124,102 +124,76 @@
             -->
             <!--Upcoming tracks-->
             <StackPanel Grid.Row="0" Margin="5,0">
-                <!--<StackPanel Height="150" Background="#292929" Margin="0,0,0,10">
-                    <StackPanel Orientation="Horizontal" Margin="5" Background="#be680d">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-                            <TextBlock Text="Example Title" FontWeight="Bold"/>
-                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock Text="1:54" HorizontalAlignment="Right"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-                            <TextBlock Text="Example Title2" FontWeight="Bold"/>
-                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock Text="1:05" HorizontalAlignment="Right"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-                            <TextBlock Text="Example Title3" FontWeight="Bold"/>
-                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock Text="1:51" HorizontalAlignment="Right"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-                            <TextBlock Text="Example Title4" FontWeight="Bold"/>
-                            <TextBlock Text="Example Album" Foreground="#d9c4a8" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock Text="2:54" HorizontalAlignment="Right"/>
-                    </StackPanel>
-                </StackPanel>-->
+                <!--TODO: 
+                    auto-updating, scrollable list; 
+                    each element in the list is a grid 2x2 (or grid + stackPanel): 
+                        top left: %title%, 
+                        top right: %playtime%, 
+                        bottom left: %artist%. 
+                    top element='%currently playing%';
+                    top element highlight in different color;
+                -->
             </StackPanel>
-            <TextBlock Grid.Row="1" Classes="inter-bar" Opacity="1" />
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
-            <Border Grid.Row="2" Background="Red">
-            </Border>
+            <TextBlock Grid.Row="1" Classes="inter-bar" Opacity="1" />
+            <Border Grid.Row="2"/>
         </Grid>
         <!--END BODY-->
 
         <!--BOTTOM INTER-BAR-->
         <TextBlock Grid.Column="0" Grid.Row="3" Classes="inter-bar"/>
         <TextBlock Grid.Column="1" Grid.Row="3" Classes="inter-bar"/>
-        <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar"
-                   FontSize="11"
-                   Text="%file_count%, %size_on_disk%, %summary_playtime% / queue: %summary_queue_playtime%" />
-        
+        <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar playback-summary" 
+                   Text="%file_count% file%s%, %size_on_disk%, %total_playtime% / queued: %queue_playtime%" />
+        <!--TODO: data bindings for 'playback-summary' class-->
         <!--END BOTTOM INTER-BAR-->
         
         <!--FOOTER-->
         <!--Playback controls: previous track (and start current playback from the beginning); play/pause; next track -->
-        <StackPanel Grid.Column="0" Grid.Row="4" 
-                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Orientation="Horizontal"
-                    Spacing="24">
-            <Button>PT/RP</Button>
-            <Button>P/PL</Button>
-            <Button>NT</Button>
+        <StackPanel Grid.Column="0" Grid.Row="4" Orientation="Horizontal" Spacing="20" 
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Button Content="PT/RP" /> <!--TODO: previous track | restart current playback btn-->
+            <Button Content="P/PL" /> <!--TODO: play/pause btn-->
+            <Button Content="NT" /> <!--TODO: next track btn-->
         </StackPanel>
         <!-- Progress bar & 'currently playing' information -->
         <Grid Grid.Column="1" Grid.Row="4" RowDefinitions="0.3*,0.3*,0.4*" Margin="10,5">
             <!--Layout specs:
-                Top row @ 30% [fixed]:      (Left grid: track info, Right grid: current_playtime / total_playtime)
+                Top row @ 30% [fixed]:      (Left grid: track info, Right grid: playtime / total_playtime)
                 Mid row @ 30% [fixed]:      album info
                 Bottom row @ 40% [fixed]:   progress bar
             -->
-            <!--TODO data bindings-->
-            <Grid Grid.Row="0" RowDefinitions="*" ColumnDefinitions="*,*">
-                <TextBlock Grid.Column="0" 
-                           TextAlignment="Left"
-                           Text="%current_track: %artist% - %title%%" />
-                <TextBlock Grid.Column="1" 
-                           TextAlignment="Right"
-                           Text="%current_track: current_playtime @ default=0:00% / %current_track: total_playtime%" />
+            <Grid Grid.Row="0" ColumnDefinitions="*,*">
+                <TextBlock Grid.Column="0" TextAlignment="Left" 
+                           Text="%artist% - %title%" /> <!--TODO: data binding-->
+                <TextBlock Grid.Column="1" TextAlignment="Right"
+                           Text="%playtime, default=0% / %total_playtime%" /> <!--TODO data binding-->
             </Grid>
-            <TextBlock Grid.Row="1" Opacity="0.4"
-                       Text="%current_file: album_name%" TextAlignment="Left" />
-            <Slider Grid.Row="2" Orientation="Horizontal" 
+            <TextBlock Grid.Row="1" Opacity="0.4" TextAlignment="Left" 
+                       Text="%album_name%" /> <!--TODO data binding-->
+            <Slider Grid.Row="2" Classes="progress-bar" />
+            <!--<Slider Grid.Row="2" Orientation="Horizontal" 
                     Padding="0,0,0,20"
                     Foreground="#be680d"
                     Background="#f0d9c4">
                 <Slider.Resources>
-                    <!--Slider button size-->
                     <system:Double x:Key="SliderHorizontalThumbWidth">14</system:Double>
                     <system:Double x:Key="SliderHorizontalThumbHeight">14</system:Double>
-                    <!--Slider button color-->
                     <SolidColorBrush x:Key="SliderThumbBackground" Color="#be680d" />
                     <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#be680d" />
                     <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#be680d" />
                 </Slider.Resources>
-            </Slider>
+            </Slider>-->
             <!--TODO move styling outside-->
         </Grid>
         <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
             equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->
-        <StackPanel Grid.Column="2" Grid.Row="4" Orientation="Horizontal" Spacing="12"
+        <StackPanel Grid.Column="2" Grid.Row="4" Orientation="Horizontal" Spacing="6"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
-            <Button>M/UM</Button>
+            <!--Mute/Unmute btn-->
+            <Button Content="M/UM" /> 
+            <!--TODO: mute/unmute button; muting preserves current volume and sets value to 0; unmuting restores original value-->
+            <!--Volume slider-->
             <Slider Orientation="Horizontal" Minimum="0" Maximum="100" Value="50" Width="100" 
                     Foreground="#be680d" Background="#f0d9c4">
                 <Slider.Resources>
@@ -232,76 +206,14 @@
                     <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#be680d" />
                 </Slider.Resources>
             </Slider>
-            <Button>EQ</Button> <!--equalizer: open window btn-->
-            <Button>R</Button> <!--repeat toggle-->
-            <Button>S</Button> <!--shuffle toggle-->
+            <!--Equalizer btn-->
+            <Button Content="EQ" /> <!--TODO: equalizer window call btn-->
+            <!--Repeat btn-->
+            <Button Content="R"/> <!--TODO: repeat toggle (states: off, on (playlist), on (1 track))-->
+            <!--Shuffle btn-->
+            <Button Content="S"/> <!--TODO: shuffle toggle (states: on/off)-->
         </StackPanel>
-        
         <!--END FOOTER-->
-        
-        <!--
-        ~1~ Right Sidebar @1@
-            <StackPanel Grid.Column="2" Width="200" Background="#252525" Margin="10">
-                <TextBlock Text="Upcoming Tracks" FontWeight="Bold" Margin="0,0,0,10"/>
-                
-                ~1~ Upcoming Tracks List @1@
 
-                ~1~ Tab Controls @1@
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Track Information" Margin="5,0" Foreground="#d9c4a8"/>
-                        <TextBlock Text="Lyrics" Margin="5,0" FontWeight="Bold" Foreground="#ff9900"/>
-                    </StackPanel>
-                    
-                    <TextBlock Text="No lyrics found" Margin="0,10"/>
-                </StackPanel>
-            </StackPanel>
-        </Grid>
-
-        ~1~ Player Controls Row @1@
-        <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal"
-                    Background="#181818" Height="70" Margin="20,0">
-            ~1~ Controls Left @1@
-            <StackPanel Orientation="Horizontal" Spacing="20">
-                <Button Width="40" Height="40" Background="#3b2a1a" 
-                        Content="ID=0" Foreground="#d9c4a8"/>
-                <Button Width="40" Height="40" Background="#3b2a1a" 
-                        Content="ID=1" Foreground="#d9c4a8"/>
-                <Button Width="40" Height="40" Background="#3b2a1a" 
-                        Content="ID=2" Foreground="#d9c4a8"/>
-            </StackPanel>
-
-            ~1~ Player Info @1@
-            <StackPanel Orientation="Horizontal" Spacing="20" HorizontalAlignment="Center">
-                <StackPanel>
-                    <TextBlock Text="%Artist% - %Song Title%" Foreground="#f0d9c4"/>
-                    <TextBlock Text="%Album Name%" Foreground="#d9c4a8"/>
-                </StackPanel>
-
-                ~1~ Progress Bar @1@
-                <StackPanel Spacing="5">
-                    <ProgressBar Value="25" Height="4" Background="#3b2a1a" 
-                                Width="500" />
-                    <TextBlock Text="%current_playtime mm:ss% / %total_playtime mm:ss%" 
-                               Foreground="#d9c4a8" FontSize="10"/>
-                </StackPanel>
-            </StackPanel>
-
-            ~1~ Controls Right @1@
-            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
-                <Button Width="40" Height="40" Background="#3b2a1a" 
-                        Content="3" Foreground="#d9c4a8"/>
-                <StackPanel Orientation="Horizontal" Spacing="5">
-                    <Slider Width="75" Minimum="0" Maximum="100" Value="75" />
-                    <TextBlock Text="ID=4" Foreground="#d9c4a8"/>
-                </StackPanel>
-                <Button Width="40" Height="40" Background="#3b2a1a" 
-                        Content="5" Foreground="#d9c4a8"/>
-                <Button Width="40" Height="40" Background="#3b2a1a" 
-                        Content="6" Foreground="#d9c4a8"/>
-                <Button Width="40" Height="40" Background="#3b2a1a" 
-                        Content="7" Foreground="#d9c4a8"/>
-            </StackPanel>
-        </StackPanel>-->
     </Grid>
 </Window>

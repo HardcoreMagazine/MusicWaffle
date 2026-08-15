@@ -32,28 +32,50 @@
             <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
         </Style>
         
-        <!-- NavPanel on the left -->
+        <!-- NavPanel (left & right)-->
         <Style Selector="StackPanel.nav-panel">
             <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
         </Style>
+        <Style Selector="Grid.nav-panel">
+            <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
+        </Style>
         
-        <!-- NavPanel group -->
+        <!-- NavPanel (left) group -->
         <Style Selector="TreeView.nav-panel-group">
             <Setter Property="FontSize" Value="12.5" />
         </Style>
         
         <!-- Central panel, tracks table -->
         <Style Selector="StackPanel.main-table">
-            <Setter Property="Background" Value="#292929"/>
+            <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
         </Style>
         <!--<Style Selector="TableViewColumnHeader">
-            <Setter Property="Background" Value="#292929"/>
+            <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
             ~1~TODO this solution only colors part of the table header, but expected to have effect on the entire header@1@
         </Style>-->
         <!--<Style Selector="TableViewRow">
             ~1~TODO while this row height is correct, it blocks content display@1@
-            ~1~ <Setter Property="Height" Value="22"/> @1@
+            ~1~ <Setter Property="Height" Value="22" /> @1@
         </Style>-->
+        
+        <!-- Playback info -->
+        <Style Selector="Slider.progress-bar">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
+            <Setter Property="Background" Value="{DynamicResource TextForeground}" />
+            
+            <!--<Slider.Resources>
+                <system:Double x:Key="SliderHorizontalThumbWidth">14</system:Double>
+                <system:Double x:Key="SliderHorizontalThumbHeight">14</system:Double>
+                <SolidColorBrush x:Key="SliderThumbBackground" Color="#be680d" />
+                <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#be680d" />
+                <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#be680d" />
+            </Slider.Resources>-->
+            
+        </Style>
+        
+        <!-- Playback controls -->
+        
 
         <!-- Inter Bars (between header & body, body & footer) -->
         <Style Selector="TextBlock.inter-bar">
@@ -61,5 +83,12 @@
             <Setter Property="Opacity" Value="0.5" />
             <Setter Property="Padding" Value="10,0" />
         </Style>
+        
+        <!-- Inter Bar: Playback summary (file_count, size_on_disk, total_playtime / queue: queue_playtime)-->
+        <Style Selector="TextBlock.playback-summary">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+        
     </Styles>
 </Styles>
