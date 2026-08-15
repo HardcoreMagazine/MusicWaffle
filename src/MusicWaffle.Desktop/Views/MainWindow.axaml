@@ -37,12 +37,12 @@
         <DockPanel Grid.Column="0" Grid.Row="0">
             <!-- Application Menu -->
             <Menu DockPanel.Dock="Top" Classes="main-menu">
-                <MenuItem Header="_File">
+                <MenuItem Header="_File" Classes="main-menu-item">
                     <MenuItem Header="_Add Files to Library..." />
                     <MenuItem Header="_Scan Folders for New Files..." />
                     <MenuItem Header="_Exit" Click="ExitMenuOnClick" />
                 </MenuItem>
-                <MenuItem Header="_Help">
+                <MenuItem Header="_Help" Classes="main-menu-item">
                     <MenuItem Header="_Online Help" />
                     <MenuItem Header="_About" Click="AboutMenuOnClick"/>
                 </MenuItem>
@@ -54,11 +54,11 @@
         <StackPanel Grid.Column="2" Grid.Row="0" />
         <!--END HEADER-->
         
-        <!--PRE-BODY BAR-->
+        <!--TOP INTER-BAR-->
         <TextBlock Grid.Column="0" Grid.Row="1" Classes="inter-bar" Text="Library" />
         <TextBlock Grid.Column="1" Grid.Row="1" Classes="inter-bar" Text="Tracks" />
-        <TextBlock Grid.Column="2" Grid.Row="1" Classes="inter-bar" Text="Upcoming Tracks"/>
-        <!--END PRE-BODY BAR-->
+        <TextBlock Grid.Column="2" Grid.Row="1" Classes="inter-bar" Text="Upcoming Tracks" />
+        <!--END TOP INTER-BAR-->
         
         <!--BODY-->
         <!-- Navigation panel -->
@@ -162,14 +162,14 @@
         </Grid>
         <!--END BODY-->
 
-        <!--POST-BODY BAR-->
+        <!--BOTTOM INTER-BAR-->
         <TextBlock Grid.Column="0" Grid.Row="3" Classes="inter-bar"/>
         <TextBlock Grid.Column="1" Grid.Row="3" Classes="inter-bar"/>
         <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar"
                    FontSize="11"
                    Text="%file_count%, %size_on_disk%, %summary_playtime% / queue: %summary_queue_playtime%" />
         
-        <!--END POST-BODY BAR-->
+        <!--END BOTTOM INTER-BAR-->
         
         <!--FOOTER-->
         <!--Playback controls: previous track (and start current playback from the beginning); play/pause; next track -->

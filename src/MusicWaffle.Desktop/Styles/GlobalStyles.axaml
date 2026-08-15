@@ -13,15 +13,23 @@
         <!-- Entire window -->
         <Style Selector="Window">
             <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
-            <Setter Property="Icon" Value="/Assets/avalonia-logo.ico" /> <!--TODO custom app logo-->
+            <!--TODO custom app logo-->
+            <Setter Property="Icon" Value="/Assets/avalonia-logo.ico" />
         </Style>
         <Style Selector="TextBlock">
+            <!--This setting would affect most of the window text-->
+            <Setter Property="FontSize" Value="14" />
             <Setter Property="Foreground" Value="{DynamicResource TextForeground}"/>
         </Style>
-        
+
+        <!-- Main window: Menu -->
         <Style Selector="Menu.main-menu">
-            <!-- <Setter Property="FontSize" Value="10" /> -->
             <Setter Property="FontWeight" Value="Light" />
+            <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
+        </Style>
+        <Style Selector="MenuItem.main-menu-item">
+            <Setter Property="FontWeight" Value="Light" />
+            <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
         </Style>
         
         <!-- NavPanel on the left -->
@@ -51,7 +59,7 @@
         <Style Selector="TextBlock.inter-bar">
             <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
             <Setter Property="Opacity" Value="0.5" />
-            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Padding" Value="10,0" />
         </Style>
     </Styles>
 </Styles>
