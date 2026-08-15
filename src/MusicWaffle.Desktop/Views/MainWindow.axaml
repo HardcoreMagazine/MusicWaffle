@@ -7,59 +7,51 @@
         WindowState="Maximized"
         MinWidth="1280"
         MinHeight="720"
-        Title="{Binding $parent[Window].Title}"
+        Title="MusicWaffle"
         mc:Ignorable="d"
         x:Class="MusicWaffle.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel">
-    <!--TODO: app icon-->
+    <!--Title="{Binding $parent[Window].Title}"-->
     
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
     
-    <Grid RowDefinitions="0.048*, 0.023*, 0.845*, 0.018*, 0.066*" 
-          ColumnDefinitions="2*,6*,2*" 
-          Classes="main-grid">
+    <Grid RowDefinitions="0.026*, 0.023*, 0.867*, 0.018*, 0.066*" 
+          ColumnDefinitions="2*,6*,2*">
         <!--Layout specs: 
             left panel 20% width (WIP: min=20%, user-adjustable, up to x%)
             central panel 60% width (WIP: max=60%, adaptable, non-user-adjustable, min to y%)
             right panel 20% width (WIP: min=20%, user-adjustable, up to z%)
             
-            top row (menu, window controls):    4,8% window height (fixed);
-            mid top row (title bars):           2,3% window height (fixed);
-            middle row (primary content):       84,5% window height (fixed);
-            mid bottom row (playback tips):     1,8% window height (fixed);
+            top row (application menu):         2,6% window height (fixed);
+            mid top row (top inter bar):        2,3% window height (fixed);
+            middle row (primary content):       86,7% window height (fixed);
+            mid bottom row (bottom inter bar):  1,8% window height (fixed);
             bottom row (playback controls):     6,6% window height (fixed);
         -->
         
         <!--HEADER-->
         <!-- Window Title Bar & Menu-->
         <!--TODO fix double click maximize/normalize only working on ACTIVE element (e.g. btn) double click, instead of any empty space-->
-        <StackPanel Grid.Column="0" Grid.Row="0" 
-                    Orientation="Horizontal" Spacing="8"
-                    ><!--DoubleTapped="TitleBarOnDoubleClick"-->
-            <!--~1~Window name@1@
-            <TextBlock Text="MusicWaffle" VerticalAlignment="Center" Margin="10,0" />
-            ~1~ Application Menu @1@
-            <DockPanel>
-                <Menu DockPanel.Dock="Top">
-                    <MenuItem Header="v"> ~1~TODO menu icon instead of "M"@1@
-                        <MenuItem Header="About" Click="AboutMenuOnClick"/>
-                    </MenuItem>
-                </Menu>
-            </DockPanel>-->
-        </StackPanel>
+        <DockPanel Grid.Column="0" Grid.Row="0">
+            <!-- Application Menu -->
+            <Menu DockPanel.Dock="Top" Classes="main-menu">
+                <MenuItem Header="_File">
+                    <MenuItem Header="_Add Files to Library..." />
+                    <MenuItem Header="_Scan Folders for New Files..." />
+                    <MenuItem Header="_Exit" Click="ExitMenuOnClick" />
+                </MenuItem>
+                <MenuItem Header="_Help">
+                    <MenuItem Header="_Online Help" />
+                    <MenuItem Header="_About" Click="AboutMenuOnClick"/>
+                </MenuItem>
+            </Menu>
+        </DockPanel>
         <!-- Empty space -->
-        <StackPanel Grid.Column="1" Grid.Row="0" /><!-- DoubleTapped="TitleBarOnDoubleClick"-->
-        <!-- Window Controls (minimize, maximize, close) -->
-        <StackPanel Grid.Column="2" Grid.Row="0" 
-                    Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" 
-                    Spacing="5" Margin="0,0,5,0"
-                    ><!--DoubleTapped="TitleBarOnDoubleClick"-->
-            <!--<Button Content="v" FontSize="12" Click="MinimizeWindow"/>
-            <Button Content="^" FontSize="12" Click="MaximizeWindow" />
-            <Button Content="x" FontSize="12" Click="CloseWindow" />-->
-        </StackPanel>
+        <StackPanel Grid.Column="1" Grid.Row="0" />
+        <!-- Empty space -->
+        <StackPanel Grid.Column="2" Grid.Row="0" />
         <!--END HEADER-->
         
         <!--PRE-BODY BAR-->
@@ -74,14 +66,14 @@
             <StackPanel Margin="10,0" Spacing="20">
                 <!--Library-->
                 <TreeView Classes="nav-panel-group">
-                    <TreeViewItem Header="Library" IsExpanded="True">
+                    <TreeViewItem Header="All" IsExpanded="True">
                         <!--this 'Music' node shows the entire audio library, it's not the same as 'Music' folder in 'Computer' group-->
                         <TreeViewItem Classes="nav-item" Header="Music" /> 
                         <TreeViewItem Classes="nav-item" Header="Podcasts" />
                         <TreeViewItem Classes="nav-item" Header="Audiobooks" />
                         <TreeViewItem Classes="nav-item" Header="Online Radio" />
                         <TreeViewItem Classes="nav-item" Header="Playback History" />
-                        <!--TODO: custom images/icons before Header text-->
+                        <!--TODO: custom images/icons before 'Header'-->
                     </TreeViewItem>
                 </TreeView>
                 <!--Playlists-->
@@ -124,7 +116,7 @@
             </TableView>
         </StackPanel>
         <!--Right Side Panel-->
-        <Grid Grid.Column="2" Grid.Row="2" RowDefinitions="0.326*,0.024*,0.650*" ColumnDefinitions="*" Background="Chocolate">
+        <Grid Grid.Column="2" Grid.Row="2" RowDefinitions="0.326*,0.024*,0.650*" Classes="nav-panel">
             <!--Layout specs:
                 top:                    32,6% container height (user-adjustable, min: 30%, max: 70%)
                 middle (separator):     2,4% container height (fixed)

@@ -6,7 +6,5 @@
         Height="600"
         mc:Ignorable="d" 
         x:Class="MusicWaffle.Desktop.Views.WindowBase"
-        Icon="/Assets/avalonia-logo.ico"
         Title="MusicWaffle">
-    <!--TODO app logo-->
 </Window>
