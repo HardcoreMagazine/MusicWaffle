@@ -17,46 +17,6 @@
         <vm:MainViewModel />
     </Design.DataContext>
     
-    <!--TODO: light mode skin-->
-    <!--<Window.Styles>
-        ~1~Nav panel@1@
-        <Style Selector="StackPanel.nav-panel">
-            <Setter Property="Background" Value="#252525"/>
-        </Style>
-        
-        ~1~left side middle panel, tree navigation@1@
-        <Style Selector="TreeView.nav-panel-group">
-            <Setter Property="FontSize" Value="12.5" />
-        </Style>
-        
-        ~1~left side middle panel, tree navigation@1@
-        <Style Selector="TreeViewItem.nav-item">
-            ~1~ <Setter Property="FontSize" Value="13" /> @1@
-        </Style>
-        
-        ~1~ Adjustments for central table structure @1@
-        <Style Selector="StackPanel.main-table">
-            <Setter Property="Background" Value="#292929"/>
-        </Style>
-        
-        <Style Selector="TableViewColumnHeader">
-            <Setter Property="Background" Value="#292929"/>
-            ~1~TODO this solution only colors part of the table header, but expected the entire header@1@
-        </Style>
-        
-        <Style Selector="TableViewRow">
-            ~1~TODO while this row height is correct, it blocks content display@1@
-            ~1~ <Setter Property="Height" Value="22"/> @1@
-        </Style>
-        
-        ~1~ Bars between header & body, body & footer @1@
-        <Style Selector="TextBlock.in-between-rows">
-            <Setter Property="Background" Value="#202020" />
-            <Setter Property="Opacity" Value="0.5" />
-            <Setter Property="Padding" Value="10,4" />
-        </Style>
-    </Window.Styles>-->
-    
     <Grid RowDefinitions="0.048*, 0.023*, 0.845*, 0.018*, 0.066*" 
           ColumnDefinitions="2*,6*,2*" 
           Classes="main-grid">
@@ -103,9 +63,9 @@
         <!--END HEADER-->
         
         <!--PRE-BODY BAR-->
-        <TextBlock Grid.Column="0" Grid.Row="1" Classes="in-between-rows" Text="Library" />
-        <TextBlock Grid.Column="1" Grid.Row="1" Classes="in-between-rows" Text="Tracks" />
-        <TextBlock Grid.Column="2" Grid.Row="1" Classes="in-between-rows" Text="Upcoming Tracks"/>
+        <TextBlock Grid.Column="0" Grid.Row="1" Classes="inter-bar" Text="Library" />
+        <TextBlock Grid.Column="1" Grid.Row="1" Classes="inter-bar" Text="Tracks" />
+        <TextBlock Grid.Column="2" Grid.Row="1" Classes="inter-bar" Text="Upcoming Tracks"/>
         <!--END PRE-BODY BAR-->
         
         <!--BODY-->
@@ -203,7 +163,7 @@
                     </StackPanel>
                 </StackPanel>-->
             </StackPanel>
-            <TextBlock Grid.Row="1" Classes="in-between-rows" Opacity="1" />
+            <TextBlock Grid.Row="1" Classes="inter-bar" Opacity="1" />
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
             <Border Grid.Row="2" Background="Red">
             </Border>
@@ -211,9 +171,9 @@
         <!--END BODY-->
 
         <!--POST-BODY BAR-->
-        <TextBlock Grid.Column="0" Grid.Row="3" Classes="in-between-rows"/>
-        <TextBlock Grid.Column="1" Grid.Row="3" Classes="in-between-rows"/>
-        <TextBlock Grid.Column="2" Grid.Row="3" Classes="in-between-rows"
+        <TextBlock Grid.Column="0" Grid.Row="3" Classes="inter-bar"/>
+        <TextBlock Grid.Column="1" Grid.Row="3" Classes="inter-bar"/>
+        <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar"
                    FontSize="11"
                    Text="%file_count%, %size_on_disk%, %summary_playtime% / queue: %summary_queue_playtime%" />
         

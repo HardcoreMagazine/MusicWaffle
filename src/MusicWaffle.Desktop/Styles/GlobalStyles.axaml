@@ -1,0 +1,48 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Design.PreviewWith>
+        <Border Padding="200" Background="White">
+            <!-- Quick Preview Changes [Day] - add controls here -->
+        </Border>
+        <Border Padding="200" Background="Black">
+            <!-- Quick Preview Changes [Night] - add controls here -->
+        </Border>
+    </Design.PreviewWith>
+
+    <Styles>
+        <!-- Entire window -->
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+        </Style>
+        
+        <!-- NavPanel on the left -->
+        <Style Selector="StackPanel.nav-panel">
+            <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
+        </Style>
+        
+        <!-- NavPanel group -->
+        <Style Selector="TreeView.nav-panel-group">
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+        
+        <!-- Central panel, tracks table -->
+        <Style Selector="StackPanel.main-table">
+            <Setter Property="Background" Value="#292929"/>
+        </Style>
+        <!--<Style Selector="TableViewColumnHeader">
+            <Setter Property="Background" Value="#292929"/>
+            ~1~TODO this solution only colors part of the table header, but expected to have effect on the entire header@1@
+        </Style>-->
+        <!--<Style Selector="TableViewRow">
+            ~1~TODO while this row height is correct, it blocks content display@1@
+            ~1~ <Setter Property="Height" Value="22"/> @1@
+        </Style>-->
+
+        <!-- Inter Bars (between header & body, body & footer) -->
+        <Style Selector="TextBlock.inter-bar">
+            <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+    </Styles>
+</Styles>

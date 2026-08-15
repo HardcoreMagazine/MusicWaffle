@@ -28,4 +28,13 @@
                            ListLow="#ffdadada"
                            ListMedium="#ffb4b4b4"
                            RegionColor="#ffebebeb"/>
+    
+    <!--TODO light theme colors-->
+    <SolidColorBrush x:Key="TextForeground">#f0d9c4</SolidColorBrush>
+    <SolidColorBrush x:Key="WindowBackground">#141414</SolidColorBrush>
+    <SolidColorBrush x:Key="NavPanelBackground">#252525</SolidColorBrush>
+    <SolidColorBrush x:Key="CentralTableBackground">#292929</SolidColorBrush>
+    <SolidColorBrush x:Key="InterBarBackground">#202020</SolidColorBrush>
+    <!-- <SolidColorBrush x:Key="">#d9c4a8</SolidColorBrush> --> <!--used somewhere, but use is not documented-->
+    <SolidColorBrush x:Key="ActiveItemBackground">#be680d</SolidColorBrush>
 </ResourceDictionary>

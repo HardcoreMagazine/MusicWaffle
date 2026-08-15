@@ -3,13 +3,24 @@
              x:Class="MusicWaffle.Desktop.App"
              xmlns:local="using:MusicWaffle.Desktop"
              RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
 
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://MusicWaffle.Desktop/Themes/Definitions/DefaultDark.axaml"/>
+                <!-- <ResourceInclude Source="avares://MusicWaffle.Desktop/Themes/Definitions/DefaultLight.axaml"/> -->
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
-        
+        <FluentTheme/>
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/GlobalStyles.axaml"/>
     </Application.Styles>
+
 </Application>
