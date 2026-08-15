@@ -1,5 +1,6 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:system="clr-namespace:System;assembly=netstandard">
     <Design.PreviewWith>
         <Border Padding="200" Background="White">
             <!-- Quick Preview Changes [Day] - add controls here -->
@@ -8,6 +9,17 @@
             <!-- Quick Preview Changes [Night] - add controls here -->
         </Border>
     </Design.PreviewWith>
+
+    <!--TODO: this works, but it will affect every slider-->
+    <Styles.Resources>
+        <!--Slider thumb size-->
+        <system:Double x:Key="SliderHorizontalThumbWidth">14</system:Double>
+        <system:Double x:Key="SliderHorizontalThumbHeight">14</system:Double>
+        <!--Slider background colors-->
+        <SolidColorBrush x:Key="SliderThumbBackground" Color="{DynamicResource ActiveItemBackground}" />
+        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="{DynamicResource ActiveItemBackground}" />
+        <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="{DynamicResource ActiveItemBackground}" />
+    </Styles.Resources>
 
     <Styles>
         <!-- Entire window -->
@@ -59,19 +71,48 @@
         </Style>-->
         
         <!-- Playback info -->
+        <!--<Style Selector="Slider.progress-bar">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" MinHeight="10" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Track Grid.Row="1" 
+                                    x:Name="PART_Track"
+                                    Value="{TemplateBinding Value}"
+                                    Minimum="{TemplateBinding Minimum}"
+                                    Maximum="{TemplateBinding Maximum}"
+                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                    Orientation="{TemplateBinding Orientation}">
+                                <Track.Thumb>
+                                    <Thumb x:Name="Thumb">
+                                        <Thumb.Template>
+                                            <ControlTemplate>
+                                                <Ellipse Fill="{DynamicResource SliderThumbBackground}" 
+                                                         Width="{DynamicResource SliderHorizontalThumbWidth}" 
+                                                         Height="{DynamicResource SliderHorizontalThumbHeight}"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>-->
+
         <Style Selector="Slider.progress-bar">
             <Setter Property="Orientation" Value="Horizontal" />
             <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
             <Setter Property="Background" Value="{DynamicResource TextForeground}" />
-            
-            <!--<Slider.Resources>
-                <system:Double x:Key="SliderHorizontalThumbWidth">14</system:Double>
-                <system:Double x:Key="SliderHorizontalThumbHeight">14</system:Double>
-                <SolidColorBrush x:Key="SliderThumbBackground" Color="#be680d" />
-                <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#be680d" />
-                <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#be680d" />
-            </Slider.Resources>-->
-            
         </Style>
         
         <!-- Playback controls -->

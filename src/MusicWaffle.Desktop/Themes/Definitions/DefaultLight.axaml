@@ -29,7 +29,6 @@
                            ListMedium="#ffb4b4b4"
                            RegionColor="#ffebebeb"/>
     
-    <!--TODO light theme colors-->
     <SolidColorBrush x:Key="TextForeground">#211200</SolidColorBrush>
     <SolidColorBrush x:Key="WindowBackground">White</SolidColorBrush>
     <SolidColorBrush x:Key="NavPanelBackground">Gray</SolidColorBrush>
@@ -38,3 +37,4 @@
     <!-- <SolidColorBrush x:Key="">#d9c4a8</SolidColorBrush> --> <!--used somewhere, but use is not documented-->
     <SolidColorBrush x:Key="ActiveItemBackground">DarkGray</SolidColorBrush>
 </ResourceDictionary>
+<!--TODO light theme colors-->
