@@ -16,7 +16,7 @@
         <vm:MainViewModel />
     </Design.DataContext>
     
-    <Grid RowDefinitions="0.026*, 0.023*, 0.867*, 0.018*, 0.066*" 
+    <Grid RowDefinitions="0.026*, 0.023*, 0.833*, 0.018*, 0.100*" 
           ColumnDefinitions="2*,6*,2*">
         <!--Layout specs: 
             left panel 20% width (WIP: min=20%, user-adjustable, up to x%)
@@ -25,9 +25,9 @@
             
             top row (application menu):         2,6% window height (fixed);
             mid top row (top inter bar):        2,3% window height (fixed);
-            middle row (primary content):       86,7% window height (fixed);
+            middle row (primary content):       83,3% window height (fixed);
             mid bottom row (bottom inter bar):  1,8% window height (fixed);
-            bottom row (playback controls):     6,6% window height (fixed);
+            bottom row (playback controls):     10,0% window height (fixed);
         -->
         
         <!--HEADER-->
@@ -158,11 +158,11 @@
             <Button Content="NT" /> <!--TODO: next track btn-->
         </StackPanel>
         <!-- Progress bar & 'currently playing' information -->
-        <Grid Grid.Column="1" Grid.Row="4" RowDefinitions="0.30*,0.25*,0.45*" Margin="10">
+        <Grid Grid.Column="1" Grid.Row="4" RowDefinitions="Auto,Auto,*" Margin="10">
             <!--Layout specs:
-                Top row @ 30% [fixed]:      (Left grid: track info, Right grid: playtime / total_playtime)
-                Mid row @ 30% [fixed]:      album info
-                Bottom row @ 40% [fixed]:   progress bar
+                Top row @ <font-size-based>% [fixed]:        (Left grid: track info, Right grid: playtime)
+                Mid row @ <font-size-based>% [fixed]:        album info
+                Bottom row @ <all-remaining-space>% [fixed]: progress bar
             -->
             <Grid Grid.Row="0" ColumnDefinitions="*,*">
                 <TextBlock Grid.Column="0" TextAlignment="Left" FontWeight="Bold">
@@ -170,9 +170,9 @@
                         <!-- artist - title -->
                         <MultiBinding StringFormat="{}{0} - {1}">
                             <Binding Path="SelectedTrack.Artist" 
-                                     FallbackValue="Artist"/>
+                                     FallbackValue="Artist" />
                             <Binding Path="SelectedTrack.Title"
-                                     FallbackValue="Title"/>
+                                     FallbackValue="Title" />
                         </MultiBinding>
                     </TextBlock.Text>
                 </TextBlock>
@@ -182,10 +182,10 @@
                         <MultiBinding StringFormat="{}{0} / {1}">
                             <Binding Converter="{StaticResource TimeFormatConverter}" 
                                      Path="#ProgressBarSlider.Value" 
-                                     FallbackValue="0:00"/>
+                                     FallbackValue="0:00" />
                             <Binding Converter="{StaticResource TimeFormatConverter}" 
                                      Path="SelectedTrack.Duration" 
-                                     FallbackValue="0:00"/>
+                                     FallbackValue="0:00" />
                         </MultiBinding>
                     </TextBlock.Text>
                 </TextBlock>
@@ -194,10 +194,10 @@
             <TextBlock Grid.Row="1" Opacity="0.4" TextAlignment="Left" 
                        Text="{Binding SelectedTrack.Album}" />
             <!-- progress slider -->
-            <Slider Grid.Row="2" Classes="progress-bar-slider control-slider" 
-                    x:Name="ProgressBarSlider"
+            <Slider Grid.Row="2" Classes="control-slider progress-bar-slider" 
+                    x:Name="ProgressBarSlider" 
                     Value="{Binding SelectedTrackPlaytime}" 
-                    Maximum="{Binding SelectedTrack.Duration}"/>
+                    Maximum="{Binding SelectedTrack.Duration}" />
         </Grid>
         <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
             equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->

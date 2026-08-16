@@ -59,11 +59,6 @@
         <!-- Playback: control slider -->
         <Style Selector="Slider.control-slider">
             <!-- general settings -->
-            <Setter Property="Orientation" Value="Horizontal" />
-            <Setter Property="Minimum" Value="0" /> <!--  in seconds -->
-            <Setter Property="TickFrequency" Value="1" /> <!-- in seconds -->
-            <Setter Property="IsSnapToTickEnabled" Value="True" />
-            <!-- <Setter Property="Padding" Value="0,0,0,15" /> -->
             <Setter Property="Background" Value="{DynamicResource TextForeground}" />
             <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
 
@@ -99,6 +94,16 @@
             <!--TODO: left this for now, need to test app on other platforms to make sure its not used anywhere-->
         </Style>
 
+        <!--Playback: Progress bar slider-->
+        <Style Selector="Slider.progress-bar-slider">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Minimum" Value="0" /> <!--  in seconds -->
+            <Setter Property="TickFrequency" Value="1" /> <!-- in seconds -->
+            <Setter Property="IsSnapToTickEnabled" Value="True" />
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Padding" Value="0,0,0,10" /> <!--forces slider to be on top-->
+        </Style>
+        
         <!-- Playback: Volume control -->
         <Style Selector="Slider.volume-slider">
             <Setter Property="Minimum" Value="0" />
