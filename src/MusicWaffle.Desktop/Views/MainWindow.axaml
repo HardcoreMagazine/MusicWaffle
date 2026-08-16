@@ -62,7 +62,7 @@
         
         <!--BODY-->
         <!-- Navigation panel -->
-        <StackPanel Grid.Column="0" Grid.Row="2" Classes="nav-panel">
+        <Grid Grid.Column="0" Grid.Row="2" Classes="nav-panel">
             <StackPanel Margin="10,0" Spacing="20">
                 <!--Library-->
                 <TreeView Classes="nav-panel-group">
@@ -99,7 +99,7 @@
                     </TreeViewItem>
                 </TreeView>
             </StackPanel>
-        </StackPanel>
+        </Grid>
         <!-- Main table, displays tracks in currently selected folder -->
         <StackPanel Grid.Column="1" Grid.Row="2" Classes="main-table">
             <TableView Margin="10,0" ItemsSource="{Binding Tracks}">

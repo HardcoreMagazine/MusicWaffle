@@ -34,9 +34,6 @@
         </Style>
         
         <!-- NavPanel (left & right)-->
-        <Style Selector="StackPanel.nav-panel">
-            <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
-        </Style>
         <Style Selector="Grid.nav-panel">
             <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
         </Style>
