@@ -71,10 +71,17 @@
         </Style>-->
         
         <!-- Playback info -->
+        <Style Selector="Grid.progress-bar-box">
+            <Setter Property="Margin" Value="10,0,10,0" />
+        </Style>
+        <Style Selector="TextBlock.progress-bar">
+            <Setter Property="FontSize" Value="10" />
+        </Style>
+        
         <!--<Style Selector="Slider.progress-bar">
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Background="{TemplateBinding Background}"
+                    <Border Background="{DynamicResource TextForeground}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}">
@@ -109,8 +116,12 @@
             </Setter>
         </Style>-->
 
-        <Style Selector="Slider.progress-bar">
+        <Style Selector="Slider.progress-bar-slider">
             <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Minimum" Value="0" /> <!--in seconds -->
+            <Setter Property="TickFrequency" Value="1" /> <!-- in seconds -->
+            <Setter Property="IsSnapToTickEnabled" Value="True" />
+            <!-- <Setter Property="Padding" Value="0,0,0,15" /> -->
             <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
             <Setter Property="Background" Value="{DynamicResource TextForeground}" />
         </Style>

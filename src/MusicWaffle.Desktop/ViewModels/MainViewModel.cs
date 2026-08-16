@@ -1,16 +1,20 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Models;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace MusicWaffle.Desktop.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
     [ObservableProperty]
-    private ObservableCollection<Track> _tracks = new();
+    private ObservableCollection<Track> _tracks = [];
 
     [ObservableProperty]
-    private Track? _selectedTrack;
+    private Track _selectedTrack; //TODO fallback values if not selected
+    
+    [ObservableProperty]
+    private double _selectedTrackPlaytime;
 
     public MainViewModel()
     {
@@ -26,7 +30,7 @@ public partial class MainViewModel : ViewModelBase
             Title = "Example Title",
             Artist = "Example Artist",
             Album = "Example Album",
-            Duration = "1:54",
+            Duration = 156d,
             HasLyrics = "N",
             PlayCount = 0,
             DateAdded = "22/02/2026 16:13"
@@ -38,7 +42,7 @@ public partial class MainViewModel : ViewModelBase
             Title = "Example Title2",
             Artist = "Example Artist",
             Album = "Example Album",
-            Duration = "1:05",
+            Duration = 180d,
             HasLyrics = "Y (S)",
             PlayCount = 0,
             DateAdded = "22/02/2026 16:13"
@@ -50,7 +54,7 @@ public partial class MainViewModel : ViewModelBase
             Title = "Example Title3",
             Artist = "Example Artist",
             Album = "Example Album",
-            Duration = "1:51",
+            Duration = 86d,
             HasLyrics = "Y (U)",
             PlayCount = 1,
             DateAdded = "22/02/2026 16:13"
@@ -62,10 +66,13 @@ public partial class MainViewModel : ViewModelBase
             Title = "Example Title4",
             Artist = "Example Artist",
             Album = "Example Album",
-            Duration = "2:54",
+            Duration = 704d,
             HasLyrics = "",
             PlayCount = 0,
             DateAdded = "22/02/2026 16:13"
         });
+
+        _selectedTrack = _tracks.First();
+        _selectedTrackPlaytime = 30d;
     }
 }

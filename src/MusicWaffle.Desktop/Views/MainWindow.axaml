@@ -108,7 +108,7 @@
                     <TableViewColumn Header="Title" Binding="{Binding Title}" />
                     <TableViewColumn Header="Artist" Binding="{Binding Artist}" />
                     <TableViewColumn Header="Album" Binding="{Binding Album}" />
-                    <TableViewColumn Header="Time" Binding="{Binding Title}" />
+                    <TableViewColumn Header="Time" Binding="{Binding Duration}" />
                     <TableViewColumn Header="Lyrics" Binding="{Binding HasLyrics}" />
                     <TableViewColumn Header="Play Count" Binding="{Binding PlayCount}" />
                     <TableViewColumn Header="Date Added" Binding="{Binding DateAdded}" />
@@ -157,35 +157,48 @@
             <Button Content="NT" /> <!--TODO: next track btn-->
         </StackPanel>
         <!-- Progress bar & 'currently playing' information -->
-        <Grid Grid.Column="1" Grid.Row="4" RowDefinitions="0.3*,0.3*,0.4*" Margin="10,5">
+        <Grid Grid.Column="1" Grid.Row="4" RowDefinitions="Auto,Auto,Auto" Classes="progress-bar-box">
             <!--Layout specs:
                 Top row @ 30% [fixed]:      (Left grid: track info, Right grid: playtime / total_playtime)
                 Mid row @ 30% [fixed]:      album info
                 Bottom row @ 40% [fixed]:   progress bar
             -->
             <Grid Grid.Row="0" ColumnDefinitions="*,*">
-                <TextBlock Grid.Column="0" TextAlignment="Left" 
-                           Text="%artist% - %title%" /> <!--TODO: data binding-->
-                <TextBlock Grid.Column="1" TextAlignment="Right"
-                           Text="%playtime, default=0% / %total_playtime%" /> <!--TODO data binding-->
+                <TextBlock Grid.Column="0" TextAlignment="Left" FontWeight="Bold">
+                    <TextBlock.Text>
+                        <!-- artist - title -->
+                        <MultiBinding StringFormat="{}{0} - {1}">
+                            <Binding Path="SelectedTrack.Artist" 
+                                     FallbackValue="Artist"/>
+                            <Binding Path="SelectedTrack.Title"
+                                     FallbackValue="Title"/>
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+                <TextBlock Grid.Column="1" TextAlignment="Right">
+                    <TextBlock.Text>
+                        <!-- playtime s:mm / total_playtime s:mm -->
+                        <MultiBinding StringFormat="{}{0} / {1}">
+                            <Binding Converter="{StaticResource TimeFormatConverter}" 
+                                     Path="#ProgressBarSlider.Value" 
+                                     FallbackValue="0:00"/>
+                            <Binding Converter="{StaticResource TimeFormatConverter}" 
+                                     Path="SelectedTrack.Duration" 
+                                     FallbackValue="0:00"/>
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
             </Grid>
+            <!-- album name -->
             <TextBlock Grid.Row="1" Opacity="0.4" TextAlignment="Left" 
-                       Text="%album_name%" /> <!--TODO data binding-->
-            <Slider Grid.Row="2" Classes="progress-bar" />
-            <!--<Slider Grid.Row="2" Orientation="Horizontal" 
-                    Padding="0,0,0,20"
-                    Foreground="#be680d"
-                    Background="#f0d9c4">
-                <Slider.Resources>
-                    <system:Double x:Key="SliderHorizontalThumbWidth">14</system:Double>
-                    <system:Double x:Key="SliderHorizontalThumbHeight">14</system:Double>
-                    <SolidColorBrush x:Key="SliderThumbBackground" Color="#be680d" />
-                    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#be680d" />
-                    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#be680d" />
-                </Slider.Resources>
-            </Slider>-->
-            <!--TODO move styling outside-->
+                       Text="{Binding SelectedTrack.Album}" />
+            <!-- progress slider -->
+            <Slider Grid.Row="2" Classes="progress-bar-slider" x:Name="ProgressBarSlider"
+                    Value="{Binding SelectedTrackPlaytime}" 
+                    Maximum="{Binding SelectedTrack.Duration}"/>
+            <!-- slider: maximum = total_playtime_seconds -->
         </Grid>
+        <!--TODO THIS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!-->
         <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
             equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->
         <StackPanel Grid.Column="2" Grid.Row="4" Orientation="Horizontal" Spacing="6"
@@ -196,15 +209,6 @@
             <!--Volume slider-->
             <Slider Orientation="Horizontal" Minimum="0" Maximum="100" Value="50" Width="100" 
                     Foreground="#be680d" Background="#f0d9c4">
-                <Slider.Resources>
-                    <!--Slider button size-->
-                    <system:Double x:Key="SliderHorizontalThumbWidth">14</system:Double>
-                    <system:Double x:Key="SliderHorizontalThumbHeight">14</system:Double>
-                    <!--Slider button color-->
-                    <SolidColorBrush x:Key="SliderThumbBackground" Color="#be680d" />
-                    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#be680d" />
-                    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#be680d" />
-                </Slider.Resources>
             </Slider>
             <!--Equalizer btn-->
             <Button Content="EQ" /> <!--TODO: equalizer window call btn-->

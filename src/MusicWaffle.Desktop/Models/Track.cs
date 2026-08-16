@@ -17,7 +17,7 @@ public partial class Track : ObservableObject
     private string _album = string.Empty;
 
     [ObservableProperty]
-    private string _duration = string.Empty;
+    private double _duration;
 
     [ObservableProperty]
     private string _hasLyrics = string.Empty;

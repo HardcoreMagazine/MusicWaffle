@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="MusicWaffle.Desktop.App"
              xmlns:local="using:MusicWaffle.Desktop"
+             xmlns:converters="clr-namespace:MusicWaffle.Desktop.Converters"
              RequestedThemeVariant="Default">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
@@ -16,8 +17,9 @@
                 <!-- <ResourceInclude Source="avares://MusicWaffle.Desktop/Themes/Definitions/DefaultLight.axaml"/> -->
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
+        <converters:TimeSpanFormatConverter x:Key="TimeFormatConverter"/>
     </Application.Resources>
-
+    
     <Application.Styles>
         <FluentTheme/>
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/GlobalStyles.axaml"/>
