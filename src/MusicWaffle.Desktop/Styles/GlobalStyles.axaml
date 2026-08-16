@@ -76,39 +76,35 @@
         </Style>
         
         <Style Selector="Slider.control-slider">
-            <!-- Fully customized control slider -->
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Background="{DynamicResource TextForeground}"
-                            BorderBrush="{DynamicResource BorderBrush}"
-                            BorderThickness="{DynamicResource BorderThickness}"
-                            CornerRadius="{DynamicResource CornerRadius}">
-                        <Grid Margin="{TemplateBinding Padding}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" MinHeight="10" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Track Grid.Row="1" 
-                                    x:Name="PART_Track"
-                                    Value="{TemplateBinding Value}"
-                                    Minimum="{TemplateBinding Minimum}"
-                                    Maximum="{TemplateBinding Maximum}"
-                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
-                                    Orientation="{TemplateBinding Orientation}">
-                                <Track.Thumb>
-                                    <Thumb x:Name="Thumb">
-                                        <Thumb.Template>
-                                            <ControlTemplate>
-                                                <Ellipse Fill="{DynamicResource ActiveItemBackground}" 
-                                                            Width="14" Height="14"/>
-                                            </ControlTemplate>
-                                        </Thumb.Template>
-                                    </Thumb>
-                                </Track.Thumb>
-                            </Track>
-                        </Grid>
-                    </Border>
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <!-- progress line -->
+                        <Border Grid.Row="1"
+                                Height="2"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource TextForeground}" />
+                        <!-- slider's thumb -->
+                        <Track Grid.Row="1" 
+                               x:Name="PART_Track"
+                               Value="{TemplateBinding Value}"
+                               Minimum="{TemplateBinding Minimum}"
+                               Maximum="{TemplateBinding Maximum}"
+                               IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                               Orientation="{TemplateBinding Orientation}">
+                            <Track.Thumb>
+                                <Thumb x:Name="Thumb">
+                                    <Thumb.Template>
+                                        <ControlTemplate>
+                                            <Ellipse Fill="{DynamicResource ActiveItemBackground}" 
+                                                     Width="14" 
+                                                     Height="14" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
                 </ControlTemplate>
             </Setter>
         </Style>
