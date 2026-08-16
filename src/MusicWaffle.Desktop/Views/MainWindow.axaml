@@ -94,7 +94,7 @@
                 <!--Computer-->
                 <TreeView Classes="nav-panel-group">
                     <TreeViewItem Header="Computer" IsExpanded="True">
-                        <!--TODO: dynamically built "This Computer" / "Home" tree-->
+                        <!--TODO: dynamically build "This Computer" / "Home" tree-->
                         <TreeViewItem Classes="nav-item" Header="TODO" />
                     </TreeViewItem>
                 </TreeView>
@@ -102,6 +102,7 @@
         </Grid>
         <!-- Main table, displays tracks in currently selected folder -->
         <StackPanel Grid.Column="1" Grid.Row="2" Classes="main-table">
+            <!--TODO rework table-->
             <TableView Margin="10,0" ItemsSource="{Binding Tracks}">
                 <TableView.Columns>
                     <TableViewColumn Header="Filename" Binding="{Binding Filename}" />
@@ -136,6 +137,7 @@
             </StackPanel>
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
             <TextBlock Grid.Row="1" Classes="inter-bar" Opacity="1" />
+            <!--TODO: tabbed view: 'Track Information', 'Lyrics'; app remembers last open tab -->
             <Border Grid.Row="2"/>
         </Grid>
         <!--END BODY-->
