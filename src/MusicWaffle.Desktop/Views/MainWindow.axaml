@@ -157,7 +157,7 @@
             <Button Content="NT" /> <!--TODO: next track btn-->
         </StackPanel>
         <!-- Progress bar & 'currently playing' information -->
-        <Grid Grid.Column="1" Grid.Row="4" RowDefinitions="Auto,Auto,Auto" Classes="progress-bar-box">
+        <Grid Grid.Column="1" Grid.Row="4" RowDefinitions="Auto,Auto,*" Classes="progress-bar-box">
             <!--Layout specs:
                 Top row @ 30% [fixed]:      (Left grid: track info, Right grid: playtime / total_playtime)
                 Mid row @ 30% [fixed]:      album info
@@ -193,29 +193,29 @@
             <TextBlock Grid.Row="1" Opacity="0.4" TextAlignment="Left" 
                        Text="{Binding SelectedTrack.Album}" />
             <!-- progress slider -->
-            <Slider Grid.Row="2" Classes="progress-bar-slider" x:Name="ProgressBarSlider"
+            <Slider Grid.Row="2" Classes="progress-bar-slider control-slider" 
+                    x:Name="ProgressBarSlider"
                     Value="{Binding SelectedTrackPlaytime}" 
                     Maximum="{Binding SelectedTrack.Duration}"/>
-            <!-- slider: maximum = total_playtime_seconds -->
         </Grid>
-        <!--TODO THIS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!-->
         <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
             equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->
         <StackPanel Grid.Column="2" Grid.Row="4" Orientation="Horizontal" Spacing="6"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
             <!--Mute/Unmute btn-->
-            <Button Content="M/UM" /> 
             <!--TODO: mute/unmute button; muting preserves current volume and sets value to 0; unmuting restores original value-->
+            <Button Content="M/UM" /> 
             <!--Volume slider-->
-            <Slider Orientation="Horizontal" Minimum="0" Maximum="100" Value="50" Width="100" 
-                    Foreground="#be680d" Background="#f0d9c4">
-            </Slider>
+            <Slider Classes="volume-slider" />
             <!--Equalizer btn-->
-            <Button Content="EQ" /> <!--TODO: equalizer window call btn-->
+            <!--TODO: equalizer window call btn-->
+            <Button Content="EQ" />
             <!--Repeat btn-->
-            <Button Content="R"/> <!--TODO: repeat toggle (states: off, on (playlist), on (1 track))-->
+            <!--TODO: repeat toggle (states: off, on (playlist), on (1 track))-->
+            <Button Content="R"/>
             <!--Shuffle btn-->
-            <Button Content="S"/> <!--TODO: shuffle toggle (states: on/off)-->
+            <!--TODO: shuffle toggle (states: on/off)-->
+            <Button Content="S"/>
         </StackPanel>
         <!--END FOOTER-->
 

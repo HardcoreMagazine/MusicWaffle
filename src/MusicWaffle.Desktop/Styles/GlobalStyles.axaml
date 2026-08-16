@@ -72,19 +72,17 @@
         
         <!-- Playback info -->
         <Style Selector="Grid.progress-bar-box">
-            <Setter Property="Margin" Value="10,0,10,0" />
-        </Style>
-        <Style Selector="TextBlock.progress-bar">
-            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Margin" Value="10,0" />
         </Style>
         
-        <!--<Style Selector="Slider.progress-bar">
+        <Style Selector="Slider.control-slider">
+            <!-- Fully customized control slider -->
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border Background="{DynamicResource TextForeground}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}">
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="{DynamicResource BorderThickness}"
+                            CornerRadius="{DynamicResource CornerRadius}">
                         <Grid Margin="{TemplateBinding Padding}">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -102,9 +100,8 @@
                                     <Thumb x:Name="Thumb">
                                         <Thumb.Template>
                                             <ControlTemplate>
-                                                <Ellipse Fill="{DynamicResource SliderThumbBackground}" 
-                                                         Width="{DynamicResource SliderHorizontalThumbWidth}" 
-                                                         Height="{DynamicResource SliderHorizontalThumbHeight}"/>
+                                                <Ellipse Fill="{DynamicResource ActiveItemBackground}" 
+                                                            Width="14" Height="14"/>
                                             </ControlTemplate>
                                         </Thumb.Template>
                                     </Thumb>
@@ -114,7 +111,7 @@
                     </Border>
                 </ControlTemplate>
             </Setter>
-        </Style>-->
+        </Style>
 
         <Style Selector="Slider.progress-bar-slider">
             <Setter Property="Orientation" Value="Horizontal" />
@@ -122,12 +119,19 @@
             <Setter Property="TickFrequency" Value="1" /> <!-- in seconds -->
             <Setter Property="IsSnapToTickEnabled" Value="True" />
             <!-- <Setter Property="Padding" Value="0,0,0,15" /> -->
-            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
-            <Setter Property="Background" Value="{DynamicResource TextForeground}" />
+            <!-- <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" /> -->
+            <!-- <Setter Property="Background" Value="{DynamicResource TextForeground}" /> -->
         </Style>
         
         <!-- Playback controls -->
-        
+        <Style Selector="Slider.volume-slider">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="TickFrequency" Value="1" />
+            <Setter Property="Value" Value="50" />
+            <Setter Property="Width" Value="100" />
+        </Style>
 
         <!-- Inter Bars (between header & body, body & footer) -->
         <Style Selector="TextBlock.inter-bar">
