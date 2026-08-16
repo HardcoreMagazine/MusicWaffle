@@ -4,15 +4,7 @@
 
 Then:
 1) application starts at "App.axaml"
-2) inside it "current theme" value is read
-3) based on "current theme" value the app reads data from "/Themes/Definitions/<selected_theme>.axaml"
-4) dedicated 'styles' file for view reads values from that theme, e.g.: 
-4.1) in "*.axaml" theme there is a line containing dynamic resource: 
-     `<SolidColorBrush x:Key="WindowBackground">#FF0000</SolidColorBrush>`
-4.2) this line is read by styles file using 'x:Key' value:
-`
-<Style Selector="Window">
-    <Setter Property="Background" Value="{DynamicResource WindowBackground}"/>
-</Style>
-`
-5) when the application is rendered - you get that desired color for set elements.
+2) application reads 'styles' file 
+3) application reads 'current theme' value
+4) based on 'current theme' value the app reads data from "/Themes/Definitions/<selected_theme>.axaml"
+5) values from 'current theme' is automatically applied to application because of "DynamicResource" use inside 'styles'
