@@ -136,7 +136,14 @@
             </StackPanel>
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
             <TextBlock Grid.Row="1" Classes="inter-bar" Opacity="1" />
-            <!--TODO: tabbed view: 'Track Information', 'Lyrics'; app remembers last open tab -->
+            <!--TODO: 
+                tabbed view: 'Track Information', 'Lyrics'
+                likely gonna need a grid with 2 rows,
+                first row should contain tabs; alternatively - use 'inter-bar' above & avoid grid
+                second row displays actual content, 
+                e.g. if 'Lyrics' tab is selected - lyrics are shown. fallback: "No Lyrics Found".
+                Tabs cannot be active both at the time (similar behaviour to web browsers).
+            -->
             <Border Grid.Row="2"/>
         </Grid>
         <!--END BODY-->
