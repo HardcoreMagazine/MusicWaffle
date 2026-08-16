@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Note that colors inside 'ColorPaletteResources' are ARGB (Alpha Red Green Blue) coded -->
     <ColorPaletteResources x:Key="Light"
                            Accent="#ffbe680d"
                            AltHigh="White"
@@ -35,6 +36,6 @@
     <SolidColorBrush x:Key="CentralTableBackground">LightGray</SolidColorBrush>
     <SolidColorBrush x:Key="InterBarBackground">DarkGray</SolidColorBrush>
     <!-- <SolidColorBrush x:Key="">#d9c4a8</SolidColorBrush> --> <!--used somewhere, but use is not documented-->
-    <SolidColorBrush x:Key="ActiveItemBackground">DarkGray</SolidColorBrush>
+    <Color x:Key="ActiveItemBackground">DarkGray</Color>
 </ResourceDictionary>
 <!--TODO light theme colors-->

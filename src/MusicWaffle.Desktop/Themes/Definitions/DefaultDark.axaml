@@ -36,7 +36,5 @@
     <SolidColorBrush x:Key="CentralTableBackground">#292929</SolidColorBrush>
     <SolidColorBrush x:Key="InterBarBackground">#202020</SolidColorBrush>
     <!-- <SolidColorBrush x:Key="">#d9c4a8</SolidColorBrush> --> <!--used somewhere, but use is not documented-->
-    
-    <!-- <SolidColorBrush x:Key="ActiveItemBackground">#be680d</SolidColorBrush> -->
     <Color x:Key="ActiveItemBackground">#be680d</Color>
 </ResourceDictionary>

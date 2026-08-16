@@ -206,7 +206,7 @@
             <!--TODO: mute/unmute button; muting preserves current volume and sets value to 0; unmuting restores original value-->
             <Button Content="M/UM" /> 
             <!--Volume slider-->
-            <Slider Classes="volume-slider" />
+            <Slider Classes="control-slider volume-slider" />
             <!--Equalizer btn-->
             <!--TODO: equalizer window call btn-->
             <Button Content="EQ" />

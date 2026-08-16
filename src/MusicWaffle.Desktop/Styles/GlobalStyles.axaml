@@ -10,17 +10,6 @@
         </Border>
     </Design.PreviewWith>
 
-    <!--TODO: this works, but it will affect every slider-->
-    <Styles.Resources>
-        <!--Slider thumb size-->
-        <system:Double x:Key="SliderHorizontalThumbWidth">14</system:Double>
-        <system:Double x:Key="SliderHorizontalThumbHeight">14</system:Double>
-        <!--Slider background colors-->
-        <SolidColorBrush x:Key="SliderThumbBackground" Color="{DynamicResource ActiveItemBackground}" />
-        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="{DynamicResource ActiveItemBackground}" />
-        <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="{DynamicResource ActiveItemBackground}" />
-    </Styles.Resources>
-
     <Styles>
         <!-- Entire window -->
         <Style Selector="Window">
@@ -70,63 +59,62 @@
             ~1~ <Setter Property="Height" Value="22" /> @1@
         </Style>-->
         
-        <!-- Playback info -->
-        <Style Selector="Grid.progress-bar-box">
-            <Setter Property="Margin" Value="10,0" />
-        </Style>
-        
+        <!-- Playback: control slider -->
         <Style Selector="Slider.control-slider">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <!-- progress line -->
-                        <Border Grid.Row="1"
-                                Height="2"
-                                VerticalAlignment="Center"
-                                Background="{DynamicResource TextForeground}" />
-                        <!-- slider's thumb -->
-                        <Track Grid.Row="1" 
-                               x:Name="PART_Track"
-                               Value="{TemplateBinding Value}"
-                               Minimum="{TemplateBinding Minimum}"
-                               Maximum="{TemplateBinding Maximum}"
-                               IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
-                               Orientation="{TemplateBinding Orientation}">
-                            <Track.Thumb>
-                                <Thumb x:Name="Thumb">
-                                    <Thumb.Template>
-                                        <ControlTemplate>
-                                            <Ellipse Fill="{DynamicResource ActiveItemBackground}" 
-                                                     Width="14" 
-                                                     Height="14" />
-                                        </ControlTemplate>
-                                    </Thumb.Template>
-                                </Thumb>
-                            </Track.Thumb>
-                        </Track>
-                    </Grid>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-
-        <Style Selector="Slider.progress-bar-slider">
+            <!-- general settings -->
             <Setter Property="Orientation" Value="Horizontal" />
-            <Setter Property="Minimum" Value="0" /> <!--in seconds -->
+            <Setter Property="Minimum" Value="0" /> <!--  in seconds -->
             <Setter Property="TickFrequency" Value="1" /> <!-- in seconds -->
             <Setter Property="IsSnapToTickEnabled" Value="True" />
             <!-- <Setter Property="Padding" Value="0,0,0,15" /> -->
-            <!-- <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" /> -->
-            <!-- <Setter Property="Background" Value="{DynamicResource TextForeground}" /> -->
+            <Setter Property="Background" Value="{DynamicResource TextForeground}" />
+            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
+
+            <!-- slider thumb -->
+            <Style Selector="^ /template/ Thumb">
+                <Setter Property="Width" Value="14" />
+                <Setter Property="Height" Value="14" />
+                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+            </Style>
+
+            <!-- color change on pointerover -->
+            <Style Selector="^:pointerover /template/ RepeatButton#PART_DecreaseButton">
+                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ RepeatButton#PART_IncreaseButton">
+                <Setter Property="Background" Value="{DynamicResource TextForeground}" />
+            </Style>
+            <!-- <Style Selector="^:pointerover /template/ Grid#SliderContainer"> -->
+            <!--     <Setter Property="Background" Value="Transparent" /> -->
+            <!-- </Style>  -->
+            <!--TODO: left this for now, need to test app on other platforms to make sure its not used anywhere-->
+
+            <!-- color change on pressed -->
+            <Style Selector="^:pressed /template/ RepeatButton#PART_DecreaseButton">
+                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+            </Style>
+            <Style Selector="^:pressed /template/ RepeatButton#PART_IncreaseButton">
+                <Setter Property="Background" Value="{DynamicResource TextForeground}" />
+            </Style>
+            <!-- <Style Selector="^:pressed /template/ Grid#SliderContainer"> -->
+            <!--     <Setter Property="Background" Value="Transparent" /> -->
+            <!-- </Style> -->
+            <!--TODO: left this for now, need to test app on other platforms to make sure its not used anywhere-->
         </Style>
-        
-        <!-- Playback controls -->
+
+        <!-- Playback: Volume control -->
         <Style Selector="Slider.volume-slider">
-            <Setter Property="Orientation" Value="Horizontal" />
             <Setter Property="Minimum" Value="0" />
             <Setter Property="Maximum" Value="100" />
-            <Setter Property="TickFrequency" Value="1" />
             <Setter Property="Value" Value="50" />
-            <Setter Property="Width" Value="100" />
+            <Setter Property="TickFrequency" Value="1" />
+            <Setter Property="Width" Value="70" />
+            
+            <!-- slider thumb -->
+            <Style Selector="^ /template/ Thumb">
+                <Setter Property="Width" Value="11" />
+                <Setter Property="Height" Value="11" />
+            </Style>
         </Style>
 
         <!-- Inter Bars (between header & body, body & footer) -->
