@@ -56,6 +56,12 @@
             ~1~ <Setter Property="Height" Value="22" /> @1@
         </Style>-->
         
+        <!-- NavPanel (right) tabbed view -->
+        <Style Selector="TabItem.nav-tabbed-info">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        
         <!-- Playback: control slider -->
         <Style Selector="Slider.control-slider">
             <!-- general settings -->

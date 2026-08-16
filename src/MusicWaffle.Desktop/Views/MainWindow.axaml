@@ -135,7 +135,7 @@
                 -->
             </StackPanel>
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
-            <TextBlock Grid.Row="1" Classes="inter-bar" Opacity="1" />
+            <TextBlock Grid.Row="1" Classes="inter-bar" />
             <!--TODO: 
                 tabbed view: 'Track Information', 'Lyrics'
                 likely gonna need a grid with 2 rows,
@@ -144,7 +144,22 @@
                 e.g. if 'Lyrics' tab is selected - lyrics are shown. fallback: "No Lyrics Found".
                 Tabs cannot be active both at the time (similar behaviour to web browsers).
             -->
-            <Border Grid.Row="2"/>
+            <TabControl Grid.Row="2">
+                <TabItem Classes="nav-tabbed-info" Header="Track Information">
+                    <StackPanel Margin="10">
+                        <!--TODO more data bindings @ would require implementing the Core module-->
+                        <TextBlock Text="{Binding SelectedTrack.Title}" />
+                        <TextBlock Text="{Binding SelectedTrack.Artist}" />
+                        <TextBlock Text="{Binding SelectedTrack.Album}" />
+                        <TextBlock Text="{Binding SelectedTrack.Duration}" />
+                        <TextBlock Text="{Binding SelectedTrack.DateAdded}" />
+                    </StackPanel>
+                </TabItem>
+                <TabItem Classes="nav-tabbed-info" Header="Lyrics">
+                    <TextBlock Margin="10" 
+                               Text="{Binding SelectedTrack.HasLyrics}" />
+                </TabItem>
+            </TabControl>
         </Grid>
         <!--END BODY-->
 
