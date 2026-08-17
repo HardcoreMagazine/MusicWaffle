@@ -8,17 +8,59 @@ namespace MusicWaffle.Desktop.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     [ObservableProperty]
-    private ObservableCollection<Track> _tracks = [];
+    [NotifyPropertyChangedFor(nameof(AlbumSuffix))]
+    [NotifyPropertyChangedFor(nameof(AlbumSizeTotal))]
+    [NotifyPropertyChangedFor(nameof(AlbumPlaytimeTotal))]
+    private ObservableCollection<Track> _activeAlbum = [];
 
     [ObservableProperty]
-    private ObservableCollection<Track> _playerQuery = [];
+    [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
+    private ObservableCollection<Track> _queue = [];
 
     [ObservableProperty]
     private Track _selectedTrack; //TODO fallback values if not selected
     
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
     private double _selectedTrackPlaytime;
+    
+    private string AlbumSuffix
+    {
+        get
+        {
+            return ActiveAlbum.Count == 1 ? "" : "s";
+        }
+    }
 
+    public string AlbumSizeTotal
+    {
+        get
+        {
+            // TODO models, Core project....
+            // var sum = _query.Sum(track => track.FilesizeMB);
+            var sum = ActiveAlbum.Sum(track => 10.5d);
+            return sum > 1024d ? $"{sum / 1024d:F1} GB" : $"{sum:F1} MB";
+        }
+    }
+    
+    public string AlbumPlaytimeTotal
+    {
+        get
+        {
+            var sum = ActiveAlbum.Sum(track => track.Duration);
+            return Converters.TimeConverter.DoubleToTimeString(sum);
+        }
+    }
+
+    public string QueuePlaytimeRemaining
+    {
+        get
+        {
+            var sum = Queue.Sum(track => track.Duration) - SelectedTrackPlaytime;
+            return Converters.TimeConverter.DoubleToTimeString(sum);
+        }
+    }
+    
     public MainViewModel()
     {
         // Init with sample data
@@ -27,7 +69,7 @@ public partial class MainViewModel : ViewModelBase
 
     private void InitializeSampleData()
     {
-        Tracks.Add(new Track
+        ActiveAlbum.Add(new Track
         {
             Filename = "01. Example File.flac",
             Title = "Example Title",
@@ -39,7 +81,7 @@ public partial class MainViewModel : ViewModelBase
             DateAdded = "22/02/2026 16:13"
         });
 
-        Tracks.Add(new Track
+        ActiveAlbum.Add(new Track
         {
             Filename = "02. Example File2.flac",
             Title = "Example Title2",
@@ -51,7 +93,7 @@ public partial class MainViewModel : ViewModelBase
             DateAdded = "22/02/2026 16:13"
         });
 
-        Tracks.Add(new Track
+        ActiveAlbum.Add(new Track
         {
             Filename = "03. Example File3.flac",
             Title = "Example Title3",
@@ -63,7 +105,7 @@ public partial class MainViewModel : ViewModelBase
             DateAdded = "22/02/2026 16:13"
         });
 
-        Tracks.Add(new Track
+        ActiveAlbum.Add(new Track
         {
             Filename = "04. Example File4.flac",
             Title = "Example Title4",
@@ -75,9 +117,9 @@ public partial class MainViewModel : ViewModelBase
             DateAdded = "22/02/2026 16:13"
         });
 
-        _selectedTrack = _tracks.First();
-        _selectedTrackPlaytime = 30d;
+        SelectedTrack = ActiveAlbum.First();
+        SelectedTrackPlaytime = 30d;
         
-        _playerQuery = new ObservableCollection<Track>(_tracks);
+        Queue = new ObservableCollection<Track>(ActiveAlbum);
     }
 }

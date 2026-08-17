@@ -102,12 +102,13 @@
         <!-- Main table, displays tracks in currently selected folder -->
         <StackPanel Grid.Column="1" Grid.Row="2" Classes="main-table">
             <!--TODO rework table-->
-            <TableView Margin="10,0" ItemsSource="{Binding Tracks}">
+            <TableView Margin="10,0" ItemsSource="{Binding ActiveAlbum}">
                 <TableView.Columns>
                     <TableViewColumn Header="Filename" Binding="{Binding Filename}" />
                     <TableViewColumn Header="Title" Binding="{Binding Title}" />
                     <TableViewColumn Header="Artist" Binding="{Binding Artist}" />
                     <TableViewColumn Header="Album" Binding="{Binding Album}" />
+                        <!--TODO: timespan to text conversion-->
                     <TableViewColumn Header="Time" Binding="{Binding Duration}" />
                     <TableViewColumn Header="Lyrics" Binding="{Binding HasLyrics}" />
                     <TableViewColumn Header="Play Count" Binding="{Binding PlayCount}" />
@@ -123,12 +124,13 @@
                 bottom (tabbed window): 65% container height (user adjustable, min: 30%, max 70%
             -->
             <!--Upcoming tracks-->
-            <ItemsControl Grid.Row="0" ItemsSource="{Binding PlayerQuery}">
+            <ItemsControl Grid.Row="0" ItemsSource="{Binding Queue}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item">
                             <TextBlock Grid.Row="0" Classes="upcoming-queue-item-title"
                                        Text="{Binding Title}" />
+                            <!--TODO: timespan to text conversion-->
                             <TextBlock Grid.Row="0" Classes="upcoming-queue-item-duration"
                                        Text="{Binding Duration}" />
                             <TextBlock Grid.Row="1" Classes="upcoming-queue-item-artist"
@@ -146,6 +148,7 @@
                         <TextBlock Text="{Binding SelectedTrack.Title}" />
                         <TextBlock Text="{Binding SelectedTrack.Artist}" />
                         <TextBlock Text="{Binding SelectedTrack.Album}" />
+                        <!--TODO: timespan to text conversion-->
                         <TextBlock Text="{Binding SelectedTrack.Duration}" />
                         <TextBlock Text="{Binding SelectedTrack.DateAdded}" />
                     </StackPanel>
@@ -160,8 +163,25 @@
         <!--BOTTOM INTER-BAR-->
         <TextBlock Grid.Column="0" Grid.Row="3" Classes="inter-bar"/>
         <TextBlock Grid.Column="1" Grid.Row="3" Classes="inter-bar"/>
-        <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar playback-summary" 
-                   Text="%file_count% file%s%, %size_on_disk%, %total_playtime% / queued: %queue_playtime%" />
+        <!-- <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar playback-summary"  -->
+        <!--            Text="%file_count% file%s%, %size_on_disk%, %total_playtime% / queued: %queue_playtime%" /> -->
+        <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar playback-summary">
+            <TextBlock.Text>
+                <!-- %file_count% file%s%, %size_on_disk% MB?GB?, %total_album_playtime% / queued: %queue_playtime%" -->
+                <MultiBinding StringFormat="{}{0} file{1}, {2}, {3} / queued: {4}">
+                    <Binding Path="ActiveAlbum.Count" 
+                             FallbackValue="0" />
+                    <Binding Path="AlbumSuffix"
+                             FallbackValue="s" /> <!--calculated value-->
+                    <Binding Path="AlbumSizeTotal" 
+                             FallbackValue="0.0 MB" /> <!--calculated value-->
+                    <Binding Path="AlbumPlaytimeTotal"
+                             FallbackValue="0:00" /> <!--calculated value-->
+                    <Binding Path="QueuePlaytimeRemaining"
+                             FallbackValue="0:00" /> <!--calculated value-->
+                </MultiBinding>
+            </TextBlock.Text>
+        </TextBlock>
         <!--TODO: data bindings for 'playback-summary' class-->
         <!--END BOTTOM INTER-BAR-->
         
