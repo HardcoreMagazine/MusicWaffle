@@ -10,7 +10,6 @@
         mc:Ignorable="d"
         x:Class="MusicWaffle.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel">
-    <!--Title="{Binding $parent[Window].Title}"-->
     
     <Design.DataContext>
         <vm:MainViewModel />
@@ -244,7 +243,16 @@
             <!--TODO: mute/unmute button; muting preserves current volume and sets value to 0; unmuting restores original value-->
             <Button Content="M/UM" /> 
             <!--Volume slider-->
-            <Slider Classes="control-slider volume-slider" />
+            <StackPanel Orientation="Horizontal">
+                <Slider x:Name="VolumeSlider" Classes="control-slider volume-slider" />
+                <Popup IsOpen="{Binding #VolumeSlider.IsPointerOver}" 
+                       PlacementTarget="{Binding #VolumeSlider}"
+                       Placement="Top">
+                    <Border Classes="volume-popup-box">
+                        <TextBlock Text="{Binding #VolumeSlider.Value, StringFormat={}{0:F0}%}" />
+                    </Border>
+                </Popup>
+            </StackPanel>
             <!--Equalizer btn-->
             <!--TODO: equalizer window call btn-->
             <Button Content="EQ" />

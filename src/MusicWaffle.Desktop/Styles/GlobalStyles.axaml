@@ -14,6 +14,7 @@
         <Style Selector="Window">
             <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
             <!--TODO custom app logo-->
+            <Setter Property="Title" Value="MusicWaffle" /> <!--fallback window title-->
             <Setter Property="Icon" Value="/Assets/avalonia-logo.ico" />
         </Style>
         <Style Selector="TextBlock">
@@ -161,6 +162,13 @@
                 <Setter Property="Width" Value="11" />
                 <Setter Property="Height" Value="11" />
             </Style>
+        </Style>
+        
+        <!-- Volume popup box -->
+        <Style Selector="Border.volume-popup-box">
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
         </Style>
 
         <!-- Inter Bars (between header & body, body & footer) -->
