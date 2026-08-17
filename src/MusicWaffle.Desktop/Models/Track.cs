@@ -5,7 +5,7 @@ namespace MusicWaffle.Desktop.Models;
 public partial class Track : ObservableObject
 {
     [ObservableProperty]
-    private string _filename = string.Empty;
+    private string _filename;
 
     [ObservableProperty]
     private string _title = string.Empty;

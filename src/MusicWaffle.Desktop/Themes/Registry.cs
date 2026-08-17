@@ -8,7 +8,7 @@ namespace MusicWaffle.Desktop.Themes;
 /// </summary>
 public static class Registry
 {
-    public static readonly Theme DefaultLight = new Theme()
+    private static readonly Theme DefaultLight = new Theme()
     {
         ID = "DefaultLight",
         DisplayName = "Daytime Orange",
@@ -16,7 +16,7 @@ public static class Registry
         IsFallbackTheme = false
     };
     
-    public static readonly Theme DefaultDark = new Theme()
+    private static readonly Theme DefaultDark = new Theme()
     {
         ID = "DefaultDark",
         DisplayName = "Nighttime Orange",

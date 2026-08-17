@@ -1,5 +1,5 @@
-using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
 using System.Linq;
 
@@ -119,7 +119,6 @@ public partial class MainViewModel : ViewModelBase
 
         ActiveTrack = ActiveAlbum.First();
         ActiveTrackPlaytime = 30d;
-        
         Queue = new ObservableCollection<Track>(ActiveAlbum);
     }
 }

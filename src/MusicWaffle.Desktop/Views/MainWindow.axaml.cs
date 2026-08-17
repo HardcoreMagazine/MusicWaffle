@@ -17,7 +17,7 @@ public partial class MainWindow : Window
     
     private void SettingsBtnOnClick(object? sender, RoutedEventArgs e)
     {
-        new SettingsWindow().Show(this);
+        // new SettingsWindow().Show(this);
     }
 
     private void ExitBtnOnClick(object? sender, RoutedEventArgs e)

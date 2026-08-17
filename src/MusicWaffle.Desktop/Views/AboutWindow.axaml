@@ -1,24 +1,24 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         CanResize="False"
-        Width="800"
+        Width="450"
         Height="600"
-        mc:Ignorable="d"
-        x:Class="MusicWaffle.Desktop.Views.AboutWindow"
-        Title="MusicWaffle - About"
-        Background="#141414"
-        Foreground="#f0d9c4">
-        <StackPanel Margin="20">
-                <TextBlock Text="MusicWaffle"
-                           Padding="0,10"
-                           VerticalAlignment="Top" HorizontalAlignment="Center" />
-                <TextBlock Text="version DEV_BUILD"
-                           Padding="0,10"
-                           VerticalAlignment="Top" HorizontalAlignment="Center" />
-                <TextBlock Text="Description" 
-                           Padding="0,10"
-                           VerticalAlignment="Center" HorizontalAlignment="Center" />
-        </StackPanel>
+        Title="About"
+        x:Class="MusicWaffle.Desktop.Views.AboutWindow">
+    
+    <StackPanel Margin="20">
+        <TextBlock Text="MusicWaffle"
+                   Padding="0,10"
+                   VerticalAlignment="Top" 
+                   HorizontalAlignment="Center" />
+        <TextBlock Text="version DEV_BUILD"
+                   Padding="0,10"
+                   VerticalAlignment="Top" 
+                   HorizontalAlignment="Center" />
+        <TextBlock Text="Description" 
+                   Padding="0,10"
+                   VerticalAlignment="Center" 
+                   HorizontalAlignment="Center" />
+    </StackPanel>
+    
 </Window>
