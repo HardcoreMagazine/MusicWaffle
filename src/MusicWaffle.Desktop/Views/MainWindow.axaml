@@ -39,7 +39,8 @@
                 <MenuItem Header="_File" Classes="main-menu-item">
                     <MenuItem Header="_Add Files to Library..." />
                     <MenuItem Header="_Scan Folders for New Files..." />
-                    <MenuItem Header="_Exit" Click="ExitMenuOnClick" />
+                    <MenuItem Header="_Settings" Click="SettingsBtnOnClick" />
+                    <MenuItem Header="_Exit" Click="ExitBtnOnClick" />
                 </MenuItem>
                 <MenuItem Header="_Help" Classes="main-menu-item">
                     <MenuItem Header="_Online Help" />

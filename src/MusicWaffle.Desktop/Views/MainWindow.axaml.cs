@@ -14,8 +14,13 @@ public partial class MainWindow : Window
     {
         new AboutWindow().Show(this);
     }
+    
+    private void SettingsBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        new SettingsWindow().Show(this);
+    }
 
-    private void ExitMenuOnClick(object? sender, RoutedEventArgs e)
+    private void ExitBtnOnClick(object? sender, RoutedEventArgs e)
     {
         Close();
     }
