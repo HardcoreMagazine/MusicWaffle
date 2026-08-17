@@ -130,8 +130,8 @@
                         top left: %title%, 
                         top right: %playtime%, 
                         bottom left: %artist%. 
-                    top element='%currently playing%';
-                    top element highlight in different color;
+                    top element = currently playing item;
+                    top element highlighted in different color (DynamicResource ActiveItemBackground);
                 -->
             </StackPanel>
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
