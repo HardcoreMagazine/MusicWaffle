@@ -123,17 +123,33 @@
                 bottom (tabbed window): 65% container height (user adjustable, min: 30%, max 70%
             -->
             <!--Upcoming tracks-->
-            <StackPanel Grid.Row="0" Margin="5,0">
-                <!--TODO: 
-                    auto-updating, scrollable list; 
-                    each element in the list is a grid 2x2 (or grid + stackPanel): 
-                        top left: %title%, 
-                        top right: %playtime%, 
-                        bottom left: %artist%. 
-                    top element = currently playing item;
-                    top element highlighted in different color (DynamicResource ActiveItemBackground);
-                -->
-            </StackPanel>
+            <ItemsControl Grid.Row="0" ItemsSource="{Binding PlayerQuery}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid RowDefinitions="Auto,Auto"
+                              Margin="2.5"
+                              Background="{DynamicResource CentralTableBackground}">
+                            <TextBlock Grid.Row="0"
+                                       FontSize="13"
+                                       TextAlignment="Left"
+                                       Padding="10,10,0,0"
+                                       Text="{Binding Title}" />
+                            <TextBlock Grid.Row="0"
+                                       FontSize="13"
+                                       TextAlignment="Right"
+                                       Padding="0,10,10,0"
+                                       Text="{Binding Duration}" />
+                            <TextBlock Grid.Row="1"
+                                       FontSize="13"
+                                       Opacity="0.5"
+                                       FontWeight="Light"
+                                       TextAlignment="Left"
+                                       Padding="10,0,0,10"
+                                       Text="{Binding Artist}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
             <TextBlock Grid.Row="1" Classes="inter-bar" />
             <TabControl Grid.Row="2" Classes="nav-tabbed-info">

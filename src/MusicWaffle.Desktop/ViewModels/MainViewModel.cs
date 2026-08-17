@@ -11,6 +11,9 @@ public partial class MainViewModel : ViewModelBase
     private ObservableCollection<Track> _tracks = [];
 
     [ObservableProperty]
+    private ObservableCollection<Track> _playerQuery = [];
+
+    [ObservableProperty]
     private Track _selectedTrack; //TODO fallback values if not selected
     
     [ObservableProperty]
@@ -74,5 +77,7 @@ public partial class MainViewModel : ViewModelBase
 
         _selectedTrack = _tracks.First();
         _selectedTrackPlaytime = 30d;
+        
+        _playerQuery = new ObservableCollection<Track>(_tracks);
     }
 }
