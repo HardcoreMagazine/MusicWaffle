@@ -20,7 +20,8 @@ public class Theme
     /// </summary>
     public Uri ResourceUri { get; set; }
     /// <summary>
-    /// Indicates if this theme should be used as a fallback theme, in case of issues
+    /// Indicates if this theme should be used as a fallback theme. 
+    /// Only 1 fallback theme is allowed [developer-self-controlled].
     /// </summary>
     public bool IsFallbackTheme { get; set; }
 }

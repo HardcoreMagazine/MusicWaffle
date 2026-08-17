@@ -27,6 +27,6 @@ public static class Registry
     public static readonly IReadOnlyList<Theme> ThemeList = 
     [
         DefaultLight,
-        DefaultLight,
+        DefaultDark,
     ];
 }
