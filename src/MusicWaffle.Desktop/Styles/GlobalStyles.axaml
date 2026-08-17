@@ -57,9 +57,25 @@
         </Style>-->
         
         <!-- NavPanel (right) tabbed view -->
-        <Style Selector="TabItem.nav-tabbed-info">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+        <Style Selector="TabControl.nav-tabbed-info">
+            <!-- center and stretch tabs inside parent container -->
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1"/>
+                </ItemsPanelTemplate>
+            </Setter>
+            <Style Selector="^ TabItem">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <!-- set font -->
+                <Setter Property="Foreground" Value="{DynamicResource TextForeground}"/>
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="Medium" />
+            </Style>
+            <!-- underline color / below each tab -->
+            <Style Selector="^ TabItem:selected /template/ Border#PART_SelectedPipe">
+                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}"/>
+            </Style>
         </Style>
         
         <!-- Playback: control slider -->
