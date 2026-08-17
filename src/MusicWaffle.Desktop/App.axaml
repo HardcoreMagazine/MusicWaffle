@@ -11,12 +11,12 @@
     </Application.DataTemplates>
 
     <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://MusicWaffle.Desktop/Themes/Definitions/DefaultDark.axaml"/>
-                <!-- <ResourceInclude Source="avares://MusicWaffle.Desktop/Themes/Definitions/DefaultLight.axaml"/> -->
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
+        <!-- <ResourceDictionary> -->
+        <!--     <ResourceDictionary.MergedDictionaries> -->
+        <!--         <ResourceInclude Source="avares://MusicWaffle.Desktop/Themes/Definitions/DefaultDark.axaml"/> -->
+        <!--         ~1~ <ResourceInclude Source="avares://MusicWaffle.Desktop/Themes/Definitions/DefaultLight.axaml"/> @1@ -->
+        <!--     </ResourceDictionary.MergedDictionaries> -->
+        <!-- </ResourceDictionary> -->
         <converters:TimeSpanFormatConverter x:Key="TimeFormatConverter"/>
     </Application.Resources>
     
