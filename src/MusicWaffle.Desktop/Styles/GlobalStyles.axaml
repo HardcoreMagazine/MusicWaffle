@@ -56,6 +56,29 @@
             ~1~ <Setter Property="Height" Value="22" /> @1@
         </Style>-->
         
+        <!-- NavPanel (right upcoming tracks view -->
+        <Style Selector="Grid.upcoming-queue-item">
+            <Setter Property="Margin" Value="2.5" />
+            <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
+        </Style>
+        <Style Selector="TextBlock.upcoming-queue-item-title">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextAlignment" Value="Left" />
+            <Setter Property="Padding" Value="10,10,0,0" />
+        </Style>
+        <Style Selector="TextBlock.upcoming-queue-item-duration">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="Padding" Value="0,10,10,0" />
+        </Style>
+        <Style Selector="TextBlock.upcoming-queue-item-artist">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="FontWeight" Value="Light" />
+            <Setter Property="TextAlignment" Value="Left" />
+            <Setter Property="Padding" Value="10,0,0,10" />
+        </Style>
+        
         <!-- NavPanel (right) tabbed view -->
         <Style Selector="TabControl.nav-tabbed-info">
             <!-- center and stretch tabs inside parent container -->

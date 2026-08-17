@@ -126,25 +126,12 @@
             <ItemsControl Grid.Row="0" ItemsSource="{Binding PlayerQuery}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Grid RowDefinitions="Auto,Auto"
-                              Margin="2.5"
-                              Background="{DynamicResource CentralTableBackground}">
-                            <TextBlock Grid.Row="0"
-                                       FontSize="13"
-                                       TextAlignment="Left"
-                                       Padding="10,10,0,0"
+                        <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item">
+                            <TextBlock Grid.Row="0" Classes="upcoming-queue-item-title"
                                        Text="{Binding Title}" />
-                            <TextBlock Grid.Row="0"
-                                       FontSize="13"
-                                       TextAlignment="Right"
-                                       Padding="0,10,10,0"
+                            <TextBlock Grid.Row="0" Classes="upcoming-queue-item-duration"
                                        Text="{Binding Duration}" />
-                            <TextBlock Grid.Row="1"
-                                       FontSize="13"
-                                       Opacity="0.5"
-                                       FontWeight="Light"
-                                       TextAlignment="Left"
-                                       Padding="10,0,0,10"
+                            <TextBlock Grid.Row="1" Classes="upcoming-queue-item-artist"
                                        Text="{Binding Artist}" />
                         </Grid>
                     </DataTemplate>
