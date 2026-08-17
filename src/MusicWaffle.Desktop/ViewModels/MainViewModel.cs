@@ -18,11 +18,11 @@ public partial class MainViewModel : ViewModelBase
     private ObservableCollection<Track> _queue = [];
 
     [ObservableProperty]
-    private Track _selectedTrack; //TODO fallback values if not selected
+    private Track? _activeTrack; //TODO fallback values if not selected
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
-    private double _selectedTrackPlaytime;
+    private double _activeTrackPlaytime; // defaults to 0
     
     private string AlbumSuffix
     {
@@ -56,7 +56,7 @@ public partial class MainViewModel : ViewModelBase
     {
         get
         {
-            var sum = Queue.Sum(track => track.Duration) - SelectedTrackPlaytime;
+            var sum = Queue.Sum(track => track.Duration) - ActiveTrackPlaytime;
             return Converters.TimeConverter.DoubleToTimeString(sum);
         }
     }
@@ -117,8 +117,8 @@ public partial class MainViewModel : ViewModelBase
             DateAdded = "22/02/2026 16:13"
         });
 
-        SelectedTrack = ActiveAlbum.First();
-        SelectedTrackPlaytime = 30d;
+        ActiveTrack = ActiveAlbum.First();
+        ActiveTrackPlaytime = 30d;
         
         Queue = new ObservableCollection<Track>(ActiveAlbum);
     }

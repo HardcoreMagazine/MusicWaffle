@@ -145,16 +145,16 @@
                 <!--TODO more data bindings @ would require implementing the Core module-->
                 <TabItem Header="Track Information">
                     <StackPanel Margin="10">
-                        <TextBlock Text="{Binding SelectedTrack.Title}" />
-                        <TextBlock Text="{Binding SelectedTrack.Artist}" />
-                        <TextBlock Text="{Binding SelectedTrack.Album}" />
+                        <TextBlock Text="{Binding ActiveTrack.Title}" />
+                        <TextBlock Text="{Binding ActiveTrack.Artist}" />
+                        <TextBlock Text="{Binding ActiveTrack.Album}" />
                         <!--TODO: timespan to text conversion-->
-                        <TextBlock Text="{Binding SelectedTrack.Duration}" />
-                        <TextBlock Text="{Binding SelectedTrack.DateAdded}" />
+                        <TextBlock Text="{Binding ActiveTrack.Duration}" />
+                        <TextBlock Text="{Binding ActiveTrack.DateAdded}" />
                     </StackPanel>
                 </TabItem>
                 <TabItem Header="Lyrics">
-                    <TextBlock Margin="10" Text="{Binding SelectedTrack.HasLyrics}" />
+                    <TextBlock Margin="10" Text="{Binding ActiveTrack.HasLyrics}" />
                 </TabItem>
             </TabControl>
         </Grid>
@@ -205,9 +205,9 @@
                     <TextBlock.Text>
                         <!-- artist - title -->
                         <MultiBinding StringFormat="{}{0} - {1}">
-                            <Binding Path="SelectedTrack.Artist" 
+                            <Binding Path="ActiveTrack.Artist" 
                                      FallbackValue="Artist" />
-                            <Binding Path="SelectedTrack.Title"
+                            <Binding Path="ActiveTrack.Title"
                                      FallbackValue="Title" />
                         </MultiBinding>
                     </TextBlock.Text>
@@ -220,7 +220,7 @@
                                      Path="#ProgressBarSlider.Value" 
                                      FallbackValue="0:00" />
                             <Binding Converter="{StaticResource TimeFormatConverter}" 
-                                     Path="SelectedTrack.Duration" 
+                                     Path="ActiveTrack.Duration" 
                                      FallbackValue="0:00" />
                         </MultiBinding>
                     </TextBlock.Text>
@@ -228,12 +228,12 @@
             </Grid>
             <!-- album name -->
             <TextBlock Grid.Row="1" Opacity="0.4" TextAlignment="Left" 
-                       Text="{Binding SelectedTrack.Album}" />
+                       Text="{Binding ActiveTrack.Album}" />
             <!-- progress slider -->
             <Slider Grid.Row="2" Classes="control-slider progress-bar-slider" 
                     x:Name="ProgressBarSlider" 
-                    Value="{Binding SelectedTrackPlaytime}" 
-                    Maximum="{Binding SelectedTrack.Duration}" />
+                    Value="{Binding ActiveTrackPlaytime}" 
+                    Maximum="{Binding ActiveTrack.Duration}" />
         </Grid>
         <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
             equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->
