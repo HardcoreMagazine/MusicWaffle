@@ -32,19 +32,18 @@
         </Style>
         
         <Style Selector="^ TableView TableViewColumnHeader">
-            <!-- <Setter Property="Background" Value="Green" /> -->
-            
-            <Style Selector="^ Thumb">
-                <Setter Property="Background" Value="Green"/>
-            </Style>
+            <Setter Property="Background" Value="Green" />
         </Style>
         
-        <Style Selector="^ TableView TableViewRow:pointerover">
-            <Setter Property="Background" Value="SandyBrown" />
+        <!-- table row on pointerover -->
+        <Style Selector="^ TableView TableViewRow:pointerover Border">
+            <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" />
         </Style>
         
-        <Style Selector="^ TableView TableViewRow:selected">
-            <Setter Property="Background" Value="Gold" />
+        <!-- table row on select -->
+        <Style Selector="^ TableView TableViewRow:selected Border">
+            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+            <Setter Property="Opacity" Value="0.7" />
         </Style>
     </Style>
     
