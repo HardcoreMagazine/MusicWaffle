@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Globalization;
 
-namespace MusicWaffle.Desktop.Converters;
+namespace MusicWaffle.Desktop.Services;
 
 public static class TimeConverterService
 {

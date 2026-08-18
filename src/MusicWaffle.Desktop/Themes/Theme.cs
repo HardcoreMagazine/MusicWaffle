@@ -8,9 +8,9 @@ namespace MusicWaffle.Desktop.Themes;
 public class Theme
 {
     /// <summary>
-    /// Internal theme id
+    /// General theme variant, either Dark or Light.
     /// </summary>
-    public string ID { get; set; }
+    public ThemeType Type { get; set; }
     /// <summary>
     /// Theme name to be displayed to the user
     /// </summary>

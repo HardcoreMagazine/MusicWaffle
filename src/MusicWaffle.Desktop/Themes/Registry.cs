@@ -10,7 +10,7 @@ public static class Registry
 {
     private static readonly Theme DefaultLight = new Theme()
     {
-        ID = "DefaultLight",
+        Type = ThemeType.Light,
         DisplayName = "Daytime Orange",
         ResourceUri = new Uri("avares://MusicWaffle.Desktop/Themes/Definitions/DefaultLight.axaml"),
         IsFallbackTheme = false
@@ -18,7 +18,7 @@ public static class Registry
     
     private static readonly Theme DefaultDark = new Theme()
     {
-        ID = "DefaultDark",
+        Type =  ThemeType.Dark,
         DisplayName = "Nighttime Orange",
         ResourceUri = new Uri("avares://MusicWaffle.Desktop/Themes/Definitions/DefaultDark.axaml"),
         IsFallbackTheme = true

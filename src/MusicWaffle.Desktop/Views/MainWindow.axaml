@@ -33,7 +33,7 @@
         <!-- Window Title Bar & Menu-->
         <DockPanel Grid.Column="0" Grid.Row="0">
             <!-- Application Menu -->
-            <Menu DockPanel.Dock="Top" Classes="main-menu">
+            <Menu DockPanel.Dock="Top">
                 <MenuItem Header="_File">
                     <MenuItem Header="_Add Files to Library..." />
                     <MenuItem Header="_Scan Folders for New Files..." />

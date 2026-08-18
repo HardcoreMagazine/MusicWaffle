@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using MusicWaffle.Desktop.Themes;
+using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views;
 

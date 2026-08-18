@@ -1,8 +1,10 @@
 ﻿using System.Linq;
 using Avalonia;
 using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Styling;
+using MusicWaffle.Desktop.Themes;
 
-namespace MusicWaffle.Desktop.Themes;
+namespace MusicWaffle.Desktop.Services;
 
 public static class ThemeService
 {
@@ -24,26 +26,37 @@ public static class ThemeService
     /// Applies selected theme to the app.
     /// Theme can only be changed if 'Application.Current' exists.
     /// </summary>
-    public static void ApplyTheme(Theme theme)
+    public static void ApplyTheme(Theme newTheme)
     {
         if (Application.Current is not null)
         {
-            var mergedDictionaries = Application.Current.Resources.MergedDictionaries;
+            var appCurent =  Application.Current;
+            
+            var mergedDictionaries = appCurent.Resources.MergedDictionaries;
 
             if (_activeInclude is not null)
             {
                 mergedDictionaries.Remove(_activeInclude);
             }
 
-            var newThemeResource = new ResourceInclude(theme.ResourceUri)
+            var newThemeResource = new ResourceInclude(newTheme.ResourceUri)
             {
-                Source = theme.ResourceUri
+                Source = newTheme.ResourceUri
             };
+
+            if (newTheme.Type ==  ThemeType.Dark)
+            {
+                appCurent.RequestedThemeVariant = ThemeVariant.Dark;
+            }
+            else
+            {
+                appCurent.RequestedThemeVariant = ThemeVariant.Light;
+            }
 
             mergedDictionaries.Add(newThemeResource);
             _activeInclude = newThemeResource;
 
-            Current = theme;
+            Current = newTheme;
         }
     }
 }

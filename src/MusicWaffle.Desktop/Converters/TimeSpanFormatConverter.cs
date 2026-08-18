@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
+using MusicWaffle.Desktop.Services;
 
 namespace MusicWaffle.Desktop.Converters;
 

@@ -11,25 +11,6 @@
     
     <!-- This file contains style definitions used by 'MainWindow' view -->
         
-    <!-- Top left corner application menu -->
-    <Style Selector="Menu.main-menu">
-        <Style Selector="^ MenuItem">
-            <!-- style by default -->
-            <Setter Property="FontWeight" Value="Light" />
-            <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
-            
-            <!-- on press -->
-            <Style Selector="^:pressed /template/ ContentPresenter">
-                <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
-            </Style>
-            
-            <!-- on select -->
-            <Style Selector="^:selected /template/ ContentPresenter">
-                <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
-            </Style>
-        </Style>
-    </Style>
-    
     <!-- NavPanel (left and right)-->
     <Style Selector="Grid.nav-panel">
         <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
