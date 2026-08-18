@@ -162,11 +162,9 @@
         <!--BOTTOM INTER-BAR-->
         <TextBlock Grid.Column="0" Grid.Row="3" Classes="inter-bar"/>
         <TextBlock Grid.Column="1" Grid.Row="3" Classes="inter-bar"/>
-        <!-- <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar playback-summary"  -->
-        <!--            Text="%file_count% file%s%, %size_on_disk%, %total_playtime% / queued: %queue_playtime%" /> -->
         <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar playback-summary">
             <TextBlock.Text>
-                <!-- %file_count% file%s%, %size_on_disk% MB?GB?, %total_album_playtime% / queued: %queue_playtime%" -->
+                <!-- album & query playback info -->
                 <MultiBinding StringFormat="{}{0} file{1}, {2}, {3} / queued: {4}">
                     <Binding Path="ActiveAlbum.Count" 
                              FallbackValue="0" />
@@ -244,9 +242,9 @@
             <!--Volume slider-->
             <StackPanel Orientation="Horizontal">
                 <Slider x:Name="VolumeSlider" Classes="control-slider volume-slider" />
-                <Popup IsOpen="{Binding #VolumeSlider.IsPointerOver}" 
+                <Popup Placement="Top"
                        PlacementTarget="{Binding #VolumeSlider}"
-                       Placement="Top">
+                       IsOpen="{Binding #VolumeSlider.IsPointerOver}">
                     <Border Classes="volume-popup-box">
                         <TextBlock Text="{Binding #VolumeSlider.Value, StringFormat={}{0:F0}%}" />
                     </Border>
