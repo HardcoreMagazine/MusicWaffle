@@ -107,7 +107,7 @@
                     <TableViewColumn Header="Title" Binding="{Binding Title}" />
                     <TableViewColumn Header="Artist" Binding="{Binding Artist}" />
                     <TableViewColumn Header="Album" Binding="{Binding Album}" />
-                        <!--TODO: timespan to text conversion-->
+                    <!--TODO: timespan to text conversion-->
                     <TableViewColumn Header="Time" Binding="{Binding Duration}" />
                     <TableViewColumn Header="Lyrics" Binding="{Binding HasLyrics}" />
                     <TableViewColumn Header="Play Count" Binding="{Binding PlayCount}" />

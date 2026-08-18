@@ -8,14 +8,6 @@ namespace MusicWaffle.Desktop.Themes;
 /// </summary>
 public static class Registry
 {
-    private static readonly Theme DefaultLight = new Theme()
-    {
-        Type = ThemeType.Light,
-        DisplayName = "Daytime Orange",
-        ResourceUri = new Uri("avares://MusicWaffle.Desktop/Themes/Definitions/DefaultLight.axaml"),
-        IsFallbackTheme = false
-    };
-    
     private static readonly Theme DefaultDark = new Theme()
     {
         Type =  ThemeType.Dark,
@@ -24,9 +16,17 @@ public static class Registry
         IsFallbackTheme = true
     };
     
+    private static readonly Theme DefaultLight = new Theme()
+    {
+        Type = ThemeType.Light,
+        DisplayName = "Daytime Orange",
+        ResourceUri = new Uri("avares://MusicWaffle.Desktop/Themes/Definitions/DefaultLight.axaml"),
+        IsFallbackTheme = false
+    };
+    
     public static readonly IReadOnlyList<Theme> ThemeList = 
     [
-        DefaultLight,
         DefaultDark,
+        DefaultLight,
     ];
 }

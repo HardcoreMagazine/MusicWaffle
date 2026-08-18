@@ -59,7 +59,7 @@
         
         <!-- on select -->
         <Style Selector="^:selected /template/ ContentPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
         </Style>
         
         <!-- on menu open: items background -->

@@ -1,10 +1,10 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="TextForeground">#211200</SolidColorBrush>
-    <SolidColorBrush x:Key="TextHighlightForeground">#140b00</SolidColorBrush>
-    <SolidColorBrush x:Key="WindowBackground">#f0d9c4</SolidColorBrush>
-    <SolidColorBrush x:Key="NavPanelBackground">#c4b2a1</SolidColorBrush>
-    <SolidColorBrush x:Key="CentralTableBackground">#d1b092</SolidColorBrush>
-    <SolidColorBrush x:Key="InterBarBackground">#85796e</SolidColorBrush>
-    <Color x:Key="ActiveItemBackground">#f2b97c</Color>
+    <SolidColorBrush x:Key="TextForeground">#2E2E2E</SolidColorBrush>
+    <SolidColorBrush x:Key="TextHighlightForeground">#202020</SolidColorBrush>
+    <SolidColorBrush x:Key="WindowBackground">#EBEBEB</SolidColorBrush>
+    <SolidColorBrush x:Key="NavPanelBackground">#DADADA</SolidColorBrush>
+    <SolidColorBrush x:Key="CentralTableBackground">#D4D4D4</SolidColorBrush>
+    <SolidColorBrush x:Key="InterBarBackground">#E4E4E4</SolidColorBrush>
+    <Color x:Key="ActiveItemBackground">#d49348</Color>
 </ResourceDictionary>

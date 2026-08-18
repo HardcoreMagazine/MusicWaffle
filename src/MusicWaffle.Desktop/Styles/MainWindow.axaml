@@ -25,14 +25,27 @@
     <Style Selector="StackPanel.main-table">
         <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
         
-        <!--<Style Selector="TableViewColumnHeader">
-            ~1~TODO this solution only colors part of the table header, but expected to have effect on the entire header@1@
-            ~1~ <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" /> @1@
+        <Style Selector="^ TableView TableViewRow">
+            <Setter Property="Height" Value="22" />
+            <Setter Property="FontWeight" Value="Light" />
+            <Setter Property="Padding" Value="5,0" /> <!-- without this text will not render -->
         </Style>
-        <Style Selector="TableViewRow">
-            ~1~TODO while this row height is correct, it blocks content display@1@
-            ~1~ <Setter Property="Height" Value="22" /> @1@
-        </Style>-->
+        
+        <Style Selector="^ TableView TableViewColumnHeader">
+            <!-- <Setter Property="Background" Value="Green" /> -->
+            
+            <Style Selector="^ Thumb">
+                <Setter Property="Background" Value="Green"/>
+            </Style>
+        </Style>
+        
+        <Style Selector="^ TableView TableViewRow:pointerover">
+            <Setter Property="Background" Value="SandyBrown" />
+        </Style>
+        
+        <Style Selector="^ TableView TableViewRow:selected">
+            <Setter Property="Background" Value="Gold" />
+        </Style>
     </Style>
     
     <!-- NavPanel (right upcoming tracks view -->
