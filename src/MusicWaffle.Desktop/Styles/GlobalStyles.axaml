@@ -9,180 +9,41 @@
         </Border>
     </Design.PreviewWith>
 
-    <Styles>
-        <!-- Entire window -->
-        <Style Selector="Window">
-            <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
-            <!--TODO custom app logo-->
-            <Setter Property="Title" Value="MusicWaffle" /> <!--fallback window title-->
-            <Setter Property="Icon" Value="/Assets/avalonia-logo.ico" />
-        </Style>
-        <Style Selector="TextBlock">
-            <!--This setting would affect most of the window text-->
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="{DynamicResource TextForeground}"/>
-        </Style>
+    <!-- This file contains style definitions used by ALL views -->
 
-        <!-- Main window: Menu -->
-        <Style Selector="Menu.main-menu">
-            <Setter Property="FontWeight" Value="Light" />
-            <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
-        </Style>
-        <Style Selector="MenuItem.main-menu-item">
-            <Setter Property="FontWeight" Value="Light" />
-            <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
+    <!-- Window -->
+    <Style Selector="Window">
+        <Setter Property="Icon" Value="/Assets/avalonia-logo.ico" /> <!--TODO custom app logo-->
+        <Setter Property="Title" Value="MusicWaffle" /> <!-- fallback window title -->
+        <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+    </Style>
+    
+    <!-- Most of the shown text (except for control elements and some others) -->
+    <Style Selector="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource TextForeground}"/>
+    </Style>
+    
+    <!-- Tabs -->
+    <Style Selector="TabControl TabItem">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource TextForeground}"/>
+        
+        <!-- current active tab: highlight (underline/sideline) -->
+        <Style Selector="^:selected /template/ Border#PART_SelectedPipe">
+            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}"/>
         </Style>
         
-        <!-- NavPanel (left & right)-->
-        <Style Selector="Grid.nav-panel">
-            <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
+        <!-- current active tab: text -->
+        <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
         </Style>
         
-        <!-- NavPanel (left) group -->
-        <Style Selector="TreeView.nav-panel-group">
-            <Setter Property="FontSize" Value="12.5" />
-        </Style>
-        
-        <!-- Central panel, tracks table -->
-        <Style Selector="StackPanel.main-table">
-            <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
-        </Style>
-        <!--<Style Selector="TableViewColumnHeader">
-            <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
-            ~1~TODO this solution only colors part of the table header, but expected to have effect on the entire header@1@
-        </Style>-->
-        <!--<Style Selector="TableViewRow">
-            ~1~TODO while this row height is correct, it blocks content display@1@
-            ~1~ <Setter Property="Height" Value="22" /> @1@
-        </Style>-->
-        
-        <!-- NavPanel (right upcoming tracks view -->
-        <Style Selector="Grid.upcoming-queue-item">
-            <Setter Property="Margin" Value="2.5" />
-            <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
-        </Style>
-        <Style Selector="TextBlock.upcoming-queue-item-title">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="TextAlignment" Value="Left" />
-            <Setter Property="Padding" Value="10,10,0,0" />
-        </Style>
-        <Style Selector="TextBlock.upcoming-queue-item-duration">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="TextAlignment" Value="Right" />
-            <Setter Property="Padding" Value="0,10,10,0" />
-        </Style>
-        <Style Selector="TextBlock.upcoming-queue-item-artist">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Opacity" Value="0.5" />
-            <Setter Property="FontWeight" Value="Light" />
-            <Setter Property="TextAlignment" Value="Left" />
-            <Setter Property="Padding" Value="10,0,0,10" />
-        </Style>
-        
-        <!-- NavPanel (right) tabbed view -->
-        <Style Selector="TabControl.nav-tabbed-info">
-            <!-- center and stretch tabs inside parent container -->
-            <Setter Property="ItemsPanel">
-                <ItemsPanelTemplate>
-                    <UniformGrid Rows="1"/>
-                </ItemsPanelTemplate>
-            </Setter>
-            <Style Selector="^ TabItem">
-                <Setter Property="HorizontalAlignment" Value="Stretch"/>
-                <Setter Property="HorizontalContentAlignment" Value="Center"/>
-                <!-- set font -->
-                <Setter Property="Foreground" Value="{DynamicResource TextForeground}"/>
-                <Setter Property="FontSize" Value="13" />
-                <Setter Property="FontWeight" Value="Medium" />
-            </Style>
-            <!-- underline color / below each tab -->
-            <Style Selector="^ TabItem:selected /template/ Border#PART_SelectedPipe">
-                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}"/>
-            </Style>
-        </Style>
-        
-        <!-- Playback: control slider -->
-        <Style Selector="Slider.control-slider">
-            <!-- general settings -->
-            <Setter Property="Background" Value="{DynamicResource TextForeground}" />
+        <!-- tab pointerover foreground color change -->
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
-
-            <!-- slider thumb -->
-            <Style Selector="^ /template/ Thumb">
-                <Setter Property="Width" Value="14" />
-                <Setter Property="Height" Value="14" />
-                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
-            </Style>
-
-            <!-- color change on pointerover -->
-            <Style Selector="^:pointerover /template/ RepeatButton#PART_DecreaseButton">
-                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
-            </Style>
-            <Style Selector="^:pointerover /template/ RepeatButton#PART_IncreaseButton">
-                <Setter Property="Background" Value="{DynamicResource TextForeground}" />
-            </Style>
-            <!-- <Style Selector="^:pointerover /template/ Grid#SliderContainer"> -->
-            <!--     <Setter Property="Background" Value="Transparent" /> -->
-            <!-- </Style>  -->
-            <!--TODO: left this for now, need to test app on other platforms to make sure its not used anywhere-->
-
-            <!-- color change on pressed -->
-            <Style Selector="^:pressed /template/ RepeatButton#PART_DecreaseButton">
-                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
-            </Style>
-            <Style Selector="^:pressed /template/ RepeatButton#PART_IncreaseButton">
-                <Setter Property="Background" Value="{DynamicResource TextForeground}" />
-            </Style>
-            <!-- <Style Selector="^:pressed /template/ Grid#SliderContainer"> -->
-            <!--     <Setter Property="Background" Value="Transparent" /> -->
-            <!-- </Style> -->
-            <!--TODO: left this for now, need to test app on other platforms to make sure its not used anywhere-->
         </Style>
-
-        <!--Playback: Progress bar slider-->
-        <Style Selector="Slider.progress-bar-slider">
-            <Setter Property="Orientation" Value="Horizontal" />
-            <Setter Property="Minimum" Value="0" /> <!--  in seconds -->
-            <Setter Property="TickFrequency" Value="1" /> <!-- in seconds -->
-            <Setter Property="IsSnapToTickEnabled" Value="True" />
-            <Setter Property="VerticalAlignment" Value="Top"/>
-            <Setter Property="Padding" Value="0,0,0,10" /> <!--forces slider to be on top-->
-        </Style>
+    </Style>
         
-        <!-- Playback: Volume control -->
-        <Style Selector="Slider.volume-slider">
-            <Setter Property="Minimum" Value="0" />
-            <Setter Property="Maximum" Value="100" />
-            <Setter Property="Value" Value="50" />
-            <Setter Property="TickFrequency" Value="1" />
-            <Setter Property="Width" Value="70" />
-            
-            <!-- slider thumb -->
-            <Style Selector="^ /template/ Thumb">
-                <Setter Property="Width" Value="11" />
-                <Setter Property="Height" Value="11" />
-            </Style>
-        </Style>
-        
-        <!-- Volume popup box -->
-        <Style Selector="Border.volume-popup-box">
-            <Setter Property="Padding" Value="5" />
-            <Setter Property="CornerRadius" Value="5" />
-            <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
-        </Style>
-
-        <!-- Inter Bars (between header & body, body & footer) -->
-        <Style Selector="TextBlock.inter-bar">
-            <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
-            <Setter Property="Opacity" Value="0.5" />
-            <Setter Property="Padding" Value="10,0" />
-        </Style>
-        
-        <!-- Inter Bar: Playback summary (file_count, size_on_disk, total_playtime / queue: queue_playtime)-->
-        <Style Selector="TextBlock.playback-summary">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="TextAlignment" Value="Right" />
-        </Style>
-        
-    </Styles>
 </Styles>

@@ -31,17 +31,16 @@
         
         <!--HEADER-->
         <!-- Window Title Bar & Menu-->
-        <!--TODO fix double click maximize/normalize only working on ACTIVE element (e.g. btn) double click, instead of any empty space-->
         <DockPanel Grid.Column="0" Grid.Row="0">
             <!-- Application Menu -->
             <Menu DockPanel.Dock="Top" Classes="main-menu">
-                <MenuItem Header="_File" Classes="main-menu-item">
+                <MenuItem Header="_File">
                     <MenuItem Header="_Add Files to Library..." />
                     <MenuItem Header="_Scan Folders for New Files..." />
                     <MenuItem Header="_Settings" Click="SettingsBtnOnClick" />
                     <MenuItem Header="_Exit" Click="ExitBtnOnClick" />
                 </MenuItem>
-                <MenuItem Header="_Help" Classes="main-menu-item">
+                <MenuItem Header="_Help">
                     <MenuItem Header="_Online Help" />
                     <MenuItem Header="_About" Click="AboutMenuOnClick"/>
                 </MenuItem>
@@ -64,37 +63,37 @@
         <Grid Grid.Column="0" Grid.Row="2" Classes="nav-panel">
             <StackPanel Margin="10,0" Spacing="20">
                 <!--Library-->
-                <TreeView Classes="nav-panel-group">
+                <TreeView Classes="nav-tree-group">
                     <TreeViewItem Header="All" IsExpanded="True">
                         <!--this 'Music' node shows the entire audio library, it's not the same as 'Music' folder in 'Computer' group-->
-                        <TreeViewItem Classes="nav-item" Header="Music" /> 
-                        <TreeViewItem Classes="nav-item" Header="Podcasts" />
-                        <TreeViewItem Classes="nav-item" Header="Audiobooks" />
-                        <TreeViewItem Classes="nav-item" Header="Online Radio" />
-                        <TreeViewItem Classes="nav-item" Header="Playback History" />
+                        <TreeViewItem Header="Music" /> 
+                        <TreeViewItem Header="Podcasts" />
+                        <TreeViewItem Header="Audiobooks" />
+                        <TreeViewItem Header="Online Radio" />
+                        <TreeViewItem Header="Playback History" />
                         <!--TODO: custom images/icons before 'Header'-->
                     </TreeViewItem>
                 </TreeView>
                 <!--Playlists-->
-                <TreeView Classes="nav-panel-group">
+                <TreeView Classes="nav-tree-group">
                     <TreeViewItem Header="Playlists" IsExpanded="True">
-                        <TreeViewItem Classes="nav-item" Header="Playlist Explorer" />
-                        <TreeViewItem Classes="nav-item" Header="Recently Added" />
-                        <TreeViewItem Classes="nav-item" Header="Top 25 Most Played" />
+                        <TreeViewItem Header="Playlist Explorer" />
+                        <TreeViewItem Header="Recently Added" />
+                        <TreeViewItem Header="Top 25 Most Played" />
                     </TreeViewItem>
                 </TreeView>
                 <!--Services-->
-                <TreeView Classes="nav-panel-group">
+                <TreeView Classes="nav-tree-group">
                     <TreeViewItem Header="Services" IsExpanded="True">
-                        <TreeViewItem Classes="nav-item" Header="SoundCloud Search" />
-                        <TreeViewItem Classes="nav-item" Header="Upcoming Releases" />
+                        <TreeViewItem Header="SoundCloud Search" />
+                        <TreeViewItem Header="Upcoming Releases" />
                     </TreeViewItem>
                 </TreeView>
                 <!--Computer-->
-                <TreeView Classes="nav-panel-group">
+                <TreeView Classes="nav-tree-group">
                     <TreeViewItem Header="Computer" IsExpanded="True">
                         <!--TODO: dynamically build "This Computer" / "Home" tree-->
-                        <TreeViewItem Classes="nav-item" Header="TODO" />
+                        <TreeViewItem Header="TODO" />
                     </TreeViewItem>
                 </TreeView>
             </StackPanel>
@@ -128,12 +127,12 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item">
-                            <TextBlock Grid.Row="0" Classes="upcoming-queue-item-title"
+                            <TextBlock Grid.Row="0" Classes="uqi-title"
                                        Text="{Binding Title}" />
                             <!--TODO: timespan to text conversion-->
-                            <TextBlock Grid.Row="0" Classes="upcoming-queue-item-duration"
+                            <TextBlock Grid.Row="0" Classes="uqi-duration"
                                        Text="{Binding Duration}" />
-                            <TextBlock Grid.Row="1" Classes="upcoming-queue-item-artist"
+                            <TextBlock Grid.Row="1" Classes="uqi-artist"
                                        Text="{Binding Artist}" />
                         </Grid>
                     </DataTemplate>

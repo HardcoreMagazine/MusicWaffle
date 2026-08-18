@@ -17,6 +17,7 @@
     <Application.Styles>
         <FluentTheme/>
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/GlobalStyles.axaml"/>
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/MainWindow.axaml"/>
     </Application.Styles>
 
 </Application>
