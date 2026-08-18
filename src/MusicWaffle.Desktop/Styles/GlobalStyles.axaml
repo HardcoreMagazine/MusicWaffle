@@ -61,6 +61,10 @@
         <Style Selector="^:selected /template/ ContentPresenter">
             <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
         </Style>
-    </Style>
         
+        <!-- on menu open: items background -->
+        <Style Selector="^:open /template/ Popup#PART_Popup Border">
+            <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+        </Style>
+    </Style>
 </Styles>
