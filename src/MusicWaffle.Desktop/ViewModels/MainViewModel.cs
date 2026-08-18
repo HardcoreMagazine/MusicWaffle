@@ -48,7 +48,7 @@ public partial class MainViewModel : ViewModelBase
         get
         {
             var sum = ActiveAlbum.Sum(track => track.Duration);
-            return Converters.TimeConverter.DoubleToTimeString(sum);
+            return Converters.TimeConverterService.DoubleToTimeString(sum);
         }
     }
 
@@ -57,7 +57,7 @@ public partial class MainViewModel : ViewModelBase
         get
         {
             var sum = Queue.Sum(track => track.Duration) - ActiveTrackPlaytime;
-            return Converters.TimeConverter.DoubleToTimeString(sum);
+            return Converters.TimeConverterService.DoubleToTimeString(sum);
         }
     }
     

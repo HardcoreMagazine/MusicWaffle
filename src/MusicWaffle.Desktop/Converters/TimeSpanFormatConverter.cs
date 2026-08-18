@@ -10,7 +10,7 @@ public class TimeSpanFormatConverter : IValueConverter
     {
         if (value is double seconds)
         {
-            return TimeConverter.DoubleToTimeString(seconds);
+            return TimeConverterService.DoubleToTimeString(seconds);
         }
         else // fallback
         {
@@ -22,7 +22,7 @@ public class TimeSpanFormatConverter : IValueConverter
     {
         if (value is string str && !string.IsNullOrWhiteSpace(str))
         {
-            return TimeConverter.TimeStringToDouble(str);
+            return TimeConverterService.TimeStringToDouble(str);
         }
         else
         {

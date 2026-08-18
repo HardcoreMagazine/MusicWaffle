@@ -1,5 +1,4 @@
-﻿using System;
-using System.Linq;
+﻿using System.Linq;
 using Avalonia;
 using Avalonia.Markup.Xaml.Styling;
 
@@ -15,11 +14,16 @@ public static class ThemeService
     /// </summary>
     public static void Initialize()
     {
+        //TODO: upon implementing a Core - load last saved, if not available -> use fallback
         var fallback = Registry.ThemeList.First(t => t.IsFallbackTheme);
         Current = fallback;
         ApplyTheme(fallback);
     }
 
+    /// <summary>
+    /// Applies selected theme to the app.
+    /// Theme can only be changed if 'Application.Current' exists.
+    /// </summary>
     public static void ApplyTheme(Theme theme)
     {
         if (Application.Current is not null)
@@ -31,13 +35,13 @@ public static class ThemeService
                 mergedDictionaries.Remove(_activeInclude);
             }
 
-            var include = new ResourceInclude(theme.ResourceUri)
+            var newThemeResource = new ResourceInclude(theme.ResourceUri)
             {
                 Source = theme.ResourceUri
             };
 
-            mergedDictionaries.Add(include);
-            _activeInclude = include;
+            mergedDictionaries.Add(newThemeResource);
+            _activeInclude = newThemeResource;
 
             Current = theme;
         }

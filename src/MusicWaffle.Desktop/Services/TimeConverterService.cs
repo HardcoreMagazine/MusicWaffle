@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace MusicWaffle.Desktop.Converters;
 
-public static class TimeConverter
+public static class TimeConverterService
 {
     private static readonly string[] _timeStringFormats = [@"h\:mm\:ss", @"m\:ss"];
     
