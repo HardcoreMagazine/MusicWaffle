@@ -25,6 +25,9 @@ public partial class App : Application
             {
                 DataContext = new MainViewModel(),
             };
+            
+            // access dev tools by clicking F12
+            desktop.MainWindow.AttachDevTools();
         }
 
         base.OnFrameworkInitializationCompleted();
