@@ -67,4 +67,47 @@
             <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
         </Style>
     </Style>
+    
+    <!-- Scrollbars -->
+    <Style Selector="ScrollViewer">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="AllowAutoHide" Value="False" />
+        
+        <!-- vertical scrollbar settings -->
+        <Style Selector="^ ScrollBar:vertical">
+            <!-- scrollbar total width -->
+            <Setter Property="MinWidth" Value="10" />
+            <Setter Property="Width" Value="10" />
+            
+            <Style Selector="^ Grid">
+                <!-- hide scrollbar background (no, the "transparent" background won't fix that) -->
+                <Setter Property="Width" Value="0" />
+                
+                <!-- up & down control arrows -->
+                <Style Selector="^ RepeatButton">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                
+                <!-- scrollbar control thumb -->
+                <Style Selector="^ Thumb">
+                    <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                    <Setter Property="Width" Value="2" />
+                    
+                    <!-- thumb on pointerover -->
+                    <Style Selector="^:pointerover Border">
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        <Setter Property="Opacity" Value="0.8" />
+                    </Style>
+                    
+                    <!-- thumb on press/hold -->
+                    <Style Selector="^:pressed Border">
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        <Setter Property="Opacity" Value="0.8" />
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+
 </Styles>

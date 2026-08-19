@@ -119,20 +119,20 @@ public partial class MainViewModel : ViewModelBase
 
         //TODO scrollbars...
         
-        // for (int i = 5; i <= 100; i++)
-        // {
-        //     ActiveAlbum.Add(new Track
-        //     {
-        //         Filename = $"{i}. Example File{i}.flac",
-        //         Title = $"Example Title{i}",
-        //         Artist = "Example Artist",
-        //         Album = "Example Album",
-        //         Duration = 704d,
-        //         HasLyrics = "",
-        //         PlayCount = 0,
-        //         DateAdded = "22/02/2026 16:13"
-        //     });            
-        // }
+        for (int i = 5; i <= 100; i++)
+        {
+            ActiveAlbum.Add(new Track
+            {
+                Filename = $"{i}. Example File{i}.flac",
+                Title = $"Example Title{i}",
+                Artist = "Example Artist",
+                Album = "Example Album",
+                Duration = 704d,
+                HasLyrics = "",
+                PlayCount = 0,
+                DateAdded = "22/02/2026 16:13"
+            });            
+        }
 
         ActiveTrack = ActiveAlbum.First();
         ActiveTrackPlaytime = 30d;
