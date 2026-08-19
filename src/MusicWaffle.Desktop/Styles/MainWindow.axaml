@@ -25,29 +25,33 @@
     <Style Selector="StackPanel.main-table">
         <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
         
-        <Style Selector="^ TableView TableViewRow">
-            <Setter Property="Height" Value="22" />
-            <Setter Property="FontWeight" Value="Light" />
-            <Setter Property="Padding" Value="5,0" /> <!-- without this text will not render -->
-        </Style>
-        
-        <Style Selector="^ TableView TableViewColumnHeader">
-            <Setter Property="Background" Value="Green" />
-        </Style>
-        
-        <!-- table row on pointerover -->
-        <Style Selector="^ TableView TableViewRow:pointerover Border">
-            <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" />
-        </Style>
-        
-        <!-- table row on select -->
-        <Style Selector="^ TableView TableViewRow:selected Border">
-            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
-            <Setter Property="Opacity" Value="0.7" />
+        <Style Selector="^ TableView">
+            <!-- table row -->
+            <Style Selector="^ TableViewRow">
+                <!-- general styling -->
+                <Setter Property="Height" Value="22" />
+                <Setter Property="FontWeight" Value="Light" />
+                <Setter Property="Padding" Value="5,0" /> <!-- without this text will not render -->
+
+                <!-- table row on pointerover -->
+                <Style Selector="^:pointerover Border">
+                    <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" />
+                </Style>
+            
+                <!-- table row on select -->
+                <Style Selector="^:selected Border">
+                    <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                    <Setter Property="Opacity" Value="0.7" />
+                </Style>
+            </Style>
+            <!-- table header -->
+            <Style Selector="^ DockPanel > Border">
+                <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
+            </Style>
         </Style>
     </Style>
     
-    <!-- NavPanel (right upcoming tracks view -->
+    <!-- NavPanel (right): upcoming tracks view -->
     <Style Selector="Grid.upcoming-queue-item">
         <Setter Property="Margin" Value="2.5" />
         <Setter Property="Focusable" Value="True" />
