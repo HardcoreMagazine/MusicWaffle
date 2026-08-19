@@ -55,7 +55,10 @@
     <Style Selector="Grid.upcoming-queue-item">
         <Setter Property="Margin" Value="2.5" />
         <Setter Property="Focusable" Value="True" />
-        <!-- <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" /> -->
+        
+        <!-- <Style Selector="^:pointerover"> -->
+        <!--     <Setter Property="Opacity" Value="0.8" /> -->
+        <!-- </Style> -->
         
         <Style Selector="^ TextBlock.uqi-title"> <!-- uqi = 'upcoming-queue-item' -->
             <Setter Property="FontSize" Value="13" />
