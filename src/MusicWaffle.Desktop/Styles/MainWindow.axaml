@@ -22,33 +22,115 @@
     </Style>
     
     <!-- Central panel, tracks table -->
-    <Style Selector="StackPanel.main-table">
+    <Style Selector="Grid.main-table TreeDataGrid">
         <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
+
         
-        <Style Selector="^ TableView">
+        <!-- table header: column -->
+        <Style Selector="^ DockPanel ScrollViewer#PART_HeaderScrollViewer TreeDataGridColumnHeader">
+            <Setter Property="Padding" Value="10,0"/>
+        </Style>
+        
+        <Style Selector="^ DockPanel ScrollViewer#PART_ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="AllowAutoHide" Value="False" />
+            
             <!-- table row -->
-            <Style Selector="^ TableViewRow">
-                <!-- general styling -->
+            <Style Selector="^ TreeDataGridRow">
                 <Setter Property="Height" Value="22" />
                 <Setter Property="FontWeight" Value="Light" />
-                <Setter Property="Padding" Value="5,0" /> <!-- without this text will not render -->
-
-                <!-- table row on pointerover -->
+                
+                <!-- text inside row cells -->
+                <Style Selector="^ TextBlock">
+                    <Setter Property="Padding" Value="5,0"/>
+                </Style>
+                
+                <!-- row on pointerover -->
                 <Style Selector="^:pointerover Border">
                     <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" />
                 </Style>
+                
+                <!-- row on select -->
+                <Style Selector="^:selected Border">
+                    <!--TODO: maybe I need a different color after all?-->
+                    <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                    
+                    <Style Selector="^ TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                    </Style>
+                </Style>
+            </Style>
+
+            <Style Selector="^ ScrollBar:horizontal">
+                <!-- hide scrollbar -->
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Width" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Height" Value="0" />
+            </Style>
             
-                <!-- table row on select -->
+            <!-- vertical scrollbar -->
+            <Style Selector="^ ScrollBar:vertical">
+                <Setter Property="Padding" Value="3,0" />
+                
+                <!-- scrollbar total width -->
+                <Setter Property="MinWidth" Value="6" />
+                <Setter Property="Width" Value="6" />
+            
+                <Style Selector="^ Grid">
+                    <!-- hide scrollbar background (no, the "transparent background" won't fix that) -->
+                    <Setter Property="Width" Value="0" />
+                    
+                    <!-- up & down control arrows -->
+                    <Style Selector="^ RepeatButton">
+                        <Setter Property="IsVisible" Value="False" />
+                    </Style>
+                    
+                    <!-- scrollbar control thumb -->
+                    <Style Selector="^ Thumb">
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        <Setter Property="Width" Value="6" />
+                        
+                        <!-- thumb on pointerover -->
+                        <Style Selector="^:pointerover Border">
+                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                            <Setter Property="Opacity" Value="0.8" />
+                        </Style>
+                        
+                        <!-- thumb on press/hold -->
+                        <Style Selector="^:pressed Border">
+                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                            <Setter Property="Opacity" Value="0.8" />
+                        </Style>
+                    </Style>
+                </Style>
+            </Style>
+            
+        </Style>
+        
+        <!--<Style Selector="^ TableView">
+            ~1~ <Style Selector="^ ScrollViewer ScrollBar:vertical Grid Thumb"> @1@
+            ~1~     <Setter Property="Background" Value="Green" /> @1@
+            ~1~ </Style> @1@
+            
+            ~1~ table row @1@
+            <Style Selector="^ TableViewRow">
+
+                ~1~ table row on pointerover @1@
+                <Style Selector="^:pointerover Border">
+                </Style>
+            
+                ~1~ table row on select @1@
                 <Style Selector="^:selected Border">
                     <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
                     <Setter Property="Opacity" Value="0.7" />
                 </Style>
             </Style>
-            <!-- table header -->
+            ~1~ table header @1@
             <Style Selector="^ DockPanel > Border">
                 <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
             </Style>
-        </Style>
+        </Style>-->
     </Style>
     
     <!-- NavPanel (right): upcoming tracks view -->

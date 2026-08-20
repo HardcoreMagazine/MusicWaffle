@@ -1,9 +1,14 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+using MusicWaffle.Desktop.ViewModels;
 
 namespace MusicWaffle.Desktop.Views;
 
-public partial class MainWindow : Window
+internal partial class MainWindow : Window
 {
     public MainWindow()
     {
@@ -23,5 +28,16 @@ public partial class MainWindow : Window
     private void ExitBtnOnClick(object? sender, RoutedEventArgs e)
     {
         Close();
+    }
+
+    private void MainTableOnDoubleClick(object? sender, TappedEventArgs e)
+    {
+        // on table row double click:
+        var row = (e.Source as Visual)?.FindAncestorOfType<TreeDataGridRow>(includeSelf: true);
+        if (row?.DataContext is Models.Track item && DataContext is MainViewModel vm)
+        {
+            // call method inside ViewModel:
+            vm.MainTableRowOnDoubleClick(item);
+        }
     }
 }

@@ -1,13 +1,33 @@
 using MusicWaffle.Desktop.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
+using Avalonia.Controls;
+using Avalonia.Controls.Models.TreeDataGrid;
 
 namespace MusicWaffle.Desktop.ViewModels;
 
-public partial class MainViewModel : ViewModelBase
+internal partial class MainViewModel : ViewModelBase
 {
+    private void SetActiveTrack(Track track)
+    {
+        ActiveTrack = track;
+        ActiveTrackPlaytime = 0d;
+    }
+    
+    public void MainTableRowOnDoubleClick(Track? track)
+    {
+        if (track != null)
+        {
+            SetActiveTrack(track);
+        }
+    }
+    
+    public FlatTreeDataGridSource<Track> MainTableData { get; private set; }
+    
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MainTableData))]
     [NotifyPropertyChangedFor(nameof(AlbumSuffix))]
     [NotifyPropertyChangedFor(nameof(AlbumSizeTotal))]
     [NotifyPropertyChangedFor(nameof(AlbumPlaytimeTotal))]
@@ -71,7 +91,7 @@ public partial class MainViewModel : ViewModelBase
     {
         ActiveAlbum.Add(new Track
         {
-            Filename = "01. Example File.flac",
+            Filename = "001. Example File.flac",
             Title = "Example Title",
             Artist = "Example Artist",
             Album = "Example Album",
@@ -83,7 +103,7 @@ public partial class MainViewModel : ViewModelBase
 
         ActiveAlbum.Add(new Track
         {
-            Filename = "02. Example File2.flac",
+            Filename = "002. Example File2.flac",
             Title = "Example Title2",
             Artist = "Example Artist",
             Album = "Example Album",
@@ -95,7 +115,7 @@ public partial class MainViewModel : ViewModelBase
 
         ActiveAlbum.Add(new Track
         {
-            Filename = "03. Example File3.flac",
+            Filename = "003. Example File3.flac",
             Title = "Example Title3",
             Artist = "Example Artist",
             Album = "Example Album",
@@ -107,7 +127,7 @@ public partial class MainViewModel : ViewModelBase
 
         ActiveAlbum.Add(new Track
         {
-            Filename = "04. Example File4.flac",
+            Filename = "004. Example File4.flac",
             Title = "Example Title4",
             Artist = "Example Artist",
             Album = "Example Album",
@@ -117,22 +137,48 @@ public partial class MainViewModel : ViewModelBase
             DateAdded = "22/02/2026 16:13"
         });
 
-        //TODO scrollbars...
-        
-        for (int i = 5; i <= 100; i++)
+        for (int i = 5; i <= 150; i++)
         {
+            var idx = i.ToString().Length switch
+            {
+                1 => $"00{i}",
+                2 => $"0{i}",
+                _ => $"{i}"
+            };
+            // allows 'normal' sorting by filename
+            
             ActiveAlbum.Add(new Track
             {
-                Filename = $"{i}. Example File{i}.flac",
+                Filename = $"{idx}. Example File{i}.flac",
                 Title = $"Example Title{i}",
                 Artist = "Example Artist",
                 Album = "Example Album",
-                Duration = 704d,
+                Duration = 184d,
                 HasLyrics = "",
                 PlayCount = 0,
                 DateAdded = "22/02/2026 16:13"
-            });            
+            });
         }
+        
+        var starWidth = new GridLength(1, GridUnitType.Star);
+        MainTableData = new FlatTreeDataGridSource<Track>(ActiveAlbum)
+        {
+            Columns =
+            {
+                new TextColumn<Track, string>("Filename", x => x.Filename, starWidth),
+                new TextColumn<Track, string>("Title", x => x.Title, starWidth),
+                new TextColumn<Track, string>("Artist", x => x.Artist, starWidth),
+                new TextColumn<Track, string>("Album", x => x.Album, starWidth),
+                new TextColumn<Track, string>("Time", x 
+                    => Services.TimeConverterService.DoubleToTimeString(x.Duration), starWidth),
+                new TextColumn<Track, string>("Lyrics", x => x.HasLyrics, starWidth),
+                new TextColumn<Track, int>("Play Count", x => x.PlayCount, starWidth),
+                new TextColumn<Track, string>("Date Added", x => x.DateAdded, starWidth),
+            }
+        };
+
+        // set default sorting column on startup 
+        MainTableData.SortBy(MainTableData.Columns[0], ListSortDirection.Ascending);
 
         ActiveTrack = ActiveAlbum.First();
         ActiveTrackPlaytime = 30d;

@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
         WindowState="Maximized"
         MinWidth="1280"
         MinHeight="720"
@@ -100,22 +100,12 @@
         </Grid>
         <!-- Main table, displays tracks in currently selected folder -->
         <Grid Grid.Column="1" Grid.Row="2" Classes="main-table">
-            <ScrollViewer>
-                <TableView Margin="10,0,0,0" ItemsSource="{Binding ActiveAlbum}">
-                    <TableView.Columns>
-                        <!--TODO rework table @ requires Core to be implemented-->
-                        <TableViewColumn Header="Filename" Binding="{Binding Filename}" />
-                        <TableViewColumn Header="Title" Binding="{Binding Title}" />
-                        <TableViewColumn Header="Artist" Binding="{Binding Artist}" />
-                        <TableViewColumn Header="Album" Binding="{Binding Album}" />
-                        <!--TODO: timespan to text conversion-->
-                        <TableViewColumn Header="Time" Binding="{Binding Duration}" />
-                        <TableViewColumn Header="Lyrics" Binding="{Binding HasLyrics}" />
-                        <TableViewColumn Header="Play Count" Binding="{Binding PlayCount}" />
-                        <TableViewColumn Header="Date Added" Binding="{Binding DateAdded}" />
-                    </TableView.Columns>
-                </TableView>
-            </ScrollViewer>
+            <!--docs for TableDataGrid: https://github.com/fidarit/TreeDataGrid.Avalonia -->
+            <TreeDataGrid Margin="10,0" 
+                          Source="{Binding MainTableData}" 
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          DoubleTapped="MainTableOnDoubleClick"/>
+            <!--TODO rework table @ requires Core to be implemented-->
         </Grid>
         <!--Right Side Panel-->
         <Grid Grid.Column="2" Grid.Row="2" RowDefinitions="0.326*,0.024*,0.650*" Classes="nav-panel">

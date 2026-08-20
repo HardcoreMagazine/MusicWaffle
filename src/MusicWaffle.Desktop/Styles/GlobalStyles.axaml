@@ -68,39 +68,41 @@
         </Style>
     </Style>
     
-    <!-- Scrollbars -->
+    <!--~1~ Scrollbars @1@
     <Style Selector="ScrollViewer">
-        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
-        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        ~1~ <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" /> @1@
+        ~1~ <Setter Property="VerticalScrollBarVisibility" Value="Auto" /> @1@
         <Setter Property="AllowAutoHide" Value="False" />
         
-        <!-- vertical scrollbar settings -->
+        ~1~ vertical scrollbar settings @1@
         <Style Selector="^ ScrollBar:vertical">
-            <!-- scrollbar total width -->
+            <Setter Property="Margin" Value="15,0,0,0" />
+            
+            ~1~ scrollbar total width @1@
             <Setter Property="MinWidth" Value="10" />
             <Setter Property="Width" Value="10" />
             
             <Style Selector="^ Grid">
-                <!-- hide scrollbar background (no, the "transparent" background won't fix that) -->
+                ~1~ hide scrollbar background (no, the "transparent" background won't fix that) @1@
                 <Setter Property="Width" Value="0" />
                 
-                <!-- up & down control arrows -->
+                ~1~ up & down control arrows @1@
                 <Style Selector="^ RepeatButton">
                     <Setter Property="IsVisible" Value="False" />
                 </Style>
                 
-                <!-- scrollbar control thumb -->
+                ~1~ scrollbar control thumb @1@
                 <Style Selector="^ Thumb">
                     <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
                     <Setter Property="Width" Value="2" />
                     
-                    <!-- thumb on pointerover -->
+                    ~1~ thumb on pointerover @1@
                     <Style Selector="^:pointerover Border">
                         <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
                         <Setter Property="Opacity" Value="0.8" />
                     </Style>
                     
-                    <!-- thumb on press/hold -->
+                    ~1~ thumb on press/hold @1@
                     <Style Selector="^:pressed Border">
                         <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
                         <Setter Property="Opacity" Value="0.8" />
@@ -108,6 +110,6 @@
                 </Style>
             </Style>
         </Style>
-    </Style>
+    </Style>-->
 
 </Styles>
