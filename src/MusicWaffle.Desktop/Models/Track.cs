@@ -5,6 +5,9 @@ namespace MusicWaffle.Desktop.Models;
 public partial class Track : ObservableObject
 {
     [ObservableProperty]
+    private bool _isActive;
+    
+    [ObservableProperty]
     private string _filename;
 
     [ObservableProperty]

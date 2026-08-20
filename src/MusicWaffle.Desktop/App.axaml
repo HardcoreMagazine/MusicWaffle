@@ -12,6 +12,7 @@
 
     <Application.Resources>
         <converters:TimeSpanFormatConverter x:Key="TimeFormatConverter"/>
+        <converters:BoolToBrushConverter x:Key="BoolToBrushConverter"/>
     </Application.Resources>
     
     <Application.Styles>

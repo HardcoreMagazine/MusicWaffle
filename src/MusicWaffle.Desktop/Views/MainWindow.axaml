@@ -3,6 +3,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
+        xmlns:models="clr-namespace:MusicWaffle.Desktop.Models"
         WindowState="Maximized"
         MinWidth="1280"
         MinHeight="720"
@@ -104,7 +105,7 @@
             <TreeDataGrid Margin="10,0" 
                           Source="{Binding MainTableData}" 
                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                          DoubleTapped="MainTableOnDoubleClick"/>
+                          DoubleTapped="MainTableOnDoubleClick" />
             <!--TODO rework table @ requires Core to be implemented-->
         </Grid>
         <!--Right Side Panel-->
@@ -115,21 +116,23 @@
                 bottom (tabbed window): 65% container height (user adjustable, min: 30%, max 70%
             -->
             <!--Upcoming tracks-->
-            <ItemsControl Grid.Row="0" ItemsSource="{Binding Queue}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item">
-                            <TextBlock Grid.Row="0" Classes="uqi-title"
-                                       Text="{Binding Title}" />
-                            <!--TODO: timespan to text conversion-->
-                            <TextBlock Grid.Row="0" Classes="uqi-duration"
-                                       Text="{Binding Duration}" />
-                            <TextBlock Grid.Row="1" Classes="uqi-artist"
-                                       Text="{Binding Artist}" />
-                        </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <Grid Grid.Row="0">
+                <ItemsControl ItemsSource="{Binding Queue}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item">
+                                <TextBlock Grid.Row="0" Classes="uqi-title"
+                                           Text="{Binding Title}" />
+                                <!--TODO: timespan to text conversion-->
+                                <TextBlock Grid.Row="0" Classes="uqi-duration"
+                                           Text="{Binding  Duration}" />
+                                <TextBlock Grid.Row="1" Classes="uqi-artist"
+                                           Text="{Binding Artist}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
             <TextBlock Grid.Row="1" Classes="inter-bar" />
             <TabControl Grid.Row="2" Classes="nav-tabbed-info">

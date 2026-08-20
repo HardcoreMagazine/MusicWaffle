@@ -6,5 +6,6 @@
     <SolidColorBrush x:Key="NavPanelBackground">#252525</SolidColorBrush>
     <SolidColorBrush x:Key="CentralTableBackground">#292929</SolidColorBrush>
     <SolidColorBrush x:Key="InterBarBackground">#202020</SolidColorBrush>
-    <Color x:Key="ActiveItemBackground">#be680d</Color>
+    <SolidColorBrush x:Key="ActiveItemBackground">#be680d</SolidColorBrush>
+    <!--TODO: new brush for SelectedItemBackground-->
 </ResourceDictionary>

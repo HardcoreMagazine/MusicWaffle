@@ -12,8 +12,17 @@ internal partial class MainViewModel : ViewModelBase
 {
     private void SetActiveTrack(Track track)
     {
+        // set currently playing to 'inactive' state
+        if (ActiveTrack is not null)
+        {
+            ActiveAlbum[ActiveAlbum.IndexOf(ActiveTrack)].IsActive = false;
+        }
+        
+        // refresh ActiveTrack*
         ActiveTrack = track;
         ActiveTrackPlaytime = 0d;
+        
+        track.IsActive = true; // set selected track to 'active 'state in the table
     }
     
     public void MainTableRowOnDoubleClick(Track? track)
@@ -38,11 +47,13 @@ internal partial class MainViewModel : ViewModelBase
     private ObservableCollection<Track> _queue = [];
 
     [ObservableProperty]
-    private Track? _activeTrack; //TODO fallback values if not selected
+    [NotifyPropertyChangedFor(nameof(ActiveAlbum))]
+    private Track? _activeTrack; 
+    //TODO fallback value is needed if nothing is selected (e.g. first-ever app launch)
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
-    private double _activeTrackPlaytime; // defaults to 0
+    private double _activeTrackPlaytime; // should default to 0
     
     private string AlbumSuffix
     {
@@ -91,6 +102,7 @@ internal partial class MainViewModel : ViewModelBase
     {
         ActiveAlbum.Add(new Track
         {
+            IsActive = true,
             Filename = "001. Example File.flac",
             Title = "Example Title",
             Artist = "Example Artist",
@@ -180,8 +192,8 @@ internal partial class MainViewModel : ViewModelBase
         // set default sorting column on startup 
         MainTableData.SortBy(MainTableData.Columns[0], ListSortDirection.Ascending);
 
-        ActiveTrack = ActiveAlbum.First();
-        ActiveTrackPlaytime = 30d;
+        // ActiveTrack = ActiveAlbum.First();
+        // ActiveTrackPlaytime = 30d;
         Queue = new ObservableCollection<Track>(ActiveAlbum);
     }
 }
