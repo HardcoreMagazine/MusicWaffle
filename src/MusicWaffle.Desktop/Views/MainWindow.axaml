@@ -117,21 +117,23 @@
             -->
             <!--Upcoming tracks-->
             <Grid Grid.Row="0">
-                <ItemsControl ItemsSource="{Binding Queue}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item">
-                                <TextBlock Grid.Row="0" Classes="uqi-title"
-                                           Text="{Binding Title}" />
-                                <!--TODO: timespan to text conversion-->
-                                <TextBlock Grid.Row="0" Classes="uqi-duration"
-                                           Text="{Binding  Duration}" />
-                                <TextBlock Grid.Row="1" Classes="uqi-artist"
-                                           Text="{Binding Artist}" />
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <ScrollViewer Classes="upcoming-queue-scrollbar">
+                    <ItemsControl ItemsSource="{Binding Queue}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item"
+                                      DoubleTapped="QueueItemOnDoubleClick">
+                                    <TextBlock Grid.Row="0" Classes="uqi-title"
+                                               Text="{Binding Title}" />
+                                    <TextBlock Grid.Row="0" Classes="uqi-duration"
+                                               Text="{Binding Duration, Converter={StaticResource TimeFormatConverter}}" />
+                                    <TextBlock Grid.Row="1" Classes="uqi-artist"
+                                               Text="{Binding Artist}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
             </Grid>
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
             <TextBlock Grid.Row="1" Classes="inter-bar" />
@@ -142,8 +144,7 @@
                         <TextBlock Text="{Binding ActiveTrack.Title}" />
                         <TextBlock Text="{Binding ActiveTrack.Artist}" />
                         <TextBlock Text="{Binding ActiveTrack.Album}" />
-                        <!--TODO: timespan to text conversion-->
-                        <TextBlock Text="{Binding ActiveTrack.Duration}" />
+                        <TextBlock Text="{Binding ActiveTrack.Duration, Converter={StaticResource TimeFormatConverter}}" />
                         <TextBlock Text="{Binding ActiveTrack.DateAdded}" />
                     </StackPanel>
                 </TabItem>
@@ -174,7 +175,6 @@
                 </MultiBinding>
             </TextBlock.Text>
         </TextBlock>
-        <!--TODO: data bindings for 'playback-summary' class-->
         <!--END BOTTOM INTER-BAR-->
         
         <!--FOOTER-->

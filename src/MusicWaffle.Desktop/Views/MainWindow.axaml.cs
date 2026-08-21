@@ -40,4 +40,13 @@ internal partial class MainWindow : Window
             vm.MainTableRowOnDoubleClick(item);
         }
     }
+    
+    private void QueueItemOnDoubleClick(object? sender, TappedEventArgs e)
+    {
+        var container = (e.Source as Visual)?.FindAncestorOfType<Grid>(includeSelf: true);
+        if (container?.DataContext is Models.Track track && DataContext is MainViewModel vm)
+        {
+            vm.QueueItemOnDoubleClick(track);
+        }
+    }
 }

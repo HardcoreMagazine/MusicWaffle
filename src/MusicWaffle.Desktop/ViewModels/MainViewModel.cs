@@ -23,13 +23,71 @@ internal partial class MainViewModel : ViewModelBase
         ActiveTrackPlaytime = 0d;
         
         track.IsActive = true; // set selected track to 'active 'state in the table
+        
+        //TODO: queue building on double-click in album/table.
+        
+        // update queue:
+        // Queue.Remove(track);
     }
-    
+
+    private void UpdateQueue(Track track)
+    {
+        if (Queue.Count > 0) // first launch condition check
+        {
+            if (Queue.Count > 1)
+            {
+                // new queue - otherwise 'QueuePlaytimeRemaining' doesn't update
+                var newQueue = new ObservableCollection<Track>();
+
+                var hit = false;
+                foreach (var t in Queue)
+                {
+                    // check if we reached the element user double-clicked on
+                    if (t == track)
+                    {
+                        hit = true;
+                    }
+
+                    // if the element was reached -> everything after, including the element would be added
+                    if (hit)
+                    {
+                        newQueue.Add(t);
+                    }
+                }
+
+                Queue = newQueue;
+            }
+            else
+            {
+                // if last element in queue ->  begin playback from time index 0 instead
+                ActiveTrackPlaytime = 0d;
+            }
+        }
+    }
+
     public void MainTableRowOnDoubleClick(Track? track)
     {
         if (track != null)
         {
             SetActiveTrack(track);
+        }
+    }
+
+    public void QueueItemOnDoubleClick(Track? track)
+    {
+        if (track != null)
+        {
+            SetActiveTrack(track);
+            
+            if (Queue.Contains(track))
+            {
+                UpdateQueue(track);
+            }
+            else
+            {
+                // different album was selected - rebuild the queue
+                //TODO queue build logic
+            }
         }
     }
     

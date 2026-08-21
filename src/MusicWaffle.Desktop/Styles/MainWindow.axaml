@@ -116,9 +116,56 @@
     </Style>
     
     <!-- NavPanel (right): upcoming tracks view -->
+    <Style Selector="ScrollViewer.upcoming-queue-scrollbar">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="AllowAutoHide" Value="False" />
+        
+        <!-- vertical scrollbar -->
+        <Style Selector="^ > Grid > ScrollBar:vertical">
+            <!-- scrollbar total width -->
+            <Setter Property="MinWidth" Value="8" />
+            <Setter Property="Width" Value="8" />
+            
+            <Style Selector="^ Grid">
+                <!-- hide scrollbar background (no, the "transparent background" won't fix that) -->
+                <Setter Property="Width" Value="0" />
+                    
+                <!-- up & down control arrows -->
+                <Style Selector="^ RepeatButton">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                    
+                <!-- scrollbar control thumb -->
+                <Style Selector="^ Thumb">
+                    <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                    <Setter Property="Width" Value="4" />
+                        
+                    <!-- thumb on pointerover -->
+                    <Style Selector="^:pointerover Border">
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        <Setter Property="Opacity" Value="0.8" />
+                    </Style>
+                        
+                    <!-- thumb on press/hold -->
+                    <Style Selector="^:pressed Border">
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        <Setter Property="Opacity" Value="0.8" />
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
     <Style Selector="Grid.upcoming-queue-item">
         <Setter Property="Margin" Value="2.5" />
         <Setter Property="Focusable" Value="True" />
+        
+        <!-- grid: functional binding: active item: set color -->
+        <Style Selector="^" x:DataType="models:Track">
+            <Setter Property="Background" 
+                    Value="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}}" />
+        </Style>
         
         <!-- <Style Selector="^:pointerover"> -->
         <!--     <Setter Property="Opacity" Value="0.8" /> -->
