@@ -3,7 +3,6 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
-        xmlns:models="clr-namespace:MusicWaffle.Desktop.Models"
         WindowState="Maximized"
         MinWidth="1280"
         MinHeight="720"
