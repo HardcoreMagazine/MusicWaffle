@@ -15,11 +15,35 @@
     <!-- NavPanel (left and right)-->
     <Style Selector="Grid.nav-panel">
         <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
-    </Style>
     
-    <!-- NavPanel (left) group -->
-    <Style Selector="TreeView.nav-tree-group">
-        <Setter Property="FontSize" Value="12.5" />
+        <!-- NavPanel group -->
+        <Style Selector="^ TreeView.nav-tree-group">
+            <Setter Property="FontSize" Value="12.5" />
+            
+            <!-- tree root node -->
+            <Style Selector="^ > TreeViewItem">
+                <Style Selector="^:selected > StackPanel > Border">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="^:pointerover > StackPanel > Border">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+            </Style>
+            
+            <!-- tree leaf node -->
+            <Style Selector="^ TreeViewItem TreeViewItem:empty">
+                <Style Selector="^:selected Border">
+                    <!--TODO 'selected' coloring logic-->
+                    <!-- transparent by default, on select: becomes the only highlighted element across all groups -->
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="^:pointerover Border">
+                    <!-- <Setter Property="Background" Value="Transparent" /> -->
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Opacity" Value="0.8" />
+                </Style>
+            </Style>
+        </Style>
     </Style>
     
     <!-- Central panel, tracks table -->
