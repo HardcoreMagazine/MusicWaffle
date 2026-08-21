@@ -60,9 +60,7 @@
                 
                 <!-- row on select -->
                 <Style Selector="^:selected Border">
-                    <!--TODO: maybe I need a different color after all?-->
-                    <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
-                    <Setter Property="Opacity" Value="0.8" />
+                    <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
                     
                     <Style Selector="^ TextBlock">
                         <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />

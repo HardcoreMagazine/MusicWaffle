@@ -7,5 +7,5 @@
     <SolidColorBrush x:Key="CentralTableBackground">#D4D4D4</SolidColorBrush>
     <SolidColorBrush x:Key="InterBarBackground">#E4E4E4</SolidColorBrush>
     <SolidColorBrush x:Key="ActiveItemBackground">#d49348</SolidColorBrush>
-    <!--TODO: new brush for SelectedItemBackground-->
+    <SolidColorBrush x:Key="SelectedItemBackground">#B8772B</SolidColorBrush>
 </ResourceDictionary>

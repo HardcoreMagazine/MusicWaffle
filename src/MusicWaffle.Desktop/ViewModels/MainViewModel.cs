@@ -192,8 +192,10 @@ internal partial class MainViewModel : ViewModelBase
         // set default sorting column on startup 
         MainTableData.SortBy(MainTableData.Columns[0], ListSortDirection.Ascending);
 
-        // ActiveTrack = ActiveAlbum.First();
-        // ActiveTrackPlaytime = 30d;
+        // set last active track
+        ActiveTrack = ActiveAlbum.First();
+        ActiveTrackPlaytime = 30d;
+        
         Queue = new ObservableCollection<Track>(ActiveAlbum);
     }
 }
