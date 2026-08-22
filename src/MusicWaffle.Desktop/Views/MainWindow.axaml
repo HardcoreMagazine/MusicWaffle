@@ -47,23 +47,26 @@
             </Menu>
         </DockPanel>
         <!-- Empty space -->
-        <StackPanel Grid.Column="1" Grid.Row="0" />
+        <Grid Grid.Column="1" Grid.Row="0" />
         <!-- Empty space -->
-        <StackPanel Grid.Column="2" Grid.Row="0" />
+        <Grid Grid.Column="2" Grid.Row="0" />
         <!--END HEADER-->
         
         <!--TOP INTER-BAR-->
         <TextBlock Grid.Column="0" Grid.Row="1" Classes="inter-bar" Text="Library" />
-        <TextBlock Grid.Column="1" Grid.Row="1" Classes="inter-bar" Text="Tracks" />
+        <TextBlock Grid.Column="1" Grid.Row="1" Classes="inter-bar" Text="Tracks" /> <!--TODO: alphabetical index here -->
         <TextBlock Grid.Column="2" Grid.Row="1" Classes="inter-bar" Text="Upcoming Tracks" />
         <!--END TOP INTER-BAR-->
         
         <!--BODY-->
         <!-- Navigation panel -->
         <Grid Grid.Column="0" Grid.Row="2" Classes="nav-panel">
-            <StackPanel Margin="10,0" Spacing="20">
+            <Grid Margin="10,0" 
+                  RowDefinitions="Auto,Auto,Auto,Auto"
+                  RowSpacing="20" 
+                  Tapped="TreeViewItemOnClick">
                 <!--Library-->
-                <TreeView Classes="nav-tree-group">
+                <TreeView Grid.Row="0" Classes="nav-tree-group">
                     <TreeViewItem Header="All" IsExpanded="True">
                         <!--this 'Music' node shows the entire audio library, it's not the same as 'Music' folder in 'Computer' group-->
                         <TreeViewItem Header="Music" /> 
@@ -75,7 +78,7 @@
                     </TreeViewItem>
                 </TreeView>
                 <!--Playlists-->
-                <TreeView Classes="nav-tree-group">
+                <TreeView Grid.Row="1" Classes="nav-tree-group">
                     <TreeViewItem Header="Playlists" IsExpanded="True">
                         <TreeViewItem Header="Playlist Explorer" />
                         <TreeViewItem Header="Recently Added" />
@@ -83,20 +86,20 @@
                     </TreeViewItem>
                 </TreeView>
                 <!--Services-->
-                <TreeView Classes="nav-tree-group">
+                <TreeView Grid.Row="2" Classes="nav-tree-group">
                     <TreeViewItem Header="Services" IsExpanded="True">
                         <TreeViewItem Header="SoundCloud Search" />
                         <TreeViewItem Header="Upcoming Releases" />
                     </TreeViewItem>
                 </TreeView>
                 <!--Computer-->
-                <TreeView Classes="nav-tree-group">
+                <TreeView Grid.Row="3" Classes="nav-tree-group">
                     <TreeViewItem Header="Computer" IsExpanded="True">
                         <!--TODO: dynamically build "This Computer" / "Home" tree-->
                         <TreeViewItem Header="TODO" />
                     </TreeViewItem>
                 </TreeView>
-            </StackPanel>
+            </Grid>
         </Grid>
         <!-- Main table, displays tracks in currently selected folder -->
         <Grid Grid.Column="1" Grid.Row="2" Classes="main-table">
@@ -135,17 +138,24 @@
                 </ScrollViewer>
             </Grid>
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
-            <TextBlock Grid.Row="1" Classes="inter-bar" />
+            <Grid Grid.Row="1" Classes="inter-bar" />
             <TabControl Grid.Row="2" Classes="nav-tabbed-info">
                 <!--TODO more data bindings @ would require implementing the Core module-->
                 <TabItem Header="Track Information">
-                    <StackPanel Margin="10">
-                        <TextBlock Text="{Binding ActiveTrack.Title}" />
-                        <TextBlock Text="{Binding ActiveTrack.Artist}" />
-                        <TextBlock Text="{Binding ActiveTrack.Album}" />
-                        <TextBlock Text="{Binding ActiveTrack.Duration, Converter={StaticResource TimeFormatConverter}}" />
-                        <TextBlock Text="{Binding ActiveTrack.DateAdded}" />
-                    </StackPanel>
+                    <Grid Margin="10" 
+                          RowSpacing="5"
+                          RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" 
+                                   Text="{Binding ActiveTrack.Title}" />
+                        <TextBlock Grid.Row="1" 
+                                   Text="{Binding ActiveTrack.Artist}" />
+                        <TextBlock Grid.Row="2" 
+                                   Text="{Binding ActiveTrack.Album}" />
+                        <TextBlock Grid.Row="3" 
+                                   Text="{Binding ActiveTrack.Duration, Converter={StaticResource TimeFormatConverter}}" />
+                        <TextBlock Grid.Row="4" 
+                                   Text="{Binding ActiveTrack.DateAdded}" />
+                    </Grid>
                 </TabItem>
                 <TabItem Header="Lyrics">
                     <TextBlock Margin="10" Text="{Binding ActiveTrack.HasLyrics}" />
@@ -155,8 +165,8 @@
         <!--END BODY-->
 
         <!--BOTTOM INTER-BAR-->
-        <TextBlock Grid.Column="0" Grid.Row="3" Classes="inter-bar"/>
-        <TextBlock Grid.Column="1" Grid.Row="3" Classes="inter-bar"/>
+        <Grid Grid.Column="0" Grid.Row="3" Classes="inter-bar" />
+        <Grid Grid.Column="1" Grid.Row="3" Classes="inter-bar" />
         <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar playback-summary">
             <TextBlock.Text>
                 <!-- album & query playback info -->
@@ -221,10 +231,21 @@
             <TextBlock Grid.Row="1" Opacity="0.4" TextAlignment="Left" 
                        Text="{Binding ActiveTrack.Album}" />
             <!-- progress slider -->
-            <Slider Grid.Row="2" Classes="control-slider progress-bar-slider" 
-                    x:Name="ProgressBarSlider" 
-                    Value="{Binding ActiveTrackPlaytime}" 
-                    Maximum="{Binding ActiveTrack.Duration}" />
+            <StackPanel Grid.Row="2">
+                <Slider Classes="control-slider progress-bar-slider" 
+                        x:Name="ProgressBarSlider" 
+                        Value="{Binding ActiveTrackPlaytime}" 
+                        Maximum="{Binding ActiveTrack.Duration}" 
+                        PointerMoved="ProgressBarSliderOnPointerMoved" />
+                <Popup Placement="Top"
+                       x:Name="SeekPopup"
+                       PlacementTarget="{Binding #ProgressBarSlider}"
+                       IsOpen="{Binding #ProgressBarSlider.IsPointerOver}">
+                    <Border Classes="slider-popup-box">
+                        <TextBlock x:Name="SeekPopupText" />
+                    </Border>
+                </Popup>
+            </StackPanel>
         </Grid>
         <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
             equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->
@@ -239,7 +260,7 @@
                 <Popup Placement="Top"
                        PlacementTarget="{Binding #VolumeSlider}"
                        IsOpen="{Binding #VolumeSlider.IsPointerOver}">
-                    <Border Classes="volume-popup-box">
+                    <Border Classes="slider-popup-box">
                         <TextBlock Text="{Binding #VolumeSlider.Value, StringFormat={}{0:F0}%}" />
                     </Border>
                 </Popup>

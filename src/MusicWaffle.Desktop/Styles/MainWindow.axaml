@@ -15,11 +15,11 @@
     <!-- NavPanel (left and right)-->
     <Style Selector="Grid.nav-panel">
         <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
-    
+
         <!-- NavPanel group -->
         <Style Selector="^ TreeView.nav-tree-group">
             <Setter Property="FontSize" Value="12.5" />
-            
+
             <!-- tree root node -->
             <Style Selector="^ > TreeViewItem">
                 <Style Selector="^:selected > StackPanel > Border">
@@ -32,15 +32,21 @@
             
             <!-- tree leaf node -->
             <Style Selector="^ TreeViewItem TreeViewItem:empty">
-                <Style Selector="^:selected Border">
-                    <!--TODO 'selected' coloring logic-->
-                    <!-- transparent by default, on select: becomes the only highlighted element across all groups -->
-                    <Setter Property="Background" Value="Transparent" />
+                <Style Selector="^.active-tree-item Border">
+                    <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
                 </Style>
-                <Style Selector="^:pointerover Border">
-                    <!-- <Setter Property="Background" Value="Transparent" /> -->
-                    <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="Opacity" Value="0.8" />
+                
+                <Style Selector="^:not(.active-tree-item)">
+                    <Style Selector="^:selected Border">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    <Style Selector="^:pressed Border">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    <Style Selector="^:pointerover Border">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Opacity" Value="0.8" />
+                    </Style>
                 </Style>
             </Style>
         </Style>
@@ -140,6 +146,7 @@
     </Style>
     
     <!-- NavPanel (right): upcoming tracks view -->
+    <!-- queue controls -->
     <Style Selector="ScrollViewer.upcoming-queue-scrollbar">
         <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
         <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
@@ -180,7 +187,7 @@
             </Style>
         </Style>
     </Style>
-    
+    <!-- queue items -->
     <Style Selector="Grid.upcoming-queue-item">
         <Setter Property="Margin" Value="2.5" />
         <Setter Property="Focusable" Value="True" />
@@ -191,9 +198,10 @@
                     Value="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}}" />
         </Style>
         
-        <!-- <Style Selector="^:pointerover"> -->
-        <!--     <Setter Property="Opacity" Value="0.8" /> -->
-        <!-- </Style> -->
+        <!-- grid (queue item) upon pointerover -->
+        <Style Selector="^:pointerover">
+            <Setter Property="Opacity" Value="0.8" />
+        </Style>
         
         <Style Selector="^ TextBlock.uqi-title"> <!-- uqi = 'upcoming-queue-item' -->
             <Setter Property="FontSize" Value="13" />
@@ -235,8 +243,8 @@
 
         <!-- slider thumb -->
         <Style Selector="^ /template/ Thumb">
-            <Setter Property="Width" Value="14" />
-            <Setter Property="Height" Value="14" />
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
             <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
         </Style>
 
@@ -283,8 +291,8 @@
         </Style>
     </Style>
     
-    <!-- Volume popup box -->
-    <Style Selector="Border.volume-popup-box">
+    <!-- Slider popup box (on pointerover) -->
+    <Style Selector="Border.slider-popup-box">
         <Setter Property="Padding" Value="5" />
         <Setter Property="CornerRadius" Value="5" />
         <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
