@@ -11,20 +11,15 @@ namespace MusicWaffle.Desktop.Services;
 
 internal static class ThemeService
 {
-    private static ResourceDictionary? _activeDictionary;
+    private static ResourceDictionary? _liveDictionary;
     private static ResourceDictionary? _fallbackDictionary;
 
-    // TODO: point at a writable location (e.g. Environment.SpecialFolder.ApplicationData),
-    // not app install dir — that's often read-only.
     private static readonly string CustomThemesDirectory =
         Path.Combine(AppContext.BaseDirectory, "Themes", "Custom");
 
     public static Theme Current { get; private set; } = Registry.FallbackTheme;
     public static IReadOnlyList<Theme> AvailableThemes { get; private set; } = Registry.ThemeList;
 
-    /// <summary>
-    /// Loads fallback + discovers dynamic themes. Call once on startup, after Application.Current exists.
-    /// </summary>
     public static void Initialize()
     {
         _fallbackDictionary = Registry.FallbackTheme.Source.Load(fallback: new ResourceDictionary());
@@ -32,39 +27,38 @@ internal static class ThemeService
         var dynamicThemes = DiscoverDynamicThemes(CustomThemesDirectory);
         AvailableThemes = [.. Registry.ThemeList, .. dynamicThemes];
 
+        // Merge ONE persistent dictionary, once, at startup.
+        _liveDictionary = new ResourceDictionary();
+        Application.Current!.Resources.MergedDictionaries.Add(_liveDictionary);
+
         ApplyTheme(Registry.FallbackTheme);
     }
 
-    /// <summary>
-    /// Applies selected theme. Falls back to default dark if the theme fails to load
-    /// (corrupt/edited JSON shouldn't crash the app).
-    /// </summary>
     public static void ApplyTheme(Theme newTheme)
     {
-        if (Application.Current is null)
+        if (Application.Current is null || _liveDictionary is null)
             return;
 
-        var mergedDictionaries = Application.Current.Resources.MergedDictionaries;
-
-        if (_activeDictionary is not null)
-            mergedDictionaries.Remove(_activeDictionary);
-
-        ResourceDictionary newDictionary;
+        ResourceDictionary source;
         try
         {
-            newDictionary = newTheme.Source.Load(_fallbackDictionary!);
+            source = newTheme.Source.Load(_fallbackDictionary!);
         }
         catch
         {
             newTheme = Registry.FallbackTheme;
-            newDictionary = _fallbackDictionary!;
+            source = _fallbackDictionary!;
+        }
+
+        // Mutate keys IN PLACE — per-key ResourcesChanged, no structural swap.
+        foreach (var key in source.Keys)
+        {
+            _liveDictionary[key] = source[key];
         }
 
         Application.Current.RequestedThemeVariant =
             newTheme.Type == ThemeType.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
 
-        mergedDictionaries.Add(newDictionary);
-        _activeDictionary = newDictionary;
         Current = newTheme;
     }
 
