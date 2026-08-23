@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Services;
@@ -8,7 +10,7 @@ namespace MusicWaffle.Desktop.ViewModels;
 
 public class SettingsViewModel
 {
-    public IReadOnlyList<Theme> ThemeList => Registry.ThemeList;
+    public IReadOnlyList<Theme> ThemeList => ThemeService.AvailableThemes;
 
     private Theme _selectedTheme;
     public Theme SelectedTheme
@@ -19,6 +21,7 @@ public class SettingsViewModel
             if (_selectedTheme != value)
             {
                 _selectedTheme = value;
+                OnPropertyChanged();
             }
         }
     }
@@ -27,8 +30,11 @@ public class SettingsViewModel
 
     public SettingsViewModel()
     {
-        // dropdown opens on the currently active theme
         _selectedTheme = ThemeService.Current;
         ApplyCommand = new RelayCommand(() => ThemeService.ApplyTheme(SelectedTheme));
     }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    private void OnPropertyChanged([CallerMemberName] string? name = null)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

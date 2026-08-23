@@ -4,29 +4,25 @@ using System.Collections.Generic;
 namespace MusicWaffle.Desktop.Themes;
 
 /// <summary>
-/// Theme registry
+/// Compile-time theme registry (default themes)
 /// </summary>
-public static class Registry
+internal static class Registry
 {
-    private static readonly Theme DefaultDark = new Theme()
+    public static readonly Theme DefaultDark = new()
     {
-        Type =  ThemeType.Dark,
-        DisplayName = "Nighttime Orange",
-        ResourceUri = new Uri("avares://MusicWaffle.Desktop/Themes/Definitions/DefaultDark.axaml"),
-        IsFallbackTheme = true
+        Type = ThemeType.Dark,
+        DisplayName = "Night (Default)",
+        Source = new CompiledThemeSource(new Uri("avares://MusicWaffle.Desktop/Themes/Definitions/DefaultDark.axaml"))
     };
-    
-    private static readonly Theme DefaultLight = new Theme()
+
+    public static readonly Theme DefaultLight = new()
     {
         Type = ThemeType.Light,
-        DisplayName = "Daytime Orange",
-        ResourceUri = new Uri("avares://MusicWaffle.Desktop/Themes/Definitions/DefaultLight.axaml"),
-        IsFallbackTheme = false
+        DisplayName = "Day (Default)",
+        Source = new CompiledThemeSource(new Uri("avares://MusicWaffle.Desktop/Themes/Definitions/DefaultLight.axaml"))
     };
-    
-    public static readonly IReadOnlyList<Theme> ThemeList = 
-    [
-        DefaultDark,
-        DefaultLight,
-    ];
+
+    public static Theme FallbackTheme => DefaultDark;
+
+    public static readonly IReadOnlyList<Theme> ThemeList = [DefaultDark, DefaultLight];
 }
