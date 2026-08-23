@@ -3,17 +3,19 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
-using MusicWaffle.Desktop.Services;
-using MusicWaffle.Desktop.Themes;
+using MusicWaffle.Desktop.Services.ThemeService.Engine;
+using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 
 namespace MusicWaffle.Desktop.ViewModels;
 
-public class SettingsViewModel
+internal class SettingsViewModel : INotifyPropertyChanged
 {
-    public IReadOnlyList<Theme> ThemeList => ThemeService.AvailableThemes;
+    public event PropertyChangedEventHandler? PropertyChanged;
+    public ICommand ApplyCommand { get; }
+    public IReadOnlyList<ThemeDefinition> ThemeList => ThemeEngine.AvailableThemes;
 
-    private Theme _selectedTheme;
-    public Theme SelectedTheme
+    private ThemeDefinition _selectedTheme;
+    public ThemeDefinition SelectedTheme
     {
         get => _selectedTheme;
         set
@@ -26,15 +28,14 @@ public class SettingsViewModel
         }
     }
 
-    public ICommand ApplyCommand { get; }
-
     public SettingsViewModel()
     {
-        _selectedTheme = ThemeService.Current;
-        ApplyCommand = new RelayCommand(() => ThemeService.ApplyTheme(SelectedTheme));
+        _selectedTheme = ThemeEngine.Current;
+        ApplyCommand = new RelayCommand(() => ThemeEngine.ApplyTheme(SelectedTheme));
     }
 
-    public event PropertyChangedEventHandler? PropertyChanged;
     private void OnPropertyChanged([CallerMemberName] string? name = null)
-        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
 }
