@@ -23,7 +23,7 @@ internal static class Registry
         CompiledSource = new Uri("avares://MusicWaffle.Desktop/Services/ThemeService/Default/Day.axaml")
     };
 
-    public static ThemeDefinition Fallback => DefaultDark;
+    public static ThemeDefinition FallbackTheme => DefaultDark;
 
     public static readonly IReadOnlyList<ThemeDefinition> ThemeList = 
     [

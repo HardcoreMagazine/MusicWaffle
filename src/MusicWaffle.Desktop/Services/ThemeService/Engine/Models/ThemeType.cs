@@ -1,7 +1,8 @@
 ﻿namespace MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 
 /// <summary>
-/// General theme variant
+/// General theme variant.
+/// Defaults to "Dark".
 /// </summary>
 internal enum ThemeType
 {
