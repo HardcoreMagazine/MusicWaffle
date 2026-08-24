@@ -112,6 +112,13 @@ internal static class ThemeEngine
                 _liveDictionary[key] = resolved[key];
             }
 
+            // This is a workaround for a bug, where text color inside main 'TreeDataGrid' fails to update.
+            // In the long-term I hope someone else finds a better solution... but for now:
+            // @@ Force ThemeVariant updates to allow 'theme' colors to be applied correctly.
+            Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
+            Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+            Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
+            
             Application.Current!.RequestedThemeVariant = theme.Type == ThemeType.Dark
                 ? ThemeVariant.Dark
                 : ThemeVariant.Light;
