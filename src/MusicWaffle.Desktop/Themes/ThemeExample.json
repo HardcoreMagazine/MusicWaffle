@@ -1,12 +1,12 @@
 ﻿{
   "Type" : "Dark",
   "DisplayName" : "Theme Example",
-  "TextForeground" : "#ff0000",
-  "TextHighlightForeground" : "#ff8080",
+  "TextForeground" : "#ffffff",
+  "TextHighlightForeground" : "#b8b8b8",
   "WindowBackground" : "#141414",
   "NavPanelBackground" : "#252525",
   "CentralTableBackground" : "#292929",
   "InterBarBackground" : "#202020",
-  "ActiveItemBackground" : "#be680d",
-  "SelectedItemBackground" : "#98530A"
+  "ActiveItemBackground" : "#ff8300",
+  "SelectedItemBackground" : "#ff5e00"
 }
