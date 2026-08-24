@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views;
 
@@ -16,8 +16,8 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        // ThemeService must be initialized BEFORE the app renders, and AFTER the app itself is initialized
-        ThemeService.Initialize(); 
+        // ThemeEngine must be initialized BEFORE the app renders, and AFTER the app itself is initialized
+        ThemeEngine.Initialize(); 
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
