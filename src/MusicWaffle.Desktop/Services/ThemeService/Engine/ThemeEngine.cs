@@ -118,6 +118,11 @@ internal static class ThemeEngine
             Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
             Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
             Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
+            //alt:
+            // var target = theme.Type == ThemeType.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
+            // var opposite = target == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
+            // Application.Current!.RequestedThemeVariant = opposite;
+            // Application.Current!.RequestedThemeVariant = target;
             
             Application.Current!.RequestedThemeVariant = theme.Type == ThemeType.Dark
                 ? ThemeVariant.Dark
