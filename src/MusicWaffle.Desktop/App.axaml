@@ -20,6 +20,7 @@
         <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml"/>
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/GlobalStyles.axaml"/>
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/MainWindow.axaml"/>
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/PlaybackContols.axaml"/>
     </Application.Styles>
 
 </Application>
