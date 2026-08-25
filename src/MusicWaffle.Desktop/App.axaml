@@ -21,6 +21,7 @@
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/GlobalStyles.axaml"/>
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/MainWindow.axaml"/>
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/PlaybackContols.axaml"/>
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/QueueControls.axaml"/>
     </Application.Styles>
 
 </Application>

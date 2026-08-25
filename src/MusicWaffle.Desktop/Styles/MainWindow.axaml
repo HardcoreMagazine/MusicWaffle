@@ -275,6 +275,7 @@
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="Padding" Value="0,0,0,10" /> <!--forces slider to be on top-->
     </Style>
+    <!--TODO Fix slider not being on top (again)-->
     
     <!-- Playback: Volume control -->
     <Style Selector="Slider.volume-slider">

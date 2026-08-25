@@ -139,7 +139,7 @@
                 </ScrollViewer>
             </Grid>
             <!--Tabbed window (2 tabs): Track Information & Lyrics-->
-            <Grid Grid.Row="1" Classes="inter-bar" />
+            <TextBlock Grid.Row="1" Classes="inter-bar" />
             <TabControl Grid.Row="2" Classes="nav-tabbed-info">
                 <!--TODO more data bindings @ would require implementing the Core module-->
                 <TabItem Header="Track Information">
@@ -166,8 +166,8 @@
         <!--END BODY-->
 
         <!--BOTTOM INTER-BAR-->
-        <Grid Grid.Column="0" Grid.Row="3" Classes="inter-bar" />
-        <Grid Grid.Column="1" Grid.Row="3" Classes="inter-bar" />
+        <TextBlock Grid.Column="0" Grid.Row="3" Classes="inter-bar" />
+        <TextBlock Grid.Column="1" Grid.Row="3" Classes="inter-bar" />
         <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar playback-summary">
             <TextBlock.Text>
                 <!-- album & query playback info -->
@@ -250,11 +250,13 @@
         </Grid>
         <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
             equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->
-        <StackPanel Grid.Column="2" Grid.Row="4" Orientation="Horizontal" Spacing="6"
-                    HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Grid.Column="2" Grid.Row="4" 
+                    Spacing="10"
+                    Orientation="Horizontal" 
+                    HorizontalAlignment="Center" 
+                    VerticalAlignment="Center">
             <!--Mute/Unmute btn-->
-            <!--TODO: mute/unmute button; muting preserves current volume and sets value to 0; unmuting restores original value-->
-            <Button Content="M/UM" /> 
+            <ctrl:MuteButton />
             <!--Volume slider-->
             <StackPanel Orientation="Horizontal">
                 <Slider x:Name="VolumeSlider" Classes="control-slider volume-slider" />
@@ -267,14 +269,11 @@
                 </Popup>
             </StackPanel>
             <!--Equalizer btn-->
-            <!--TODO: equalizer window call btn-->
-            <Button Content="EQ" />
+            <ctrl:EqualizerButton />
             <!--Repeat btn-->
-            <!--TODO: repeat toggle (states: off, on (playlist), on (1 track))-->
-            <Button Content="R"/>
+            <ctrl:RepeatButton />
             <!--Shuffle btn-->
-            <!--TODO: shuffle toggle (states: on/off)-->
-            <Button Content="S"/>
+            <ctrl:ShuffleButton />
         </StackPanel>
         <!--END FOOTER-->
 

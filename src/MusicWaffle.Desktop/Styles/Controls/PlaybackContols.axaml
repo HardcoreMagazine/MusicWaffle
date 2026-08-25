@@ -1,125 +1,83 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Design.PreviewWith>
-        <Border Padding="50">
-        </Border>
-    </Design.PreviewWith>
+    
+    <Style Selector="Button.previous-track-btn PathIcon">
+        <!-- icons general properties (H, W) -->
+        <Setter Property="Width" Value="35" />
+        <Setter Property="Height" Value="35" />
+    </Style>
     
     <Style Selector="ToggleButton.play-pause-btn">
         <!-- icons general properties (H, W) -->
         <Style Selector="^ PathIcon">
             <Style Selector="^.play-icon">
-                <Setter Property="Width" Value="32" />
-                <Setter Property="Height" Value="32" />
+                <Setter Property="Width" Value="35" />
+                <Setter Property="Height" Value="35" />
             </Style>
             <Style Selector="^.pause-icon">
-                <Setter Property="Width" Value="32" />
-                <Setter Property="Height" Value="32" />
+                <Setter Property="Width" Value="35" />
+                <Setter Property="Height" Value="35" />
             </Style>
         </Style>
         
-        <!-- which icon to display on toggle -->
-        <Style Selector="^ PathIcon.play-icon">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="^ PathIcon.pause-icon">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="^:checked PathIcon.play-icon">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="^:checked PathIcon.pause-icon">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        
-        <!-- idle, hover and on click icon styles -->
+        <!-- what icon to display on toggle -->
+        <!-- normal / non-checked state -->
         <Style Selector="^ PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
+            <Style Selector="^.play-icon">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^.pause-icon">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
         </Style>
-        <Style Selector="^:pointerover PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
-            <Setter Property="Opacity" Value="0.8" />
-        </Style>
-        <Style Selector="^:pressed PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
-        </Style>
-    
-        <!-- button background -->
-        <Style Selector="^ ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="^:checked ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
+        <!-- on checked state -->
+        <Style Selector="^:checked PathIcon">
+            <Style Selector="^.play-icon">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^.pause-icon">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
         </Style>
     </Style>
     
-    <Style Selector="Button.previous-track-btn">
+    <Style Selector="Button.next-track-btn PathIcon">
+        <!-- icons general properties (H, W) -->
+        <Setter Property="Width" Value="35" />
+        <Setter Property="Height" Value="35" />
+    </Style>
+    
+    <Style Selector="ToggleButton.play-pause-btn">
         <!-- icons general properties (H, W) -->
         <Style Selector="^ PathIcon">
             <Style Selector="^.play-icon">
-                <Setter Property="Width" Value="32" />
-                <Setter Property="Height" Value="32" />
+                <Setter Property="Width" Value="35" />
+                <Setter Property="Height" Value="35" />
             </Style>
             <Style Selector="^.pause-icon">
-                <Setter Property="Width" Value="32" />
-                <Setter Property="Height" Value="32" />
+                <Setter Property="Width" Value="35" />
+                <Setter Property="Height" Value="35" />
             </Style>
         </Style>
         
-        <!-- idle, hover and on click icon styles -->
-        <Style Selector="^ PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
-        </Style>
-        <Style Selector="^:pointerover PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
-            <Setter Property="Opacity" Value="0.8" />
-        </Style>
-        <Style Selector="^:pressed PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
-        </Style>
-        
-        <!-- button background -->
-        <Style Selector="^ ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="^:pressed ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-    </Style>
-    
-    <Style Selector="Button.next-track-btn">
-        <!-- icons general properties (H, W) -->
+        <!-- what icon to display on toggle -->
+        <!-- normal / non-checked state -->
         <Style Selector="^ PathIcon">
             <Style Selector="^.play-icon">
-                <Setter Property="Width" Value="32" />
-                <Setter Property="Height" Value="32" />
+                <Setter Property="IsVisible" Value="True" />
             </Style>
             <Style Selector="^.pause-icon">
-                <Setter Property="Width" Value="32" />
-                <Setter Property="Height" Value="32" />
+                <Setter Property="IsVisible" Value="False" />
             </Style>
         </Style>
-        
-        <!-- idle, hover and on click icon styles -->
-        <Style Selector="^ PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
-        </Style>
-        <Style Selector="^:pointerover PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
-            <Setter Property="Opacity" Value="0.8" />
-        </Style>
-        <Style Selector="^:pressed PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
-        </Style>
-        
-        <!-- button background -->
-        <Style Selector="^ ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="^:pressed ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
+        <!-- on checked state -->
+        <Style Selector="^:checked PathIcon">
+            <Style Selector="^.play-icon">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^.pause-icon">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
         </Style>
     </Style>
-
-    
 </Styles>

@@ -7,7 +7,7 @@
              d:DesignHeight="150"
              x:Class="MusicWaffle.Desktop.ViewControls.NextTrackButton">
     
-    <Button Classes="next-track-btn">
+    <Button Classes="play-ctrl-btn next-track-btn">
         <PathIcon Width="32" 
                   Height="32" 
                   Data="M6.39617 6.78532C5.9561 6.46017 5.33334 6.77434 5.33334 
