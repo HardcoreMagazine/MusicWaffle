@@ -64,7 +64,7 @@
         <Grid Grid.Column="0" Grid.Row="2" Classes="nav-panel">
             <Grid Margin="10,0" 
                   RowDefinitions="Auto,Auto,Auto,Auto"
-                  RowSpacing="20" 
+                  RowSpacing="5" 
                   Tapped="TreeViewItemOnClick">
                 <!--Library-->
                 <TreeView Grid.Row="0" Classes="nav-tree-group">
