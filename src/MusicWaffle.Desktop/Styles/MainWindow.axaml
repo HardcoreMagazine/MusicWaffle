@@ -2,12 +2,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:models="clr-namespace:MusicWaffle.Desktop.Models">
     <Design.PreviewWith>
-        <Border Padding="200" Background="White">
-            <!-- Quick Preview Changes [Day] - add controls here -->
-        </Border>
-        <Border Padding="200" Background="Black">
-            <!-- Quick Preview Changes [Night] - add controls here -->
-        </Border>
+        <StackPanel>
+            <Border Padding="200" Background="White">
+                <!-- Quick Preview Changes [Day] - add controls here -->
+            </Border>
+            <Border Padding="200" Background="Black">
+                <!-- Quick Preview Changes [Night] - add controls here -->
+            </Border>
+        </StackPanel>
     </Design.PreviewWith>
     
     <!-- This file contains style definitions used by 'MainWindow' view -->
@@ -76,7 +78,6 @@
             <Style Selector="^ TreeDataGridRow">
                 <Setter Property="Height" Value="22" />
                 <Setter Property="FontWeight" Value="SemiLight" />
-                
                 
                 <!-- text inside row cells -->
                 <Style Selector="^ TextBlock">
