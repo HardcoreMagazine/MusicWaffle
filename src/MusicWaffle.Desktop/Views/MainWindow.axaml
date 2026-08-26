@@ -232,7 +232,7 @@
             <TextBlock Grid.Row="1" Opacity="0.4" TextAlignment="Left" 
                        Text="{Binding ActiveTrack.Album}" />
             <!-- progress slider -->
-            <StackPanel Grid.Row="2">
+            <Grid Grid.Row="2">
                 <Slider Classes="control-slider progress-bar-slider" 
                         x:Name="ProgressBarSlider" 
                         Value="{Binding ActiveTrackPlaytime}" 
@@ -246,7 +246,7 @@
                         <TextBlock x:Name="SeekPopupText" />
                     </Border>
                 </Popup>
-            </StackPanel>
+            </Grid>
         </Grid>
         <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
             equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->
