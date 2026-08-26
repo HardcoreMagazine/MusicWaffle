@@ -7,6 +7,6 @@
   "NavPanelBackground" : "#252525",
   "CentralTableBackground" : "#292929",
   "InterBarBackground" : "#202020",
-  "ActiveItemBackground" : "#ff8300",
-  "SelectedItemBackground" : "#ff5e00"
+  "ActiveItemBackground" : "#b8b8b8",
+  "SelectedItemBackground" : "#b9b9b9"
 }
