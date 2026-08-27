@@ -1,6 +1,7 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:models="clr-namespace:MusicWaffle.Desktop.Models">
+        xmlns:models="clr-namespace:MusicWaffle.Desktop.Models"
+        xmlns:vmfm="clr-namespace:MusicWaffle.Desktop.ViewModels.FileManagement">
     <Design.PreviewWith>
         <StackPanel>
             <Border Padding="200" Background="White">
@@ -21,7 +22,13 @@
         <!-- NavPanel group -->
         <Style Selector="^ TreeView.nav-tree-group">
             <Setter Property="FontSize" Value="12.5" />
-
+            
+            <!-- FileNode children -->
+            <Style Selector="^ TreeViewItem" x:DataType="vmfm:FileNodeViewModel">
+                <Setter Property="MinHeight" Value="25" />
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            </Style>
+            
             <!-- tree root node -->
             <Style Selector="^ > TreeViewItem">
                 <Style Selector="^:selected > StackPanel > Border">

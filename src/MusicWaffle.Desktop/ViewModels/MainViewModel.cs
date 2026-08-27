@@ -5,11 +5,15 @@ using System.ComponentModel;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Controls.Models.TreeDataGrid;
+using MusicWaffle.Desktop.ViewModels.FileManagement;
 
 namespace MusicWaffle.Desktop.ViewModels;
 
 internal partial class MainViewModel : ViewModelBase
 {
+    //TODO refactor table connection && models once navigation is fully working
+    public FileExplorerViewModel Explorer { get; } = new();
+    
     private void SetActiveTrack(Track track)
     {
         // set currently playing to 'inactive' state

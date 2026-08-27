@@ -4,6 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
         xmlns:ctrl="clr-namespace:MusicWaffle.Desktop.ViewControls"
+        xmlns:vmfm="clr-namespace:MusicWaffle.Desktop.ViewModels.FileManagement"
         WindowState="Maximized"
         MinWidth="1280"
         MinHeight="720"
@@ -63,7 +64,7 @@
         <!-- Navigation panel -->
         <Grid Grid.Column="0" Grid.Row="2" Classes="nav-panel">
             <Grid Margin="10,0" 
-                  RowDefinitions="Auto,Auto,Auto,Auto"
+                  RowDefinitions="Auto,Auto,Auto,*"
                   RowSpacing="5" 
                   Tapped="TreeViewItemOnClick">
                 <!--Library-->
@@ -94,11 +95,18 @@
                     </TreeViewItem>
                 </TreeView>
                 <!--Computer-->
-                <TreeView Grid.Row="3" Classes="nav-tree-group">
-                    <TreeViewItem Header="Computer" IsExpanded="True">
-                        <!--TODO: dynamically build "This Computer" / "Home" tree-->
-                        <TreeViewItem Header="TODO" />
-                    </TreeViewItem>
+                <TreeView Grid.Row="3" Classes="nav-tree-group"
+                          SelectedItem="{Binding Explorer.SelectedNode, Mode=TwoWay}">
+                    <!-- Global DataTemplate for all FileNodeViewModel instances -->
+                    <TreeView.DataTemplates>
+                        <TreeDataTemplate DataType="vmfm:FileNodeViewModel" ItemsSource="{Binding Children}">
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                        </TreeDataTemplate>
+                    </TreeView.DataTemplates>
+                    <!-- Static Computer Root Node -->
+                    <TreeViewItem Header="Computer" 
+                                  IsExpanded="True" 
+                                  ItemsSource="{Binding Explorer.DirectoryTree}" />
                 </TreeView>
             </Grid>
         </Grid>

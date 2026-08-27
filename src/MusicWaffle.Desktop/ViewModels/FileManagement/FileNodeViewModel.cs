@@ -1,0 +1,83 @@
+﻿using System;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace MusicWaffle.Desktop.ViewModels.FileManagement;
+
+/// <summary>
+/// Manages file system navigation (folders only)
+/// </summary>
+internal partial class FileNodeViewModel : ObservableObject
+{
+    private bool _isLoaded;
+
+    public string Name { get; }
+    public string FullPath { get; }
+
+    public ObservableCollection<FileNodeViewModel> Children { get; } = new();
+
+    [ObservableProperty]
+    private bool _isExpanded;
+
+    public FileNodeViewModel(string path, string? displayName = null)
+    {
+        FullPath = path;
+
+        if (!string.IsNullOrEmpty(displayName))
+        {
+            Name = displayName;
+        }
+        else
+        {
+            Name = Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            if (string.IsNullOrEmpty(Name))
+            {
+                Name = path; // Root fallback ("/" or "C:\")
+            }
+        }
+
+        Children.Add(null!);
+    }
+
+    partial void OnIsExpandedChanged(bool value)
+    {
+        if (value && !_isLoaded)
+        {
+            _ = LoadChildrenAsync();
+        }
+    }
+
+    private async Task LoadChildrenAsync()
+    {
+        try
+        {
+            var directories = await Task.Run(() => 
+                Directory.GetDirectories(FullPath)
+                    .Select(d => new { Path = d, Name = Path.GetFileName(d) })
+                    // Filter out hidden folders on Windows and dot-folders on Linux/macOS
+                    .Where(d => !d.Name.StartsWith('.') 
+                                && (File.GetAttributes(d.Path) & FileAttributes.Hidden) == 0)
+                    .Select(d => new FileNodeViewModel(d.Path))
+                    .ToList()
+            );
+
+            Children.Clear();
+            foreach (var dir in directories)
+            {
+                Children.Add(dir);
+            }
+        }
+        catch (Exception)
+        {
+            // Access denied or invalid path
+            Children.Clear();
+        }
+        finally
+        {
+            _isLoaded = true;
+        }
+    }
+}
