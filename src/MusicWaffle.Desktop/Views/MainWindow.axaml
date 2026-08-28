@@ -18,7 +18,7 @@
     </Design.DataContext>
     
     <Grid RowDefinitions="0.026*, 0.023*, 0.833*, 0.018*, 0.100*" 
-          ColumnDefinitions="2*,6*,2*">
+          ColumnDefinitions="0.2*,0.6*,0.2*">
         <!--Layout specs: 
             left panel 20% width (WIP: min=20%, user-adjustable, up to x%)
             central panel 60% width (WIP: max=60%, adaptable, non-user-adjustable, min to y%)

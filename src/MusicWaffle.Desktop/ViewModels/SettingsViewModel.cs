@@ -8,7 +8,7 @@ using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 
 namespace MusicWaffle.Desktop.ViewModels;
 
-internal class SettingsViewModel : INotifyPropertyChanged
+internal class SettingsViewModel : ViewModelBase
 {
     public event PropertyChangedEventHandler? PropertyChanged;
     public ICommand ApplyCommand { get; }
