@@ -4,8 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Avalonia.Controls;
-using Avalonia.Controls.Models.TreeDataGrid;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Models;
 
@@ -14,72 +13,81 @@ namespace MusicWaffle.Desktop.ViewModels.FileManagement;
 /// <summary>
 /// Manages files for the selected FileExplorer node 
 /// </summary>
-internal partial class FileExplorerViewModel : ViewModelBase
+internal partial class FileExplorerViewModel : ObservableObject
 {
     //TODO expand 'supported files' filter
     //TODO this should be a global (solution-wide) filter
-    private readonly string[] SupportedExt = [".mp3", ".flac"]; 
+    private readonly string[] _supportedExt = [".mp3", ".flac", ".wav", ".ogg"];
+    
+    public event Action<IEnumerable<Track>>? FilesLoaded;
     
     public ObservableCollection<FileNodeViewModel> DirectoryTree { get; } = new();
-    public ObservableCollection<FileItem> CurrentFiles { get; } = new();
-
-    public FlatTreeDataGridSource<FileItem> FilesSource { get; }
+    public ObservableCollection<Track> CurrentNodeFiles { get; } = new();
 
     [ObservableProperty]
     private FileNodeViewModel? _selectedNode;
 
     public FileExplorerViewModel()
     {
-        var colW = GridLength.Star;
-        FilesSource = new FlatTreeDataGridSource<FileItem>(CurrentFiles)
-        {
-            Columns =
-            {
-                new TextColumn<FileItem, string>("Name", x => x.Name, colW),
-                new TextColumn<FileItem, string>("Size", x => x.SizeFormatted, colW),
-                new TextColumn<FileItem, string>("Date Modified", x => x.DateModifiedFormatted, colW),
-            }
-        };
-
         LoadNavigationTree();
     }
-
+    
     partial void OnSelectedNodeChanged(FileNodeViewModel? value)
     {
         _ = LoadFilesForFolderAsync(value?.FullPath);
     }
-
+    
     private async Task LoadFilesForFolderAsync(string? folderPath)
     {
-        CurrentFiles.Clear();
         if (!string.IsNullOrEmpty(folderPath) && Directory.Exists(folderPath))
         {
             try
             {
-                var files = await Task.Run(() =>
+                var tracks = await Task.Run(() =>
                 {
                     var dirInfo = new DirectoryInfo(folderPath);
                     return dirInfo.GetFiles()
                         // Not hidden && not special dot-files
                         .Where(f => !f.Name.StartsWith('.') && (f.Attributes & FileAttributes.Hidden) == 0)
                         // Only supported file formats
-                        .Where(f => SupportedExt.Contains(f.Extension))
-                        .Select(f => new FileItem(f.Name, f.Length, f.LastWriteTime))
+                        .Where(f => _supportedExt.Contains(f.Extension))
+                        .Select(f => new Track
+                        {
+                            //TODO file metadata
+                            //TODO local DB to store PlayCount (and other settings)
+                            Album = "Album",
+                            Artist = "Artist",
+                            DateCreated = f.CreationTime.ToString("dd/MM/yyyy hh:mm"),
+                            Duration = 90d,
+                            Filename = f.Name,
+                            FullPath = f.FullName,
+                            HasLyrics = "",
+                            IsActive = false,
+                            PlayCount = 0,
+                            Size = f.Length
+                        })
                         .ToList();
                 });
-
-                foreach (var file in files)
+                
+                Dispatcher.UIThread.Post(() =>
                 {
-                    CurrentFiles.Add(file);
-                }
+                    CurrentNodeFiles.Clear();
+                    
+                    foreach (var t in tracks)
+                    {
+                        CurrentNodeFiles.Add(t);
+                    }
+                    
+                    FilesLoaded?.Invoke(CurrentNodeFiles);
+                });
             }
             catch (UnauthorizedAccessException)
             {
-                // Permission restricted
+                //permissions
             }
             catch (Exception)
             {
-                // Handle IO errors
+                //other IO errors
             }
         }
     }
@@ -107,7 +115,7 @@ internal partial class FileExplorerViewModel : ViewModelBase
             //else log error
         }
     }
-
+    
     private void AddFolderIfExists(string path, string displayName)
     {
         if (Directory.Exists(path))
@@ -122,9 +130,9 @@ internal partial class FileExplorerViewModel : ViewModelBase
         {
             if (drive.IsReady)
             {
-                var formattedLetter = drive.Name.TrimEnd('\\');
-                var volumeLabel = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Local Disk" : drive.VolumeLabel;
-                DirectoryTree.Add(new FileNodeViewModel(drive.RootDirectory.FullName, $"{volumeLabel} ({formattedLetter})"));
+                var volLetter = drive.Name.TrimEnd('\\');
+                var volLabel = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Local Disk" : drive.VolumeLabel;
+                DirectoryTree.Add(new FileNodeViewModel(drive.RootDirectory.FullName, $"{volLabel} ({volLetter})"));
             }
         }
     }

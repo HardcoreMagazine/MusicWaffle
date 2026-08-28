@@ -15,7 +15,7 @@ public class TimeSpanFormatConverter : IValueConverter
         }
         else // fallback
         {
-            return "0:00";
+            return "";
         }
     }
 

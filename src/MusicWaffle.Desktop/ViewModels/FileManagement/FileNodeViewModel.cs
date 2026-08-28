@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace MusicWaffle.Desktop.ViewModels.FileManagement;
 
 /// <summary>
-/// Manages file system navigation (folders only)
+/// Manages file system (folder) navigation
 /// </summary>
 internal partial class FileNodeViewModel : ObservableObject
 {

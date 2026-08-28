@@ -5,10 +5,13 @@ namespace MusicWaffle.Desktop.Models;
 public partial class Track : ObservableObject
 {
     [ObservableProperty]
-    private bool _isActive;
-    
+    private bool _isActive = false;
+
     [ObservableProperty]
-    private string _filename;
+    private string _fullPath = string.Empty;
+
+    [ObservableProperty]
+    private string _filename = string.Empty;
 
     [ObservableProperty]
     private string _title = string.Empty;
@@ -29,5 +32,8 @@ public partial class Track : ObservableObject
     private int _playCount;
 
     [ObservableProperty]
-    private string _dateAdded = string.Empty;
+    private string _dateCreated = string.Empty;
+    
+    [ObservableProperty]
+    private long _size;
 }

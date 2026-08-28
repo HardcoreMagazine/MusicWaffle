@@ -114,7 +114,7 @@
         <Grid Grid.Column="1" Grid.Row="2" Classes="main-table">
             <!--docs for TableDataGrid: https://github.com/fidarit/TreeDataGrid.Avalonia -->
             <TreeDataGrid Margin="10,0" 
-                          Source="{Binding MainTableData}" 
+                          Source="{Binding TrackList.MainTableData}" 
                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                           DoubleTapped="MainTableOnDoubleClick" />
             <!--TODO rework table @ requires Core to be implemented-->
@@ -129,7 +129,7 @@
             <!--Upcoming tracks-->
             <Grid Grid.Row="0">
                 <ScrollViewer Classes="upcoming-queue-scrollbar">
-                    <ItemsControl ItemsSource="{Binding Queue}">
+                    <ItemsControl ItemsSource="{Binding Player.Queue}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item"
@@ -155,19 +155,19 @@
                           RowSpacing="5"
                           RowDefinitions="Auto,Auto,Auto,Auto,Auto">
                         <TextBlock Grid.Row="0" 
-                                   Text="{Binding ActiveTrack.Title}" />
+                                   Text="{Binding Player.ActiveTrack?.Title}" />
                         <TextBlock Grid.Row="1" 
-                                   Text="{Binding ActiveTrack.Artist}" />
+                                   Text="{Binding Player.ActiveTrack?.Artist}" />
                         <TextBlock Grid.Row="2" 
-                                   Text="{Binding ActiveTrack.Album}" />
+                                   Text="{Binding Player.ActiveTrack?.Album}" />
                         <TextBlock Grid.Row="3" 
-                                   Text="{Binding ActiveTrack.Duration, Converter={StaticResource TimeFormatConverter}}" />
+                                   Text="{Binding Player.ActiveTrack?.Duration, Converter={StaticResource TimeFormatConverter}}" />
                         <TextBlock Grid.Row="4" 
-                                   Text="{Binding ActiveTrack.DateAdded}" />
+                                   Text="{Binding Player.ActiveTrack?.DateCreated}" />
                     </Grid>
                 </TabItem>
                 <TabItem Header="Lyrics">
-                    <TextBlock Margin="10" Text="{Binding ActiveTrack.HasLyrics}" />
+                    <TextBlock Margin="10" Text="{Binding Player.ActiveTrack?.HasLyrics}" />
                 </TabItem>
             </TabControl>
         </Grid>
@@ -180,15 +180,15 @@
             <TextBlock.Text>
                 <!-- album & query playback info -->
                 <MultiBinding StringFormat="{}{0} file{1}, {2}, {3} / queued: {4}">
-                    <Binding Path="ActiveAlbum.Count" 
+                    <Binding Path="TrackList.ActiveAlbum.Count" 
                              FallbackValue="0" />
-                    <Binding Path="AlbumSuffix"
+                    <Binding Path="TrackList.AlbumSuffix"
                              FallbackValue="s" /> <!--calculated value-->
-                    <Binding Path="AlbumSizeTotal" 
+                    <Binding Path="TrackList.AlbumSizeTotal" 
                              FallbackValue="0.0 MB" /> <!--calculated value-->
-                    <Binding Path="AlbumPlaytimeTotal"
+                    <Binding Path="TrackList.AlbumPlaytimeTotal"
                              FallbackValue="0:00" /> <!--calculated value-->
-                    <Binding Path="QueuePlaytimeRemaining"
+                    <Binding Path="Player.QueuePlaytimeRemaining"
                              FallbackValue="0:00" /> <!--calculated value-->
                 </MultiBinding>
             </TextBlock.Text>
@@ -215,9 +215,9 @@
                     <TextBlock.Text>
                         <!-- artist - title -->
                         <MultiBinding StringFormat="{}{0} - {1}">
-                            <Binding Path="ActiveTrack.Artist" 
+                            <Binding Path="Player.ActiveTrack.Artist" 
                                      FallbackValue="Artist" />
-                            <Binding Path="ActiveTrack.Title"
+                            <Binding Path="Player.ActiveTrack.Title"
                                      FallbackValue="Title" />
                         </MultiBinding>
                     </TextBlock.Text>
@@ -230,7 +230,7 @@
                                      Path="#ProgressBarSlider.Value" 
                                      FallbackValue="0:00" />
                             <Binding Converter="{StaticResource TimeFormatConverter}" 
-                                     Path="ActiveTrack.Duration" 
+                                     Path="Player.ActiveTrack.Duration" 
                                      FallbackValue="0:00" />
                         </MultiBinding>
                     </TextBlock.Text>
@@ -238,13 +238,13 @@
             </Grid>
             <!-- album name -->
             <TextBlock Grid.Row="1" Opacity="0.4" TextAlignment="Left" 
-                       Text="{Binding ActiveTrack.Album}" />
+                       Text="{Binding Player.ActiveTrack?.Album}" />
             <!-- progress slider -->
             <Grid Grid.Row="2">
                 <Slider Classes="control-slider progress-bar-slider" 
                         x:Name="ProgressBarSlider" 
-                        Value="{Binding ActiveTrackPlaytime}" 
-                        Maximum="{Binding ActiveTrack.Duration}" 
+                        Value="{Binding Player.ActiveTrackPlaytime}" 
+                        Maximum="{Binding Player.ActiveTrack?.Duration}" 
                         PointerMoved="ProgressBarSliderOnPointerMoved" />
                 <Popup Placement="Top"
                        x:Name="SeekPopup"

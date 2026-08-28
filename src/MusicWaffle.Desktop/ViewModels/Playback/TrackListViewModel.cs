@@ -1,0 +1,76 @@
+﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using Avalonia.Controls;
+using Avalonia.Controls.Models.TreeDataGrid;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Services;
+
+namespace MusicWaffle.Desktop.ViewModels.Playback;
+
+/// <summary>
+/// Manages active album (folder)
+/// </summary>
+internal partial class TrackListViewModel : ObservableObject
+{
+    //TODO column settings:
+    //Collections:
+    //1) active columns
+    //2) active columns width
+    //3) available columns
+    //Properties:
+    //sortByColumn, ASC/DESC
+    
+    private static readonly GridLength StarWidth = new GridLength(1, GridUnitType.Star); // => 1*
+
+    public FlatTreeDataGridSource<Track> MainTableData { get; private set; }
+    public ObservableCollection<Track> ActiveAlbum { get; private set; } = new();
+
+    public string AlbumSuffix => ActiveAlbum.Count == 1 ? "" : "s";
+    
+    public string AlbumSizeTotal => BytesConverterService.BytesToNamedString(ActiveAlbum.Sum(x => x.Size));
+    
+    public string AlbumPlaytimeTotal => TimeConverterService.DoubleToTimeString(ActiveAlbum.Sum(track => track.Duration));
+
+    public TrackListViewModel()
+    {
+        // initialize table on startup
+        MainTableData = new FlatTreeDataGridSource<Track>(ActiveAlbum)
+        {
+            Columns =
+            {
+                new TextColumn<Track, string>("Filename", t => t.Filename, StarWidth),
+                new TextColumn<Track, string>("Title", t => t.Title, StarWidth),
+                new TextColumn<Track, string>("Artist", t => t.Artist, StarWidth),
+                new TextColumn<Track, string>("Album", t => t.Album, StarWidth),
+                new TextColumn<Track, string>("Time", t 
+                    => TimeConverterService.DoubleToTimeString(t.Duration), StarWidth),
+                new TextColumn<Track, string>("Lyrics", t => t.HasLyrics, StarWidth),
+                new TextColumn<Track, int>("Play Count", t => t.PlayCount, StarWidth),
+                new TextColumn<Track, string>("Date Created", t => t.DateCreated, StarWidth),
+            }
+        };
+        // initialize default sort on startup
+        MainTableData.SortBy(MainTableData.Columns[0], ListSortDirection.Ascending);
+    }
+    
+    public void PopulateMainTable(IEnumerable<Track> tracks)
+    {
+        // notify UI update
+        Dispatcher.UIThread.Post(() =>
+        {
+            // properly clean up old stuff
+            ActiveAlbum.Clear();
+            
+            // re-populate active album
+            foreach (var track in tracks)
+            {
+                ActiveAlbum.Add(track);
+            }
+        });
+        // no need to manually update the table, it's subscribed to ActiveAlbum
+    }
+}
