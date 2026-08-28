@@ -33,16 +33,24 @@ internal partial class PlayerViewModel : ObservableObject
             ActiveTrack = track;
             ActiveTrackPlaytime = 0d;
 
-            //TODO: queue building on double-click in album/table.
+            //TODO:
+            // BuildQueue(TrackList.ActiveAlbum.....indexes...ActiveTrack.....);
         }
     }
 
     public void BuildQueue(IEnumerable<Track> tracks)
     {
+        //TODO user clicked a file inside main table, build a new queue, but dont forget user settings (e.g. shuffle)
     }
 
     public void ShuffleQueue(IEnumerable<Track> tracks)
     {
+        //TODO use currently playing and randomly mix everything that comes after
+    }
+
+    public void UnshuffleQueue(IEnumerable<Track> tracks)
+    {
+        //TODO use currently playing track to rebuild a straight queue
     }
     
     public void ForwardQueue(Track track)
