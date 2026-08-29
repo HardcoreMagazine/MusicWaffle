@@ -34,7 +34,7 @@ internal partial class TrackListViewModel : ObservableObject
     public string AlbumSizeTotal => BytesConverterService.BytesToNamedString(ActiveAlbum.Sum(x => x.Size));
     
     public string AlbumPlaytimeTotal => TimeConverterService.DoubleToTimeString(ActiveAlbum.Sum(track => track.Duration));
-
+    
     public TrackListViewModel()
     {
         // initialize table on startup

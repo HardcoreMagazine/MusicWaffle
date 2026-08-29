@@ -19,12 +19,39 @@ internal partial class PlayerViewModel : ObservableObject
     private string _activeTrackName = "";
     
     [ObservableProperty]
-    private double _activeTrackPlaytime = 0d; //TODO .Core?
+    [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
+    private double _activeTrackPlaytime = 0d;
 
-    [ObservableProperty]
-    private string _queuePlaytimeRemaining = "--:--:--"; //TODO .Core? 
-    
+    public string QueuePlaytimeRemaining
+    {
+        //TODO this isn't working exactly the way I expected
+        get
+        {
+            if (ActiveTrack == null 
+                || Queue.Count == 0 
+                || (ActiveTrack != null && Queue.Count == 1 && (int)ActiveTrackPlaytime == (int)ActiveTrack.Duration))
+            {
+                // when not initialized (null/empty queue)
+                // or if (initialized AND last item on queue AND playback has ended)
+                return "--:--:--";
+                //TODO add validation against "repeat: off, one, playlist"
+            }
+            else
+            {
+                return Services.TimeConverterService.DoubleToTimeString(Queue.Sum(t => t.Duration) - ActiveTrackPlaytime);
+            }
+        }
+    }
+
     public ObservableCollection<Track> Queue { get; private set; } = new();
+
+    public PlayerViewModel()
+    {
+        Queue.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(QueuePlaytimeRemaining));
+        };
+    }
     
     public void SetActiveTrack(Track track)
     {
