@@ -13,7 +13,7 @@
 
     <!-- Window -->
     <Style Selector="Window">
-        <Setter Property="Icon" Value="/Assets/avalonia-logo.ico" /> <!--TODO custom app logo-->
+        <Setter Property="Icon" Value="/Assets/MusicWaffle-logo.ico" />
         <Setter Property="Title" Value="MusicWaffle" /> <!-- fallback window title -->
         <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
     </Style>
