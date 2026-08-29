@@ -7,18 +7,33 @@
         x:Class="MusicWaffle.Desktop.Views.AboutWindow">
     
     <StackPanel Margin="20">
+        
         <TextBlock Text="MusicWaffle"
+                   VerticalAlignment="Top" 
+                   HorizontalAlignment="Center" />
+        
+        <TextBlock Text="version 'version binding'"
                    Padding="0,10"
                    VerticalAlignment="Top" 
                    HorizontalAlignment="Center" />
-        <TextBlock Text="version DEV_BUILD"
-                   Padding="0,10"
-                   VerticalAlignment="Top" 
-                   HorizontalAlignment="Center" />
-        <TextBlock Text="Description" 
+        
+        <TextBlock Text="Description binding" 
+                   TextWrapping="Wrap"
                    Padding="0,10"
                    VerticalAlignment="Center" 
                    HorizontalAlignment="Center" />
+
+        <!-- TODO gonna need to style HyperlinkButton as well...-->
+        <HyperlinkButton NavigateUri="https://github.com/HardcoreMagazine/MusicWaffle" 
+                         VerticalAlignment="Center"
+                         HorizontalAlignment="Center"
+                         Content="Official GitHub Page" />
+        
+        <TextBlock Text="AGPL-3 License" 
+                   Padding="0,10"
+                   VerticalAlignment="Center" 
+                   HorizontalAlignment="Center" />
+        
     </StackPanel>
     
 </Window>
