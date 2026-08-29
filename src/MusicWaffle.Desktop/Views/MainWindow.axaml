@@ -63,9 +63,9 @@
         <!--BODY-->
         <!-- Navigation panel -->
         <Grid Grid.Column="0" Grid.Row="2" Classes="nav-panel">
-            <Grid Margin="10,0" 
-                  RowDefinitions="Auto,Auto,Auto,*"
-                  RowSpacing="5" 
+            <Grid RowDefinitions="Auto,Auto,Auto,*"
+                  Margin="5,0" 
+                  RowSpacing="15" 
                   Tapped="TreeViewItemOnClick">
                 <!--Library-->
                 <TreeView Grid.Row="0" Classes="nav-tree-group">
@@ -99,8 +99,10 @@
                           SelectedItem="{Binding Explorer.SelectedNode, Mode=TwoWay}">
                     <!-- Global DataTemplate for all FileNodeViewModel instances -->
                     <TreeView.DataTemplates>
-                        <TreeDataTemplate DataType="vmfm:FileNodeViewModel" ItemsSource="{Binding Children}">
-                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                        <TreeDataTemplate DataType="vmfm:FileNodeViewModel" 
+                                          ItemsSource="{Binding Children}">
+                            <TextBlock VerticalAlignment="Center" 
+                                       Text="{Binding Name}" />
                         </TreeDataTemplate>
                     </TreeView.DataTemplates>
                     <!-- Static Computer Root Node -->

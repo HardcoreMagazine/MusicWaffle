@@ -21,38 +21,42 @@
 
         <!-- NavPanel group -->
         <Style Selector="^ TreeView.nav-tree-group">
-            <Setter Property="FontSize" Value="12.5" />
-            
-            <!-- FileNode children -->
+            <!-- global child text settings -->
+            <Style Selector="^ TextBlock">
+                <Setter Property="FontSize" Value="13.5" />
+            </Style>
+
+            <!-- global child settings &&  FileNode child settings -->
             <Style Selector="^ TreeViewItem" x:DataType="vmfm:FileNodeViewModel">
                 <Setter Property="MinHeight" Value="25" />
                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
             </Style>
             
-            <!-- tree root node -->
+            <!-- tree root -->
             <Style Selector="^ > TreeViewItem">
-                <Style Selector="^:selected > StackPanel > Border">
+                <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
                     <Setter Property="Background" Value="Transparent" />
                 </Style>
-                <Style Selector="^:pointerover > StackPanel > Border">
+                <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
                     <Setter Property="Background" Value="Transparent" />
                 </Style>
             </Style>
-            
-            <!-- tree leaf node -->
-            <Style Selector="^ TreeViewItem TreeViewItem:empty">
-                <Style Selector="^.active-tree-item Border">
+    
+            <!-- tree leaf -->
+            <Style Selector="^ TreeViewItem TreeViewItem">
+                <!-- active item -->
+                <Style Selector="^.active-tree-item /template/ Border#PART_LayoutRoot">
                     <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
                 </Style>
-                
+                <!-- inactive items -->
                 <Style Selector="^:not(.active-tree-item)">
-                    <Style Selector="^:selected Border">
+                    <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
                         <Setter Property="Background" Value="Transparent" />
                     </Style>
-                    <Style Selector="^:pressed Border">
+                    <Style Selector="^:pressed /template/ Border#PART_LayoutRoot">
                         <Setter Property="Background" Value="Transparent" />
                     </Style>
-                    <Style Selector="^:pointerover Border">
+                    <Style Selector="^ /template/ Border#PART_LayoutRoot:pointerover">
                         <Setter Property="Background" Value="Transparent" />
                         <Setter Property="Opacity" Value="0.8" />
                     </Style>
