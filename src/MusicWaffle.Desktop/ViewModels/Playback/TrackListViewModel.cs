@@ -55,6 +55,14 @@ internal partial class TrackListViewModel : ObservableObject
         };
         // initialize default sort on startup
         MainTableData.SortBy(MainTableData.Columns[0], ListSortDirection.Ascending);
+        
+        // subscribe calculated properties to changes in ActiveAlbum
+        ActiveAlbum.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(AlbumSizeTotal));
+            OnPropertyChanged(nameof(AlbumPlaytimeTotal));
+            OnPropertyChanged(nameof(AlbumSuffix));
+        };
     }
     
     public void PopulateMainTable(IEnumerable<Track> tracks)
