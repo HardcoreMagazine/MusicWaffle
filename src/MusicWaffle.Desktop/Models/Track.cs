@@ -27,7 +27,10 @@ public partial class Track : ObservableObject
     private double _duration = 0d;
 
     [ObservableProperty]
-    private string _hasLyrics = string.Empty;
+    private string _hasLyrics = string.Empty; // either "Y(S)" or "Y(U)" or "N" or ""
+    
+    [ObservableProperty]
+    private string _lyrics = string.Empty; // actual text
 
     [ObservableProperty]
     private int _playCount = 0;
@@ -52,6 +55,7 @@ public partial class Track : ObservableObject
         _album = track.Album; //TODO which logic to use? 
         _duration = track.DurationMs / 1000d;
         _hasLyrics = ""; //TODO complex generation logic
+        _lyrics = "No Lyrics";
         _playCount = 0; //TODO local DB-linked property 
         _dateCreated = file.CreationTime.ToString("g");
         _size = file.Length;

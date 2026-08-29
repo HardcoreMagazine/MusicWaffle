@@ -169,7 +169,7 @@
                     </Grid>
                 </TabItem>
                 <TabItem Header="Lyrics">
-                    <TextBlock Margin="10" Text="{Binding Player.ActiveTrack?.HasLyrics}" />
+                    <TextBlock Margin="10" Text="{Binding Player.ActiveTrack?.Lyrics}" />
                 </TabItem>
             </TabControl>
         </Grid>
