@@ -282,6 +282,7 @@
     <Style Selector="Slider.progress-bar-slider">
         <Setter Property="Orientation" Value="Horizontal" />
         <Setter Property="Minimum" Value="0" /> <!--  in <double> seconds -->
+        <Setter Property="Maximum" Value="0" /> <!--  in <double> seconds -->
         <Setter Property="TickFrequency" Value="1" /> <!-- in <double> seconds -->
         <Setter Property="IsSnapToTickEnabled" Value="True" />
         <Setter Property="VerticalAlignment" Value="Top"/>

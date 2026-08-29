@@ -191,7 +191,7 @@
                     <Binding Path="TrackList.AlbumPlaytimeTotal"
                              FallbackValue="0:00" /> <!--calculated value-->
                     <Binding Path="Player.QueuePlaytimeRemaining"
-                             FallbackValue="0:00" /> <!--calculated value-->
+                             FallbackValue="--:--:--" /> <!--calculated value-->
                 </MultiBinding>
             </TextBlock.Text>
         </TextBlock>
@@ -213,17 +213,10 @@
                 Bottom row @ <all-remaining-space>% [fixed]: progress bar
             -->
             <Grid Grid.Row="0" ColumnDefinitions="*,*">
-                <TextBlock Grid.Column="0" TextAlignment="Left" FontWeight="Bold">
-                    <TextBlock.Text>
-                        <!-- artist - title -->
-                        <MultiBinding StringFormat="{}{0} - {1}">
-                            <Binding Path="Player.ActiveTrack.Artist" 
-                                     FallbackValue="Artist" />
-                            <Binding Path="Player.ActiveTrack.Title"
-                                     FallbackValue="Title" />
-                        </MultiBinding>
-                    </TextBlock.Text>
-                </TextBlock>
+                <TextBlock Grid.Column="0" 
+                           TextAlignment="Left" 
+                           FontWeight="Bold"
+                           Text="{Binding Player.ActiveTrackName}" />
                 <TextBlock Grid.Column="1" TextAlignment="Right">
                     <TextBlock.Text>
                         <!-- playtime s:mm / total_playtime s:mm -->

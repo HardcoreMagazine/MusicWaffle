@@ -51,21 +51,7 @@ internal partial class FileExplorerViewModel : ObservableObject
                         .Where(f => !f.Name.StartsWith('.') && (f.Attributes & FileAttributes.Hidden) == 0)
                         // Only supported file formats
                         .Where(f => _supportedExt.Contains(f.Extension))
-                        .Select(f => new Track
-                        {
-                            //TODO file metadata
-                            //TODO local DB to store PlayCount (and other settings)
-                            Album = "Album",
-                            Artist = "Artist",
-                            DateCreated = f.CreationTime.ToString("dd/MM/yyyy hh:mm"),
-                            Duration = 90d,
-                            Filename = f.Name,
-                            FullPath = f.FullName,
-                            HasLyrics = "",
-                            IsActive = false,
-                            PlayCount = 0,
-                            Size = f.Length
-                        })
+                        .Select(f => new Track(f))
                         .ToList();
                 });
                 

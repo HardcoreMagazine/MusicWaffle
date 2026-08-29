@@ -21,6 +21,7 @@
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2"/>
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
         <PackageReference Include="TreeDataGrid.Avalonia" Version="12.0.0" />
+        <PackageReference Include="z440.atl.core" Version="7.16.0" />
     </ItemGroup>
 
     <ItemGroup>

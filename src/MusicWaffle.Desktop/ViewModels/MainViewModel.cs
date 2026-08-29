@@ -25,6 +25,8 @@ internal partial class MainViewModel : ViewModelBase
         if (track != null)
         {
             Player.SetActiveTrack(track);
+            //TODO shuffle mode?
+            Player.BuildQueue(TrackList.ActiveAlbum, false);
         }
     }
     
