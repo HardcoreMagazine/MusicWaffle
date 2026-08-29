@@ -32,9 +32,6 @@ internal partial class PlayerViewModel : ObservableObject
             // merge incoming and reset playback time
             ActiveTrack = track;
             ActiveTrackPlaytime = 0d;
-
-            //TODO:
-            // BuildQueue(TrackList.ActiveAlbum.....indexes...ActiveTrack.....);
         }
     }
 

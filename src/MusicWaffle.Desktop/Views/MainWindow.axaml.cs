@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using MusicWaffle.Desktop.ViewModels;
+using MusicWaffle.Desktop.ViewModels.FileManagement;
 
 namespace MusicWaffle.Desktop.Views;
 
@@ -67,25 +68,37 @@ internal partial class MainWindow : Window
                 item.Classes.Add("active-tree-item");
 
                 SelectedTreeViewItem = item;
-                
+
                 // update window title to currently selected node name
-                Title = item.Header is string suffix 
-                    ? $"{DefaultTitle} - {suffix}" 
-                    : DefaultTitle;
+                if (item.Header is string suffix) // plain TreeViewItem
+                {
+                    Title = $"{DefaultTitle} - {suffix}";
+                }
+                else // TreeViewItem from nav tree
+                {
+                    if (item.Header is FileNodeViewModel node)
+                    {
+                        Title = $"{DefaultTitle} - {node.Name}";
+                    }
+                    else
+                    {
+                        Title = DefaultTitle;
+                    }
+                }
             }
         }
     }
     
     private void ProgressBarSliderOnPointerMoved(object? sender, PointerEventArgs e)
     {
-        var track = ProgressBarSlider.FindDescendantOfType<Track>();
-        if (track != null)
+        var sliderTrack = ProgressBarSlider.FindDescendantOfType<Track>();
+        if (sliderTrack != null)
         {
-            var thumbWidth = track.Thumb?.Bounds.Width ?? 0;
-            var usableWidth = track.Bounds.Width - thumbWidth;
+            var thumbWidth = sliderTrack.Thumb?.Bounds.Width ?? 0;
+            var usableWidth = sliderTrack.Bounds.Width - thumbWidth;
             if (usableWidth > 0)
             {
-                var pos = e.GetPosition(track);
+                var pos = e.GetPosition(sliderTrack);
                 var adjustedX = pos.X - (thumbWidth / 2);
                 var ratio = Math.Clamp(adjustedX / usableWidth, 0, 1);
 
@@ -94,8 +107,8 @@ internal partial class MainWindow : Window
                 // :including ProgressBarSlider ticks
                 hoverValue = Math.Round(hoverValue / ProgressBarSlider.TickFrequency) * ProgressBarSlider.TickFrequency;
                 // note: this is not a single formula due to readability issues.
-
-                SeekPopup.HorizontalOffset = pos.X - (track.Bounds.Width / 2);
+                
+                SeekPopup.HorizontalOffset = pos.X - (sliderTrack.Bounds.Width / 2);
                 SeekPopupText.Text = Services.TimeConverterService.DoubleToTimeString(hoverValue);
             }
         }
