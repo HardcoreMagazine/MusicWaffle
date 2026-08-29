@@ -95,7 +95,7 @@
                     </TreeViewItem>
                 </TreeView>
                 <!--Computer-->
-                <TreeView Grid.Row="3" Classes="nav-tree-group"
+                <TreeView Grid.Row="3" Classes="nav-tree-group nav-panel-left-scrollbar"
                           SelectedItem="{Binding Explorer.SelectedNode, Mode=TwoWay}">
                     <!-- Global DataTemplate for all FileNodeViewModel instances -->
                     <TreeView.DataTemplates>
