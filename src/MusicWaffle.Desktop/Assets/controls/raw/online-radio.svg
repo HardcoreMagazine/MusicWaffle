@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 32 32"
+   fill="none"
+   version="1.1"
+   id="svg3"
+   sodipodi:docname="online-radio.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3" />
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#ffffff"
+     bordercolor="#111111"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="25.65625"
+     inkscape:cx="14.908648"
+     inkscape:cy="15.727162"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3" />
+  <path
+     id="path7"
+     style="fill:currentColor"
+     d="m 8.8779133,8.6308756 c -0.1356413,-0.0022 -0.2460937,0.108539 -0.2460937,0.24414 v 3.1933604 c 0,0.135605 0.1104523,0.245099 0.2460937,0.248047 5.9097637,0.129156 10.6753467,4.895015 10.8046877,10.804687 0.003,0.135789 0.114212,0.248047 0.25,0.248047 h 3.193359 c 0.135605,0 0.244398,-0.112258 0.242187,-0.248047 C 23.237888,15.177 16.822042,8.7611366 8.8779133,8.6308756 Z M 8.7646321,15.119157 c -0.07362,-0.0012 -0.1328125,0.05726 -0.1328125,0.130859 v 1.734376 c 0,0.0736 0.059193,0.133165 0.1328125,0.134765 3.2075409,0.0701 5.7950339,2.655792 5.8652339,5.863281 0.0016,0.0737 0.06107,0.134766 0.134766,0.134766 h 1.732422 c 0.0736,0 0.134012,-0.06107 0.132812,-0.134766 -0.0707,-4.311686 -3.553537,-7.792581 -7.8652339,-7.863281 z m 0,4 c -0.0736,-0.0024 -0.1328125,0.05726 -0.1328125,0.130859 v 3.201172 c 0,0.3682 0.2978267,0.666016 0.6660156,0.666016 h 3.1992188 c 0.07364,0 0.135232,-0.05921 0.132812,-0.132812 -0.06897,-2.103393 -1.76183,-3.796235 -3.8652339,-3.865235 z" />
+</svg>

@@ -57,7 +57,7 @@ internal partial class FileNodeViewModel : ObservableObject
             var directories = await Task.Run(() => 
                 Directory.GetDirectories(FullPath)
                     .Select(d => new { Path = d, Name = Path.GetFileName(d) })
-                    // Filter out hidden folders on Windows and dot-folders on Linux/macOS
+                    // Filter out hidden folders on Windows and dot-folders on Linux
                     .Where(d => !d.Name.StartsWith('.') 
                                 && (File.GetAttributes(d.Path) & FileAttributes.Hidden) == 0)
                     .Select(d => new FileNodeViewModel(d.Path))

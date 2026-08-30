@@ -71,28 +71,108 @@
                 <!--Library-->
                 <TreeView Grid.Row="0" Classes="nav-tree-group">
                     <TreeViewItem Header="All" IsExpanded="True">
-                        <!--this 'Music' node shows the entire audio library, it's not the same as 'Music' folder in 'Computer' group-->
-                        <TreeViewItem Header="Music" /> 
-                        <TreeViewItem Header="Podcasts" />
-                        <TreeViewItem Header="Audiobooks" />
-                        <TreeViewItem Header="Online Radio" />
-                        <TreeViewItem Header="Playback History" />
-                        <!--TODO: custom images/icons before 'Header'-->
+                        <TreeViewItem>
+                            <!-- TODO: title retrieval for updated structure -->
+                            <TreeViewItem.Header>
+                                <!--Music-->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Grid.Column="0" Data="{StaticResource MusicIcon}" />
+                                    <TextBlock Grid.Column="1" Text="Music" />
+                                </Grid>
+                                <!-- not the same as 'Music' folder in 'Computer' group-->
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <!--Podcasts-->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Grid.Column="0" Data="{StaticResource ChromeCast}" />
+                                    <TextBlock Grid.Column="1" Text="Podcasts" />
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <!--Audiobooks-->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Grid.Column="0" Data="{StaticResource ChaptersIcon}" />
+                                    <TextBlock Grid.Column="1" Text="Audiobooks" />
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <!--Online Radio-->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Grid.Column="0" Data="{StaticResource OnlineRadioIcon}" />
+                                    <TextBlock Grid.Column="1" Text="Online Radio" />
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <!--Playback History-->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Grid.Column="0" Data="{StaticResource ReplayIcon}" />
+                                    <TextBlock Grid.Column="1" Text="Playback History" />
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
                     </TreeViewItem>
                 </TreeView>
                 <!--Playlists-->
                 <TreeView Grid.Row="1" Classes="nav-tree-group">
                     <TreeViewItem Header="Playlists" IsExpanded="True">
-                        <TreeViewItem Header="Playlist Explorer" />
-                        <TreeViewItem Header="Recently Added" />
-                        <TreeViewItem Header="Top 25 Most Played" />
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <!--Playlist Explorer-->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Grid.Column="0" Data="{StaticResource PlaylistIcon}" />
+                                    <TextBlock Grid.Column="1" Text="Playlist Explorer" />
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <!--Recently Added-->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Grid.Column="0" Data="{StaticResource PlaylistRecentIcon}" />
+                                    <TextBlock Grid.Column="1" Text="Recently Added" />
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <!--Top 25 Most Played-->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Grid.Column="0" Data="{StaticResource PlaylistRecentIcon}" />
+                                    <TextBlock Grid.Column="1" Text="Top 25 Most Played" />
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
                     </TreeViewItem>
                 </TreeView>
                 <!--Services-->
                 <TreeView Grid.Row="2" Classes="nav-tree-group">
                     <TreeViewItem Header="Services" IsExpanded="True">
-                        <TreeViewItem Header="SoundCloud Search" />
-                        <TreeViewItem Header="Upcoming Releases" />
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <!--SoundCloud Search-->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Grid.Column="0" Data="{StaticResource CloudIcon}" />
+                                    <TextBlock Grid.Column="1" Text="SoundCloud Search" />
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                        <TreeViewItem>
+                            <TreeViewItem.Header>
+                                <!--Upcoming Releases-->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Grid.Column="0" Data="{StaticResource CalendarIcon}" />
+                                    <TextBlock Grid.Column="1" Text="Upcoming Releases" />
+                                </Grid>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
                     </TreeViewItem>
                 </TreeView>
                 <!--Computer-->

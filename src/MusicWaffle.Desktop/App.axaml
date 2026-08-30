@@ -11,18 +11,26 @@
     </Application.DataTemplates>
 
     <Application.Resources>
-        <converters:TimeSpanFormatConverter x:Key="TimeFormatConverter" />
-        <converters:BoolToBrushConverter x:Key="BoolToBrushConverter" />
-        <converters:CoverArtConverter x:Key="CoverArtConverter" />
+        <ResourceDictionary>
+            <!-- static dictionaries should go first -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://MusicWaffle.Desktop/Styles/AppIcons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- then static converters -->
+            <converters:TimeSpanFormatConverter x:Key="TimeFormatConverter" />
+            <converters:BoolToBrushConverter x:Key="BoolToBrushConverter" />
+            <converters:CoverArtConverter x:Key="CoverArtConverter" />
+        </ResourceDictionary>
     </Application.Resources>
     
     <Application.Styles>
         <FluentTheme/>
-        <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml"/>
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/GlobalStyles.axaml"/>
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/MainWindow.axaml"/>
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/PlaybackContols.axaml"/>
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/QueueControls.axaml"/>
+        <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml" />
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/GlobalStyles.axaml" />
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/MainWindow.axaml" />
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/PlaybackContols.axaml" />
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/QueueControls.axaml" />
     </Application.Styles>
 
 </Application>

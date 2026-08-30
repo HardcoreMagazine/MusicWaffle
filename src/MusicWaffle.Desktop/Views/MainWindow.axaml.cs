@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -70,9 +71,13 @@ internal partial class MainWindow : Window
                 SelectedTreeViewItem = item;
 
                 // update window title to currently selected node name
-                if (item.Header is string suffix) // plain TreeViewItem
+                if (item.Header is Grid grid) // plain TreeViewItem
                 {
-                    Title = $"{DefaultTitle} - {suffix}";
+                    var textBlock = grid.Children.OfType<TextBlock>().FirstOrDefault();
+                    if (textBlock != null)
+                    {
+                        Title = $"{DefaultTitle} - {textBlock.Text}";
+                    }
                 }
                 else // TreeViewItem from nav tree
                 {

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 32 32"
+   fill="none"
+   version="1.1"
+   id="svg6"
+   sodipodi:docname="playlist.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs6" />
+  <sodipodi:namedview
+     id="namedview6"
+     pagecolor="#ffffff"
+     bordercolor="#111111"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="25.65625"
+     inkscape:cx="16"
+     inkscape:cy="16"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg6" />
+  <path
+     id="path12"
+     style="fill:currentColor"
+     d="M 5.9999998,7 C 5.6318106,7 5.3339842,7.2978264 5.3339842,7.6660156 v 2 c 0,0.3682294 0.2978264,0.6679684 0.6660156,0.6679684 h 2 c 0.3681892,0 0.6660156,-0.299739 0.6660156,-0.6679684 v -2 C 8.6660154,7.2978264 8.368189,7 7.9999998,7 Z M 12.666016,7 C 12.297916,7 12,7.2978268 12,7.6660156 v 2 c 0,0.3682294 0.297916,0.6679684 0.666016,0.6679684 H 26 c 0.368199,0 0.666016,-0.299739 0.666016,-0.6679684 v -2 C 26.666016,7.2978268 26.368199,7 26,7 Z m -6.6660162,7.333984 c -0.3681889,0 -0.6660156,0.297817 -0.6660156,0.666016 v 2 c 0,0.368199 0.2978267,0.666016 0.6660156,0.666016 h 2 c 0.3681889,0 0.6660156,-0.297817 0.6660156,-0.666016 v -2 c 0,-0.368199 -0.2978267,-0.666016 -0.6660156,-0.666016 z m 6.6660162,0 C 12.297916,14.333984 12,14.631801 12,15 v 2 c 0,0.368199 0.297916,0.666016 0.666016,0.666016 H 26 c 0.368199,0 0.666016,-0.297817 0.666016,-0.666016 v -2 c 0,-0.368199 -0.297817,-0.666016 -0.666016,-0.666016 z m -6.6660162,7.332032 c -0.3681889,0 -0.6660156,0.29977 -0.6660156,0.667968 v 2 C 5.3339842,24.702184 5.6318109,25 5.9999998,25 h 2 c 0.3681889,0 0.6660156,-0.297816 0.6660156,-0.666016 v -2 c 0,-0.368198 -0.2978267,-0.667968 -0.6660156,-0.667968 z m 6.6660162,0 C 12.297916,21.666016 12,21.965786 12,22.333984 v 2 C 12,24.702184 12.297916,25 12.666016,25 H 26 c 0.368199,0 0.666016,-0.297816 0.666016,-0.666016 v -2 c 0,-0.368198 -0.297817,-0.667968 -0.666016,-0.667968 z" />
+</svg>

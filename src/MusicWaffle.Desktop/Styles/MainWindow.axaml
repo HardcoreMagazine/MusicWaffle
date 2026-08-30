@@ -62,6 +62,17 @@
                     </Style>
                 </Style>
             </Style>
+            
+            <!-- icon attachments -->
+            <Style Selector="^ TreeViewItem TreeViewItem > Grid">
+                <Setter Property="ColumnSpacing" Value="7" />
+                
+                <Style Selector="^ PathIcon">
+                    <Setter Property="Height" Value="13" />
+                    <Setter Property="Width" Value="13" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
+                </Style>
+            </Style>
         </Style>
     </Style>
     
