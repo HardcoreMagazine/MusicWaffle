@@ -25,7 +25,7 @@
     </Style>
     
     <!-- button controls -->
-    <Style Selector="Button.play-ctrl-btn">
+    <Style Selector="Button.ctrl-btn">
         <!-- idle, hover and on click icon styles -->
         <Style Selector="^ PathIcon">
             <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
@@ -49,7 +49,7 @@
         </Style>
     </Style>
     
-    <Style Selector="ToggleButton.play-ctrl-toggle-btn">
+    <Style Selector="ToggleButton.ctrl-toggle-btn">
         <!-- idle, hover and on click icon colors -->
         <Style Selector="^ PathIcon">
             <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />

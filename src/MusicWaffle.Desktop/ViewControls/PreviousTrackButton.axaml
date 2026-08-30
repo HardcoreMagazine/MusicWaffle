@@ -7,7 +7,7 @@
              d:DesignHeight="150"
              x:Class="MusicWaffle.Desktop.ViewControls.PreviousTrackButton">
     
-    <Button Classes="play-ctrl-btn previous-track-btn">
+    <Button Classes="ctrl-btn previous-track-btn">
         <PathIcon Width="32" 
                   Height="32" 
                   Data="M25.1377 6.78532C25.5778 6.46017 26.2005 6.77434 26.2005 

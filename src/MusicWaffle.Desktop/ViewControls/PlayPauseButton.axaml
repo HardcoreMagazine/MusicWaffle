@@ -7,7 +7,7 @@
              d:DesignHeight="150"
              x:Class="MusicWaffle.Desktop.ViewControls.PlayPauseButton">
     
-    <ToggleButton Classes="play-ctrl-toggle-btn play-pause-btn">
+    <ToggleButton Classes="ctrl-toggle-btn play-pause-btn">
         <!-- grid allows to stack PathIcon-s "on top of each other" -->
         <Grid>
             <!-- play icon -->

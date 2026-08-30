@@ -92,7 +92,6 @@
                 </Style>
             </Style>
         </Style>
-        
         <!-- vertical scrollbar -->
         <Style Selector="^ > Grid > ScrollBar:vertical">
             <!-- general scrollbar settings -->
@@ -123,7 +122,6 @@
                 </Style>
             </Style>
         </Style>
-        
     </Style>
     
     <!-- Central panel, tracks table -->
@@ -306,6 +304,19 @@
         <Style Selector="^ TabItem">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        <!-- general tab styling -->
+        <Style Selector="^ TabItem">
+            <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+            <Setter Property="MaxHeight" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="MinHeight" Value="14" />
+            
+            <!-- current active tab: highlight (underline) -->
+            <Style Selector="^:selected /template/ Border#PART_SelectedPipe">
+                <Setter Property="MaxHeight" Value="1"/>
+                <Setter Property="MinHeight" Value="1"/>
+            </Style>
         </Style>
     </Style>
     

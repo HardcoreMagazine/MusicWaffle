@@ -19,6 +19,9 @@ internal partial class PlayerViewModel : ObservableObject
     private string _activeTrackName = "";
     
     [ObservableProperty]
+    private string _activeTrackFileInfo = "";
+    
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
     private double _activeTrackPlaytime = 0d;
 
@@ -67,6 +70,7 @@ internal partial class PlayerViewModel : ObservableObject
             ActiveTrack = track;
             ActiveTrackPlaytime = 0d;
             
+            // update track name
             if (!string.IsNullOrWhiteSpace(ActiveTrack.Artist) && !string.IsNullOrWhiteSpace(ActiveTrack.Title))
             {
                 // if Artist && Title are present - use them
@@ -77,6 +81,13 @@ internal partial class PlayerViewModel : ObservableObject
                 // otherwise use filename without extension as a name 
                 ActiveTrackName = ActiveTrack.Filename.Split(".").First();
             }
+            
+            // update track info
+            ActiveTrackFileInfo = $"{ActiveTrack.Codec}, " +
+                                  $"{ActiveTrack.SampleRate}, " +
+                                  $"{ActiveTrack.BitrateMode}, " +
+                                  $"{ActiveTrack.ChannelMode}, " +
+                                  $"{Services.TimeConverterService.DoubleToTimeString(ActiveTrack.Duration)}";
         });
     }
 

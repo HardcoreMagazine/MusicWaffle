@@ -11,8 +11,9 @@
     </Application.DataTemplates>
 
     <Application.Resources>
-        <converters:TimeSpanFormatConverter x:Key="TimeFormatConverter"/>
-        <converters:BoolToBrushConverter x:Key="BoolToBrushConverter"/>
+        <converters:TimeSpanFormatConverter x:Key="TimeFormatConverter" />
+        <converters:BoolToBrushConverter x:Key="BoolToBrushConverter" />
+        <converters:CoverArtConverter x:Key="CoverArtConverter" />
     </Application.Resources>
     
     <Application.Styles>

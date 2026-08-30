@@ -7,7 +7,7 @@
              d:DesignHeight="150"
              x:Class="MusicWaffle.Desktop.ViewControls.EqualizerButton">
     
-    <Button Classes="play-ctrl-btn eq-btn">
+    <Button Classes="ctrl-btn eq-btn">
         <PathIcon Data="M 7.3339844 5.3339844 C 6.9657853 5.3339844 6.6660156 5.5578405 6.6660156 5.8339844 
                   L 6.6660156 13.333984 L 6 13.333984 C 5.6318115 13.333984 5.3339844 13.631801 5.3339844 14 
                   L 5.3339844 15.732422 C 5.3339844 16.100521 5.6318115 16.400391 6 16.400391 
