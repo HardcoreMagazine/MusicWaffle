@@ -94,9 +94,9 @@ internal partial class FileExplorerViewModel : ObservableObject
             DirectoryTree.Add(new FileNodeViewModel(downloadsFolder, "Downloads", isDownloads: true));
         }
 
-        //TODO: this validation should be only rewritten if some OS-strict library is introduced,
+        // this validation should be only rewritten if some OS-strict library is introduced,
         // i.e. something that targets only windows|linux machines at the time.
-        //#if WINDOWS #endif
+        // #if WINDOWS #elif LINUX #endif
         if (OperatingSystem.IsWindows())
         {
             LoadWindowsDrives();
@@ -178,16 +178,17 @@ internal partial class FileExplorerViewModel : ObservableObject
     {
         var path = drive.Name;
         var format = drive.DriveFormat.ToLowerInvariant();
-
         if (format is "squashfs" or "tmpfs" or "devtmpfs" or "sysfs" or "proc" or "cgroup" or "overlay")
         {
             return true;
         }
-
-        return path.StartsWith("/snap") 
-               || path.StartsWith("/proc") 
-               || path.StartsWith("/sys") 
-               || path.StartsWith("/dev");
+        else
+        {
+            return path.StartsWith("/snap") 
+                   || path.StartsWith("/proc") 
+                   || path.StartsWith("/sys") 
+                   || path.StartsWith("/dev");
+        }
     }
 
     private bool IsNetworkDrive(DriveInfo drive)
