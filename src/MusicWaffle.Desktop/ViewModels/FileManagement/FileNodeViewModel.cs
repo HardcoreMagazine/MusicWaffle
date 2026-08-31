@@ -16,13 +16,18 @@ internal partial class FileNodeViewModel : ObservableObject
 
     public string Name { get; }
     public string FullPath { get; }
+    
+    public bool IsDrive { get; }
+    public bool IsMusic { get; }
+    public bool IsDownloads { get; }
+    public bool HasIcon => IsDrive || IsMusic || IsDownloads;
 
     public ObservableCollection<FileNodeViewModel> Children { get; } = new();
 
     [ObservableProperty]
     private bool _isExpanded;
-
-    public FileNodeViewModel(string path, string? displayName = null)
+    
+    public FileNodeViewModel(string path, string? displayName = null, bool isDrive = false, bool isMusic = false, bool isDownloads = false)
     {
         FullPath = path;
 
@@ -38,6 +43,10 @@ internal partial class FileNodeViewModel : ObservableObject
                 Name = path; // Root fallback ("/" or "C:\")
             }
         }
+        
+        IsDrive = isDrive;
+        IsMusic = isMusic;
+        IsDownloads = isDownloads;
 
         Children.Add(null!);
     }
@@ -58,8 +67,7 @@ internal partial class FileNodeViewModel : ObservableObject
                 Directory.GetDirectories(FullPath)
                     .Select(d => new { Path = d, Name = Path.GetFileName(d) })
                     // Filter out hidden folders on Windows and dot-folders on Linux
-                    .Where(d => !d.Name.StartsWith('.') 
-                                && (File.GetAttributes(d.Path) & FileAttributes.Hidden) == 0)
+                    .Where(d => !d.Name.StartsWith('.') && (File.GetAttributes(d.Path) & FileAttributes.Hidden) == 0)
                     .Select(d => new FileNodeViewModel(d.Path))
                     .ToList()
             );

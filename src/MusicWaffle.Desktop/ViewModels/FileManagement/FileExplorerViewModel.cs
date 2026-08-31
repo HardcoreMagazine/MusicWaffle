@@ -81,9 +81,18 @@ internal partial class FileExplorerViewModel : ObservableObject
     private void LoadNavigationTree()
     {
         var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-
-        AddFolderIfExists(Path.Combine(userProfile, "Music"), "Music");
-        AddFolderIfExists(Path.Combine(userProfile, "Downloads"), "Downloads");
+        
+        var musicFolder = Path.Combine(userProfile, "Music");
+        if (Directory.Exists(musicFolder))
+        {
+            DirectoryTree.Add(new FileNodeViewModel(musicFolder, "Music", isMusic: true));
+        }
+        
+        var downloadsFolder = Path.Combine(userProfile, "Downloads");
+        if (Directory.Exists(downloadsFolder))
+        {
+            DirectoryTree.Add(new FileNodeViewModel(downloadsFolder, "Downloads", isDownloads: true));
+        }
 
         //TODO: this validation should be only rewritten if some OS-strict library is introduced,
         // i.e. something that targets only windows|linux machines at the time.
@@ -102,14 +111,6 @@ internal partial class FileExplorerViewModel : ObservableObject
         }
     }
     
-    private void AddFolderIfExists(string path, string displayName)
-    {
-        if (Directory.Exists(path))
-        {
-            DirectoryTree.Add(new FileNodeViewModel(path, displayName));
-        }
-    }
-
     private void LoadWindowsDrives()
     {
         foreach (var drive in DriveInfo.GetDrives())
@@ -117,8 +118,12 @@ internal partial class FileExplorerViewModel : ObservableObject
             if (drive.IsReady)
             {
                 var volLetter = drive.Name.TrimEnd('\\');
-                var volLabel = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Local Disk" : drive.VolumeLabel;
-                DirectoryTree.Add(new FileNodeViewModel(drive.RootDirectory.FullName, $"{volLabel} ({volLetter})"));
+                
+                var volLabel = string.IsNullOrWhiteSpace(drive.VolumeLabel) 
+                    ? "Local Disk" 
+                    : drive.VolumeLabel;
+                
+                DirectoryTree.Add(new FileNodeViewModel(drive.RootDirectory.FullName, $"{volLabel} ({volLetter})", isDrive: true));
             }
         }
     }
@@ -136,7 +141,7 @@ internal partial class FileExplorerViewModel : ObservableObject
         foreach (var drive in allDrives)
         {
             var displayName = GetLinuxDriveDisplayName(drive);
-            var node = new FileNodeViewModel(drive.Name, displayName);
+            var node = new FileNodeViewModel(drive.Name, displayName, isDrive: true);
 
             if (IsNetworkDrive(drive))
             {

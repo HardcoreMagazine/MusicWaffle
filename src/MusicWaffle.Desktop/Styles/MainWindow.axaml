@@ -72,6 +72,17 @@
                     <Setter Property="Width" Value="13" />
                     <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
                 </Style>
+                
+                <!-- dynamic disk navigation tree -->
+                <Style Selector="^ PathIcon.music">
+                    <Setter Property="Data" Value="{StaticResource MusicIcon}" />
+                </Style>
+                <Style Selector="^ PathIcon.downloads">
+                    <Setter Property="Data" Value="{StaticResource DownloadsIcon}" />
+                </Style>
+                <Style Selector="^ PathIcon.drive">
+                    <Setter Property="Data" Value="{StaticResource DiskIcon}" />
+                </Style>
             </Style>
         </Style>
     </Style>

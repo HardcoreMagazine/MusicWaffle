@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 32 32"
+   fill="none"
+   version="1.1"
+   id="svg3"
+   sodipodi:docname="computer-drive.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3" />
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#ffffff"
+     bordercolor="#111111"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="26.28125"
+     inkscape:cx="16"
+     inkscape:cy="16"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3" />
+  <path
+     fill-rule="evenodd"
+     clip-rule="evenodd"
+     d="m 3.7294286,10.336678 c -0.5212946,0 -0.9438775,0.422597 -0.9438775,0.943892 v 9.438818 c 0,0.521309 0.4225829,0.943934 0.9438775,0.943934 H 28.270515 c 0.521309,0 0.943934,-0.422625 0.943934,-0.943934 V 11.28057 c 0,-0.521295 -0.422625,-0.943892 -0.943934,-0.943892 z m 3.0204479,3.775553 c -0.1042617,0 -0.1887868,0.08451 -0.1887868,0.188772 v 3.397994 c 0,0.104205 0.084525,0.18873 0.1887868,0.18873 H 25.250123 c 0.104206,0 0.188731,-0.08453 0.188731,-0.18873 v -3.397994 c 0,-0.104261 -0.08452,-0.188772 -0.188731,-0.188772 z"
+     fill="currentColor"
+     id="path1"
+     style="stroke-width:1.41583" />
+</svg>

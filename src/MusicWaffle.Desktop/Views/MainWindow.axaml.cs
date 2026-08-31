@@ -87,6 +87,7 @@ internal partial class MainWindow : Window
                     }
                     else
                     {
+                        // neither
                         Title = DefaultTitle;
                     }
                 }

@@ -182,14 +182,22 @@
                     <TreeView.DataTemplates>
                         <TreeDataTemplate DataType="vmfm:FileNodeViewModel" 
                                           ItemsSource="{Binding Children}">
-                            <TextBlock VerticalAlignment="Center" 
-                                       Text="{Binding Name}" />
+                            <Grid ColumnDefinitions="Auto,*">
+                                <!-- special icon for (music|downloads|disk) items -->
+                                <PathIcon Grid.Column="0" 
+                                          IsVisible="{Binding HasIcon}"
+                                          Classes.drive="{Binding IsDrive}"
+                                          Classes.music="{Binding IsMusic}"
+                                          Classes.downloads="{Binding IsDownloads}" />
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" 
+                                           Text="{Binding Name}" />
+                            </Grid>
                         </TreeDataTemplate>
                     </TreeView.DataTemplates>
-                    <!-- Static Computer Root Node -->
-                    <TreeViewItem Header="Computer" 
-                                  IsExpanded="True" 
-                                  ItemsSource="{Binding Explorer.DirectoryTree}" />
+                    <!-- root -->
+                    <TreeViewItem IsExpanded="True" 
+                                  ItemsSource="{Binding Explorer.DirectoryTree}"
+                                  Header="Computer" />
                 </TreeView>
             </Grid>
         </Grid>
