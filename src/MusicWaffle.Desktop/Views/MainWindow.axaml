@@ -3,7 +3,6 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
-        xmlns:ctrl="clr-namespace:MusicWaffle.Desktop.ViewControls"
         xmlns:vmfm="clr-namespace:MusicWaffle.Desktop.ViewModels.FileManagement"
         WindowState="Maximized"
         MinWidth="1280"
@@ -292,9 +291,21 @@
         <!--Playback controls: previous track (and start current playback from the beginning); play/pause; next track -->
         <StackPanel Grid.Column="0" Grid.Row="4" Orientation="Horizontal" Spacing="20" 
                     HorizontalAlignment="Center" VerticalAlignment="Center">
-            <ctrl:PreviousTrackButton />
-            <ctrl:PlayPauseButton />
-            <ctrl:NextTrackButton />
+            <Button Classes="ctrl-btn previous-track-btn">
+                <PathIcon Data="{StaticResource PreviousTrackIcon}" />
+            </Button>
+            <ToggleButton Classes="ctrl-toggle-btn play-pause-btn">
+                <!-- grid allows to stack PathIcon-s "on top of each other" -->
+                <Grid>
+                    <!-- play icon -->
+                    <PathIcon Classes="play-icon" Data="{StaticResource PlayIcon}" />
+                    <!-- pause icon -->
+                    <PathIcon Classes="pause-icon" Data="{StaticResource PauseIcon}" />
+                </Grid>
+            </ToggleButton>
+            <Button Classes="ctrl-btn next-track-btn">
+                <PathIcon Data="{StaticResource NextTrackIcon}" />
+            </Button>
         </StackPanel>
         <!-- Progress bar & 'currently playing' information -->
         <Grid Grid.Column="1" Grid.Row="4" RowDefinitions="Auto,Auto,*" Margin="10">
@@ -350,7 +361,15 @@
                     HorizontalAlignment="Center" 
                     VerticalAlignment="Center">
             <!--Mute/Unmute btn-->
-            <ctrl:MuteButton />
+            <ToggleButton Classes="ctrl-toggle-btn mute-btn">
+                <!-- grid allows to stack PathIcon-s "on top of each other" -->
+                <Grid>
+                    <!-- unmute (normal) icon -->
+                    <PathIcon Classes="unmute-icon" Data="{StaticResource MuteOffIcon}" />
+                    <!-- mute icon -->
+                    <PathIcon Classes="mute-icon" Data="{StaticResource MuteOnIcon}" />
+                </Grid>
+            </ToggleButton>
             <!--Volume slider-->
             <StackPanel Orientation="Horizontal">
                 <Slider x:Name="VolumeSlider" Classes="control-slider volume-slider" />
@@ -363,11 +382,31 @@
                 </Popup>
             </StackPanel>
             <!--Equalizer btn-->
-            <ctrl:EqualizerButton />
+            <Button Classes="ctrl-btn eq-btn">
+                <PathIcon Data="{StaticResource EqualizerIcon}" />
+            </Button>
             <!--Repeat btn-->
-            <ctrl:RepeatButton />
+            <ToggleButton Classes="ctrl-toggle-btn repeat-btn">
+                <!-- grid allows to stack PathIcon-s "on top of each other" -->
+                <Grid>
+                    <!-- repeat off icon -->
+                    <PathIcon Classes="repeat-off-icon" Data="{StaticResource RepeatOffIcon}" />
+                    <!-- repeat one icon -->
+                    <PathIcon Classes="repeat-one-icon" Data="{StaticResource RepeatOneIcon}" />
+                    <!-- repeat queue icon -->
+                    <PathIcon Classes="repeat-queue-icon" Data="{StaticResource RepeatQueueIcon}" />
+                </Grid>
+            </ToggleButton>
             <!--Shuffle btn-->
-            <ctrl:ShuffleButton />
+            <ToggleButton Classes="ctrl-toggle-btn shuffle-btn">
+                <!-- grid allows to stack PathIcon-s "on top of each other" -->
+                <Grid>
+                    <!-- play icon -->
+                    <PathIcon Classes="shuffle-off-icon" Data="{StaticResource ShuffleOffIcon}" />
+                    <!-- pause icon -->
+                    <PathIcon Classes="shuffle-on-icon" Data="{StaticResource ShuffleOnIcon}" />
+                </Grid>
+            </ToggleButton>
         </StackPanel>
         <!--END FOOTER-->
 
