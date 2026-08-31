@@ -1,4 +1,39 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M6.39617 6.78532C5.9561 6.46017 5.33334 6.77434 5.33334 7.32151V24.6785C5.33334 25.2257 5.95612 25.5398 6.39619 25.2147L18.1415 16.5358C18.5021 16.2693 18.5021 15.7299 18.1415 15.4634L6.39617 6.78532Z" fill="currentColor"/>
-<path d="M23.5339 6.6667C23.1657 6.6667 22.8672 6.96518 22.8672 7.33337V24.6667C22.8672 25.0349 23.1657 25.3334 23.5339 25.3334H25.5339C25.902 25.3334 26.2005 25.0349 26.2005 24.6667V7.33337C26.2005 6.96518 25.902 6.6667 25.5339 6.6667H23.5339Z" fill="currentColor"/>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 32 32"
+   fill="none"
+   version="1.1"
+   id="svg2"
+   sodipodi:docname="next.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2" />
+  <sodipodi:namedview
+     id="namedview2"
+     pagecolor="#ffffff"
+     bordercolor="#111111"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="26.28125"
+     inkscape:cx="16"
+     inkscape:cy="16"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg2" />
+  <path
+     id="path4"
+     style="fill:currentColor"
+     d="M 6.0449219 6.6542969 C 5.6841171 6.6311332 5.3339844 6.9118893 5.3339844 7.3222656 L 5.3339844 24.677734 C 5.3339844 25.224933 5.9564157 25.539942 6.3964844 25.214844 L 18.140625 16.535156 C 18.501224 16.268658 18.501224 15.729389 18.140625 15.462891 L 6.3964844 6.7851562 C 6.2864672 6.703869 6.1651901 6.6620181 6.0449219 6.6542969 z M 23.533203 6.6660156 C 23.165003 6.6660156 22.867188 6.965795 22.867188 7.3339844 L 22.867188 24.666016 C 22.867188 25.034214 23.165003 25.333984 23.533203 25.333984 L 25.533203 25.333984 C 25.901303 25.333984 26.201172 25.034214 26.201172 24.666016 L 26.201172 7.3339844 C 26.201172 6.965795 25.901303 6.6660156 25.533203 6.6660156 L 23.533203 6.6660156 z " />
 </svg>
