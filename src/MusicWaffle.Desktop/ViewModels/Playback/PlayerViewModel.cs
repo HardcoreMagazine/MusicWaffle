@@ -13,6 +13,7 @@ namespace MusicWaffle.Desktop.ViewModels.Playback;
 internal partial class PlayerViewModel : ObservableObject
 {
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
     private Track? _activeTrack = null;
 
     [ObservableProperty]
@@ -27,7 +28,6 @@ internal partial class PlayerViewModel : ObservableObject
 
     public string QueuePlaytimeRemaining
     {
-        //TODO this isn't working exactly the way I expected
         get
         {
             if (ActiveTrack == null 
@@ -134,34 +134,16 @@ internal partial class PlayerViewModel : ObservableObject
     
     public void ForwardQueue(Track track)
     {
-        if (Queue.Count > 1)
-        {
-            // rebuild queue; otherwise 'QueuePlaytimeRemaining' won't update
-            var newQueue = new ObservableCollection<Track>();
+        var targetIndex = Queue.IndexOf(track);
 
-            var targetFound = false;
-            foreach (var t in Queue)
-            {
-                // check if we reached the element user double-clicked on
-                if (t == track)
-                {
-                    targetFound = true;
-                }
-                
-                // if the target was reached
-                // -> everything after, including the element itself will be saved
-                if (targetFound)
-                {
-                    newQueue.Add(t);
-                }
-            }
-            
-            Queue = newQueue;
-        }
-        else
+        if (targetIndex > 0)
         {
-            // if last element in queue -> restart playback instead
-            ActiveTrackPlaytime = 0d;
+            for (var i = 0; i < targetIndex; i++)
+            {
+                Queue.RemoveAt(0);
+            }
         }
+        
+        ActiveTrackPlaytime = 0d;
     }
 }
