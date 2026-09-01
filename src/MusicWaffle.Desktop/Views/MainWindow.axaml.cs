@@ -13,6 +13,8 @@ namespace MusicWaffle.Desktop.Views;
 
 internal partial class MainWindow : Window
 {
+    //TODO get rid of code-behind; refactor (split) main view (axaml) into 3 chunks; use command relays
+    
     private const string DefaultTitle = "MusicWaffle";
     private TreeViewItem? SelectedTreeViewItem;
     

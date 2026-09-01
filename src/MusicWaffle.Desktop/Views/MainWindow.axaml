@@ -294,7 +294,8 @@
             <Button Classes="ctrl-btn previous-track-btn">
                 <PathIcon Data="{StaticResource PreviousTrackIcon}" />
             </Button>
-            <ToggleButton Classes="ctrl-toggle-btn play-pause-btn">
+            <ToggleButton Classes="ctrl-toggle-btn play-pause-btn"
+                          IsChecked="{Binding Player.IsPlaying}">
                 <!-- grid allows to stack PathIcon-s "on top of each other" -->
                 <Grid>
                     <!-- play icon -->
@@ -361,7 +362,8 @@
                     HorizontalAlignment="Center" 
                     VerticalAlignment="Center">
             <!--Mute/Unmute btn-->
-            <ToggleButton Classes="ctrl-toggle-btn mute-btn">
+            <ToggleButton Classes="ctrl-toggle-btn mute-btn"
+                          IsChecked="{Binding Player.IsMuted}">
                 <!-- grid allows to stack PathIcon-s "on top of each other" -->
                 <Grid>
                     <!-- unmute (normal) icon -->
@@ -386,7 +388,8 @@
                 <PathIcon Data="{StaticResource EqualizerIcon}" />
             </Button>
             <!--Repeat btn-->
-            <ToggleButton Classes="ctrl-toggle-btn repeat-btn">
+            <ToggleButton Classes="ctrl-toggle-btn repeat-btn" 
+                          IsChecked="{Binding Player.RepeatMode, Converter={StaticResource RepeatModeConverter}}">
                 <!-- grid allows to stack PathIcon-s "on top of each other" -->
                 <Grid>
                     <!-- repeat off icon -->
@@ -398,7 +401,8 @@
                 </Grid>
             </ToggleButton>
             <!--Shuffle btn-->
-            <ToggleButton Classes="ctrl-toggle-btn shuffle-btn">
+            <ToggleButton Classes="ctrl-toggle-btn shuffle-btn" 
+                          IsChecked="{Binding Player.IsShuffleOn}" >
                 <!-- grid allows to stack PathIcon-s "on top of each other" -->
                 <Grid>
                     <!-- play icon -->

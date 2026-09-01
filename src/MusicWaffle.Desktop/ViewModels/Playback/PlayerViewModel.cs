@@ -13,6 +13,18 @@ namespace MusicWaffle.Desktop.ViewModels.Playback;
 internal partial class PlayerViewModel : ObservableObject
 {
     [ObservableProperty]
+    private bool _isPlaying = false;
+    
+    [ObservableProperty]
+    private bool _isMuted = false;
+    
+    [ObservableProperty] 
+    private bool _isShuffleOn = false;
+
+    [ObservableProperty]
+    private RepeatMode _repeatMode = Models.RepeatMode.OFF;
+    
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
     private Track? _activeTrack = null;
 
