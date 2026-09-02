@@ -28,15 +28,23 @@ internal partial class TrackListViewModel : ObservableObject
 
     public FlatTreeDataGridSource<Track> MainTableData { get; private set; }
     public ObservableCollection<Track> ActiveAlbum { get; private set; } = new();
+    
+    public IEnumerable<Track> SortedActiveAlbum => MainTableData.Rows.Select(x=>(Track)x.Model);
 
     public string AlbumSuffix => ActiveAlbum.Count == 1 ? "" : "s";
     
     public string AlbumSizeTotal => BytesConverterService.BytesToNamedString(ActiveAlbum.Sum(x => x.Size));
     
     public string AlbumPlaytimeTotal => TimeConverterService.DoubleToTimeString(ActiveAlbum.Sum(track => track.Duration));
+
+    private readonly int _sortColumnIndex;
+    private readonly ListSortDirection _sortDirection;
     
     public TrackListViewModel()
     {
+        _sortColumnIndex = 0;
+        _sortDirection = ListSortDirection.Ascending;
+        
         // initialize table on startup
         MainTableData = new FlatTreeDataGridSource<Track>(ActiveAlbum)
         {
@@ -54,7 +62,7 @@ internal partial class TrackListViewModel : ObservableObject
             }
         };
         // initialize default sort on startup
-        MainTableData.SortBy(MainTableData.Columns[0], ListSortDirection.Ascending);
+        MainTableData.SortBy(MainTableData.Columns[_sortColumnIndex], _sortDirection);
         
         // subscribe calculated properties to changes in ActiveAlbum
         ActiveAlbum.CollectionChanged += (_, _) =>

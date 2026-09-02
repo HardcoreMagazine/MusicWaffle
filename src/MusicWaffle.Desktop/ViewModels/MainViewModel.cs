@@ -24,9 +24,10 @@ internal partial class MainViewModel : ViewModelBase
     {
         if (track != null)
         {
-            Player.BuildQueue(TrackList.ActiveAlbum, track);
+            Player.BuildQueue(TrackList.SortedActiveAlbum, track);
             Player.SetActiveTrack(track);
         }
+        //TODO auto-scroll 'upcoming tracks' to current active item
     }
     
     public void QueueItemOnDoubleClick(Track? track)

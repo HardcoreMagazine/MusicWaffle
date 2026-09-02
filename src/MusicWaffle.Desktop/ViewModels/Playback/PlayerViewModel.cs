@@ -266,6 +266,10 @@ internal partial class PlayerViewModel : ObservableObject
     public void BuildQueue(IEnumerable<Track> tracks, Track first)
     {
         tracks = tracks.ToList(); // flatten to avoid multiple numerations
+        foreach (var track in tracks)
+        {
+            track.IsActive = false; // upon switching sorting and rebuilding the queue - selector breaks, unless values are fixed
+        }
         
         _unshuffledQueue.Clear();
         _unshuffledQueue.AddRange(tracks);
