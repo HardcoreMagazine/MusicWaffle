@@ -4,6 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
         xmlns:vmfm="clr-namespace:MusicWaffle.Desktop.ViewModels.FileManagement"
+        xmlns:b="clr-namespace:MusicWaffle.Desktop.Behaviors"
         WindowState="Maximized"
         MinWidth="1280"
         MinHeight="720"
@@ -218,7 +219,8 @@
             <!--Upcoming tracks-->
             <Grid Grid.Row="0">
                 <ScrollViewer Classes="upcoming-queue-scrollbar">
-                    <ItemsControl ItemsSource="{Binding Player.Queue}">
+                    <ItemsControl ItemsSource="{Binding Player.Queue}"
+                                  b:AutoScrollBehavior.ActiveIndex="{Binding Player.ActiveTrackIndex}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item"
