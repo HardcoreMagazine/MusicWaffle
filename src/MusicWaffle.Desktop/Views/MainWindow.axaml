@@ -291,11 +291,13 @@
         <!--Playback controls: previous track (and start current playback from the beginning); play/pause; next track -->
         <StackPanel Grid.Column="0" Grid.Row="4" Orientation="Horizontal" Spacing="20" 
                     HorizontalAlignment="Center" VerticalAlignment="Center">
-            <Button Classes="ctrl-btn previous-track-btn">
+            <!-- previous/restart playback -->
+            <Button Classes="ctrl-btn previous-track-btn" Command="{Binding Player.PlayPreviousTrackCommand}">
                 <PathIcon Data="{StaticResource PreviousTrackIcon}" />
             </Button>
+            <!-- play-pause -->
             <ToggleButton Classes="ctrl-toggle-btn play-pause-btn"
-                          IsChecked="{Binding Player.IsPlaying}">
+                          IsChecked="{Binding Player.IsPlaying, Mode=TwoWay}">
                 <!-- grid allows to stack PathIcon-s "on top of each other" -->
                 <Grid>
                     <!-- play icon -->
@@ -304,7 +306,8 @@
                     <PathIcon Classes="pause-icon" Data="{StaticResource PauseIcon}" />
                 </Grid>
             </ToggleButton>
-            <Button Classes="ctrl-btn next-track-btn">
+            <!-- next -->
+            <Button Classes="ctrl-btn next-track-btn" Command="{Binding Player.PlayNextTrackCommand}" >
                 <PathIcon Data="{StaticResource NextTrackIcon}" />
             </Button>
         </StackPanel>
@@ -319,7 +322,7 @@
                 <TextBlock Grid.Column="0" 
                            TextAlignment="Left" 
                            FontWeight="Bold"
-                           Text="{Binding Player.ActiveTrackName}" />
+                           Text="{Binding Player.ActiveTrackFullName}" />
                 <TextBlock Grid.Column="1" TextAlignment="Right">
                     <TextBlock.Text>
                         <!-- playtime s:mm / total_playtime s:mm -->
@@ -374,7 +377,9 @@
             </ToggleButton>
             <!--Volume slider-->
             <StackPanel Orientation="Horizontal">
-                <Slider x:Name="VolumeSlider" Classes="control-slider volume-slider" />
+                <Slider x:Name="VolumeSlider" 
+                        Classes="control-slider volume-slider"
+                        Value="{Binding Player.Volume}" />
                 <Popup Placement="Top"
                        PlacementTarget="{Binding #VolumeSlider}"
                        IsOpen="{Binding #VolumeSlider.IsPointerOver}">

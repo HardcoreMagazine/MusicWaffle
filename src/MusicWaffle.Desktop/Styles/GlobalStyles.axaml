@@ -13,6 +13,7 @@
 
     <!-- Window -->
     <Style Selector="Window">
+        <!--TODO rework app icon in vector -> raster ++ test on different scales -->
         <Setter Property="Icon" Value="/Assets/MusicWaffle-logo.ico" />
         <Setter Property="Title" Value="MusicWaffle" /> <!-- fallback window title -->
         <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
