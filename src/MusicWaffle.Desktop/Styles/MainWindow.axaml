@@ -149,7 +149,7 @@
     <!-- Central panel, tracks table -->
     <Style Selector="Grid.main-table TreeDataGrid">
         <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
-        
+
         <!-- table header: column -->
         <Style Selector="^ DockPanel ScrollViewer#PART_HeaderScrollViewer TreeDataGridColumnHeader">
             <Setter Property="Padding" Value="10,0"/>
@@ -418,16 +418,22 @@
     </Style>
     
     <!-- GridSplitter for THE central grid -->
-    <Style Selector="GridSplitter.main-grid-splitter">
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="VerticalAlignment" Value="Stretch" />
-        <Setter Property="MinWidth" Value="3" />
-        <Setter Property="MaxWidth" Value="3" />
-        <Setter Property="Width" Value="3" />
-    
+    <Style Selector="GridSplitter.inter-grid-splitter">
         <!-- fully matches 'inter-bar' style -->
         <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
         <Setter Property="Opacity" Value="0.5" />
+        
+        <Style Selector="^.gs-main-table">
+            <Setter Property="MinWidth" Value="3" />
+            <Setter Property="MaxWidth" Value="3" />
+            <Setter Property="Width" Value="3" />
+        </Style>
+        <Style Selector="^.gs-nav-right">
+            <Setter Property="MinHeight" Value="3" />
+            <Setter Property="MaxHeight" Value="3" />
+            <Setter Property="Height" Value="3" />
+        </Style>
+    
     </Style>
     
 </Styles>

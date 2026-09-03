@@ -22,9 +22,9 @@
         <!--
             Layout specs: 
             
-            left column:    20% window width, fixed / partially user-adjustable, min = 215px, max = TODO px 
+            left column:    20% window width, fixed / partially user-adjustable, min = 215px, max = 800px 
             central column: 60% window width, fixed / partially size-adaptive
-            right column:   20% window width, fixed / partially user-adjustable, min = 280px, max = TODO px
+            right column:   20% window width, fixed / partially user-adjustable, min = 280px, max = 800px
             
             top row (application menu):                                  2.6% window height, fixed;
             mid top row (top inter bar) + middle row (primary content): 85.6% window height, fixed;
@@ -78,7 +78,7 @@
                 <TextBlock Classes="inter-bar" Text="Library" />
             </Grid>
             <Grid Grid.Column="2" Grid.Row="0">
-                <!--TODO: alphabetical index (#, A-Z) for Column=1,Row=1 -->
+                <!--TODO (maybe later): alphabetical index (#, A-Z) -->
                 <TextBlock Classes="inter-bar" Text="Tracks" />
             </Grid>
             <Grid Grid.Column="4" Grid.Row="0">
@@ -229,28 +229,34 @@
                 </Grid>
             </Grid>
             <!--SPLITTER LEFT-->
-            <GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" Classes="main-grid-splitter" />
+            <GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" 
+                          Classes="inter-grid-splitter gs-main-table" />
             <!--END SPLITTER LEFT-->
             <!-- Main table, displays tracks in currently selected folder -->
             <Grid Grid.Column="2" Grid.Row="1">
                 <Grid Classes="main-table">
                     <!--custom TableDataGrid: https://github.com/fidarit/TreeDataGrid.Avalonia -->
-                    <TreeDataGrid Margin="10,0" 
-                                  Source="{Binding TrackList.MainTableData}" 
+                    <TreeDataGrid Source="{Binding TrackList.MainTableData}" 
                                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                   DoubleTapped="MainTableOnDoubleClick" />
                     <!--TODO dynamic table columns, modify with right-click menu, remember selected, remember column width -->
                 </Grid>
             </Grid>
             <!--SPLITTER RIGHT-->
-            <GridSplitter Grid.Column="3" Grid.Row="0" Grid.RowSpan="2" Classes="main-grid-splitter" />
+            <GridSplitter Grid.Column="3" Grid.Row="0" Grid.RowSpan="2" 
+                          Classes="inter-grid-splitter gs-main-table" />
             <!--END SPLITTER RIGHT-->
             <!-- Playback Info Panel-->
             <Grid Grid.Column="4" Grid.Row="1" >
-                <Grid RowDefinitions="0.326*,0.674*" Classes="nav-panel">
+                <Grid Classes="nav-panel">
+                    <Grid.RowDefinitions>
+                        <RowDefinition MinHeight="58" Height="0.326*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition MinHeight="140" Height="0.674*" />
+                    </Grid.RowDefinitions>
                     <!--Layout specs:
-                        top:                    32,6% container height (user-adjustable, min: 30%, max: 70%)
-                        bottom (tabbed window): 67.4% container height (user adjustable, min: 30%, max 70%
+                        top:                    32,6% container height, user-adjustable & size-adaptive, min: 58px
+                        bottom (tabbed window): 67.4% container height, user adjustable & size-adaptive, min: 140px
                     -->
                     <!--Upcoming tracks-->
                     <Grid Grid.Row="0">
@@ -273,33 +279,36 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </Grid>
+                    <GridSplitter Grid.Row="1" Classes="inter-grid-splitter gs-nav-right" />
                     <!--Tabbed window (2 tabs): Track Information & Lyrics-->
-                    <TabControl Grid.Row="1" Classes="nav-tabbed-info">
-                        <TabItem Header="Track Information">
-                            <Grid Margin="10" 
-                                  RowSpacing="5"
-                                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
-                                <TextBlock Grid.Row="0" 
-                                           Text="{Binding Player.ActiveTrack?.Title}" />
-                                <TextBlock Grid.Row="1" 
-                                           Text="{Binding Player.ActiveTrack?.Artist}" />
-                                <TextBlock Grid.Row="2" 
-                                           Text="{Binding Player.ActiveTrack?.Album}" />
-                                <TextBlock Grid.Row="3" 
-                                           Text="{Binding Player.ActiveTrack?.DateCreated}" />
-                                <TextBlock Grid.Row="4"
-                                           FontSize="10"
-                                           Text="{Binding Player.ActiveTrackFileInfo}" />
-                                <Image Grid.Row="5"
-                                       Margin="25"
-                                       Source="{Binding Player.ActiveTrack?.CoverArt, Converter={StaticResource CoverArtConverter}}"
-                                       IsVisible="{Binding Player.ActiveTrack, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                            </Grid>
-                        </TabItem>
-                        <TabItem Header="Lyrics">
-                            <TextBlock Margin="10" Text="{Binding Player.ActiveTrack?.Lyrics}" />
-                        </TabItem>
-                    </TabControl>
+                    <Grid Grid.Row="2">
+                        <TabControl Classes="nav-tabbed-info">
+                            <TabItem Header="Track Information">
+                                <Grid Margin="10" 
+                                      RowSpacing="5"
+                                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                                    <TextBlock Grid.Row="0" 
+                                               Text="{Binding Player.ActiveTrack?.Title}" />
+                                    <TextBlock Grid.Row="1" 
+                                               Text="{Binding Player.ActiveTrack?.Artist}" />
+                                    <TextBlock Grid.Row="2" 
+                                               Text="{Binding Player.ActiveTrack?.Album}" />
+                                    <TextBlock Grid.Row="3" 
+                                               Text="{Binding Player.ActiveTrack?.DateCreated}" />
+                                    <TextBlock Grid.Row="4"
+                                               FontSize="10"
+                                               Text="{Binding Player.ActiveTrackFileInfo}" />
+                                    <Image Grid.Row="5"
+                                           Margin="25"
+                                           Source="{Binding Player.ActiveTrack?.CoverArt, Converter={StaticResource CoverArtConverter}}"
+                                           IsVisible="{Binding Player.ActiveTrack, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                </Grid>
+                            </TabItem>
+                            <TabItem Header="Lyrics">
+                                <TextBlock Margin="10" Text="{Binding Player.ActiveTrack?.Lyrics}" />
+                            </TabItem>
+                        </TabControl>
+                    </Grid>
                 </Grid>
             </Grid>
             <!--END PRIMARY BODY && SPLITTERS-->
@@ -413,7 +422,7 @@
         </Grid>
         <!--Playback settings -->
         <Grid Grid.Row="3" Grid.Column="2">
-            <StackPanel Spacing="10" 
+            <StackPanel Spacing="5" 
                         Orientation="Horizontal" 
                         HorizontalAlignment="Center" 
                         VerticalAlignment="Center">
