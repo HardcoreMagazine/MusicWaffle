@@ -1,5 +1,7 @@
+using System;
 using System.IO;
 using System.Linq;
+using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace MusicWaffle.Desktop.Models;
@@ -65,15 +67,16 @@ public partial class Track : ObservableObject
         _filename = file.Name;
         _title = track.Title;
         _artist = track.Artist;
-        // _album = !string.IsNullOrWhiteSpace(track.Album) 
-        //     ? track.Album 
-        //     : file.Directory.Name;
-        _album = track.Album; //TODO which logic to use? 
+        _album = track.Album;
         _duration = track.DurationMs / 1000d;
-        _hasLyrics = ""; //TODO complex generation logic
-        _lyrics = "No Lyrics";
+        
+        var lc = GetLyricsData(track);
+        _hasLyrics = lc.HasLyrics;
+        _lyrics = lc.Lyrics;
+        
         _playCount = 0; //TODO local DB-linked property 
-        _dateCreated = file.CreationTime.ToString("g");
+        
+        _dateCreated = file.CreationTime.ToString("dd/MM/yyyy HH:mm");
         _size = file.Length;
         
         _codec = track.AudioFormat.ShortName;
@@ -81,8 +84,36 @@ public partial class Track : ObservableObject
         _bitrateMode = track.IsVBR ? "VBR" : "CBR";
         _channelMode = track.ChannelsArrangement.Description ?? "Unknown";
         
-        var trackCover = track.EmbeddedPictures.FirstOrDefault(p => p.PicType == ATL.PictureInfo.PIC_TYPE.Front)?.PictureData;
+        var trackCover = track.EmbeddedPictures.FirstOrDefault(p => p.PicType == PictureInfo.PIC_TYPE.Front)?.PictureData;
         var anyCover = track.EmbeddedPictures.FirstOrDefault()?.PictureData;
         _coverArt = trackCover ?? anyCover ?? null;
+    }
+
+    private static (string HasLyrics, string Lyrics) GetLyricsData(ATL.Track track)
+    {
+        if (track.Lyrics != null && track.Lyrics.Count > 0)
+        {
+            // try to pull synced lyrics first
+            var syncedLyrics = track.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.SYNCHRONIZED);
+            if (syncedLyrics != null)
+            {
+                var lyricsFormatted = syncedLyrics.SynchronizedLyrics
+                    .Select(p => $@"[{TimeSpan.FromMilliseconds(p.TimestampStart):mm\:ss\.fff}] {p.Text}");
+
+                var lyricsText = string.Join(Environment.NewLine, lyricsFormatted);
+
+                return ("Y (S)", lyricsText);
+            }
+            
+            var lyrics = track.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
+            if (lyrics != null)
+            {
+                return ("Y (U)", lyrics.UnsynchronizedLyrics);
+            }
+            // else return default
+        }
+        
+        // default (unknown state / no lyrics):
+        return ("N", "No Lyrics");
     }
 }

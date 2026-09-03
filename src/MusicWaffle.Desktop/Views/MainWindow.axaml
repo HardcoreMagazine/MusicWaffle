@@ -255,7 +255,7 @@
                         <RowDefinition MinHeight="140" Height="0.674*" />
                     </Grid.RowDefinitions>
                     <!--Layout specs:
-                        top:                    32,6% container height, user-adjustable & size-adaptive, min: 58px
+                        top (queue):            32,6% container height, user-adjustable & size-adaptive, min: 58px
                         bottom (tabbed window): 67.4% container height, user adjustable & size-adaptive, min: 140px
                     -->
                     <!--Upcoming tracks-->
@@ -284,28 +284,37 @@
                     <Grid Grid.Row="2">
                         <TabControl Classes="nav-tabbed-info">
                             <TabItem Header="Track Information">
-                                <Grid Margin="10" 
+                                <Grid Margin="0,12" 
                                       RowSpacing="5"
                                       RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
                                     <TextBlock Grid.Row="0" 
                                                Text="{Binding Player.ActiveTrack?.Title}" />
+                                    <!--TODO: cut to "<Title>..." when out of bounds-->
                                     <TextBlock Grid.Row="1" 
                                                Text="{Binding Player.ActiveTrack?.Artist}" />
+                                    <!--TODO: cut to "<Artist>..." when out of bounds-->
                                     <TextBlock Grid.Row="2" 
                                                Text="{Binding Player.ActiveTrack?.Album}" />
+                                    <!--TODO: cut to "<Album>..." out of bounds-->
                                     <TextBlock Grid.Row="3" 
                                                Text="{Binding Player.ActiveTrack?.DateCreated}" />
                                     <TextBlock Grid.Row="4"
                                                FontSize="10"
                                                Text="{Binding Player.ActiveTrackFileInfo}" />
                                     <Image Grid.Row="5"
-                                           Margin="25"
+                                           Margin="30"
                                            Source="{Binding Player.ActiveTrack?.CoverArt, Converter={StaticResource CoverArtConverter}}"
                                            IsVisible="{Binding Player.ActiveTrack, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 </Grid>
                             </TabItem>
                             <TabItem Header="Lyrics">
-                                <TextBlock Margin="10" Text="{Binding Player.ActiveTrack?.Lyrics}" />
+                                <ScrollViewer Classes="upcoming-queue-scrollbar"
+                                              Margin="-12,12">
+                                    <TextBlock TextWrapping="Wrap"
+                                               Margin="12,0"
+                                               Text="{Binding Player.ActiveTrack?.Lyrics}" />
+                                    <!--your brain tricks you into thinking-->
+                                </ScrollViewer>
                             </TabItem>
                         </TabControl>
                     </Grid>
