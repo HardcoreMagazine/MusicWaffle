@@ -328,6 +328,7 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
         </Style>
         <!-- general tab styling -->
+        <Setter Property="Padding" Value="0"/>
         <Style Selector="^ TabItem">
             <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
             <Setter Property="MaxHeight" Value="20" />

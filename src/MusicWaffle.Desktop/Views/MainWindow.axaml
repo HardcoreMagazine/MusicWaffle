@@ -284,7 +284,7 @@
                     <Grid Grid.Row="2">
                         <TabControl Classes="nav-tabbed-info">
                             <TabItem Header="Track Information">
-                                <Grid Margin="0,12" 
+                                <Grid Margin="12"
                                       RowSpacing="5"
                                       RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
                                     <TextBlock Grid.Row="0" 
@@ -309,11 +309,9 @@
                             </TabItem>
                             <TabItem Header="Lyrics">
                                 <ScrollViewer Classes="upcoming-queue-scrollbar"
-                                              Margin="-12,12">
+                                              Margin="12,12,0,12">
                                     <TextBlock TextWrapping="Wrap"
-                                               Margin="12,0"
                                                Text="{Binding Player.ActiveTrack?.Lyrics}" />
-                                    <!--your brain tricks you into thinking-->
                                 </ScrollViewer>
                             </TabItem>
                         </TabControl>
