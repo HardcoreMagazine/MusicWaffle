@@ -17,262 +17,309 @@
         <vm:MainViewModel />
     </Design.DataContext>
     
-    <Grid RowDefinitions="0.026*, 0.023*, 0.833*, 0.018*, 0.100*" 
+    <Grid RowDefinitions="0.026*, 0.856*, 0.018*, 0.100*" 
           ColumnDefinitions="0.2*,0.6*,0.2*">
-        <!--Layout specs: 
-            left panel 20% width (WIP: min=20%, user-adjustable, up to x%)
-            central panel 60% width (WIP: max=60%, adaptable, non-user-adjustable, min to y%)
-            right panel 20% width (WIP: min=20%, user-adjustable, up to z%)
+        <!--
+            Layout specs: 
             
-            top row (application menu):         2,6% window height (fixed);
-            mid top row (top inter bar):        2,3% window height (fixed);
-            middle row (primary content):       83,3% window height (fixed);
-            mid bottom row (bottom inter bar):  1,8% window height (fixed);
-            bottom row (playback controls):     10,0% window height (fixed);
+            left column:    20% window width, fixed / partially user-adjustable, min = 215px, max = TODO px 
+            central column: 60% window width, fixed / partially size-adaptive
+            right column:   20% window width, fixed / partially user-adjustable, min = 280px, max = TODO px
+            
+            top row (application menu):                                  2.6% window height, fixed;
+            mid top row (top inter bar) + middle row (primary content): 85.6% window height, fixed;
+            mid bottom row (bottom inter bar):                           1.8% window height, fixed;
+            bottom row (playback controls):                             10.0% window height, fixed;
         -->
         
         <!--HEADER-->
         <!-- Window Title Bar & Menu-->
-        <DockPanel Grid.Column="0" Grid.Row="0">
-            <!-- Application Menu -->
-            <Menu DockPanel.Dock="Top">
-                <MenuItem Header="_File">
-                    <MenuItem Header="_Add Files to Library..." />
-                    <MenuItem Header="_Scan Folders for New Files..." />
-                    <MenuItem Header="_Settings" Click="SettingsBtnOnClick" />
-                    <MenuItem Header="_Exit" Click="ExitBtnOnClick" />
-                </MenuItem>
-                <MenuItem Header="_Help">
-                    <MenuItem Header="_Online Help" />
-                    <MenuItem Header="_About" Click="AboutMenuOnClick"/>
-                </MenuItem>
-            </Menu>
-        </DockPanel>
-        <!-- Empty space -->
-        <Grid Grid.Column="1" Grid.Row="0" />
-        <!-- Empty space -->
-        <Grid Grid.Column="2" Grid.Row="0" />
+        <Grid Grid.Row="0" Grid.Column="0" >
+            <DockPanel>
+                <!-- Application Menu -->
+                <Menu DockPanel.Dock="Top">
+                    <MenuItem Header="_File">
+                        <MenuItem Header="_Add Files to Library..." />
+                        <MenuItem Header="_Scan Folders for New Files..." />
+                        <MenuItem Header="_Settings" Click="SettingsBtnOnClick" />
+                        <MenuItem Header="_Exit" Click="ExitBtnOnClick" />
+                    </MenuItem>
+                    <MenuItem Header="_Help">
+                        <MenuItem Header="_Online Help" />
+                        <MenuItem Header="_About" Click="AboutMenuOnClick"/>
+                    </MenuItem>
+                </Menu>
+            </DockPanel>
+        </Grid>
+        <!-- Empty space (for now) -->
+        <Grid Grid.Row="0" Grid.Column="1" />
+        <!-- Empty space (for now) -->
+        <Grid Grid.Row="0" Grid.Column="2" />
         <!--END HEADER-->
         
-        <!--TOP INTER-BAR-->
-        <TextBlock Grid.Column="0" Grid.Row="1" Classes="inter-bar" Text="Library" />
-        <!--TODO: alphabetical index (#, A-Z) for Column=1,Row=1 -->
-        <TextBlock Grid.Column="1" Grid.Row="1" Classes="inter-bar" Text="Tracks" />
-        <TextBlock Grid.Column="2" Grid.Row="1" Classes="inter-bar" Text="Upcoming Tracks" />
-        <!--END TOP INTER-BAR-->
-        
-        <!--BODY-->
-        <!-- Navigation panel -->
-        <Grid Grid.Column="0" Grid.Row="2" Classes="nav-panel">
-            <Grid RowDefinitions="Auto,Auto,Auto,*"
-                  Margin="5,0" 
-                  RowSpacing="15" 
-                  Tapped="TreeViewItemOnClick">
-                <!--Library-->
-                <TreeView Grid.Row="0" Classes="nav-tree-group">
-                    <TreeViewItem Header="All" IsExpanded="True">
-                        <TreeViewItem>
-                            <!-- TODO: title retrieval for updated structure -->
-                            <TreeViewItem.Header>
-                                <!--Music-->
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <PathIcon Grid.Column="0" Data="{StaticResource MusicIcon}" />
-                                    <TextBlock Grid.Column="1" Text="Music" />
-                                </Grid>
-                                <!-- not the same as 'Music' folder in 'Computer' group-->
-                            </TreeViewItem.Header>
-                        </TreeViewItem>
-                        <TreeViewItem>
-                            <TreeViewItem.Header>
-                                <!--Podcasts-->
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <PathIcon Grid.Column="0" Data="{StaticResource ChromeCast}" />
-                                    <TextBlock Grid.Column="1" Text="Podcasts" />
-                                </Grid>
-                            </TreeViewItem.Header>
-                        </TreeViewItem>
-                        <TreeViewItem>
-                            <TreeViewItem.Header>
-                                <!--Audiobooks-->
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <PathIcon Grid.Column="0" Data="{StaticResource ChaptersIcon}" />
-                                    <TextBlock Grid.Column="1" Text="Audiobooks" />
-                                </Grid>
-                            </TreeViewItem.Header>
-                        </TreeViewItem>
-                        <TreeViewItem>
-                            <TreeViewItem.Header>
-                                <!--Online Radio-->
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <PathIcon Grid.Column="0" Data="{StaticResource OnlineRadioIcon}" />
-                                    <TextBlock Grid.Column="1" Text="Online Radio" />
-                                </Grid>
-                            </TreeViewItem.Header>
-                        </TreeViewItem>
-                        <TreeViewItem>
-                            <TreeViewItem.Header>
-                                <!--Playback History-->
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <PathIcon Grid.Column="0" Data="{StaticResource ReplayIcon}" />
-                                    <TextBlock Grid.Column="1" Text="Playback History" />
-                                </Grid>
-                            </TreeViewItem.Header>
-                        </TreeViewItem>
-                    </TreeViewItem>
-                </TreeView>
-                <!--Playlists-->
-                <TreeView Grid.Row="1" Classes="nav-tree-group">
-                    <TreeViewItem Header="Playlists" IsExpanded="True">
-                        <TreeViewItem>
-                            <TreeViewItem.Header>
-                                <!--Playlist Explorer-->
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <PathIcon Grid.Column="0" Data="{StaticResource PlaylistIcon}" />
-                                    <TextBlock Grid.Column="1" Text="Playlist Explorer" />
-                                </Grid>
-                            </TreeViewItem.Header>
-                        </TreeViewItem>
-                        <TreeViewItem>
-                            <TreeViewItem.Header>
-                                <!--Recently Added-->
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <PathIcon Grid.Column="0" Data="{StaticResource PlaylistRecentIcon}" />
-                                    <TextBlock Grid.Column="1" Text="Recently Added" />
-                                </Grid>
-                            </TreeViewItem.Header>
-                        </TreeViewItem>
-                        <TreeViewItem>
-                            <TreeViewItem.Header>
-                                <!--Top 25 Most Played-->
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <PathIcon Grid.Column="0" Data="{StaticResource PlaylistRecentIcon}" />
-                                    <TextBlock Grid.Column="1" Text="Top 25 Most Played" />
-                                </Grid>
-                            </TreeViewItem.Header>
-                        </TreeViewItem>
-                    </TreeViewItem>
-                </TreeView>
-                <!--Services-->
-                <TreeView Grid.Row="2" Classes="nav-tree-group">
-                    <TreeViewItem Header="Services" IsExpanded="True">
-                        <TreeViewItem>
-                            <TreeViewItem.Header>
-                                <!--SoundCloud Search-->
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <PathIcon Grid.Column="0" Data="{StaticResource CloudIcon}" />
-                                    <TextBlock Grid.Column="1" Text="SoundCloud Search" />
-                                </Grid>
-                            </TreeViewItem.Header>
-                        </TreeViewItem>
-                        <TreeViewItem>
-                            <TreeViewItem.Header>
-                                <!--Upcoming Releases-->
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <PathIcon Grid.Column="0" Data="{StaticResource CalendarIcon}" />
-                                    <TextBlock Grid.Column="1" Text="Upcoming Releases" />
-                                </Grid>
-                            </TreeViewItem.Header>
-                        </TreeViewItem>
-                    </TreeViewItem>
-                </TreeView>
-                <!--Computer-->
-                <TreeView Grid.Row="3" Classes="nav-tree-group nav-panel-left-scrollbar"
-                          SelectedItem="{Binding Explorer.SelectedNode, Mode=TwoWay}">
-                    <!-- Global DataTemplate for all FileNodeViewModel instances -->
-                    <TreeView.DataTemplates>
-                        <TreeDataTemplate DataType="vmfm:FileNodeViewModel" 
-                                          ItemsSource="{Binding Children}">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <!-- special icon for (music|downloads|disk) items -->
-                                <PathIcon Grid.Column="0" 
-                                          IsVisible="{Binding HasIcon}"
-                                          Classes.drive="{Binding IsDrive}"
-                                          Classes.music="{Binding IsMusic}"
-                                          Classes.downloads="{Binding IsDownloads}" />
-                                <TextBlock Grid.Column="1" VerticalAlignment="Center" 
-                                           Text="{Binding Name}" />
-                            </Grid>
-                        </TreeDataTemplate>
-                    </TreeView.DataTemplates>
-                    <!-- root -->
-                    <TreeViewItem IsExpanded="True" 
-                                  ItemsSource="{Binding Explorer.DirectoryTree}"
-                                  Header="Computer" />
-                </TreeView>
-            </Grid>
-        </Grid>
-        <!-- Main table, displays tracks in currently selected folder -->
-        <Grid Grid.Column="1" Grid.Row="2" Classes="main-table">
-            <!--docs for TableDataGrid: https://github.com/fidarit/TreeDataGrid.Avalonia -->
-            <TreeDataGrid Margin="10,0" 
-                          Source="{Binding TrackList.MainTableData}" 
-                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                          DoubleTapped="MainTableOnDoubleClick" />
-            <!--TODO dynamic table columns, modify on right-click, remember selected columns, remember column size -->
-        </Grid>
-        <!--Right Side Panel-->
-        <Grid Grid.Column="2" Grid.Row="2" RowDefinitions="0.326*,0.674*" Classes="nav-panel">
-            <!--Layout specs:
-                top:                    32,6% container height (user-adjustable, min: 30%, max: 70%)
-                bottom (tabbed window): 67.4% container height (user adjustable, min: 30%, max 70%
+        <!--CENTRAL GRID WITH SEPARATOR-->
+        <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" RowDefinitions="0.027*, 0.973*">
+            <Grid.ColumnDefinitions>
+                <!--TODO load THIS grid column size settings from local DB-->
+                <ColumnDefinition MinWidth="215" MaxWidth="800" Width="0.2*" /> <!-- 0 left content -->
+                <ColumnDefinition Width="Auto" /> <!-- 1 splitter left -->
+                <ColumnDefinition Width="0.6*" /> <!-- 2 central content -->
+                <ColumnDefinition Width="Auto" /> <!-- 3 splitter right -->
+                <ColumnDefinition MinWidth="280" MaxWidth="800" Width="0.2*" /> <!-- 4 right content -->
+            </Grid.ColumnDefinitions>
+            
+            <!-- Mind the code structure: 
+                 outside (root) grid elements use 'grid.row, grid.column'; 
+                 here, the order has been changed to 'grid.column, grid.row', in attempt to increase readability
             -->
-            <!--Upcoming tracks-->
-            <Grid Grid.Row="0">
-                <ScrollViewer Classes="upcoming-queue-scrollbar">
-                    <ItemsControl ItemsSource="{Binding Player.Queue}"
-                                  b:AutoScrollBehavior.ActiveIndex="{Binding Player.ActiveTrackIndex}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item"
-                                      DoubleTapped="QueueItemOnDoubleClick">
-                                    <TextBlock Grid.Row="0" Classes="uqi-title"
-                                               Text="{Binding Title}" />
-                                    <TextBlock Grid.Row="0" Classes="uqi-duration"
-                                               Text="{Binding Duration, Converter={StaticResource TimeFormatConverter}}" />
-                                    <TextBlock Grid.Row="1" Classes="uqi-artist"
-                                               Text="{Binding Artist}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+            
+            <!--TOP INTER-BAR-->
+            <Grid Grid.Column="0" Grid.Row="0">
+                <TextBlock Classes="inter-bar" Text="Library" />
             </Grid>
-            <!--Tabbed window (2 tabs): Track Information & Lyrics-->
-            <TabControl Grid.Row="1" Classes="nav-tabbed-info">
-                <TabItem Header="Track Information">
-                    <Grid Margin="10" 
-                          RowSpacing="5"
-                          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
-                        <TextBlock Grid.Row="0" 
-                                   Text="{Binding Player.ActiveTrack?.Title}" />
-                        <TextBlock Grid.Row="1" 
-                                   Text="{Binding Player.ActiveTrack?.Artist}" />
-                        <TextBlock Grid.Row="2" 
-                                   Text="{Binding Player.ActiveTrack?.Album}" />
-                        <TextBlock Grid.Row="3" 
-                                   Text="{Binding Player.ActiveTrack?.DateCreated}" />
-                        <TextBlock Grid.Row="4"
-                                   FontSize="10"
-                                   Text="{Binding Player.ActiveTrackFileInfo}" />
-                        <Image Grid.Row="5"
-                               Margin="25"
-                               Source="{Binding Player.ActiveTrack?.CoverArt, Converter={StaticResource CoverArtConverter}}"
-                               IsVisible="{Binding Player.ActiveTrack, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <Grid Grid.Column="2" Grid.Row="0">
+                <!--TODO: alphabetical index (#, A-Z) for Column=1,Row=1 -->
+                <TextBlock Classes="inter-bar" Text="Tracks" />
+            </Grid>
+            <Grid Grid.Column="4" Grid.Row="0">
+                <TextBlock Classes="inter-bar" Text="Upcoming Tracks" />
+            </Grid>
+            <!--END TOP INTER-BAR-->
+
+            <!--PRIMARY BODY && SPLITTERS-->
+            <!-- Navigation panel -->
+            <Grid Grid.Column="0" Grid.Row="1">
+                <Grid Classes="nav-panel">
+                    <Grid RowDefinitions="Auto,Auto,Auto,*"
+                          Margin="5,0" 
+                          RowSpacing="15" 
+                          Tapped="TreeViewItemOnClick">
+                        <!--Library-->
+                        <TreeView Grid.Row="0" Classes="nav-tree-group">
+                            <TreeViewItem Header="All" IsExpanded="True">
+                                <TreeViewItem>
+                                    <!-- TODO: title retrieval for updated structure -->
+                                    <TreeViewItem.Header>
+                                        <!--Music-->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <PathIcon Grid.Column="0" Data="{StaticResource MusicIcon}" />
+                                            <TextBlock Grid.Column="1" Text="Music" />
+                                        </Grid>
+                                        <!-- not the same as 'Music' folder in 'Computer' group-->
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <!--Podcasts-->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <PathIcon Grid.Column="0" Data="{StaticResource ChromeCast}" />
+                                            <TextBlock Grid.Column="1" Text="Podcasts" />
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <!--Audiobooks-->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <PathIcon Grid.Column="0" Data="{StaticResource ChaptersIcon}" />
+                                            <TextBlock Grid.Column="1" Text="Audiobooks" />
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <!--Online Radio-->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <PathIcon Grid.Column="0" Data="{StaticResource OnlineRadioIcon}" />
+                                            <TextBlock Grid.Column="1" Text="Online Radio" />
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <!--Playback History-->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <PathIcon Grid.Column="0" Data="{StaticResource ReplayIcon}" />
+                                            <TextBlock Grid.Column="1" Text="Playback History" />
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                            </TreeViewItem>
+                        </TreeView>
+                        <!--Playlists-->
+                        <TreeView Grid.Row="1" Classes="nav-tree-group">
+                            <TreeViewItem Header="Playlists" IsExpanded="True">
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <!--Playlist Explorer-->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <PathIcon Grid.Column="0" Data="{StaticResource PlaylistIcon}" />
+                                            <TextBlock Grid.Column="1" Text="Playlist Explorer" />
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <!--Recently Added-->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <PathIcon Grid.Column="0" Data="{StaticResource PlaylistRecentIcon}" />
+                                            <TextBlock Grid.Column="1" Text="Recently Added" />
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <!--Top 25 Most Played-->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <PathIcon Grid.Column="0" Data="{StaticResource PlaylistRecentIcon}" />
+                                            <TextBlock Grid.Column="1" Text="Top 25 Most Played" />
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                            </TreeViewItem>
+                        </TreeView>
+                        <!--Services-->
+                        <TreeView Grid.Row="2" Classes="nav-tree-group">
+                            <TreeViewItem Header="Services" IsExpanded="True">
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <!--SoundCloud Search-->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <PathIcon Grid.Column="0" Data="{StaticResource CloudIcon}" />
+                                            <TextBlock Grid.Column="1" Text="SoundCloud Search" />
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                                <TreeViewItem>
+                                    <TreeViewItem.Header>
+                                        <!--Upcoming Releases-->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <PathIcon Grid.Column="0" Data="{StaticResource CalendarIcon}" />
+                                            <TextBlock Grid.Column="1" Text="Upcoming Releases" />
+                                        </Grid>
+                                    </TreeViewItem.Header>
+                                </TreeViewItem>
+                            </TreeViewItem>
+                        </TreeView>
+                        <!--Computer-->
+                        <TreeView Grid.Row="3" Classes="nav-tree-group nav-panel-left-scrollbar"
+                                  SelectedItem="{Binding Explorer.SelectedNode, Mode=TwoWay}">
+                            <!-- Global DataTemplate for all FileNodeViewModel instances -->
+                            <TreeView.DataTemplates>
+                                <TreeDataTemplate DataType="vmfm:FileNodeViewModel" 
+                                                  ItemsSource="{Binding Children}">
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <!-- special icon for (music|downloads|disk) items -->
+                                        <PathIcon Grid.Column="0" 
+                                                  IsVisible="{Binding HasIcon}"
+                                                  Classes.drive="{Binding IsDrive}"
+                                                  Classes.music="{Binding IsMusic}"
+                                                  Classes.downloads="{Binding IsDownloads}" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" 
+                                                   Text="{Binding Name}" />
+                                    </Grid>
+                                </TreeDataTemplate>
+                            </TreeView.DataTemplates>
+                            <!-- root -->
+                            <TreeViewItem IsExpanded="True" 
+                                          ItemsSource="{Binding Explorer.DirectoryTree}"
+                                          Header="Computer" />
+                        </TreeView>
                     </Grid>
-                </TabItem>
-                <TabItem Header="Lyrics">
-                    <TextBlock Margin="10" Text="{Binding Player.ActiveTrack?.Lyrics}" />
-                </TabItem>
-            </TabControl>
+                </Grid>
+            </Grid>
+            <!--SPLITTER LEFT-->
+            <GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" Classes="main-grid-splitter" />
+            <!--END SPLITTER LEFT-->
+            <!-- Main table, displays tracks in currently selected folder -->
+            <Grid Grid.Column="2" Grid.Row="1">
+                <Grid Classes="main-table">
+                    <!--custom TableDataGrid: https://github.com/fidarit/TreeDataGrid.Avalonia -->
+                    <TreeDataGrid Margin="10,0" 
+                                  Source="{Binding TrackList.MainTableData}" 
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  DoubleTapped="MainTableOnDoubleClick" />
+                    <!--TODO dynamic table columns, modify with right-click menu, remember selected, remember column width -->
+                </Grid>
+            </Grid>
+            <!--SPLITTER RIGHT-->
+            <GridSplitter Grid.Column="3" Grid.Row="0" Grid.RowSpan="2" Classes="main-grid-splitter" />
+            <!--END SPLITTER RIGHT-->
+            <!-- Playback Info Panel-->
+            <Grid Grid.Column="4" Grid.Row="1" >
+                <Grid RowDefinitions="0.326*,0.674*" Classes="nav-panel">
+                    <!--Layout specs:
+                        top:                    32,6% container height (user-adjustable, min: 30%, max: 70%)
+                        bottom (tabbed window): 67.4% container height (user adjustable, min: 30%, max 70%
+                    -->
+                    <!--Upcoming tracks-->
+                    <Grid Grid.Row="0">
+                        <ScrollViewer Classes="upcoming-queue-scrollbar">
+                            <ItemsControl ItemsSource="{Binding Player.Queue}"
+                                          b:AutoScrollBehavior.ActiveIndex="{Binding Player.ActiveTrackIndex}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item"
+                                              DoubleTapped="QueueItemOnDoubleClick">
+                                            <TextBlock Grid.Row="0" Classes="uqi-title"
+                                                       Text="{Binding Title}" />
+                                            <TextBlock Grid.Row="0" Classes="uqi-duration"
+                                                       Text="{Binding Duration, Converter={StaticResource TimeFormatConverter}}" />
+                                            <TextBlock Grid.Row="1" Classes="uqi-artist"
+                                                       Text="{Binding Artist}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                    <!--Tabbed window (2 tabs): Track Information & Lyrics-->
+                    <TabControl Grid.Row="1" Classes="nav-tabbed-info">
+                        <TabItem Header="Track Information">
+                            <Grid Margin="10" 
+                                  RowSpacing="5"
+                                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                                <TextBlock Grid.Row="0" 
+                                           Text="{Binding Player.ActiveTrack?.Title}" />
+                                <TextBlock Grid.Row="1" 
+                                           Text="{Binding Player.ActiveTrack?.Artist}" />
+                                <TextBlock Grid.Row="2" 
+                                           Text="{Binding Player.ActiveTrack?.Album}" />
+                                <TextBlock Grid.Row="3" 
+                                           Text="{Binding Player.ActiveTrack?.DateCreated}" />
+                                <TextBlock Grid.Row="4"
+                                           FontSize="10"
+                                           Text="{Binding Player.ActiveTrackFileInfo}" />
+                                <Image Grid.Row="5"
+                                       Margin="25"
+                                       Source="{Binding Player.ActiveTrack?.CoverArt, Converter={StaticResource CoverArtConverter}}"
+                                       IsVisible="{Binding Player.ActiveTrack, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                            </Grid>
+                        </TabItem>
+                        <TabItem Header="Lyrics">
+                            <TextBlock Margin="10" Text="{Binding Player.ActiveTrack?.Lyrics}" />
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </Grid>
+            <!--END PRIMARY BODY && SPLITTERS-->
+
         </Grid>
-        <!--END BODY-->
+        <!--END CENTRAL GRID WITH SEPARATOR-->
 
         <!--BOTTOM INTER-BAR-->
-        <TextBlock Grid.Column="0" Grid.Row="3" Classes="inter-bar" />
-        <TextBlock Grid.Column="1" Grid.Row="3" Classes="inter-bar" />
-        <TextBlock Grid.Column="2" Grid.Row="3" Classes="inter-bar playback-summary">
+        <!-- Empty space (for now) -->
+        <Grid Grid.Row="2" Grid.Column="0">
+            <TextBlock Classes="inter-bar" />
+        </Grid>
+        <!-- Empty space (for now) -->
+        <Grid Grid.Row="2" Grid.Column="1">
+            <TextBlock Classes="inter-bar" />
+        </Grid>
+        <!-- Album & Query playback info -->
+        <Grid Grid.Row="2" Grid.Column="2">
+            <TextBlock Classes="inter-bar playback-summary">
             <TextBlock.Text>
-                <!-- album & query playback info -->
                 <MultiBinding StringFormat="{}{0} file{1}, {2}, {3} / queued: {4}">
                     <Binding Path="TrackList.ActiveAlbum.Count" 
                              FallbackValue="0" />
@@ -287,12 +334,16 @@
                 </MultiBinding>
             </TextBlock.Text>
         </TextBlock>
+        </Grid>
         <!--END BOTTOM INTER-BAR-->
         
         <!--FOOTER-->
         <!--Playback controls: previous track (and start current playback from the beginning); play/pause; next track -->
-        <StackPanel Grid.Column="0" Grid.Row="4" Orientation="Horizontal" Spacing="20" 
-                    HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid Grid.Row="3" Grid.Column="0">
+            <StackPanel Spacing="20" 
+                        Orientation="Horizontal" 
+                        HorizontalAlignment="Center" 
+                        VerticalAlignment="Center">
             <!-- previous/restart playback -->
             <Button Classes="ctrl-btn previous-track-btn" Command="{Binding Player.PlayPreviousTrackCommand}">
                 <PathIcon Data="{StaticResource PreviousTrackIcon}" />
@@ -313,8 +364,9 @@
                 <PathIcon Data="{StaticResource NextTrackIcon}" />
             </Button>
         </StackPanel>
+        </Grid>
         <!-- Progress bar & 'currently playing' information -->
-        <Grid Grid.Column="1" Grid.Row="4" RowDefinitions="Auto,Auto,*" Margin="10">
+        <Grid Grid.Row="3" Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="10">
             <!--Layout specs:
                 Top row @ <font-size-based>% [fixed]:        (Left grid: track info, Right grid: playtime)
                 Mid row @ <font-size-based>% [fixed]:        album info
@@ -359,13 +411,12 @@
                 </Popup>
             </Grid>
         </Grid>
-        <!--Additional playback controls: mute btn, volume slider (0 to 100, step=1), 
-            equalizer btn, repeat (on/off) btn, shuffle (on/off) button-->
-        <StackPanel Grid.Column="2" Grid.Row="4" 
-                    Spacing="10"
-                    Orientation="Horizontal" 
-                    HorizontalAlignment="Center" 
-                    VerticalAlignment="Center">
+        <!--Playback settings -->
+        <Grid Grid.Row="3" Grid.Column="2">
+            <StackPanel Spacing="10" 
+                        Orientation="Horizontal" 
+                        HorizontalAlignment="Center" 
+                        VerticalAlignment="Center">
             <!--Mute/Unmute btn-->
             <ToggleButton Classes="ctrl-toggle-btn mute-btn"
                           IsChecked="{Binding Player.IsMuted}">
@@ -419,7 +470,8 @@
                 </Grid>
             </ToggleButton>
         </StackPanel>
+        </Grid>
         <!--END FOOTER-->
-
     </Grid>
+    
 </Window>
