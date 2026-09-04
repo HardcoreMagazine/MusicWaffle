@@ -1,7 +1,4 @@
-﻿using System.Linq;
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
+﻿using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using MusicWaffle.Desktop.ViewModels;
@@ -11,50 +8,38 @@ namespace MusicWaffle.Desktop.Views.Main;
 
 public partial class MainContent : UserControl
 {
-    private const string DefaultTitle = "MusicWaffle";
     private TreeViewItem? SelectedTreeViewItem;
-    
-    private Window? ParentWindow => TopLevel.GetTopLevel(this) as Window;
     
     public MainContent()
     {
         InitializeComponent();
     }
-
+    
     private void TreeViewItemOnClick(object? sender, TappedEventArgs e)
     {
-        var item = (e.Source as Visual)?.FindAncestorOfType<TreeViewItem>(includeSelf: true);
-        if (item is not null)
+        var item = (e.Source as Control)?.FindAncestorOfType<TreeViewItem>(includeSelf: true);
+        if (item != null)
         {
-            // skip root group items ("All","<Home>",...) (with no ancestor)
-            var isRootGroupItem = item.FindAncestorOfType<TreeViewItem>(includeSelf: false) is null;
-            if (!isRootGroupItem)
+            // skip root group items ("All","<Home>",...) (with no parent)
+            var isChildItem = item.FindAncestorOfType<TreeViewItem>(includeSelf: false) != null;
+            if (isChildItem)
             {
+                // update selection classes
                 SelectedTreeViewItem?.Classes.Remove("active-tree-item");
                 item.Classes.Add("active-tree-item");
-
+                
                 SelectedTreeViewItem = item;
 
-                // update window title to currently selected node name
-                if (item.Header is Grid grid) // plain TreeViewItem
+                // update window title to currently selected node name/header
+                if (DataContext is MainViewModel vm)
                 {
-                    var textBlock = grid.Children.OfType<TextBlock>().FirstOrDefault();
-                    if (textBlock != null)
+                    var selectedNode = item.DataContext switch
                     {
-                        ParentWindow?.Title = $"{DefaultTitle} - {textBlock.Text}";
-                    }
-                }
-                else // TreeViewItem from nav tree
-                {
-                    if (item.Header is FileNodeViewModel node)
-                    {
-                        ParentWindow?.Title = $"{DefaultTitle} - {node.Name}";
-                    }
-                    else
-                    {
-                        // neither
-                        ParentWindow?.Title = DefaultTitle;
-                    }
+                        FileNodeViewModel node => node.Name,
+                        _ => (item.Header as Control)?.FindDescendantOfType<TextBlock>()?.Text
+                    };
+
+                    vm.SetWindowTitleCommand.Execute(selectedNode);
                 }
             }
         }
@@ -62,21 +47,17 @@ public partial class MainContent : UserControl
 
     private void MainTableOnDoubleClick(object? sender, TappedEventArgs e)
     {
-        // on table row double click:
-        var row = (e.Source as Visual)?.FindAncestorOfType<TreeDataGridRow>(includeSelf: true);
-        if (row?.DataContext is Models.Track item && DataContext is MainViewModel vm)
+        if ((e.Source as Control)?.DataContext is Models.Track track && DataContext is MainViewModel vm)
         {
-            // call method inside ViewModel:
-            vm.MainTableRowOnDoubleClick(item);
+            vm.TableRowOnDoubleClickCommand.Execute(track);
         }
     }
     
     private void QueueItemOnDoubleClick(object? sender, TappedEventArgs e)
     {
-        var container = (e.Source as Visual)?.FindAncestorOfType<Grid>(includeSelf: true);
-        if (container?.DataContext is Models.Track track && DataContext is MainViewModel vm)
+        if ((e.Source as Grid)?.DataContext is Models.Track track && DataContext is MainViewModel vm)
         {
-            vm.QueueItemOnDoubleClick(track);
+            vm.QueueOnDoubleClickCommand.Execute(track);
         }
     }
 }

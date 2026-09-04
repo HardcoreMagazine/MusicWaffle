@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
 using MusicWaffle.Desktop.ViewModels.Playback;
@@ -10,6 +12,11 @@ internal partial class MainViewModel : ViewModelBase
     public TrackListViewModel TrackList { get; } = new();
     public PlayerViewModel Player { get; } = new();
 
+    [ObservableProperty]
+    private string _windowTitle = DefaultTitle;
+    
+    private const string DefaultTitle = "Music Waffle";
+
     public MainViewModel()
     {
         //TODO store last selected album in DB, load and populate on init
@@ -17,10 +24,17 @@ internal partial class MainViewModel : ViewModelBase
         // update table when files finish loading and pass them along the pipeline
         Explorer.FilesLoaded += tracks => TrackList.PopulateMainTable(tracks);
     }
+
+    [RelayCommand]
+    private void SetWindowTitle(string? selectedNode)
+    {
+        WindowTitle = !string.IsNullOrWhiteSpace(selectedNode) 
+            ? $"{DefaultTitle} - {selectedNode}" 
+            : DefaultTitle;
+    }
     
-    // ------ V-VM click handlers, exposed to outside ------ //
-    
-    public void MainTableRowOnDoubleClick(Track? track)
+    [RelayCommand]
+    private void TableRowOnDoubleClick(Track? track)
     {
         if (track != null)
         {
@@ -29,7 +43,8 @@ internal partial class MainViewModel : ViewModelBase
         }
     }
     
-    public void QueueItemOnDoubleClick(Track? track)
+    [RelayCommand]
+    private void QueueOnDoubleClick(Track? track)
     {
         if (track != null)
         {

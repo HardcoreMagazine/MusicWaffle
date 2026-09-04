@@ -6,7 +6,7 @@
         WindowState="Maximized"
         MinWidth="1280"
         MinHeight="720"
-        Title="MusicWaffle"
+        Title="{Binding WindowTitle}"
         x:Class="MusicWaffle.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel">
     
@@ -15,7 +15,8 @@
         <!--
             Layout specs: 
             
-            COLUMNS: core definition inside "{services:MainWindowColumnsExtension}"
+            COLUMNS: core definition are inside "{services:MainWindowColumnsExtension}"; 
+                     dynamic resizing is only enabled for specific elements inside 'MainContent'
             
             left column:    20% window width, fixed / partially user-adjustable, min = 215px, max = 800px 
             central column: 60% window width, fixed / partially size-adaptive
