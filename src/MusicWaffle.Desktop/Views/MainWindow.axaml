@@ -252,11 +252,11 @@
                     <Grid.RowDefinitions>
                         <RowDefinition MinHeight="58" Height="0.326*" />
                         <RowDefinition Height="Auto" />
-                        <RowDefinition MinHeight="140" Height="0.674*" />
+                        <RowDefinition MinHeight="160" Height="0.674*" />
                     </Grid.RowDefinitions>
                     <!--Layout specs:
                         top (queue):            32,6% container height, user-adjustable & size-adaptive, min: 58px
-                        bottom (tabbed window): 67.4% container height, user adjustable & size-adaptive, min: 140px
+                        bottom (tabbed window): 67.4% container height, user adjustable & size-adaptive, min: 160px
                     -->
                     <!--Upcoming tracks-->
                     <Grid Grid.Row="0">
@@ -265,13 +265,23 @@
                                           b:AutoScrollBehavior.ActiveIndex="{Binding Player.ActiveTrackIndex}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid RowDefinitions="Auto,Auto" Classes="upcoming-queue-item"
+                                        <Grid Classes="upcoming-queue-item" 
+                                              RowDefinitions="Auto,Auto" 
+                                              ColumnDefinitions="*,Auto"
                                               DoubleTapped="QueueItemOnDoubleClick">
-                                            <TextBlock Grid.Row="0" Classes="uqi-title"
+                                            
+                                            <TextBlock Grid.Column="0" Grid.Row="0" 
+                                                       Classes="uqi-title" 
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding Title}"
                                                        Text="{Binding Title}" />
-                                            <TextBlock Grid.Row="0" Classes="uqi-duration"
+                                            <TextBlock Grid.Column="1" Grid.Row="0" 
+                                                       Classes="uqi-duration" 
                                                        Text="{Binding Duration, Converter={StaticResource TimeFormatConverter}}" />
-                                            <TextBlock Grid.Row="1" Classes="uqi-artist"
+                                            <TextBlock Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2"
+                                                       Classes="uqi-artist"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding Artist}"
                                                        Text="{Binding Artist}" />
                                         </Grid>
                                     </DataTemplate>
@@ -288,14 +298,14 @@
                                       RowSpacing="5"
                                       RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
                                     <TextBlock Grid.Row="0" 
+                                               TextWrapping="Wrap"
                                                Text="{Binding Player.ActiveTrack?.Title}" />
-                                    <!--TODO: cut to "<Title>..." when out of bounds-->
                                     <TextBlock Grid.Row="1" 
+                                               TextWrapping="Wrap"
                                                Text="{Binding Player.ActiveTrack?.Artist}" />
-                                    <!--TODO: cut to "<Artist>..." when out of bounds-->
                                     <TextBlock Grid.Row="2" 
+                                               TextWrapping="Wrap"
                                                Text="{Binding Player.ActiveTrack?.Album}" />
-                                    <!--TODO: cut to "<Album>..." out of bounds-->
                                     <TextBlock Grid.Row="3" 
                                                Text="{Binding Player.ActiveTrack?.DateCreated}" />
                                     <TextBlock Grid.Row="4"
