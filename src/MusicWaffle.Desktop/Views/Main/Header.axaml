@@ -1,0 +1,31 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:MusicWaffle.Desktop.Services"
+             x:Class="MusicWaffle.Desktop.Views.Main.Header">
+    
+    <Grid ColumnDefinitions="{services:MainWindowColumns}">
+        <!-- Window Title Bar & Menu-->
+        <Grid Grid.Column="0">
+            <DockPanel>
+                <!-- Application Menu -->
+                <Menu DockPanel.Dock="Top">
+                    <MenuItem Header="_File">
+                        <MenuItem Header="_Add Files to Library..." />
+                        <MenuItem Header="_Scan Folders for New Files..." />
+                        <MenuItem Header="_Settings" Click="SettingsBtnOnClick" />
+                        <MenuItem Header="_Exit" Click="ExitBtnOnClick" />
+                    </MenuItem>
+                    <MenuItem Header="_Help">
+                        <MenuItem Header="_Online Help" />
+                        <MenuItem Header="_About" Click="AboutMenuOnClick"/>
+                    </MenuItem>
+                </Menu>
+            </DockPanel>
+        </Grid>
+        <!-- Empty space (for now) -->
+        <Grid Grid.Column="1" />
+        <!-- Empty space (for now) -->
+        <Grid Grid.Column="2" />
+    </Grid>
+    
+</UserControl>
