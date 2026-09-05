@@ -20,7 +20,7 @@ public partial class App : Application
         // ThemeEngine must be initialized BEFORE the app renders, and AFTER the app itself is initialized
         ThemeEngine.Initialize(); 
         
-        LocalizationManager.Instance.LoadCulture("english");
+        LocalizationManager.Instance.LoadCulture("en-US");
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

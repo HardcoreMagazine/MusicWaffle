@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel;
-using System.Text.Json;
+using Newtonsoft.Json;
 
 namespace MusicWaffle.Localization;
 
@@ -13,14 +13,26 @@ public class LocalizationManager : INotifyPropertyChanged
 
     // indexer used directly by Avalonia bindings
     public string this[string key] => _translations.TryGetValue(key, out var val) ? val : $"[{key}]";
-
-    public void LoadCulture(string languageName) // e.g. "english"
+    
+    
+    public void LoadCulture(string cultureCode = "en-US")
     {
-        var filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Translations", $"{languageName}.json");
-        if (!File.Exists(filePath)) return;
+        var baseDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Translations");
+        var filePath = Path.Combine(baseDir, $"{cultureCode}.json");
 
-        var json = File.ReadAllText(filePath);
-        _translations = JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? new();
+        if (!File.Exists(filePath))
+        {
+            // fallback:"en-US.json" doesnt exist, check for "en.json"
+            var neutralCode = cultureCode.Split('-')[0];
+
+            filePath = Path.Combine(baseDir, $"{neutralCode}.json");
+
+            if (!File.Exists(filePath)) return;
+        }
+
+        _translations = JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(filePath)) 
+                        ?? new(); 
+        // in case when translation is not found the GUI will reset to [Key]
 
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
     }
