@@ -1,0 +1,12 @@
+﻿{
+  "Type" : "Light",
+  "DisplayName" : "Sage Paper",
+  "TextForeground" : "#223127",
+  "TextHighlightForeground" : "#0F1912",
+  "WindowBackground" : "#EFEFEA",
+  "NavPanelBackground" : "#E1E3DB",
+  "CentralTableBackground" : "#F7F7F4",
+  "InterBarBackground" : "#E8E9E2",
+  "ActiveItemBackground" : "#3B7A57",
+  "SelectedItemBackground" : "#2B5A3F"
+}
