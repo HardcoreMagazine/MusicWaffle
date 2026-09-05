@@ -7,8 +7,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MusicWaffle.Plugins", "src\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MusicWaffle.Localization", "src\MusicWaffle.Localization\MusicWaffle.Localization.csproj", "{A49020D5-067B-4D63-A0E5-76C85FE4DCCA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MusicWaffle.Data", "src\MusicWaffle.Data\MusicWaffle.Data.csproj", "{569C0F48-8BD6-4B01-A04C-BB87FE73C539}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -35,9 +33,5 @@ Global
 		{A49020D5-067B-4D63-A0E5-76C85FE4DCCA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A49020D5-067B-4D63-A0E5-76C85FE4DCCA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A49020D5-067B-4D63-A0E5-76C85FE4DCCA}.Release|Any CPU.Build.0 = Release|Any CPU
-		{569C0F48-8BD6-4B01-A04C-BB87FE73C539}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{569C0F48-8BD6-4B01-A04C-BB87FE73C539}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{569C0F48-8BD6-4B01-A04C-BB87FE73C539}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{569C0F48-8BD6-4B01-A04C-BB87FE73C539}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
