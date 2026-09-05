@@ -1,0 +1,54 @@
+﻿{
+  "File": "_File",
+  "AddFilesToLibrary": "_Add Files to Library...",
+  "ScanFoldersForNewFiles": "_Scan Folders for New Files...",
+  "Settings": "_Settings",
+  "Exit": "_Exit",
+
+  "Help": "_Help",
+  "OnlineHelp": "_Online Help",
+  "About": "_About",
+
+  "All": "All",
+  "Music": "Music",
+  "Podcasts": "Podcasts",
+  "Audiobooks": "Audiobooks",
+  "OnlineRadio": "Online Radio",
+  "PlaybackHistory": "Playback History",
+
+  "Playlists": "Playlists",
+  "PlaylistExplorer": "Playlist Explorer",
+  "RecentlyAdded": "Recently Added",
+  "MostPlayed": "Top 25 Most Played",
+
+  "Services": "Services",
+  "SoundCloudSearch": "SoundCloud Search",
+  "UpcomingReleases": "Upcoming Releases",
+
+  "Computer": "Computer",
+  "Downloads": "Downloads",
+  
+  "Library": "Library",
+  "Tracks": "Tracks",
+  "UpcomingTracks": "Upcoming Tracks",
+  
+  "TrackInformation": "Track Information",
+  "Lyrics": "Lyrics",
+
+  "AboutWindow": "About",
+
+  "General": "General",
+  "Language": "Language",
+  "Theme": "Theme",
+  "CheckForUpdatesOnStartup": "Check for updates on startup",
+  
+  "Hotkeys": "Hotkeys",
+  "Player": "Player",
+  "Tools": "Tools",
+  "Devices": "Devices",
+  "Plugins": "Plugins",
+  
+  "AppDescription": "Example description",
+  "GithubPageLink": "Official GitHub Page",
+  "FullLicenseString": "AGPL-3 License"
+}

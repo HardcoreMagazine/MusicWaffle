@@ -22,10 +22,14 @@
         <TabControl TabStripPlacement="Left">
             <TabItem Header="{loc:Localize General}" FontSize="13">
                 <StackPanel Orientation="Vertical" Spacing="10" Margin="0,20">
+                    <!-- language -->
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <TextBlock Text="{loc:Localize Language}" />
-                        <ComboBox />
+                        <ComboBox ItemsSource="{Binding LanguageList}"
+                                  SelectedItem="{Binding SelectedLanguage}"
+                                  DisplayMemberBinding="{Binding DisplayName}" />
                     </StackPanel>
+                    <!-- theme -->
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <TextBlock Text="{loc:Localize Theme}" />
                         <ComboBox ItemsSource="{Binding ThemeList}"
