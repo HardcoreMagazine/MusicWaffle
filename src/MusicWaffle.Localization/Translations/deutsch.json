@@ -1,0 +1,54 @@
+{
+  "File": "_Datei",
+  "AddFilesToLibrary": "_Dateien zur Bibliothek hinzufügen...",
+  "ScanFoldersForNewFiles": "_Ordner auf neue Dateien durchsuchen...",
+  "Settings": "_Einstellungen",
+  "Exit": "_Beenden",
+
+  "Help": "_Hilfe",
+  "OnlineHelp": "_Online-Hilfe",
+  "About": "_Über",
+
+  "All": "Alle",
+  "Music": "Musik",
+  "Podcasts": "Podcasts",
+  "Audiobooks": "Hörbücher",
+  "OnlineRadio": "Internetradio",
+  "PlaybackHistory": "Wiedergabeverlauf",
+
+  "Playlists": "Wiedergabelisten",
+  "PlaylistExplorer": "Wiedergabelisteneditor",
+  "RecentlyAdded": "Kürzlich hinzugefügt",
+  "MostPlayed": "Top 25 am häufigsten gespielte",
+
+  "Services": "Dienste",
+  "SoundCloudSearch": "SoundCloud Suche",
+  "UpcomingReleases": "Bevorstehende Veröffentlichungen",
+
+  "Computer": "Rechner",
+  "Downloads": "Heruntergeladene",
+
+  "Library": "Bibliothek",
+  "Tracks": "Titel",
+  "UpcomingTracks": "Bevorstehende Titel",
+
+  "TrackInformation": "Titelinformation",
+  "Lyrics": "Texte",
+
+  "AboutWindow": "Über",
+
+  "General": "Allgemein",
+  "Language": "Sprache",
+  "Theme": "Erscheinungsbild",
+  "CheckForUpdatesOnStartup": "Beim Start auf Updates prüfen",
+
+  "Hotkeys": "Tastenkürzel",
+  "Player": "Player",
+  "Tools": "Werkzeuge",
+  "Devices": "Geräte",
+  "Plugins": "Erweiterungen",
+
+  "AppDescription": "Beispielbeschreibung",
+  "GithubPageLink": "Offizielle GitHub Seite",
+  "FullLicenseString": "AGPL-3 Lizenz"
+}

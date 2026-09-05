@@ -18,6 +18,7 @@
         <Grid Grid.Column="2">
             <TextBlock Classes="inter-bar playback-summary">
                 <TextBlock.Text>
+                    <!--TODO string localization, refactor-->
                     <MultiBinding StringFormat="{}{0} file{1}, {2}, {3} / queued: {4}">
                         <Binding Path="TrackList.ActiveAlbum.Count" 
                                  FallbackValue="0" />

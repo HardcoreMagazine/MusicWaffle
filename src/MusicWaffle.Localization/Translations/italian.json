@@ -1,0 +1,54 @@
+{
+  "File": "_File",
+  "AddFilesToLibrary": "_Aggiungi file alla libreria...",
+  "ScanFoldersForNewFiles": "_Scansiona le cartelle per nuovi file...",
+  "Settings": "_Impostazioni",
+  "Exit": "_Esci",
+
+  "Help": "_Aiuto",
+  "OnlineHelp": "_Aiuto in linea",
+  "About": "_Informazioni",
+
+  "All": "Tutti",
+  "Music": "Musica",
+  "Podcasts": "Podcast",
+  "Audiobooks": "Audiolibri",
+  "OnlineRadio": "Radio online",
+  "PlaybackHistory": "Cronologia di riproduzione",
+
+  "Playlists": "Playlist",
+  "PlaylistExplorer": "Esplora playlist",
+  "RecentlyAdded": "Aggiunti di recente",
+  "MostPlayed": "Top 25 più riprodotti",
+
+  "Services": "Servizi",
+  "SoundCloudSearch": "Ricerca su SoundCloud",
+  "UpcomingReleases": "Prossime uscite",
+
+  "Computer": "Computer",
+  "Downloads": "Download",
+
+  "Library": "Libreria",
+  "Tracks": "Brani",
+  "UpcomingTracks": "Brani in arrivo",
+
+  "TrackInformation": "Informazioni sul brano",
+  "Lyrics": "Testi",
+
+  "AboutWindow": "Informazioni",
+
+  "General": "Generale",
+  "Language": "Lingua",
+  "Theme": "Tema",
+  "CheckForUpdatesOnStartup": "Controlla aggiornamenti all'avvio",
+
+  "Hotkeys": "Tasti di scelta rapida",
+  "Player": "Riproduttore",
+  "Tools": "Strumenti",
+  "Devices": "Dispositivi",
+  "Plugins": "Plugin",
+
+  "AppDescription": "Descrizione di esempio",
+  "GithubPageLink": "Pagina ufficiale GitHub",
+  "FullLicenseString": "Licenza AGPL-3"
+}

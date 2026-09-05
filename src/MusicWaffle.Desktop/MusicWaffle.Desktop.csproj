@@ -29,4 +29,8 @@
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>
     </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\MusicWaffle.Localization\MusicWaffle.Localization.csproj" />
+    </ItemGroup>
 </Project>

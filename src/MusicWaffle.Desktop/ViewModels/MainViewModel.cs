@@ -15,7 +15,7 @@ internal partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private string _windowTitle = DefaultTitle;
     
-    private const string DefaultTitle = "Music Waffle";
+    private const string DefaultTitle = "MusicWaffle";
 
     public MainViewModel()
     {

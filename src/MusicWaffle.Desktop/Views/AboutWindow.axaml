@@ -1,10 +1,13 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
         CanResize="False"
         Height="600" Width="450"
         MinHeight="600" MinWidth="450"
-        Title="MusicWaffle - About"
+        Title="{loc:Localize AboutWindow, StringFormat='MusicWaffle - {0}'}"
         x:Class="MusicWaffle.Desktop.Views.AboutWindow">
+    
+    <!--TODO: styles-->
     
     <StackPanel Margin="20">
         
@@ -12,24 +15,23 @@
                    VerticalAlignment="Top" 
                    HorizontalAlignment="Center" />
         
-        <TextBlock Text="version 'version binding'"
+        <TextBlock Text="v0.0.0"
                    Padding="0,10"
                    VerticalAlignment="Top" 
                    HorizontalAlignment="Center" />
         
-        <TextBlock Text="Description binding" 
+        <TextBlock Text="{loc:Localize AppDescription}" 
                    TextWrapping="Wrap"
                    Padding="0,10"
                    VerticalAlignment="Center" 
                    HorizontalAlignment="Center" />
 
-        <!-- TODO gonna need to style HyperlinkButton as well...-->
         <HyperlinkButton NavigateUri="https://github.com/HardcoreMagazine/MusicWaffle" 
+                         Content="{loc:Localize GithubPageLink}" 
                          VerticalAlignment="Center"
-                         HorizontalAlignment="Center"
-                         Content="Official GitHub Page" />
+                         HorizontalAlignment="Center" />
         
-        <TextBlock Text="AGPL-3 License" 
+        <TextBlock Text="{loc:Localize FullLicenseString}" 
                    Padding="0,10"
                    VerticalAlignment="Center" 
                    HorizontalAlignment="Center" />

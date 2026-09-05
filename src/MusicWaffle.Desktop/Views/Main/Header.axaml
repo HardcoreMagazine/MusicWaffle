@@ -1,6 +1,7 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:services="clr-namespace:MusicWaffle.Desktop.Services"
+             xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
              x:Class="MusicWaffle.Desktop.Views.Main.Header">
     
     <Grid ColumnDefinitions="{services:MainWindowColumns}">
@@ -10,14 +11,14 @@
                 <!-- Application Menu -->
                 <Menu DockPanel.Dock="Top">
                     <MenuItem Header="_File">
-                        <MenuItem Header="_Add Files to Library..." />
-                        <MenuItem Header="_Scan Folders for New Files..." />
-                        <MenuItem Header="_Settings" Click="SettingsBtnOnClick" />
-                        <MenuItem Header="_Exit" Click="ExitBtnOnClick" />
+                        <MenuItem Header="{loc:Localize AddFilesToLibrary}" />
+                        <MenuItem Header="{loc:Localize ScanFoldersForNewFiles}" />
+                        <MenuItem Header="{loc:Localize Settings}" Click="SettingsBtnOnClick" />
+                        <MenuItem Header="{loc:Localize Exit}" Click="ExitBtnOnClick" />
                     </MenuItem>
                     <MenuItem Header="_Help">
-                        <MenuItem Header="_Online Help" />
-                        <MenuItem Header="_About" Click="AboutMenuOnClick"/>
+                        <MenuItem Header="{loc:Localize OnlineHelp}" />
+                        <MenuItem Header="{loc:Localize About}" Click="AboutMenuOnClick"/>
                     </MenuItem>
                 </Menu>
             </DockPanel>
