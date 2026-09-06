@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -12,11 +13,13 @@ namespace MusicWaffle.Desktop.ViewModels;
 
 internal class SettingsViewModel : ViewModelBase
 {
-    public event PropertyChangedEventHandler? PropertyChanged;
+    public event Action? RestartRequested;
+    public new event PropertyChangedEventHandler? PropertyChanged;
     public ICommand ApplyCommand { get; }
     
     public IReadOnlyList<ThemeDefinition> ThemeList => ThemeEngine.AvailableThemes;
-    private ThemeDefinition _selectedTheme;
+    public IReadOnlyList<LanguageOption> LanguageList => LocalizationManager.Instance.AvailableLanguages;
+    
     public ThemeDefinition SelectedTheme
     {
         get => _selectedTheme;
@@ -29,9 +32,6 @@ internal class SettingsViewModel : ViewModelBase
             }
         }
     }
-    
-    public IReadOnlyList<LanguageOption> LanguageList => LocalizationManager.Instance.AvailableLanguages;
-    private LanguageOption _selectedLanguage;
     public LanguageOption SelectedLanguage
     {
         get => _selectedLanguage;
@@ -44,18 +44,25 @@ internal class SettingsViewModel : ViewModelBase
             }
         }
     }
+    
+    private ThemeDefinition _selectedTheme;
+    private LanguageOption _selectedLanguage;
 
     public SettingsViewModel()
     {
         _selectedTheme = ThemeEngine.Current;
-        _selectedLanguage = LanguageList.FirstOrDefault(l => l.Code == LocalizationManager.Instance.CurrentCulture)
-                            ?? LanguageList.First(x => x.Code == "en-001");
+        _selectedLanguage = LocalizationManager.Instance.AvailableLanguages
+            .First(x => x.Code == LocalizationManager.Instance.CurrentCulture);
         
         ApplyCommand = new RelayCommand(() =>
         {
             ThemeEngine.ApplyTheme(SelectedTheme);
-
-            LocalizationManager.Instance.LoadCulture(SelectedLanguage.Code);
+            
+            if (SelectedLanguage.Code != LocalizationManager.Instance.CurrentCulture)
+            {
+                LocalizationManager.Instance.LoadCulture(SelectedLanguage.Code);
+                RestartRequested?.Invoke();
+            }
         });
     }
 

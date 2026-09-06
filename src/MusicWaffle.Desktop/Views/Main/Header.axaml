@@ -10,15 +10,18 @@
             <DockPanel>
                 <!-- Application Menu -->
                 <Menu DockPanel.Dock="Top">
-                    <MenuItem Header="_File">
-                        <MenuItem Header="{loc:Localize AddFilesToLibrary}" />
-                        <MenuItem Header="{loc:Localize ScanFoldersForNewFiles}" />
-                        <MenuItem Header="{loc:Localize Settings}" Click="SettingsBtnOnClick" />
-                        <MenuItem Header="{loc:Localize Exit}" Click="ExitBtnOnClick" />
+                    <MenuItem Header="{loc:Localize Navigation.File}">
+                        <!-- <MenuItem Header="{loc:Localize Navigation.AddFilesToLibrary}" /> -->
+                        <!-- <MenuItem Header="{loc:Localize Navigation.ScanFoldersForNewFiles}" /> -->
+                        <MenuItem Header="{loc:Localize Navigation.Settings}" 
+                                  Click="SettingsBtnOnClick" />
+                        <MenuItem Header="{loc:Localize Navigation.Exit}" 
+                                  Click="ExitBtnOnClick" />
                     </MenuItem>
-                    <MenuItem Header="_Help">
-                        <MenuItem Header="{loc:Localize OnlineHelp}" />
-                        <MenuItem Header="{loc:Localize About}" Click="AboutMenuOnClick"/>
+                    <MenuItem Header="{loc:Localize Navigation.Help}">
+                        <!-- <MenuItem Header="{loc:Localize Navigation.OnlineHelp}" /> -->
+                        <MenuItem Header="{loc:Localize Navigation.About}" 
+                                  Click="AboutMenuOnClick"/>
                     </MenuItem>
                 </Menu>
             </DockPanel>

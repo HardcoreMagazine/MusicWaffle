@@ -39,7 +39,7 @@ public partial class MainContent : UserControl
                         _ => (item.Header as Control)?.FindDescendantOfType<TextBlock>()?.Text
                     };
 
-                    vm.SetWindowTitleCommand.Execute(selectedNode);
+                    vm.SetMainWindowTitleCommand.Execute(selectedNode);
                 }
             }
         }

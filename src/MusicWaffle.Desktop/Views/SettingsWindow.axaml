@@ -8,13 +8,9 @@
         Height="600" 
         Width="500"
         mc:Ignorable="d"
-        Title="MusicWaffle - Settings"
+        Title="{loc:Localize Settings, StringFormat='MusicWaffle - {0}'}"
         x:DataType="vm:SettingsViewModel"
         x:Class="MusicWaffle.Desktop.Views.SettingsWindow">
-    
-    <Design.DataContext>
-        <vm:SettingsViewModel/>
-    </Design.DataContext>
     
     <!--TODO: styling-->
     

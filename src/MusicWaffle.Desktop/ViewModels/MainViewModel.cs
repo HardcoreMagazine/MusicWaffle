@@ -26,7 +26,7 @@ internal partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void SetWindowTitle(string? selectedNode)
+    private void SetMainWindowTitle(string? selectedNode)
     {
         WindowTitle = !string.IsNullOrWhiteSpace(selectedNode) 
             ? $"{DefaultTitle} - {selectedNode}" 

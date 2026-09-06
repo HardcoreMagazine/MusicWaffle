@@ -1,13 +1,13 @@
-{
-  "File": "_Datei",
-  "AddFilesToLibrary": "_Dateien zur Bibliothek hinzufügen...",
-  "ScanFoldersForNewFiles": "_Ordner auf neue Dateien durchsuchen...",
-  "Settings": "_Einstellungen",
-  "Exit": "_Beenden",
+﻿{
+  "Navigation.File": "_Datei",
+  "Navigation.AddFilesToLibrary": "Dateien zur Bibliothek _hinzufügen...",
+  "Navigation.ScanFoldersForNewFiles": "_Ordner nach neuen Dateien durchsuchen...",
+  "Navigation.Settings": "_Einstellungen",
+  "Navigation.Exit": "_Beenden",
 
-  "Help": "_Hilfe",
-  "OnlineHelp": "_Online-Hilfe",
-  "About": "_Über",
+  "Navigation.Help": "_Hilfe",
+  "Navigation.OnlineHelp": "_Online-Hilfe",
+  "Navigation.About": "Ü_ber",
 
   "All": "Alle",
   "Music": "Musik",
@@ -17,45 +17,51 @@
   "PlaybackHistory": "Wiedergabeverlauf",
 
   "Playlists": "Wiedergabelisten",
-  "PlaylistExplorer": "Wiedergabelisteneditor",
+  "PlaylistExplorer": "Wiedergabelisten-Explorer",
   "RecentlyAdded": "Kürzlich hinzugefügt",
-  "MostPlayed": "Top 25 am häufigsten gespielte",
+  "MostPlayed": "Top 25 am häufigsten gespielt",
 
   "Services": "Dienste",
-  "SoundCloudSearch": "SoundCloud Suche",
+  "SoundCloudSearch": "SoundCloud-Suche",
   "UpcomingReleases": "Bevorstehende Veröffentlichungen",
 
-  "Computer": "Rechner",
-  "Downloads": "Heruntergeladene",
+  "Computer": "Computer",
+  "Downloads": "Downloads",
 
   "Library": "Bibliothek",
   "Tracks": "Titel",
-  "UpcomingTracks": "Bevorstehende Titel",
+  "UpcomingTracks": "Nächste Titel",
 
-  "TrackInformation": "Titelinformation",
-  "Lyrics": "Texte",
+  "TrackInformation": "Titelinformationen",
+  "Lyrics": "Songtext",
 
   "Filename": "Dateiname",
   "Title": "Titel",
   "Artist": "Künstler",
   "Album": "Album",
   "Time": "Dauer",
-  "PlayCount": "Wiedergabezahl",
+  "PlayCount": "Wiedergabeanzahl",
   "DateCreated": "Erstellungsdatum",
-  "AboutWindow": "Über",
 
+  "Settings": "Einstellungen",
   "General": "Allgemein",
   "Language": "Sprache",
-  "Theme": "Erscheinungsbild",
-  "CheckForUpdatesOnStartup": "Beim Start auf Updates prüfen",
+  "Theme": "Design",
+  "CheckForUpdatesOnStartup": "Beim Start nach Updates suchen",
 
-  "Hotkeys": "Tastenkürzel",
+  "Hotkeys": "Tastenkombinationen",
   "Player": "Player",
   "Tools": "Werkzeuge",
   "Devices": "Geräte",
-  "Plugins": "Erweiterungen",
+  "Plugins": "Plugins",
 
+  "RestartDialog": "Neustart erforderlich",
+  "RestartRequiredMessage": "Ein Neustart der Anwendung ist erforderlich, um alle Änderungen zu übernehmen. Dieser Vorgang wird die Wiedergabe unterbrechen.",
+  "Later": "Später",
+  "RestartNow": "Jetzt neu starten",
+
+  "AboutWindow": "Über",
   "AppDescription": "Beispielbeschreibung",
-  "GithubPageLink": "Offizielle GitHub Seite",
-  "FullLicenseString": "AGPL-3 Lizenz"
+  "GithubPageLink": "Offizielle GitHub-Seite",
+  "FullLicenseString": "AGPL-3-Lizenz"
 }

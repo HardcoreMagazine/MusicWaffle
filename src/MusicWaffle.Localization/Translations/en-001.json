@@ -1,13 +1,13 @@
 ﻿{
-  "File": "_File",
-  "AddFilesToLibrary": "_Add Files to Library...",
-  "ScanFoldersForNewFiles": "_Scan Folders for New Files...",
-  "Settings": "_Settings",
-  "Exit": "_Exit",
-
-  "Help": "_Help",
-  "OnlineHelp": "_Online Help",
-  "About": "_About",
+  "Navigation.File": "_File",
+  "Navigation.AddFilesToLibrary": "_Add Files to Library...",
+  "Navigation.ScanFoldersForNewFiles": "Scan _Folders for New Files...",
+  "Navigation.Settings": "_Settings",
+  "Navigation.Exit": "_Exit",
+  
+  "Navigation.Help": "_Help",
+  "Navigation.OnlineHelp": "_Online Help",
+  "Navigation.About": "_About",
 
   "All": "All",
   "Music": "Music",
@@ -43,8 +43,7 @@
   "PlayCount": "PlayCount",
   "DateCreated": "DateCreated",
 
-  "AboutWindow": "About",
-
+  "Settings": "Settings",
   "General": "General",
   "Language": "Language",
   "Theme": "Theme",
@@ -55,7 +54,13 @@
   "Tools": "Tools",
   "Devices": "Devices",
   "Plugins": "Plugins",
-  
+
+  "RestartDialog": "Restart is required",
+  "RestartRequiredMessage": "Application restart is required to apply all changes. This action will interrupt playback.",
+  "Later": "Later",
+  "RestartNow": "Restart Now",
+
+  "AboutWindow": "About",
   "AppDescription": "Example description",
   "GithubPageLink": "Official GitHub Page",
   "FullLicenseString": "AGPL-3 License"
