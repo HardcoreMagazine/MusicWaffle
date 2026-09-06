@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.ViewModels.Playback;
 
@@ -23,9 +24,6 @@ internal partial class TrackListViewModel : ObservableObject
     //3) available columns
     //Properties:
     //sortByColumn, ASC/DESC
-    
-    private static readonly GridLength StarWidth = new GridLength(1, GridUnitType.Star); // => 1*
-
     public FlatTreeDataGridSource<Track> MainTableData { get; private set; }
     public ObservableCollection<Track> ActiveAlbum { get; private set; } = new();
     
@@ -40,6 +38,8 @@ internal partial class TrackListViewModel : ObservableObject
     private readonly int _sortColumnIndex;
     private readonly ListSortDirection _sortDirection;
     
+    private static readonly GridLength StarWidth = new GridLength(1, GridUnitType.Star); // => 1*
+    
     public TrackListViewModel()
     {
         _sortColumnIndex = 0;
@@ -50,15 +50,15 @@ internal partial class TrackListViewModel : ObservableObject
         {
             Columns =
             {
-                new TextColumn<Track, string>("Filename", t => t.Filename, StarWidth),
-                new TextColumn<Track, string>("Title", t => t.Title, StarWidth),
-                new TextColumn<Track, string>("Artist", t => t.Artist, StarWidth),
-                new TextColumn<Track, string>("Album", t => t.Album, StarWidth),
-                new TextColumn<Track, string>("Time", t 
+                new TextColumn<Track, string>(LocalizationManager.Instance["Filename"], t => t.Filename, StarWidth),
+                new TextColumn<Track, string>(LocalizationManager.Instance["Title"], t => t.Title, StarWidth),
+                new TextColumn<Track, string>(LocalizationManager.Instance["Artist"], t => t.Artist, StarWidth),
+                new TextColumn<Track, string>(LocalizationManager.Instance["Album"], t => t.Album, StarWidth),
+                new TextColumn<Track, string>(LocalizationManager.Instance["Time"], t 
                     => TimeConverterService.DoubleToTimeString(t.Duration), StarWidth),
-                new TextColumn<Track, string>("Lyrics", t => t.HasLyrics, StarWidth),
-                new TextColumn<Track, int>("Play Count", t => t.PlayCount, StarWidth),
-                new TextColumn<Track, string>("Date Created", t => t.DateCreated, StarWidth),
+                new TextColumn<Track, string>(LocalizationManager.Instance["Lyrics"], t => t.HasLyrics, StarWidth),
+                new TextColumn<Track, int>(LocalizationManager.Instance["Play Count"], t => t.PlayCount, StarWidth),
+                new TextColumn<Track, string>(LocalizationManager.Instance["Date Created"], t => t.DateCreated, StarWidth),
             }
         };
         // initialize default sort on startup

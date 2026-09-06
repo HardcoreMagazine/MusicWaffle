@@ -35,6 +35,14 @@
   "TrackInformation": "Информация о треке",
   "Lyrics": "Тексты",
 
+  "Filename": "Имя файла",
+  "Title": "Название",
+  "Artist": "Исполнитель",
+  "Album": "Альбом",
+  "Time": "Время",
+  "PlayCount": "Количество воспроизведений",
+  "DateCreated": "Дата создания",
+
   "AboutWindow": "О программе",
 
   "General": "Общие",

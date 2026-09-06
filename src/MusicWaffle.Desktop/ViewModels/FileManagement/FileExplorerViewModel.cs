@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.ViewModels.FileManagement;
 
@@ -85,13 +86,13 @@ internal partial class FileExplorerViewModel : ObservableObject
         var musicFolder = Path.Combine(userProfile, "Music");
         if (Directory.Exists(musicFolder))
         {
-            DirectoryTree.Add(new FileNodeViewModel(musicFolder, "Music", isMusic: true));
+            DirectoryTree.Add(new FileNodeViewModel(musicFolder, LocalizationManager.Instance["Music"], isMusic: true));
         }
         
         var downloadsFolder = Path.Combine(userProfile, "Downloads");
         if (Directory.Exists(downloadsFolder))
         {
-            DirectoryTree.Add(new FileNodeViewModel(downloadsFolder, "Downloads", isDownloads: true));
+            DirectoryTree.Add(new FileNodeViewModel(downloadsFolder, LocalizationManager.Instance["Downloads"], isDownloads: true));
         }
 
         // this validation should be only rewritten if some OS-strict library is introduced,

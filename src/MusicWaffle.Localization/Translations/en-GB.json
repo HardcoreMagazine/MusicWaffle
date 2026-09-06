@@ -35,6 +35,14 @@
   "TrackInformation": "Track Information",
   "Lyrics": "Lyrics",
 
+  "Filename": "Filename",
+  "Title": "Title",
+  "Artist": "Artist",
+  "Album": "Album",
+  "Time": "Time",
+  "PlayCount": "PlayCount",
+  "DateCreated": "DateCreated",
+
   "AboutWindow": "About",
 
   "General": "General",

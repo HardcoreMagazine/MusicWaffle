@@ -35,6 +35,14 @@
   "TrackInformation": "Informazioni sul brano",
   "Lyrics": "Testi",
 
+  "Filename": "Nome file",
+  "Title": "Titolo",
+  "Artist": "Artista",
+  "Album": "Album",
+  "Time": "Durata",
+  "PlayCount": "Numero riproduzioni",
+  "DateCreated": "Data di creazione",
+
   "AboutWindow": "Informazioni",
 
   "General": "Generale",
