@@ -17,4 +17,8 @@
       </None>
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\MusicWaffle.Core\MusicWaffle.Core.csproj" />
+    </ItemGroup>
+
 </Project>

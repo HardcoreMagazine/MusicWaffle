@@ -57,8 +57,8 @@ internal partial class TrackListViewModel : ObservableObject
                 new TextColumn<Track, string>(LocalizationManager.Instance["Time"], t 
                     => TimeConverterService.DoubleToTimeString(t.Duration), StarWidth),
                 new TextColumn<Track, string>(LocalizationManager.Instance["Lyrics"], t => t.HasLyrics, StarWidth),
-                new TextColumn<Track, int>(LocalizationManager.Instance["Play Count"], t => t.PlayCount, StarWidth),
-                new TextColumn<Track, string>(LocalizationManager.Instance["Date Created"], t => t.DateCreated, StarWidth),
+                new TextColumn<Track, int>(LocalizationManager.Instance["PlayCount"], t => t.PlayCount, StarWidth),
+                new TextColumn<Track, string>(LocalizationManager.Instance["DateCreated"], t => t.DateCreated, StarWidth),
             }
         };
         // initialize default sort on startup

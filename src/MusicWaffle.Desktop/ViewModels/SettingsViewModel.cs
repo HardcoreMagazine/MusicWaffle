@@ -48,7 +48,8 @@ internal class SettingsViewModel : ViewModelBase
     public SettingsViewModel()
     {
         _selectedTheme = ThemeEngine.Current;
-        _selectedLanguage = LanguageList.First(l => l.Code == LocalizationManager.Instance.CurrentCulture); 
+        _selectedLanguage = LanguageList.FirstOrDefault(l => l.Code == LocalizationManager.Instance.CurrentCulture)
+                            ?? LanguageList.First(x => x.Code == "en-001");
         
         ApplyCommand = new RelayCommand(() =>
         {

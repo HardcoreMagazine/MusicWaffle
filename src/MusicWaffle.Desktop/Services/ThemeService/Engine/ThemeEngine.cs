@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
+using MusicWaffle.Core.Database;
 using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 using Newtonsoft.Json;
 
@@ -16,7 +18,7 @@ namespace MusicWaffle.Desktop.Services.ThemeService.Engine;
 /// </summary>
 internal static class ThemeEngine
 {
-    public static ThemeDefinition Current { get; private set; } = Registry.FallbackTheme;
+    public static ThemeDefinition Current { get; private set; }
     public static IReadOnlyList<ThemeDefinition> AvailableThemes { get; private set; } = Registry.ThemeList;
 
     private static ResourceDictionary? _liveDictionary;
@@ -33,22 +35,23 @@ internal static class ThemeEngine
         _fallbackDictionary = LoadDefaults(Registry.FallbackTheme.CompiledSource!);
 
         // search for extra themes (json)
-        var jsonThemes = ScanThemesFolder();
+        var jsonThemes = GetJsonThemes();
         // merge available theme options
         AvailableThemes = [.. Registry.ThemeList, .. jsonThemes];
 
         _liveDictionary = new ResourceDictionary();
-        Application.Current!.Resources.MergedDictionaries.Add(_liveDictionary);
+        Application.Current?.Resources.MergedDictionaries.Add(_liveDictionary);
+        
+        var preferredTheme = PreferencesManager.Instance.Get("Theme", "Night (Default)"); // load/initialize preference
 
-        // apply default theme 
-        ApplyTheme(Registry.FallbackTheme);
+        ApplyTheme(AvailableThemes.FirstOrDefault(x => x.DisplayName == preferredTheme));
     }
     
     /// <summary>
     /// Scans "Themes" folder for JSON files
     /// </summary>
     /// <returns>A collection of themes when valid themes are found</returns>
-    private static List<ThemeDefinition> ScanThemesFolder()
+    private static List<ThemeDefinition> GetJsonThemes()
     {
         var result = new List<ThemeDefinition>();
 
@@ -86,10 +89,15 @@ internal static class ThemeEngine
     /// <summary>
     /// Applies selected theme onto the app
     /// </summary>
-    public static void ApplyTheme(ThemeDefinition theme)
+    public static void ApplyTheme(ThemeDefinition? theme)
     {
         if (Application.Current != null || _liveDictionary != null)
         {
+            if (theme == null)
+            {
+                theme = Registry.FallbackTheme;
+            }
+            
             ResourceDictionary resolved;
             try
             {
@@ -129,6 +137,8 @@ internal static class ThemeEngine
                 : ThemeVariant.Light;
 
             Current = theme;
+            
+            PreferencesManager.Instance.Set("Theme", theme.DisplayName); // save preference
         }
     }
     

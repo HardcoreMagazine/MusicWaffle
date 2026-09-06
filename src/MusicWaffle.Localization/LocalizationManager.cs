@@ -1,35 +1,39 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using Avalonia.Threading;
+using MusicWaffle.Core.Database;
 using Newtonsoft.Json;
 
 namespace MusicWaffle.Localization;
 
-/// <summary>
-/// Consumed by Desktop project.
-/// </summary>
 public sealed class LocalizationManager : INotifyPropertyChanged
 {
     public static LocalizationManager Instance { get; } = new();
     
     public event PropertyChangedEventHandler? PropertyChanged;
     
-    public string CurrentCulture { get; private set; } = CultureInfo.CurrentCulture.Name;
+    public string CurrentCulture { get; private set; }
     public IReadOnlyList<LanguageOption> AvailableLanguages { get; private set; } = [];
     
-    // despite the lack of references this "this" is used everywhere
-    public string this[string key] => _translations.TryGetValue(key, out var val) ? val : $"[{key}]"; 
+    /// <summary>
+    /// The mechanism for retrieving localizable strings by JSON key (case-sensitive)
+    /// </summary>
+    public string this[string key] => _localizableStrings.TryGetValue(key, out var val) ? val : $"[{key}]"; 
     
-    private Dictionary<string, string> _translations = new();
+    private Dictionary<string, string> _localizableStrings = [];
 
     public LocalizationManager()
     {
-        ScanAvailableLanguages();
-        LoadCulture(CultureInfo.CurrentCulture.Name); // ensure translations are loaded before XAML views bind
+        GetTranslations();
+
+        var preferredCulture = PreferencesManager.Instance.Get("Language", "en-001"); // load/initialize preference
+        
+        CurrentCulture = preferredCulture;
+        
+        LoadCulture(preferredCulture); // ensure preferred translation is loaded before AXAML views bind
     }
 
-    private void ScanAvailableLanguages()
+    private void GetTranslations()
     {
         var baseDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Translations");
         if (Directory.Exists(baseDir))
@@ -37,8 +41,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
 
             var languageOptions =
                 from file in Directory.EnumerateFiles(baseDir, "*.json")
-                select Path.GetFileNameWithoutExtension(file)
-                into code
+                select Path.GetFileNameWithoutExtension(file) into code
                 let displayName = CultureInfo.GetCultureInfo(code).NativeName
                 select new LanguageOption(code, displayName);
 
@@ -48,35 +51,31 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         }
     }
 
-    public void LoadCulture(string cultureCode = "en-US")
+    public void LoadCulture(string code)
     {
         var baseDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Translations");
-        var filePath = Path.Combine(baseDir, $"{cultureCode}.json");
+        var filePath = Path.Combine(baseDir, $"{code}.json");
 
-        // neutral culture fallback (e.g. "en-US" -> "en")
+        // neutral culture fallback (e.g. "en-GB" -> "en")
         if (!File.Exists(filePath))
         {
-            filePath = Path.Combine(baseDir, $"{cultureCode.Split('-').First()}.json");
+            filePath = Path.Combine(baseDir, $"{code.Split('-').First()}.json");
             // when fallback is missing - do nothing
             if (!File.Exists(filePath))
             {
                 return;
             }
         }
+        
+        PreferencesManager.Instance.Set("Language", code); // save preference
 
-        _translations = JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(filePath));
-        CurrentCulture = cultureCode;
+        _localizableStrings = JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(filePath));
+        CurrentCulture = code;
 
-        // forces GUI update
-        Dispatcher.UIThread.Post(() =>
-        {
-            // string.Empty signals Avalonia to re-evaluate all indexer bindings
-            OnPropertyChanged(string.Empty);
-            // actual locale
-            OnPropertyChanged("Item[]");
-            OnPropertyChanged("Item");
-            OnPropertyChanged(nameof(CurrentCulture));
-        });
+        // OnPropertyChanged(string.Empty);
+        OnPropertyChanged("Item[]");
+        OnPropertyChanged("Item");
+        OnPropertyChanged(nameof(CurrentCulture));
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
