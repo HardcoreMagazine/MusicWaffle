@@ -41,7 +41,7 @@
                     <!--Library-->
                     <TreeView Grid.Row="0" Classes="nav-tree-group">
                         <TreeViewItem Header="{loc:Localize All}" IsExpanded="True">
-                            <TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <!-- TODO: title retrieval for updated structure -->
                                 <TreeViewItem.Header>
                                     <!--Music-->
@@ -52,7 +52,7 @@
                                     <!-- not the same as 'Music' folder in 'Computer' group-->
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Podcasts-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -61,7 +61,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Audiobooks-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -70,7 +70,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Online Radio-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -79,7 +79,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Playback History-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -93,7 +93,7 @@
                     <!--Playlists-->
                     <TreeView Grid.Row="1" Classes="nav-tree-group">
                         <TreeViewItem Header="{loc:Localize Playlists}" IsExpanded="True">
-                            <TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Playlist Explorer-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -102,7 +102,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Recently Added-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -111,7 +111,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Top 25 Most Played-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -125,7 +125,7 @@
                     <!--Services-->
                     <TreeView Grid.Row="2" Classes="nav-tree-group">
                         <TreeViewItem Header="{loc:Localize Services}" IsExpanded="True">
-                            <TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--SoundCloud Search-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -134,7 +134,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Upcoming Releases-->
                                     <Grid ColumnDefinitions="Auto,*">

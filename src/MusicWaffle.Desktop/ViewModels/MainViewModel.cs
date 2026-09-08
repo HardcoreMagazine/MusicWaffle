@@ -1,3 +1,4 @@
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Models;
@@ -10,21 +11,36 @@ internal partial class MainViewModel : ViewModelBase
 {
     public FileExplorerViewModel Explorer { get; } = new();
     public TrackListViewModel TrackList { get; } = new();
-    public PlayerViewModel Player { get; } = new();
+    public PlayerViewModel Player { get; }
 
     [ObservableProperty]
     private string _windowTitle = DefaultTitle;
     
     private const string DefaultTitle = "MusicWaffle";
 
-    public MainViewModel()
+    public MainViewModel(PlayerSession session)
     {
-        //TODO store last selected album in DB, load and populate on init
+        // in theory this could be moved even higher up, and read along with 'app settings'
+        if (!Explorer.TrySetActiveNode(session.ActiveTreeNodeFullPath))
+        {
+            session.DismissLastActive();
+        }
+
+        session.DismissLostEntries(TrackList.ActiveAlbum.ToList());
+        
+        Player = new PlayerViewModel(session);
         
         // update table when files finish loading and pass them along the pipeline
         Explorer.FilesLoaded += tracks => TrackList.PopulateMainTable(tracks);
     }
-
+    
+    public PlayerSession ExportPlayerSession()
+    {
+        var currentSession = Player.ExportPartialSession();
+        currentSession.ActiveTreeNodeFullPath = Explorer.SelectedNode?.FullPath ?? string.Empty;
+        return currentSession;
+    }
+    
     [RelayCommand]
     private void SetMainWindowTitle(string? selectedNode)
     {

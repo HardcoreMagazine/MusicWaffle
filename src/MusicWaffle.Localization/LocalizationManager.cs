@@ -26,7 +26,15 @@ public sealed class LocalizationManager : INotifyPropertyChanged
     {
         GetTranslations();
 
-        var preferredCulture = PreferencesManager.Instance.Get("Language", "en-001"); // load/initialize preference
+        // try to use local culture
+        var defaultCulture = CultureInfo.CurrentCulture.Name;
+        if (AvailableLanguages.FirstOrDefault(x => x.Code == defaultCulture) == null)
+        {
+            // on failure (lack of translation) -> set to fallback
+            defaultCulture = "en-001";
+        }
+        
+        var preferredCulture = PreferencesManager.Instance.Get("Language", defaultCulture); // load/initialize preference
         
         CurrentCulture = preferredCulture;
         
@@ -66,11 +74,11 @@ public sealed class LocalizationManager : INotifyPropertyChanged
                 return;
             }
         }
-        
-        PreferencesManager.Instance.Set("Language", code); // save preference
 
         _localizableStrings = JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(filePath));
         CurrentCulture = code;
+
+        PreferencesManager.Instance.Set("Language", code); // save preference
 
         // OnPropertyChanged(string.Empty);
         OnPropertyChanged("Item[]");

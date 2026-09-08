@@ -3,10 +3,11 @@ using System.IO;
 using System.Linq;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Newtonsoft.Json;
 
 namespace MusicWaffle.Desktop.Models;
 
-public partial class Track : ObservableObject
+internal partial class Track : ObservableObject
 {
     [ObservableProperty]
     private bool _isActive = false;
@@ -57,8 +58,33 @@ public partial class Track : ObservableObject
     private string _channelMode =  string.Empty;
     
     [ObservableProperty]
-    private byte[]? _coverArt = null; //TODO default cover art img
+    private byte[]? _coverArt = null; //TODO storing this in DB is not a good idea
 
+    [JsonConstructor]
+    public Track(bool isActive, string fullPath, string filename, string title, string artist, 
+        string album, double duration, string hasLyrics, string lyrics, int playCount, 
+        string dateCreated, long size, string codec, string sampleRate, string bitrateMode,
+        string channelMode, byte[] coverArt)
+    {
+        IsActive = isActive;
+        FullPath = fullPath;
+        Filename = filename;
+        Title = title;
+        Artist = artist;
+        Album = album;
+        Duration = duration;
+        HasLyrics = hasLyrics;
+        Lyrics = lyrics;
+        PlayCount = playCount;
+        DateCreated = dateCreated;
+        Size = size;
+        Codec = codec;
+        SampleRate = sampleRate;
+        BitrateMode = bitrateMode;
+        ChannelMode = channelMode;
+        CoverArt = coverArt;
+    }
+    
     public Track(FileInfo file)
     {
         var track = new ATL.Track(file.FullName);

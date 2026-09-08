@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using MusicWaffle.Core.Database;
+using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views;
@@ -21,13 +23,26 @@ public partial class App : Application
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // PlayerSession is loaded on boot && saved on shutdown
+
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = new MainViewModel(PreferencesManager.Instance.Get("PlayerSession", new PlayerSession())),
             };
             
+            desktop.ShutdownRequested += (_, _) =>
+            {
+                if (desktop.MainWindow?.DataContext is MainViewModel mvm)
+                {
+                    PreferencesManager.Instance.Set("PlayerSession", mvm.ExportPlayerSession());
+                    mvm.Player.DisposeBassPlayer();
+                }
+            };
+            
+#if DEBUG
             // access dev tools by clicking F12
             desktop.MainWindow.AttachDevTools();
+#endif
         }
 
         base.OnFrameworkInitializationCompleted();

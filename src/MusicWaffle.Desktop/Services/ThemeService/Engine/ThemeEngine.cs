@@ -8,6 +8,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
 using MusicWaffle.Core.Database;
+using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 using Newtonsoft.Json;
 

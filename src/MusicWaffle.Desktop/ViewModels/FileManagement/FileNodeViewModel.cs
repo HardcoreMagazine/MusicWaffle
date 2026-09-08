@@ -22,7 +22,7 @@ internal partial class FileNodeViewModel : ObservableObject
     public bool IsDownloads { get; }
     public bool HasIcon => IsDrive || IsMusic || IsDownloads;
 
-    public ObservableCollection<FileNodeViewModel> Children { get; } = new();
+    public ObservableCollection<FileNodeViewModel> Children { get; } = [];
 
     [ObservableProperty]
     private bool _isExpanded;

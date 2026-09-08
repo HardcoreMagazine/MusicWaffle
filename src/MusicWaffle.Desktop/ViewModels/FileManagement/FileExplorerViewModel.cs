@@ -16,14 +16,10 @@ namespace MusicWaffle.Desktop.ViewModels.FileManagement;
 /// </summary>
 internal partial class FileExplorerViewModel : ObservableObject
 {
-    //TODO expand 'supported files' filter
-    //TODO this should be a global (solution-wide) filter
-    private readonly string[] _supportedExt = [".mp3", ".flac", ".wav", ".ogg"];
-    
     public event Action<IEnumerable<Track>>? FilesLoaded;
     
-    public ObservableCollection<FileNodeViewModel> DirectoryTree { get; } = new();
-    public ObservableCollection<Track> CurrentNodeFiles { get; } = new();
+    public ObservableCollection<FileNodeViewModel> DirectoryTree { get; } = [];
+    public ObservableCollection<Track> CurrentNodeFiles { get; } = [];
 
     [ObservableProperty]
     private FileNodeViewModel? _selectedNode;
@@ -38,9 +34,22 @@ internal partial class FileExplorerViewModel : ObservableObject
         _ = LoadFilesForFolderAsync(value?.FullPath);
     }
     
+    public bool TrySetActiveNode(string fullPath)
+    {
+        if (Directory.Exists(fullPath))
+        {
+            //TODO: open/select recursively, down to target directory - and set as active/selected
+            
+            SelectedNode = new FileNodeViewModel(fullPath);
+            
+            return true;
+        }
+        return false;
+    }
+    
     private async Task LoadFilesForFolderAsync(string? folderPath)
     {
-        if (!string.IsNullOrEmpty(folderPath) && Directory.Exists(folderPath))
+        if (Directory.Exists(folderPath))
         {
             try
             {
@@ -51,7 +60,7 @@ internal partial class FileExplorerViewModel : ObservableObject
                         // Not hidden && not special dot-files
                         .Where(f => !f.Name.StartsWith('.') && (f.Attributes & FileAttributes.Hidden) == 0)
                         // Only supported file formats
-                        .Where(f => _supportedExt.Contains(f.Extension))
+                        .Where(f => Core.Audio.Formats.Supported.Contains(f.Extension))
                         .Select(f => new Track(f))
                         .ToList();
                 });
@@ -128,7 +137,7 @@ internal partial class FileExplorerViewModel : ObservableObject
             }
         }
     }
-
+    
     private void LoadLinuxDrives()
     {
         var allDrives = DriveInfo.GetDrives()
@@ -174,8 +183,21 @@ internal partial class FileExplorerViewModel : ObservableObject
             DirectoryTree.Add(node);
         }
     }
+    
+    private static string GetLinuxDriveDisplayName(DriveInfo drive)
+    {
+        if (!string.IsNullOrWhiteSpace(drive.VolumeLabel))
+        {
+            return drive.VolumeLabel;
+        }
 
-    private bool IsSystemOrSnapDrive(DriveInfo drive)
+        var folderName = Path.GetFileName(drive.Name.TrimEnd('/'));
+        return !string.IsNullOrEmpty(folderName) 
+            ? folderName 
+            : drive.Name;
+    }
+
+    private static bool IsSystemOrSnapDrive(DriveInfo drive)
     {
         var path = drive.Name;
         var format = drive.DriveFormat.ToLowerInvariant();
@@ -192,7 +214,7 @@ internal partial class FileExplorerViewModel : ObservableObject
         }
     }
 
-    private bool IsNetworkDrive(DriveInfo drive)
+    private static bool IsNetworkDrive(DriveInfo drive)
     {
         var format = drive.DriveFormat.ToLowerInvariant();
         return drive.DriveType == DriveType.Network 
@@ -201,23 +223,10 @@ internal partial class FileExplorerViewModel : ObservableObject
                || drive.Name.StartsWith("\\\\");
     }
 
-    private bool IsRemovableDrive(DriveInfo drive)
+    private static bool IsRemovableDrive(DriveInfo drive)
     {
         return drive.DriveType == DriveType.Removable 
                || drive.Name.StartsWith("/media/") 
                || drive.Name.StartsWith("/run/media/");
-    }
-
-    private string GetLinuxDriveDisplayName(DriveInfo drive)
-    {
-        if (!string.IsNullOrWhiteSpace(drive.VolumeLabel))
-        {
-            return drive.VolumeLabel;
-        }
-
-        var folderName = Path.GetFileName(drive.Name.TrimEnd('/'));
-        return !string.IsNullOrEmpty(folderName) 
-            ? folderName 
-            : drive.Name;
     }
 }

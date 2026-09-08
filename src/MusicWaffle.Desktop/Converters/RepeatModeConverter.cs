@@ -9,10 +9,10 @@ public class RepeatModeConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        return (RepeatMode)value switch
+        return (Repeat)value switch
         {
-            RepeatMode.OFF => false, // :unchecked
-            RepeatMode.ONE => true, // :checked
+            Repeat.OFF => false, // :unchecked
+            Repeat.ONE => true, // :checked
             _ => null, // :indeterminate
         };
     }
@@ -21,9 +21,9 @@ public class RepeatModeConverter : IValueConverter
     {
         return value switch
         {
-            false => RepeatMode.OFF,
-            true => RepeatMode.ONE,
-            _ => RepeatMode.ALL
+            false => Repeat.OFF,
+            true => Repeat.ONE,
+            _ => Repeat.ALL
         };
     }
 }

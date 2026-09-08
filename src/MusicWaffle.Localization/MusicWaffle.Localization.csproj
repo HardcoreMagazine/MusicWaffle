@@ -12,13 +12,12 @@
     </ItemGroup>
 
     <ItemGroup>
-      <None Update="Translations\*.json">
+      <Content Include="Translations\*.json">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </None>
+      </Content>
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\MusicWaffle.Core\MusicWaffle.Core.csproj" />
     </ItemGroup>
-
 </Project>

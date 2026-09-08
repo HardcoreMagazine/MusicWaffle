@@ -18,7 +18,9 @@
                 </Button>
                 <!-- play-pause -->
                 <ToggleButton Classes="ctrl-toggle-btn play-pause-btn"
-                              IsChecked="{Binding Player.IsPlaying, Mode=TwoWay}">
+                              IsChecked="{Binding  Player.Playing, Mode=TwoWay}"
+                              Command="{Binding Player.PlayPauseCommand}">
+                    <!--TODO figure out the logic here-->
                     <!-- grid allows to stack PathIcon-s "on top of each other" -->
                     <Grid>
                         <!-- play icon -->
@@ -91,7 +93,7 @@
                         VerticalAlignment="Center">
                 <!--Mute/Unmute btn-->
                 <ToggleButton Classes="ctrl-toggle-btn mute-btn"
-                              IsChecked="{Binding Player.IsMuted}">
+                              IsChecked="{Binding Player.Muted}">
                     <!-- grid allows to stack PathIcon-s "on top of each other" -->
                     <Grid>
                         <!-- unmute (normal) icon -->
@@ -101,6 +103,7 @@
                     </Grid>
                 </ToggleButton>
                 <!--Volume slider-->
+                <!--TODO: medium: add mouse wheel scroll changes when pointerover volume slider -->
                 <StackPanel Orientation="Horizontal">
                     <Slider x:Name="VolumeSlider"
                             Classes="control-slider volume-slider"
@@ -132,7 +135,7 @@
                 </ToggleButton>
                 <!--Shuffle btn-->
                 <ToggleButton Classes="ctrl-toggle-btn shuffle-btn"
-                              IsChecked="{Binding Player.IsShuffleOn}">
+                              IsChecked="{Binding Player.ShuffleEnabled}">
                     <!-- grid allows to stack PathIcon-s "on top of each other" -->
                     <Grid>
                         <!-- play icon -->

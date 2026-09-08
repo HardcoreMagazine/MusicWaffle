@@ -1,8 +1,8 @@
 ﻿namespace MusicWaffle.Core.Audio;
 
-internal enum PlaybackState
+public enum PlaybackState
 {
-    STOPPED,
-    PLAYING,
-    PAUSED
+    Stopped,
+    Playing,
+    Paused
 }

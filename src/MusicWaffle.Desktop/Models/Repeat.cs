@@ -1,6 +1,6 @@
 ﻿namespace MusicWaffle.Desktop.Models;
 
-internal enum RepeatMode
+internal enum Repeat
 {
     OFF,
     ONE,

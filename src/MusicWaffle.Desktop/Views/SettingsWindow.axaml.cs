@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views.Popup;
 
@@ -13,7 +15,7 @@ public partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
-        DataContext = new SettingsViewModel(); // set manually because 'auto-binding' doesn't work here
+        DataContext = new SettingsViewModel();
     }
     
     protected override void OnDataContextChanged(EventArgs e)
@@ -40,7 +42,13 @@ public partial class SettingsWindow : Window
                     if (!string.IsNullOrEmpty(processPath))
                     {
                         Process.Start(processPath);
-                        Environment.Exit(0);
+                        
+                        if (Application.Current!.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                        {
+                            // cast shutdown spell upon current instance
+                            desktop.Shutdown(); 
+                            // mustn't use 'environment.exit' as it keeps demons in our memory
+                        }
                     }
                 }
             }

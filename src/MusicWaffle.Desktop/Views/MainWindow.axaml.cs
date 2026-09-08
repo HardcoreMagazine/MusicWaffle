@@ -8,4 +8,14 @@ internal partial class MainWindow : Window
     {
         InitializeComponent();
     }
+
+    // protected override void OnClosed(EventArgs e)
+    // {
+    //     if (DataContext is MainViewModel mvm)
+    //     {
+    //         mvm.PlaybackState.DisposeBassPlayer();
+    //     }
+    //     
+    //     base.OnClosed(e);
+    // }
 }
