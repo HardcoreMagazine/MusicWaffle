@@ -73,7 +73,7 @@ internal partial class TrackListViewModel : ObservableObject
         };
     }
     
-    public void PopulateMainTable(IEnumerable<Track> tracks)
+    public void PopulateMainTable(List<Track> tracks)
     {
         // notify UI update
         Dispatcher.UIThread.Post(() =>

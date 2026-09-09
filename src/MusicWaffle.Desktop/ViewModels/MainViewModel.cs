@@ -24,14 +24,21 @@ internal partial class MainViewModel : ViewModelBase
         if (!Explorer.TrySetActiveNode(session.ActiveTreeNodeFullPath))
         {
             session.DismissLastActive();
-        }
-
-        session.DismissLostEntries(TrackList.ActiveAlbum.ToList());
-        
-        Player = new PlayerViewModel(session);
+        } 
         
         // update table when files finish loading and pass them along the pipeline
-        Explorer.FilesLoaded += tracks => TrackList.PopulateMainTable(tracks);
+        Explorer.FilesLoaded += tracks =>
+        {
+            var list = tracks.ToList();
+ 
+            //populate main table
+            TrackList.PopulateMainTable(list);
+            
+            // remove outdated stuff from last session
+            session.DismissLostEntries(list);
+        };
+        
+        Player = new PlayerViewModel(session);
     }
     
     public PlayerSession ExportPlayerSession()
