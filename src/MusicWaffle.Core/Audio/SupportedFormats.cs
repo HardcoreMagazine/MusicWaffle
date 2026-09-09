@@ -5,5 +5,5 @@
 /// </summary>
 public static class Formats
 {
-    public static string[] Supported = [".mp3", ".ogg", ".wav", ".aiff", ".aif", ".flac"];
+    public static readonly string[] Supported = [".mp3", ".ogg", ".wav", ".aiff", ".aif", ".flac"];
 }
