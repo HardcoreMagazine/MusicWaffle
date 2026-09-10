@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -77,6 +78,10 @@ internal partial class TrackListViewModel : ObservableObject
     {
         Dispatcher.UIThread.Post(() => 
         {
+            var scm = OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            
             // deactivate old item
             var ica = ActiveAlbum.ToList().FindIndex(x => x.IsActive);
             if (ica >= 0)
@@ -84,7 +89,7 @@ internal partial class TrackListViewModel : ObservableObject
                 ActiveAlbum[ica].IsActive = false;
             }
             // activate new item
-            var ina = ActiveAlbum.ToList().FindIndex(x => x.FullPath == track.FullPath);
+            var ina = ActiveAlbum.ToList().FindIndex(x => string.Equals(x.FullPath, track.FullPath, scm));
             if (ina >= 0)
             {
                 ActiveAlbum[ina].IsActive = true;
