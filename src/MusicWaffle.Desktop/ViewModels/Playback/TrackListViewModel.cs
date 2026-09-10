@@ -72,6 +72,25 @@ internal partial class TrackListViewModel : ObservableObject
             OnPropertyChanged(nameof(AlbumSuffix));
         };
     }
+
+    public void SetActiveTrack(Track track)
+    {
+        Dispatcher.UIThread.Post(() => 
+        {
+            // deactivate old item
+            var ica = ActiveAlbum.ToList().FindIndex(x => x.IsActive);
+            if (ica >= 0)
+            {
+                ActiveAlbum[ica].IsActive = false;
+            }
+            // activate new item
+            var ina = ActiveAlbum.ToList().FindIndex(x => x.FullPath == track.FullPath);
+            if (ina >= 0)
+            {
+                ActiveAlbum[ina].IsActive = true;
+            }
+        });
+    }
     
     public void PopulateMainTable(List<Track> tracks)
     {

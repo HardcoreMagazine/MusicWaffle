@@ -18,27 +18,50 @@ internal partial class MainViewModel : ViewModelBase
     
     private const string DefaultTitle = "MusicWaffle";
 
+    /// <summary>
+    /// Flag: if last session was successfully loaded; once set to 'TRUE' must not be modified within current session.
+    /// </summary>
+    private static bool SessionRestored { get; set; } = false;
+    
     public MainViewModel(PlayerSession session)
     {
-        // in theory this could be moved even higher up, and read along with 'app settings'
+        // initialize with defaults
+        Player = new PlayerViewModel(new PlayerSession());
+        
+        // try to load last active node
+        // on success it will also trigger 'Explorer.FilesLoaded' event
         if (!Explorer.TrySetActiveNode(session.ActiveTreeNodeFullPath))
         {
-            session.DismissLastActive();
-        } 
+            // on failure: manually dismiss last active
+            SessionRestored = true;
+            session.ActiveTreeNodeFullPath = string.Empty;
+            session.DismissActive();
+            Player.LoadSession(session);
+        }
         
         // update table when files finish loading and pass them along the pipeline
         Explorer.FilesLoaded += tracks =>
         {
             var list = tracks.ToList();
- 
-            //populate main table
-            TrackList.PopulateMainTable(list);
             
-            // remove outdated stuff from last session
-            session.DismissLostEntries(list);
+            if (!SessionRestored)
+            {
+                SessionRestored = true;
+                session.ReconcileState(list);
+                if (!string.IsNullOrWhiteSpace(session.ActiveTrackFilePath))
+                {
+                    var idx = list.FindIndex(x => x.FullPath == session.ActiveTrackFilePath);
+                    if (idx >= 0)
+                    {
+                        list[idx].IsActive = true;
+                    }
+                }
+                Player.LoadSession(session);
+            }
+            
+            // populate main table
+            TrackList.PopulateMainTable(list);
         };
-        
-        Player = new PlayerViewModel(session);
     }
     
     public PlayerSession ExportPlayerSession()
@@ -72,6 +95,7 @@ internal partial class MainViewModel : ViewModelBase
         if (track != null)
         {
             Player.SetActiveTrack(track);
+            TrackList.SetActiveTrack(track);
         }
     }
 }

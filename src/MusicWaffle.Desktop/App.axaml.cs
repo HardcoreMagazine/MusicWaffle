@@ -23,8 +23,10 @@ public partial class App : Application
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // force-reset last player session [debug|testing only]
+            //PreferencesManager.Instance.Set("PlayerSession", new PlayerSession());
+            
             // PlayerSession is loaded on boot && saved on shutdown
-
             desktop.MainWindow = new MainWindow
             {
                 DataContext = new MainViewModel(PreferencesManager.Instance.Get("PlayerSession", new PlayerSession())),

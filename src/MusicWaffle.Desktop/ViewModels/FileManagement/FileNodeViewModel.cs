@@ -24,8 +24,7 @@ internal partial class FileNodeViewModel : ObservableObject
 
     public ObservableCollection<FileNodeViewModel> Children { get; } = [];
 
-    [ObservableProperty]
-    private bool _isExpanded;
+    [ObservableProperty] private bool _isExpanded;
     
     public FileNodeViewModel(string path, string? displayName = null, bool isDrive = false, bool isMusic = false, bool isDownloads = false)
     {

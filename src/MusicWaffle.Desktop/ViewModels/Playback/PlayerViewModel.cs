@@ -96,27 +96,16 @@ internal partial class PlayerViewModel : ObservableObject
             }
         }
     }
+
+    public ObservableCollection<Track> Queue { get; } = [];
     
-    public ObservableCollection<Track> Queue { get; }
-    
-    private List<Track> _unshuffledQueue; // duplicates raw Queue order
+    private List<Track> _unshuffledQueue = []; // duplicates raw Queue order
     
     private BassAudioPlayer _bassPlayer;
     
     public PlayerViewModel(PlayerSession session)
     {
-        //TODO perhaps there is a better way to load these?
-        
-        Queue = session.Queue;
-        _unshuffledQueue = session.UnshuffledQueue;
-        ActiveTrackIndex = session.ActiveTrackIndex;
-        ActiveTrackPlaytime = session.ActiveTrackPlaytime;
-        ShuffleEnabled = session.ShuffleEnabled;
-        RepeatMode =  session.RepeatMode;
-        PlaybackSpeed = session.PlaybackSpeed;
-        Muted = session.Muted;
-        Volume = session.CurrentVolume;
-        _lastVolumeValue = session.LastVolumeValue;
+        LoadSession(session);
         
         // _bassPlayer = new BassAudioPlayer();
         
@@ -124,11 +113,31 @@ internal partial class PlayerViewModel : ObservableObject
         // PROPERTIES ARE TO BE STORED IN A FORM OF CUSTOM SETTING MODEL WITH DEFAULT VALUES AND LOADED ON LAUNCH.
         // ADDITIONALLY: ENABLE CUSTOMIZING WHAT TO SAVE AND WHAT TO NOT SAVE AS A USER SETTING [APP SETTINGS]
         
-        //TODO: high: save properties on shutdown to avoid updating DB way too frequent
-        // should be made into a method. indirectly relates to DISPOSE method. should fire every time app is closed
-        // (not counting sigkill)
-        
         Queue.CollectionChanged += (_, _) => { OnPropertyChanged(nameof(QueuePlaytimeRemaining)); };
+    }
+
+    public void LoadSession(PlayerSession session)
+    {
+        Queue.Clear();
+        foreach (var track in session.Queue.Select(x => new Track(x)))
+        {
+            Queue.Add(track);
+        }
+        
+        _unshuffledQueue.Clear();
+        _unshuffledQueue.AddRange(session.UnshuffledQueue.Select(x => new Track(x)));
+        
+        ActiveTrackIndex = session.ActiveTrackIndex;
+        ActiveTrackPlaytime = session.ActiveTrackPlaytime;
+        
+        PlaybackSpeed = session.PlaybackSpeed;
+        
+        ShuffleEnabled = session.ShuffleEnabled;
+        RepeatMode = session.RepeatMode;
+        Muted = session.Muted;
+        
+        Volume = session.CurrentVolume;
+        _lastVolumeValue = session.LastVolumeValue;
     }
 
     public void DisposeBassPlayer()
@@ -200,15 +209,19 @@ internal partial class PlayerViewModel : ObservableObject
     {
         return new PlayerSession
         {
-            ActiveTreeNodeFullPath = string.Empty,
-            Queue = Queue,
-            UnshuffledQueue = _unshuffledQueue,
+            Queue = Queue.Select(x=>x.FullPath).ToList(),
+            UnshuffledQueue = _unshuffledQueue.Select(x=>x.FullPath).ToList(),
+            
             ActiveTrackIndex = ActiveTrackIndex,
+            ActiveTrackFilePath = ActiveTrack?.FullPath ??  string.Empty,
             ActiveTrackPlaytime = ActiveTrackPlaytime,
+            
+            PlaybackSpeed = PlaybackSpeed,
+            
             ShuffleEnabled = ShuffleEnabled,
             RepeatMode = RepeatMode,
-            PlaybackSpeed = PlaybackSpeed,
             Muted = Muted,
+            
             CurrentVolume = Volume,
             LastVolumeValue = _lastVolumeValue
         };

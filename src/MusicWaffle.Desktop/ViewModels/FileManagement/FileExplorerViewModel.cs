@@ -29,22 +29,74 @@ internal partial class FileExplorerViewModel : ObservableObject
         LoadNavigationTree();
     }
     
-    partial void OnSelectedNodeChanged(FileNodeViewModel? value)
-    {
-        _ = LoadFilesForFolderAsync(value?.FullPath);
-    }
-    
     public bool TrySetActiveNode(string fullPath)
     {
         if (Directory.Exists(fullPath))
         {
-            //TODO: open/select recursively, down to target directory - and set as active/selected
+            var dir = new DirectoryInfo(fullPath);
             
-            SelectedNode = new FileNodeViewModel(fullPath);
-            
-            return true;
+            var breadcrumbs = new List<string>();
+            while (dir != null)
+            {
+                // rebuild navigation / breadcrumbs, e.g. <"F:\Audio\MyAlbum", "F:\Audio", "F:">
+                breadcrumbs.Add(Path.TrimEndingDirectorySeparator(dir.FullName));
+                dir = dir.Parent;
+            }
+
+            breadcrumbs.Reverse();
+
+            var scm = OperatingSystem.IsWindows() 
+                ? StringComparison.OrdinalIgnoreCase 
+                : StringComparison.Ordinal;
+
+            var level = DirectoryTree.ToList();
+            foreach (var targetSegment in breadcrumbs)
+            {
+                var matchedNode = level.FirstOrDefault(node => 
+                    string.Equals(Path.TrimEndingDirectorySeparator(node.FullPath), targetSegment, scm));
+
+                if (matchedNode == null)
+                {
+                    // Ignore top-level root shortcut mismatches (e.g. Music/Downloads), fail on deeper paths
+                    if (targetSegment == breadcrumbs[0])
+                    {
+                        continue;
+                    }
+
+                    return false;
+                }
+
+                // If current segment is the target leaf folder -> select and exit
+                if (string.Equals(targetSegment, breadcrumbs.Last(),scm))
+                {
+                    SelectedNode = matchedNode;
+                    return true;
+                }
+
+                // Trigger background LoadChildrenAsync via property setter
+                matchedNode.IsExpanded = true;
+
+                // Wait for LoadChildrenAsync to clear the dummy null placeholder
+                while (matchedNode.Children is [null])
+                {
+                    Dispatcher.UIThread.RunJobs();
+                }
+
+                // If directory has no subfolders, target path cannot be reached deeper
+                if (matchedNode.Children.Count == 0)
+                {
+                    return false;
+                }
+
+                level = matchedNode.Children.ToList();
+            }
         }
         return false;
+    }
+    
+    partial void OnSelectedNodeChanged(FileNodeViewModel? value)
+    {
+        _ = LoadFilesForFolderAsync(value?.FullPath);
     }
     
     private async Task LoadFilesForFolderAsync(string? folderPath)
@@ -103,10 +155,7 @@ internal partial class FileExplorerViewModel : ObservableObject
         {
             DirectoryTree.Add(new FileNodeViewModel(downloadsFolder, LocalizationManager.Instance["Downloads"], isDownloads: true));
         }
-
-        // this validation should be only rewritten if some OS-strict library is introduced,
-        // i.e. something that targets only windows|linux machines at the time.
-        // #if WINDOWS #elif LINUX #endif
+        
         if (OperatingSystem.IsWindows())
         {
             LoadWindowsDrives();

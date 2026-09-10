@@ -96,7 +96,7 @@ internal partial class PlayerViewModel
         }
         
         // notify Core:
-        _bassPlayer.Volume = Math.Clamp(Volume / 100d, 0d, 1d);
+        // _bassPlayer.Volume = Math.Clamp(Volume / 100d, 0d, 1d);
     }
     
     partial void OnVolumeChanged(double value)
@@ -108,7 +108,7 @@ internal partial class PlayerViewModel
             {
                 Volume = value;
                 // notify Core:
-                _bassPlayer.Volume = Math.Clamp(Volume / 100d, 0d, 1d);
+                // _bassPlayer.Volume = Math.Clamp(Volume / 100d, 0d, 1d);
             }
             else
             {

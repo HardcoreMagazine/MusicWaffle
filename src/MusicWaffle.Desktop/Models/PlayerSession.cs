@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Collections.ObjectModel;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace MusicWaffle.Desktop.Models;
@@ -8,42 +8,74 @@ internal class PlayerSession
 {
     public string ActiveTreeNodeFullPath = string.Empty; 
     
-    public ObservableCollection<Track> Queue = [];
-    public List<Track> UnshuffledQueue = [];
+    public List<string> Queue = [];
+    public List<string> UnshuffledQueue = [];
+    
+    public string ActiveTrackFilePath = string.Empty;
     public int ActiveTrackIndex = -1;
-    public double ActiveTrackPlaytime = 0d; //TODO work on that long<->double connection issue between Core & Desktop
+    public double ActiveTrackPlaytime = 0d;
+    
+    public double PlaybackSpeed = 1d;
+    
     public bool ShuffleEnabled = false;
     public Repeat RepeatMode = Repeat.OFF;
-    public double PlaybackSpeed = 1d;
     public bool Muted = false;
+    
     public double CurrentVolume = 50d;
     public double LastVolumeValue = 50d;
 
-    public void DismissLastActive()
+    public void DismissActive()
     {
-        Queue = [];
-        UnshuffledQueue = [];
+        Queue.Clear();
+        UnshuffledQueue.Clear();
+        
+        ActiveTrackFilePath = string.Empty;
         ActiveTrackIndex = -1;
         ActiveTrackPlaytime = 0d;
     }
-
-    public void DismissLostEntries(List<Track> current)
+    
+    /// <summary>
+    /// Validates and reconciles the saved queue and active track state against the freshly loaded directory tracks.
+    /// Resets active track and queue properties to defaults if no matching tracks exist.
+    /// </summary>
+    public void ReconcileState(List<Track> current)
     {
-        // if item cannot be found by full path -> it was moved/removed, remove from queue
-        foreach (var track in Queue
-                     .ToList()
-                     .ExceptBy(current.Select(c => c.FullPath), q => q.FullPath)
-                     .ToList())
+        // if current has no items -> dismiss last active & queue
+        if (current.Count == 0)
         {
-            // if item in question was active -> reset active
-            if (Queue.IndexOf(track) == ActiveTrackIndex)
+            DismissActive();
+        }
+        else
+        {
+            var scm = OperatingSystem.IsWindows() 
+                ? StringComparison.OrdinalIgnoreCase 
+                : StringComparison.Ordinal;
+            
+            // filter queues down to files that actually exist in current
+            var validPaths = current
+                .Select(x => x.FullPath)
+                .ToHashSet(scm == StringComparison.OrdinalIgnoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
+            Queue.RemoveAll(path => !validPaths.Contains(path));
+            UnshuffledQueue.RemoveAll(path => !validPaths.Contains(path));
+
+            if (!validPaths.Contains(ActiveTrackFilePath))
             {
+                // reset active track if missing by PATH from the filtered queue
+                ActiveTrackFilePath = string.Empty;
                 ActiveTrackIndex = -1;
-                ActiveTrackPlaytime = 0d;
             }
-            // then remove the item (regardless)
-            Queue.Remove(track);
-            UnshuffledQueue.Remove(track);
+            else
+            {
+                // otherwise (last active track is still present) -> validate ActiveTrackIndex
+                if (!(ActiveTrackIndex >= 0 
+                      && ActiveTrackIndex < Queue.Count
+                      && string.Equals(Queue[ActiveTrackIndex], ActiveTrackFilePath, scm)))
+                {
+                    // index is invalid -> pick FIRST MATCH as a new index 
+                    ActiveTrackIndex = Queue.FindIndex(p => string.Equals(p, ActiveTrackFilePath, scm));
+                }
+            }
         }
     }
 }

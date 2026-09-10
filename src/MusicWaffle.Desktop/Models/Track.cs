@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Newtonsoft.Json;
 
 namespace MusicWaffle.Desktop.Models;
 
@@ -43,7 +42,7 @@ internal partial class Track : ObservableObject
     private string _dateCreated = string.Empty;
     
     [ObservableProperty]
-    private long _size = 0l;
+    private long _size = 0L;
 
     [ObservableProperty]
     private string _codec = string.Empty;
@@ -58,31 +57,11 @@ internal partial class Track : ObservableObject
     private string _channelMode =  string.Empty;
     
     [ObservableProperty]
-    private byte[]? _coverArt = null; //TODO storing this in DB is not a good idea
-
-    [JsonConstructor]
-    public Track(bool isActive, string fullPath, string filename, string title, string artist, 
-        string album, double duration, string hasLyrics, string lyrics, int playCount, 
-        string dateCreated, long size, string codec, string sampleRate, string bitrateMode,
-        string channelMode, byte[] coverArt)
+    private byte[]? _coverArt = null;
+    
+    public Track(string fullFilePath) : this(new FileInfo(fullFilePath))
     {
-        IsActive = isActive;
-        FullPath = fullPath;
-        Filename = filename;
-        Title = title;
-        Artist = artist;
-        Album = album;
-        Duration = duration;
-        HasLyrics = hasLyrics;
-        Lyrics = lyrics;
-        PlayCount = playCount;
-        DateCreated = dateCreated;
-        Size = size;
-        Codec = codec;
-        SampleRate = sampleRate;
-        BitrateMode = bitrateMode;
-        ChannelMode = channelMode;
-        CoverArt = coverArt;
+        // this "mock" constructor is used when restoring items from the last session
     }
     
     public Track(FileInfo file)
