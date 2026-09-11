@@ -33,64 +33,76 @@ internal partial class FileExplorerViewModel : ObservableObject
     {
         if (Directory.Exists(fullPath))
         {
+            var scm = OperatingSystem.IsWindows() 
+                ? StringComparison.OrdinalIgnoreCase 
+                : StringComparison.Ordinal;
+            
+            // get root ("Music"/"Downloads" take priority over drives)
+            var rootNode = DirectoryTree.FirstOrDefault(r => 
+                string.Equals(fullPath, r.FullPath, scm) 
+                || fullPath.StartsWith(r.FullPath.TrimEnd('\\', '/') + Path.DirectorySeparatorChar, scm));
+            
             var dir = new DirectoryInfo(fullPath);
             
             var breadcrumbs = new List<string>();
             while (dir != null)
             {
-                // rebuild navigation / breadcrumbs, e.g. <"F:\Audio\MyAlbum", "F:\Audio", "F:">
                 breadcrumbs.Add(Path.TrimEndingDirectorySeparator(dir.FullName));
+                
+                // stop collecting breadcrumbs once top-level (root) node is reached ("Music"/"Downloads")
+                if (rootNode != null && string.Equals(dir.FullName, rootNode.FullPath, scm))
+                {
+                    break;
+                }
+                
                 dir = dir.Parent;
             }
-
+            
             breadcrumbs.Reverse();
-
-            var scm = OperatingSystem.IsWindows() 
-                ? StringComparison.OrdinalIgnoreCase 
-                : StringComparison.Ordinal;
-
+            
             var level = DirectoryTree.ToList();
             foreach (var targetSegment in breadcrumbs)
             {
-                var matchedNode = level.FirstOrDefault(node => 
-                    string.Equals(Path.TrimEndingDirectorySeparator(node.FullPath), targetSegment, scm));
+                var matchedNode = level.FirstOrDefault(n => 
+                    string.Equals(Path.TrimEndingDirectorySeparator(n.FullPath), targetSegment, scm));
 
+                // no match -> node was moved/removed/renamed
                 if (matchedNode == null)
                 {
-                    // Ignore top-level root shortcut mismatches (e.g. Music/Downloads), fail on deeper paths
-                    if (targetSegment == breadcrumbs[0])
+                    return false;
+                }
+                else
+                {
+                    // node found -> select and exit
+                    if (string.Equals(targetSegment, breadcrumbs.Last(), scm))
                     {
-                        continue;
+                        SelectedNode = matchedNode;
+                        return true;
                     }
-
-                    return false;
+                    else // node not found
+                    {
+                        // trigger LoadChildrenAsync via property setter
+                        matchedNode.IsExpanded = true;
+                        
+                        // wait for LoadChildrenAsync
+                        while (matchedNode.Children is [null])
+                        {
+                            Dispatcher.UIThread.RunJobs();
+                        }
+                        
+                        // directory has no subfolders -> exit
+                        if (matchedNode.Children.Count == 0)
+                        {
+                            return false;
+                        }
+                        
+                        // go 1 level down
+                        level = matchedNode.Children.ToList();
+                    }
                 }
-
-                // If current segment is the target leaf folder -> select and exit
-                if (string.Equals(targetSegment, breadcrumbs.Last(),scm))
-                {
-                    SelectedNode = matchedNode;
-                    return true;
-                }
-
-                // Trigger background LoadChildrenAsync via property setter
-                matchedNode.IsExpanded = true;
-
-                // Wait for LoadChildrenAsync to clear the dummy null placeholder
-                while (matchedNode.Children is [null])
-                {
-                    Dispatcher.UIThread.RunJobs();
-                }
-
-                // If directory has no subfolders, target path cannot be reached deeper
-                if (matchedNode.Children.Count == 0)
-                {
-                    return false;
-                }
-
-                level = matchedNode.Children.ToList();
             }
         }
+        // general return value on failure
         return false;
     }
     
