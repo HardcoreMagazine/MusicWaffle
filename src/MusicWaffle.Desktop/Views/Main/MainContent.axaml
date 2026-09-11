@@ -36,13 +36,13 @@
             <Grid Classes="nav-panel">
                 <Grid RowDefinitions="Auto,Auto,Auto,*"
                       Margin="5,0" 
-                      RowSpacing="15" 
-                      Tapped="TreeViewItemOnClick">
+                      RowSpacing="15">
                     <!--Library-->
-                    <TreeView Grid.Row="0" Classes="nav-tree-group">
+                    <TreeView Grid.Row="0" Classes="nav-tree-group"
+                              x:Name="LibraryTree"
+                              SelectionChanged="OnTreeViewSelectionChanged">
                         <TreeViewItem Header="{loc:Localize All}" IsExpanded="True">
                             <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
-                                <!-- TODO: title retrieval for updated structure -->
                                 <TreeViewItem.Header>
                                     <!--Music-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -91,7 +91,9 @@
                         </TreeViewItem>
                     </TreeView>
                     <!--Playlists-->
-                    <TreeView Grid.Row="1" Classes="nav-tree-group">
+                    <TreeView Grid.Row="1" Classes="nav-tree-group"
+                              x:Name="PlaylistsTree"
+                              SelectionChanged="OnTreeViewSelectionChanged">
                         <TreeViewItem Header="{loc:Localize Playlists}" IsExpanded="True">
                             <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
@@ -123,7 +125,9 @@
                         </TreeViewItem>
                     </TreeView>
                     <!--Services-->
-                    <TreeView Grid.Row="2" Classes="nav-tree-group">
+                    <TreeView Grid.Row="2" Classes="nav-tree-group"
+                              x:Name="ServicesTree"
+                              SelectionChanged="OnTreeViewSelectionChanged">
                         <TreeViewItem Header="{loc:Localize Services}" IsExpanded="True">
                             <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
                                 <TreeViewItem.Header>
@@ -147,7 +151,9 @@
                     </TreeView>
                     <!--Computer-->
                     <TreeView Grid.Row="3" Classes="nav-tree-group nav-panel-left-scrollbar"
-                              SelectedItem="{Binding  Explorer.SelectedNode, Mode=TwoWay}">
+                              SelectedItem="{Binding  Explorer.SelectedNode, Mode=TwoWay}"
+                              x:Name="ComputerTree"
+                              SelectionChanged="OnTreeViewSelectionChanged">
                         <!-- Custom Template for FileNodeViewModel items -->
                         <TreeView.DataTemplates>
                             <TreeDataTemplate DataType="fileManagement:FileNodeViewModel" 

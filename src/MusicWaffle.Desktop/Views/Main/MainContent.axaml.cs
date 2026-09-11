@@ -1,5 +1,7 @@
-﻿using Avalonia.Controls;
+﻿using System.Linq;
+using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
@@ -13,36 +15,6 @@ public partial class MainContent : UserControl
     public MainContent()
     {
         InitializeComponent();
-    }
-    
-    private void TreeViewItemOnClick(object? sender, TappedEventArgs e)
-    {
-        var item = (e.Source as Control)?.FindAncestorOfType<TreeViewItem>(includeSelf: true);
-        if (item != null)
-        {
-            // skip root group items ("All","<Home>",...) (with no parent)
-            var isChildItem = item.FindAncestorOfType<TreeViewItem>(includeSelf: false) != null;
-            if (isChildItem)
-            {
-                // update selection classes
-                SelectedTreeViewItem?.Classes.Remove("active-tree-item");
-                item.Classes.Add("active-tree-item");
-                
-                SelectedTreeViewItem = item;
-
-                // update window title to currently selected node name/header
-                if (DataContext is MainViewModel vm)
-                {
-                    var selectedNode = item.DataContext switch
-                    {
-                        FileNodeViewModel node => node.Name,
-                        _ => (item.Header as Control)?.FindDescendantOfType<TextBlock>()?.Text
-                    };
-
-                    vm.SetMainWindowTitleCommand.Execute(selectedNode);
-                }
-            }
-        }
     }
 
     private void MainTableOnDoubleClick(object? sender, TappedEventArgs e)
@@ -58,6 +30,73 @@ public partial class MainContent : UserControl
         if ((e.Source as Grid)?.DataContext is Models.Track track && DataContext is MainViewModel vm)
         {
             vm.QueueOnDoubleClickCommand.Execute(track);
+        }
+    }
+    
+    private void OnTreeViewSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (sender is TreeView activeTree && e.AddedItems.Count > 0 && e.AddedItems[0] != null)
+        {
+            var selectedObject = e.AddedItems[0];
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                // get visual TreeViewItem container
+                var container = selectedObject switch
+                {
+                    TreeViewItem tvi => tvi,
+                    _ => activeTree.GetVisualDescendants()
+                        .OfType<TreeViewItem>()
+                        .FirstOrDefault(tvi => tvi.DataContext == selectedObject)
+                };
+
+                if (container != null)
+                {
+                    // skip tree roots (with no parent TreeViewItem)
+                    var isChildItem = container.FindAncestorOfType<TreeViewItem>(includeSelf: false) != null;
+                    if (isChildItem)
+                    {
+                        // clear selection on all other TreeViews
+                        var trees = new[] { LibraryTree, PlaylistsTree, ServicesTree, ComputerTree };
+                        foreach (var tree in trees)
+                        {
+                            if (tree != activeTree)
+                            {
+                                tree.SelectedItem = null;
+                            }
+                        }
+
+                        // update styling
+                        SelectedTreeViewItem?.Classes.Remove("active-tree-item");
+                        container.Classes.Add("active-tree-item");
+                        SelectedTreeViewItem = container;
+
+                        // scroll into view 
+                        container.BringIntoView();
+
+                        // change title
+                        if (DataContext is MainViewModel vm)
+                        {
+                            var titleText = selectedObject switch
+                            {
+                                FileNodeViewModel node => node.Name,
+                                _ => (container.Header as Control)?.FindDescendantOfType<TextBlock>()?.Text
+                                     ?? container.Header?.ToString()
+                            };
+
+                            if (!string.IsNullOrEmpty(titleText))
+                            {
+                                vm.SetMainWindowTitleCommand.Execute(titleText);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        // tree root -> must not be selected
+                        activeTree.SelectedItem = null;
+                    }
+                }
+            }, DispatcherPriority.Loaded);
         }
     }
 }
