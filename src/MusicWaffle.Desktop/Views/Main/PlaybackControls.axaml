@@ -18,8 +18,7 @@
                 </Button>
                 <!-- play-pause -->
                 <ToggleButton Classes="ctrl-toggle-btn play-pause-btn"
-                              IsChecked="{Binding  Player.Playing, Mode=TwoWay}"
-                              Command="{Binding Player.PlayPauseCommand}">
+                              IsChecked="{Binding Player.Playing, Mode=TwoWay}">
                     <!--TODO figure out the logic here-->
                     <!-- grid allows to stack PathIcon-s "on top of each other" -->
                     <Grid>
