@@ -1,7 +1,7 @@
-﻿using System;
-using System.Linq;
+﻿using System.Linq;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Core.Audio;
 using MusicWaffle.Desktop.Models;
 
 namespace MusicWaffle.Desktop.ViewModels.Playback;
@@ -96,19 +96,19 @@ internal partial class PlayerViewModel
         }
         
         // notify Core:
-        // _bassPlayer.Volume = Math.Clamp(Volume / 100d, 0d, 1d);
+        BassAudioPlayer.SetVolume(Volume);
     }
     
     partial void OnVolumeChanged(double value)
     {
-        //TODO: is it safe to notify Core from UI thread???
-        Dispatcher.UIThread.Post(() => 
+        Dispatcher.UIThread.Post(() =>
         {
             if (!Muted)
             {
                 Volume = value;
+                
                 // notify Core:
-                // _bassPlayer.Volume = Math.Clamp(Volume / 100d, 0d, 1d);
+                BassAudioPlayer.SetVolume(Volume);
             }
             else
             {

@@ -37,18 +37,50 @@ internal partial class PlayerViewModel
 
     partial void OnPlayingChanged(bool value)
     {
-        //TODO....
+        if (value)
+        {
+            if (Queue.Count == 0)
+            {
+                Playing = false;
+                return;
+            }
+
+            if (ActiveTrackIndex < 0 || ActiveTrackIndex >= Queue.Count)
+            {
+                ActiveTrackIndex = 0;
+            }
+
+            PlayActiveTrackCore();
+            _progressTimer.Start();
+        }
+        else
+        {
+            _bassPlayer.Pause();
+            _progressTimer.Stop();
+        }
     }
 
     partial void OnActiveTrackPlaytimeChanged(double value)
     {
-        //TODO: critical: implement this
-        // if current time >= duration:
-        // begin
-        // stop playback + signal Core
-        // <duplicating logic: PlayNextTrack -> MOVE TO PRIVATE METHOD>
-        // -- signal core when required by PlayNextTrack logic
-        // end
+        if (Playing && ActiveTrack != null)
+        {
+            // if active track playtime reaches/exceeds total track duration
+            if (value >= ActiveTrack.Duration)
+            {
+                _bassPlayer.Stop();
+                
+                if (RepeatMode == Repeat.OFF && ActiveTrackIndex >= Queue.Count - 1)
+                {
+                    // Reached end of queue with Repeat.OFF
+                    Playing = false;
+                    ActiveTrackPlaytime = 0d;
+                }
+                else
+                {
+                    PlayNextTrack();
+                }
+            }
+        }
     }
 
     [RelayCommand]
@@ -82,7 +114,12 @@ internal partial class PlayerViewModel
                     }
                     break;
             }
-            //TODO: notify Core, somehow
+            
+            // Notify Core
+            if (Playing)
+            {
+                PlayActiveTrackCore();
+            }
         }
     }
 
@@ -112,14 +149,20 @@ internal partial class PlayerViewModel
                     }
                 }
             }
-            //TODO double-check logic here
-            //TODO notify Core, somehow...
+            
+            // Notify Core
+            if (Playing)
+            {
+                PlayActiveTrackCore();
+            }
         }
     }
-    
-    [RelayCommand]
-    private void PlayPause()
+
+    private void PlayActiveTrackCore()
     {
-        //TODO......
+        if (ActiveTrackIndex >= 0 && ActiveTrackIndex < Queue.Count && ActiveTrack != null)
+        {
+            _bassPlayer.Play(ActiveTrack.FullPath);
+        }
     }
 }

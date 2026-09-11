@@ -6,20 +6,8 @@ namespace MusicWaffle.Core.Audio;
 
 public sealed class BassAudioPlayer : IDisposable
 {
-    public PlaybackState State { get; private set; } = PlaybackState.Stopped;
-    
-    public double Volume
-    {
-        get => _playbackStream != 0 ? Bass.ChannelGetAttribute(_playbackStream, ChannelAttribute.Volume) : 1.0;
-        set
-        {
-            if (_playbackStream != 0)
-            {
-                Bass.ChannelSetAttribute(_playbackStream, ChannelAttribute.Volume, Math.Clamp(value, 0.0, 1.0));
-            }
-        }
-    }
-    
+    private PlaybackState State { get; set; } = PlaybackState.Stopped;
+
     public double PlaybackSpeed
     {
         get
@@ -45,26 +33,30 @@ public sealed class BassAudioPlayer : IDisposable
         }
     }
 
-    private long Position
+    public double Position
     {
         get
         {
             if (_playbackStream == 0)
             {
-                return 0;
+                return 0d;
             }
             else
             {
                 var bytes = Bass.ChannelGetPosition(_playbackStream);
-                return (long)Bass.ChannelBytes2Seconds(_playbackStream, bytes);
+                return Bass.ChannelBytes2Seconds(_playbackStream, bytes);
             }
         }
         set
         {
             if (_playbackStream != 0)
             {
-                var bytes = Bass.ChannelSeconds2Bytes(_playbackStream, value);
-                Bass.ChannelSetPosition(_playbackStream, bytes);
+                var totalBytes = Bass.ChannelGetLength(_playbackStream);
+                var durationInSeconds = Bass.ChannelBytes2Seconds(_playbackStream, totalBytes);
+                var clampedPosition = Math.Clamp(value, 0d, durationInSeconds);
+
+                var targetBytePosition = Bass.ChannelSeconds2Bytes(_playbackStream, clampedPosition);
+                Bass.ChannelSetPosition(_playbackStream, targetBytePosition);
             }
         }
     }
@@ -103,18 +95,12 @@ public sealed class BassAudioPlayer : IDisposable
 
         LoadPlugin("libbassflac.so", "bassflac.dll"); // FLAC support
     }
-
-    public void SetPosition(double newPosition)
+    
+    public static void SetVolume(double value)
     {
-        if (_playbackStream != 0)
-        {
-            var durationInSeconds = Bass.ChannelBytes2Seconds(_playbackStream, Bass.ChannelGetLength(_playbackStream));
-            var clampedPosition = Math.Clamp(newPosition, 0d, durationInSeconds);
-
-            var targetBytePosition = Bass.ChannelSeconds2Bytes(_playbackStream, clampedPosition);
-
-            Bass.ChannelSetPosition(_playbackStream, targetBytePosition);
-        }
+        var newVolume = (int)(Math.Clamp(value, 0d, 100d) * 100);
+        Bass.GlobalMusicVolume = newVolume;
+        Bass.GlobalStreamVolume = newVolume;
     }
     
     public void Play(string filePath)

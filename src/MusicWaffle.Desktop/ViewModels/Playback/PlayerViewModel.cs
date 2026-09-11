@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Core.Audio;
 using MusicWaffle.Desktop.Models;
@@ -103,15 +104,24 @@ internal partial class PlayerViewModel : ObservableObject
     
     private BassAudioPlayer _bassPlayer;
     
+    private readonly DispatcherTimer _progressTimer; // used to track player progress
+    
     public PlayerViewModel(PlayerSession session)
     {
+        //TODO ENABLE CUSTOMIZING WHAT TO SAVE AND WHAT TO NOT SAVE AS A USER SETTING [APP SETTINGS]
         LoadSession(session);
         
-        // _bassPlayer = new BassAudioPlayer();
+        _bassPlayer = new BassAudioPlayer();
         
-        //TODO load mute, shuffle, repeat, activeTrack, activeTrackName, activeTrackFileInfo, queue - from local DB, last session
-        // PROPERTIES ARE TO BE STORED IN A FORM OF CUSTOM SETTING MODEL WITH DEFAULT VALUES AND LOADED ON LAUNCH.
-        // ADDITIONALLY: ENABLE CUSTOMIZING WHAT TO SAVE AND WHAT TO NOT SAVE AS A USER SETTING [APP SETTINGS]
+        _progressTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+        
+        _progressTimer.Tick += (_, _) =>
+        {
+            if (Playing)
+            {
+                ActiveTrackPlaytime = _bassPlayer.Position;
+            }
+        };
         
         Queue.CollectionChanged += (_, _) => { OnPropertyChanged(nameof(QueuePlaytimeRemaining)); };
     }
@@ -140,6 +150,7 @@ internal partial class PlayerViewModel : ObservableObject
         _lastVolumeValue = session.LastVolumeValue;
     }
 
+    // it is necessary that this method to be called on shutdown 
     public void DisposeBassPlayer()
     {
         _bassPlayer?.Dispose();
