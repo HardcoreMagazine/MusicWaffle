@@ -57,6 +57,7 @@ internal partial class MainViewModel : ViewModelBase
                     }
                 }
                 Player.LoadSession(session);
+                SetMainWindowTitle(Explorer.SelectedNode?.Name);
             }
             
             // populate main table
