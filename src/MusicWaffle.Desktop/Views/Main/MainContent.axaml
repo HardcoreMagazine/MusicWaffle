@@ -148,7 +148,7 @@
                     <!--Computer-->
                     <TreeView Grid.Row="3" Classes="nav-tree-group nav-panel-left-scrollbar"
                               SelectedItem="{Binding  Explorer.SelectedNode, Mode=TwoWay}">
-                        <!-- Global DataTemplate for all FileNodeViewModel instances -->
+                        <!-- Custom Template for FileNodeViewModel items -->
                         <TreeView.DataTemplates>
                             <TreeDataTemplate DataType="fileManagement:FileNodeViewModel" 
                                               ItemsSource="{Binding Children}">
