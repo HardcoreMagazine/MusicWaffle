@@ -13,7 +13,8 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
                 <!-- previous/restart playback -->
-                <Button Classes="ctrl-btn previous-track-btn" Command="{Binding Player.PlayPreviousTrackCommand}">
+                <Button Classes="ctrl-btn previous-track-btn" 
+                        Command="{Binding Player.PlayPreviousTrackCommand}">
                     <PathIcon Data="{StaticResource PreviousTrackIcon}" />
                 </Button>
                 <!-- play-pause -->
@@ -29,7 +30,8 @@
                     </Grid>
                 </ToggleButton>
                 <!-- next -->
-                <Button Classes="ctrl-btn next-track-btn" Command="{Binding Player.PlayNextTrackCommand}">
+                <Button Classes="ctrl-btn next-track-btn" 
+                        Command="{Binding Player.PlayNextTrackCommand}">
                     <PathIcon Data="{StaticResource NextTrackIcon}" />
                 </Button>
             </StackPanel>

@@ -86,6 +86,7 @@ internal partial class MainViewModel : ViewModelBase
         if (track != null)
         {
             Player.BuildQueue(TrackList.SortedActiveAlbum, track);
+            
             Player.SetActiveTrack(track);
         }
     }
@@ -95,8 +96,9 @@ internal partial class MainViewModel : ViewModelBase
     {
         if (track != null)
         {
-            Player.SetActiveTrack(track);
             TrackList.SetActiveTrack(track);
+            
+            Player.SetActiveTrack(track);
         }
     }
 }

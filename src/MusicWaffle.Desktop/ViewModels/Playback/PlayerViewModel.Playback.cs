@@ -1,5 +1,7 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MusicWaffle.Core.Audio;
 using MusicWaffle.Desktop.Models;
 
 namespace MusicWaffle.Desktop.ViewModels.Playback;
@@ -33,52 +35,81 @@ internal partial class PlayerViewModel
         }
         
         ActiveTrackPlaytime = 0d;
+        
+        // after '_bassPlayer' is initialized:
+        // if currently paused|playing -> release (stop) playback
+        if (_bassPlayer != null && _bassPlayer.State != PlaybackState.Stopped)
+        {
+            _bassPlayer.Stop();
+            
+            // then: if currently playing -> play new track
+            if (Playing && ActiveTrack != null)
+            {
+                _bassPlayer.Play(ActiveTrack.FullPath);
+            }
+        }
     }
-
+    
     partial void OnPlayingChanged(bool value)
     {
-        if (value)
+        if (value) // play
         {
-            if (Queue.Count == 0)
-            {
-                Playing = false;
-                return;
-            }
-
-            if (ActiveTrackIndex < 0 || ActiveTrackIndex >= Queue.Count)
-            {
-                ActiveTrackIndex = 0;
-            }
-
-            PlayActiveTrackCore();
             _progressTimer.Start();
+            if (_bassPlayer.State == PlaybackState.Paused)
+            {
+                _bassPlayer.Resume();
+            }
+            else
+            {
+                if (ActiveTrack != null)
+                {
+                    _bassPlayer.Play(ActiveTrack.FullPath);
+                    UpdateTrackDurationFromStream();
+                }
+            }
         }
-        else
+        else // pause|stop
         {
-            _bassPlayer.Pause();
             _progressTimer.Stop();
+            
+            if (ActiveTrack != null)
+            {
+                if (ActiveTrackPlaytime >= 0d && ActiveTrackPlaytime < ActiveTrack.Duration && _bassPlayer.State == PlaybackState.Playing)
+                {
+                    _bassPlayer.Pause();
+                }
+                else
+                {
+                    _bassPlayer.Stop();
+                }
+            }
+            else
+            {
+                _bassPlayer.Stop();
+            }
         }
     }
 
     partial void OnActiveTrackPlaytimeChanged(double value)
     {
-        if (Playing && ActiveTrack != null)
+        // playback complete -> move to the next item
+        if (ActiveTrack != null && value >= ActiveTrack.Duration)
         {
-            // if active track playtime reaches/exceeds total track duration
-            if (value >= ActiveTrack.Duration)
+            PlayNextTrack();
+        }
+        
+        if (!_isTimerTick)
+        {
+            if (ActiveTrack != null)
             {
-                _bassPlayer.Stop();
-                
-                if (RepeatMode == Repeat.OFF && ActiveTrackIndex >= Queue.Count - 1)
+                if (_bassPlayer.State == PlaybackState.Playing && Playing)
                 {
-                    // Reached end of queue with Repeat.OFF
-                    Playing = false;
-                    ActiveTrackPlaytime = 0d;
+                    _bassPlayer.Position = value;
                 }
-                else
-                {
-                    PlayNextTrack();
-                }
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(() => ActiveTrackPlaytime = 0d);
             }
         }
     }
@@ -101,7 +132,7 @@ internal partial class PlayerViewModel
                     }
                     else
                     {
-                        // otherwise -> begin playback from first start
+                        // otherwise -> begin playback from first item
                         ActiveTrackIndex = 0;
                     }
                     break;
@@ -112,13 +143,19 @@ internal partial class PlayerViewModel
                         // if last element in queue is not reached -> take next item
                         ActiveTrackIndex++;
                     }
+                    else
+                    {
+                        // last item has been reached
+                        _bassPlayer.Stop();
+                        Playing = false;
+                        ActiveTrackPlaytime = 0d;
+                    }
                     break;
             }
             
-            // Notify Core
-            if (Playing)
+            if (Playing && ActiveTrack != null)
             {
-                PlayActiveTrackCore();
+                UpdateTrackDurationFromStream();
             }
         }
     }
@@ -150,19 +187,17 @@ internal partial class PlayerViewModel
                 }
             }
             
-            // Notify Core
-            if (Playing)
+            if (Playing && ActiveTrack != null)
             {
-                PlayActiveTrackCore();
+                UpdateTrackDurationFromStream();
             }
         }
     }
 
-    private void PlayActiveTrackCore()
+    private void UpdateTrackDurationFromStream()
     {
-        if (ActiveTrackIndex >= 0 && ActiveTrackIndex < Queue.Count && ActiveTrack != null)
-        {
-            _bassPlayer.Play(ActiveTrack.FullPath);
-        }
+        // ATL.net uses ESTIMATE duration, which includes additional length (e.g. LAME tags)
+        // BASS gives precise duration, but requires reading a file (a costly operation)
+        Dispatcher.UIThread.Post(() => ActiveTrack?.Duration = _bassPlayer.Duration);
     }
 }

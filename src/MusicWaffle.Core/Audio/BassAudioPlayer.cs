@@ -6,8 +6,8 @@ namespace MusicWaffle.Core.Audio;
 
 public sealed class BassAudioPlayer : IDisposable
 {
-    private PlaybackState State { get; set; } = PlaybackState.Stopped;
-
+    public PlaybackState State { get; private set; } = PlaybackState.Stopped;
+    
     public double PlaybackSpeed
     {
         get
@@ -32,14 +32,14 @@ public sealed class BassAudioPlayer : IDisposable
             }
         }
     }
-
+    
     public double Position
     {
         get
         {
             if (_playbackStream == 0)
             {
-                return 0d;
+                return _lastPosition;
             }
             else
             {
@@ -49,38 +49,39 @@ public sealed class BassAudioPlayer : IDisposable
         }
         set
         {
+            _lastPosition = value;
             if (_playbackStream != 0)
             {
                 var totalBytes = Bass.ChannelGetLength(_playbackStream);
                 var durationInSeconds = Bass.ChannelBytes2Seconds(_playbackStream, totalBytes);
-                var clampedPosition = Math.Clamp(value, 0d, durationInSeconds);
+                var clamped = Math.Clamp(_lastPosition, 0d, durationInSeconds);
 
-                var targetBytePosition = Bass.ChannelSeconds2Bytes(_playbackStream, clampedPosition);
-                Bass.ChannelSetPosition(_playbackStream, targetBytePosition);
+                var targetBytes = Bass.ChannelSeconds2Bytes(_playbackStream, clamped);
+                Bass.ChannelSetPosition(_playbackStream, targetBytes);
             }
         }
     }
-
-    private long Duration
+    
+    public double Duration
     {
         get
         {
             if (_playbackStream == 0)
             {
-                return 0;
+                return 0d;
             }
             else
             {
                 var bytes = Bass.ChannelGetLength(_playbackStream);
-                return (long)Bass.ChannelBytes2Seconds(_playbackStream, bytes);
+                return Bass.ChannelBytes2Seconds(_playbackStream, bytes);
             }
         }
     }
-
+    
+    private double _lastPosition = 0d;
+    
     private int _decodeStream;
-    
     private int _playbackStream;
-    
     private int _flacPluginHandle;
     
     private bool _isDisposed = false;
@@ -107,12 +108,15 @@ public sealed class BassAudioPlayer : IDisposable
     {
         if (File.Exists(filePath))
         {
+            // can't have 2+ tracks playing at the same time
+            Stop();
+            
             _decodeStream = Bass.CreateStream(filePath, 0, 0, BassFlags.Decode | BassFlags.Float);
             if (_decodeStream == 0)
             {
                 return;
             }
-
+            
             _playbackStream = BassFx.TempoCreate(_decodeStream, BassFlags.FxFreeSource | BassFlags.Float);
             if (_playbackStream == 0)
             {
@@ -120,8 +124,21 @@ public sealed class BassAudioPlayer : IDisposable
                 _decodeStream = 0;
                 return;
             }
+            
+            // use _lastPosition if USER updated position before hitting "play"
+            if (_lastPosition > 0d)
+            {
+                var totalBytes = Bass.ChannelGetLength(_playbackStream);
+                var durationInSeconds = Bass.ChannelBytes2Seconds(_playbackStream, totalBytes);
+                var clamped = Math.Clamp(_lastPosition, 0d, durationInSeconds);
 
-            Bass.ChannelPlay(_playbackStream);
+                var targetBytes = Bass.ChannelSeconds2Bytes(_playbackStream, clamped);
+                Bass.ChannelSetPosition(_playbackStream, targetBytes);
+            }
+            
+            // ensure playback is NOT restarted (!! _lastPosition)
+            Bass.ChannelPlay(_playbackStream, Restart: false);
+            
             State = PlaybackState.Playing;
         }
     }
@@ -139,7 +156,8 @@ public sealed class BassAudioPlayer : IDisposable
     {
         if (State == PlaybackState.Paused && _playbackStream != 0)
         {
-            Bass.ChannelPlay(_playbackStream);
+            Bass.ChannelPlay(_playbackStream, Restart: false);
+            
             State = PlaybackState.Playing;
         }
     }
@@ -148,11 +166,14 @@ public sealed class BassAudioPlayer : IDisposable
     {
         if (_playbackStream != 0)
         {
+            Bass.ChannelStop(_playbackStream);
             Bass.StreamFree(_playbackStream);
             _playbackStream = 0;
             _decodeStream = 0;
         }
-
+        
+        _lastPosition = 0d;
+        
         State = PlaybackState.Stopped;
     }
     

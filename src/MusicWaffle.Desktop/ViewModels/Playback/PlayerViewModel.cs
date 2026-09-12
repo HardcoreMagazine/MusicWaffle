@@ -105,6 +105,8 @@ internal partial class PlayerViewModel : ObservableObject
     private BassAudioPlayer _bassPlayer;
     
     private readonly DispatcherTimer _progressTimer; // used to track player progress
+
+    private bool _isTimerTick;
     
     public PlayerViewModel(PlayerSession session)
     {
@@ -113,13 +115,15 @@ internal partial class PlayerViewModel : ObservableObject
         
         _bassPlayer = new BassAudioPlayer();
         
-        _progressTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+        _progressTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         
         _progressTimer.Tick += (_, _) =>
         {
             if (Playing)
             {
+                _isTimerTick = true;
                 ActiveTrackPlaytime = _bassPlayer.Position;
+                _isTimerTick = false;
             }
         };
         
@@ -138,7 +142,14 @@ internal partial class PlayerViewModel : ObservableObject
         _unshuffledQueue.AddRange(session.UnshuffledQueue.Select(x => new Track(x)));
         
         ActiveTrackIndex = session.ActiveTrackIndex;
-        ActiveTrackPlaytime = session.ActiveTrackPlaytime;
+        if (false) //TODO this is 'app setting'
+        {
+            ActiveTrackPlaytime = session.ActiveTrackPlaytime;
+        }
+        else
+        {
+            ActiveTrackPlaytime = 0d;
+        }
         
         PlaybackSpeed = session.PlaybackSpeed;
         
@@ -165,6 +176,11 @@ internal partial class PlayerViewModel : ObservableObject
         if (index >= 0)
         {
             ActiveTrackIndex = index;
+            
+            if (!Playing && true) //TODO: app setting: behaviour: play audio on double click
+            {
+                Playing = true;
+            }
         }
     }
     
@@ -220,11 +236,11 @@ internal partial class PlayerViewModel : ObservableObject
     {
         return new PlayerSession
         {
-            Queue = Queue.Select(x=>x.FullPath).ToList(),
-            UnshuffledQueue = _unshuffledQueue.Select(x=>x.FullPath).ToList(),
+            Queue = Queue.Select(x => x.FullPath).ToList(),
+            UnshuffledQueue = _unshuffledQueue.Select(x => x.FullPath).ToList(),
             
             ActiveTrackIndex = ActiveTrackIndex,
-            ActiveTrackFilePath = ActiveTrack?.FullPath ??  string.Empty,
+            ActiveTrackFilePath = ActiveTrack?.FullPath ?? string.Empty,
             ActiveTrackPlaytime = ActiveTrackPlaytime,
             
             PlaybackSpeed = PlaybackSpeed,

@@ -42,11 +42,9 @@
         <!-- button background -->
         <Style Selector="^ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
-            <!-- <Setter Property="Background" Value="Green" /> -->
         </Style>
         <Style Selector="^:pressed ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
-            <!-- <Setter Property="Background" Value="Green" /> -->
         </Style>
     </Style>
     
