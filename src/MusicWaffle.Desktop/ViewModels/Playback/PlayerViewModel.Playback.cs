@@ -114,7 +114,6 @@ internal partial class PlayerViewModel
         }
     }
     
-    
     [RelayCommand]
     private void SliderSeek()
     {
