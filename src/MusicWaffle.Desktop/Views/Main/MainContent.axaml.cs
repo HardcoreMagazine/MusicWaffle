@@ -29,7 +29,7 @@ public partial class MainContent : UserControl
     {
         if ((e.Source as Grid)?.DataContext is Models.Track track && DataContext is MainViewModel vm)
         {
-            vm.QueueOnDoubleClickCommand.Execute(track);
+            vm.Player.QueueOnDoubleClickCommand.Execute(track);
         }
     }
     

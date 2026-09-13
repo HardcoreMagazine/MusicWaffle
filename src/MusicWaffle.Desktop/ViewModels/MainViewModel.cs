@@ -9,6 +9,14 @@ namespace MusicWaffle.Desktop.ViewModels;
 
 internal partial class MainViewModel : ViewModelBase
 {
+    //CODE STRUCTURE:
+    //PUBLIC PROP
+    //PRIVATE PROP
+    //CTOR (secondary ctor)
+    //PUBLIC METHOD
+    //'RelayCommand' METHOD (normally 'private')
+    //PRIVATE METHOD
+    
     public FileExplorerViewModel Explorer { get; } = new();
     public TrackListViewModel TrackList { get; } = new();
     public PlayerViewModel Player { get; }
@@ -38,6 +46,14 @@ internal partial class MainViewModel : ViewModelBase
             session.DismissActive();
             Player.LoadSession(session);
         }
+
+        Player.PropertyChanged += (sender, args) =>
+        {
+            if (args.PropertyName == nameof(Player.ActiveTrack))
+            {
+                TrackList.SyncActiveTrack(Player.ActiveTrack!);
+            }
+        };
         
         // update table when files finish loading and pass them along the pipeline
         Explorer.FilesLoaded += tracks =>
@@ -86,17 +102,6 @@ internal partial class MainViewModel : ViewModelBase
         if (track != null)
         {
             Player.BuildQueue(TrackList.SortedActiveAlbum, track);
-            
-            Player.SetActiveTrack(track);
-        }
-    }
-    
-    [RelayCommand]
-    private void QueueOnDoubleClick(Track? track)
-    {
-        if (track != null)
-        {
-            TrackList.SetActiveTrack(track);
             
             Player.SetActiveTrack(track);
         }

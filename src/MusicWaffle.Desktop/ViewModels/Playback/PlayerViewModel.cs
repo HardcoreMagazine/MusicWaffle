@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Core.Audio;
 using MusicWaffle.Desktop.Models;
 
@@ -18,7 +19,8 @@ internal partial class PlayerViewModel : ObservableObject
     //PUBLIC PROP
     //PRIVATE PROP
     //CTOR (secondary ctor)
-    //PUBLIC METHOD [INCLUDES 'RelayCommand']
+    //PUBLIC METHOD
+    //'RelayCommand' METHOD (normally 'private')
     //PRIVATE METHOD
     
     public Track? ActiveTrack
@@ -223,16 +225,10 @@ internal partial class PlayerViewModel : ObservableObject
             }
         }
     }
-
-    // public void AddTrack(Track track) //TODO right-click menu on table: btn 'add track'
-    // {
-    //     Queue.Add(track);
-    //     _unshuffledQueue.Add(track);
-    // }
-    //TODO: add next (insert as next after current)
-    //TODO: add *this* album/playlist to queue
-    //TODO: add *this* album/playlist to current - AS NEXT (after current)
     
+    //TODO right-click menu on table: btn 'add next' [of current 'active' item]
+    //TODO right-click menu on table: btn 'add last' [append to queue]
+    //TODO right-click menu on table: btn 'skip item' [does nothing if target == 'active' item]
     
     public PlayerSession ExportPartialSession()
     {
@@ -254,5 +250,14 @@ internal partial class PlayerViewModel : ObservableObject
             CurrentVolume = Volume,
             LastVolumeValue = _lastVolumeValue
         };
+    }
+    
+    [RelayCommand]
+    private void QueueOnDoubleClick(Track? track)
+    {
+        if (track != null)
+        {
+            SetActiveTrack(track);
+        }
     }
 }
