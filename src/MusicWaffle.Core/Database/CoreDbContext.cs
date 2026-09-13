@@ -15,14 +15,12 @@ public class CoreDbContext : DbContext
     {
         if (!optionsBuilder.IsConfigured)
         {
-            var appDataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle");
+            var mwAppData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), 
+                "MusicWaffle", "config");
 
-            if (!Directory.Exists(appDataFolder))
-            {
-                Directory.CreateDirectory(appDataFolder);
-            }
+            Directory.CreateDirectory(mwAppData);
 
-            var dbPath = Path.Combine(appDataFolder, "preferences.sqlite");
+            var dbPath = Path.Combine(mwAppData, "preferences.sqlite");
             optionsBuilder.UseSqlite($"Data Source={dbPath}");
         }
     }
