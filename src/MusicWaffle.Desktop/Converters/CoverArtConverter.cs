@@ -10,22 +10,31 @@ namespace MusicWaffle.Desktop.Converters;
 
 public class CoverArtConverter : IValueConverter
 {
+    private static readonly Bitmap DefaultCover =
+        new Bitmap(AssetLoader.Open(new Uri("avares://MusicWaffle.Desktop/Assets/MusicWaffle-logo-full.png")));
+    
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is byte[] bytes && bytes.Length > 0)
         {
-            using (var ms = new MemoryStream(bytes))
+            try
             {
-                return new Bitmap(ms); 
-                //TODO loading randomly fails when user is changing songs rapidly
-                // in theory, we can beat this bug by displaying DEFAULT image
-                // ...which should also be loaded into app memory on permanent basis 
+                using (var ms = new MemoryStream(bytes))
+                {
+                    return new Bitmap(ms);
+                }
+            }
+            catch (Exception)
+            {
+                // when user is rapidly changing active track - an error might occur,
+                // in such case - show default cover instead
+                return DefaultCover;
             }
         }
         else
         {
             // null or empty array -> use default
-            return GetDefaultCover();
+            return DefaultCover;
         }
     }
 
@@ -33,13 +42,5 @@ public class CoverArtConverter : IValueConverter
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         return new BindingNotification("Backward conversion not supported");
-    }
-    
-    private static Bitmap GetDefaultCover()
-    {
-        using (var stream = AssetLoader.Open(new Uri("avares://MusicWaffle.Desktop/Assets/MusicWaffle-logo-full.png")))
-        {
-            return new Bitmap(stream);
-        }
     }
 }
