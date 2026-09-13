@@ -2,7 +2,9 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using MusicWaffle.Desktop.ViewModels;
 
 namespace MusicWaffle.Desktop.Views.Main;
 
@@ -11,6 +13,14 @@ public partial class PlaybackControls : UserControl
     public PlaybackControls()
     {
         InitializeComponent();
+        
+        // capture slider track clicks && thumb grabs
+        ProgressBarSlider.AddHandler(PointerPressedEvent, ProgressBarSliderOnDrag, 
+            RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
+
+        // capture slider pointer release
+        ProgressBarSlider.AddHandler(PointerReleasedEvent, ProgressBarSliderOnRelease, 
+            RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
     private void ProgressBarSliderOnPointerMoved(object? sender, PointerEventArgs e)
@@ -35,6 +45,22 @@ public partial class PlaybackControls : UserControl
                 SeekPopup.HorizontalOffset = pos.X - (sliderTrack.Bounds.Width / 2);
                 SeekPopupText.Text = Services.TimeConverterService.DoubleToTimeString(hoverValue);
             }
+        }
+    }
+    
+    private void ProgressBarSliderOnDrag(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.Player.SliderSeekCommand.Execute(e);
+        }
+    }
+    
+    private void ProgressBarSliderOnRelease(object? sender, PointerReleasedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Slider slider)
+        {
+            vm.Player.SliderReleaseCommand.Execute(slider.Value);
         }
     }
 }

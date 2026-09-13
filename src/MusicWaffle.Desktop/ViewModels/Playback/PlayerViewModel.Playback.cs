@@ -89,7 +89,7 @@ internal partial class PlayerViewModel
             }
         }
     }
-
+    
     partial void OnActiveTrackPlaytimeChanged(double value)
     {
         // playback complete -> move to the next item
@@ -98,7 +98,7 @@ internal partial class PlayerViewModel
             PlayNextTrack();
         }
         
-        if (!_isTimerTick)
+        if (!_isTimerTick && !_isSeeking)
         {
             if (ActiveTrack != null)
             {
@@ -111,6 +111,25 @@ internal partial class PlayerViewModel
             {
                 Dispatcher.UIThread.Post(() => ActiveTrackPlaytime = 0d);
             }
+        }
+    }
+    
+    
+    [RelayCommand]
+    private void SliderSeek()
+    {
+        _isSeeking = true;
+    }
+
+    [RelayCommand]
+    private void SliderRelease(double newPosition)
+    {
+        _isSeeking = false;
+        
+        if (ActiveTrack != null)
+        {
+            ActiveTrackPlaytime = newPosition;
+            _bassPlayer.Position = newPosition;
         }
     }
 

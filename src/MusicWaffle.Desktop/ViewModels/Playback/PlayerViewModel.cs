@@ -107,6 +107,8 @@ internal partial class PlayerViewModel : ObservableObject
     private readonly DispatcherTimer _progressTimer; // used to track player progress
 
     private bool _isTimerTick;
+
+    private bool _isSeeking = false;
     
     public PlayerViewModel(PlayerSession session)
     {
@@ -119,7 +121,7 @@ internal partial class PlayerViewModel : ObservableObject
         
         _progressTimer.Tick += (_, _) =>
         {
-            if (Playing)
+            if (Playing && !_isSeeking)
             {
                 _isTimerTick = true;
                 ActiveTrackPlaytime = _bassPlayer.Position;

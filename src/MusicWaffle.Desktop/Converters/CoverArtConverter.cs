@@ -16,7 +16,10 @@ public class CoverArtConverter : IValueConverter
         {
             using (var ms = new MemoryStream(bytes))
             {
-                return new Bitmap(ms);
+                return new Bitmap(ms); 
+                //TODO loading randomly fails when user is changing songs rapidly
+                // in theory, we can beat this bug by displaying DEFAULT image
+                // ...which should also be loaded into app memory on permanent basis 
             }
         }
         else
@@ -34,7 +37,9 @@ public class CoverArtConverter : IValueConverter
     
     private static Bitmap GetDefaultCover()
     {
-        using var stream = AssetLoader.Open(new Uri("avares://MusicWaffle.Desktop/Assets/MusicWaffle-logo-full.png"));
-        return new Bitmap(stream);
+        using (var stream = AssetLoader.Open(new Uri("avares://MusicWaffle.Desktop/Assets/MusicWaffle-logo-full.png")))
+        {
+            return new Bitmap(stream);
+        }
     }
 }
