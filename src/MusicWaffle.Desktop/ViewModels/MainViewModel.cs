@@ -78,6 +78,11 @@ internal partial class MainViewModel : ViewModelBase
             
             // populate main table
             TrackList.PopulateMainTable(list);
+
+            if (Player.ActiveTrack != null)
+            {
+                TrackList.SyncActiveTrack(Player.ActiveTrack);
+            }
         };
     }
     
