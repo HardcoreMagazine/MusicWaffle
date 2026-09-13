@@ -14,12 +14,12 @@ internal static class AutoScrollBehavior
     /// </summary>
     public static readonly AttachedProperty<int> ActiveIndexProperty = AvaloniaProperty
         .RegisterAttached<ItemsControl, int>("ActiveIndex", typeof(AutoScrollBehavior), defaultValue: -1);
-
+    
     static AutoScrollBehavior()
     {
         ActiveIndexProperty.Changed.AddClassHandler<ItemsControl>(OnActiveIndexChanged);
     }
-
+    
     /// <summary>
     /// Set "ActiveIndexProperty" value on "ItemsControl"
     /// </summary>
@@ -29,9 +29,9 @@ internal static class AutoScrollBehavior
     /// Get "ActiveIndexProperty" value from "ItemsControl"
     /// </summary>
     public static int GetActiveIndex(ItemsControl element) => element.GetValue(ActiveIndexProperty);
-
+    
     /// <summary>
-    /// Handles changes to "ActiveIndexProperty" and brings the corresponding container into view.
+    /// Handles changes to "ActiveIndexProperty" and brings the corresponding container into view
     /// </summary>
     private static void OnActiveIndexChanged(ItemsControl itemsControl, AvaloniaPropertyChangedEventArgs e)
     {

@@ -21,7 +21,6 @@
                 <!-- play-pause -->
                 <ToggleButton Classes="ctrl-toggle-btn play-pause-btn"
                               IsChecked="{Binding Player.Playing, Mode=TwoWay}">
-                    <!--TODO figure out the logic here-->
                     <!-- grid allows to stack PathIcon-s "on top of each other" -->
                     <Grid>
                         <!-- play icon -->
@@ -108,7 +107,6 @@
                     </Grid>
                 </ToggleButton>
                 <!--Volume slider-->
-                <!--TODO: medium: add mouse wheel scroll changes when pointerover volume slider -->
                 <StackPanel Orientation="Horizontal">
                     <Slider x:Name="VolumeSlider"
                             Classes="control-slider volume-slider"
