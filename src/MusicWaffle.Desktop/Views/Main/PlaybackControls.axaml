@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
              xmlns:services="clr-namespace:MusicWaffle.Desktop.Services"
+             xmlns:behaviors="clr-namespace:MusicWaffle.Desktop.Behaviors"
              x:Class="MusicWaffle.Desktop.Views.Main.PlaybackControls"
              x:DataType="vm:MainViewModel">
 
@@ -74,6 +75,9 @@
                         x:Name="ProgressBarSlider"
                         Value="{Binding Player.ActiveTrackPlaytime}"
                         Maximum="{Binding Player.ActiveTrack?.Duration}"
+                        behaviors:SliderWheelBehavior.Step="5"
+                        SmallChange="5"
+                        LargeChange="30"
                         PointerMoved="ProgressBarSliderOnPointerMoved" />
                 <Popup Placement="Top"
                        x:Name="SeekPopup"
@@ -108,7 +112,10 @@
                 <StackPanel Orientation="Horizontal">
                     <Slider x:Name="VolumeSlider"
                             Classes="control-slider volume-slider"
-                            Value="{Binding Player.Volume}" />
+                            Value="{Binding Player.Volume}"
+                            behaviors:SliderWheelBehavior.Step="1"
+                            SmallChange="1" 
+                            LargeChange="10" />
                     <Popup Placement="Top"
                            PlacementTarget="{Binding #VolumeSlider}"
                            IsOpen="{Binding #VolumeSlider.IsPointerOver}">
