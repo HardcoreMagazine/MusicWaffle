@@ -15,7 +15,7 @@
                    VerticalAlignment="Top" 
                    HorizontalAlignment="Center" />
         
-        <TextBlock Text="v0.0.0"
+        <TextBlock x:Name="AppVersion" 
                    Padding="0,10"
                    VerticalAlignment="Top" 
                    HorizontalAlignment="Center" />
