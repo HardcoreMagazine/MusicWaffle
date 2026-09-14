@@ -1,6 +1,6 @@
-﻿using System.Runtime.InteropServices;
-using ManagedBass;
+﻿using ManagedBass;
 using ManagedBass.Fx;
+using MusicWaffle.Core.Diagnostics;
 
 namespace MusicWaffle.Core.Audio;
 
@@ -29,6 +29,22 @@ public sealed class BassAudioPlayer : IDisposable
                 // Percentage change: -50% = 0.5x, 0% = 1.0x, 100% = 2.0x
                 var percentage = (Math.Max(0.1, value) - 1.0) * 100.0;
                 Bass.ChannelSetAttribute(_playbackStream, ChannelAttribute.Tempo, percentage);
+            }
+        }
+    }
+    
+    public double Duration
+    {
+        get
+        {
+            if (_playbackStream == 0)
+            {
+                return 0d;
+            }
+            else
+            {
+                var bytes = Bass.ChannelGetLength(_playbackStream);
+                return Bass.ChannelBytes2Seconds(_playbackStream, bytes);
             }
         }
     }
@@ -62,38 +78,23 @@ public sealed class BassAudioPlayer : IDisposable
         }
     }
     
-    public double Duration
-    {
-        get
-        {
-            if (_playbackStream == 0)
-            {
-                return 0d;
-            }
-            else
-            {
-                var bytes = Bass.ChannelGetLength(_playbackStream);
-                return Bass.ChannelBytes2Seconds(_playbackStream, bytes);
-            }
-        }
-    }
-    
     private double _lastPosition = 0d;
     
     private int _decodeStream;
     private int _playbackStream;
-    private int _flacPluginHandle;
+
+    private Dictionary<string, int> _pluginHandles = [];
     
     private bool _isDisposed = false;
     
     public BassAudioPlayer()
     {
-        // device="-1" -- OS default playback device; TODO add device customization
+        // device="-1" -- OS default playback device; TODO: low: add device customization
         if (!Bass.Init(-1, 44100, DeviceInitFlags.Default, IntPtr.Zero))
         {
-            // throw new InvalidOperationException($"Failed to initialize BASS engine. Error: {Bass.LastError}");
+            Core.Diagnostics.Log.Write(LogType.FATAL, $"[BassAudioPlayer] Failed to initialize BASS engine: '{Bass.LastError}'");
         }
-
+        
         LoadPlugin("libbassflac.so", "bassflac.dll"); // FLAC support
     }
     
@@ -183,9 +184,9 @@ public sealed class BassAudioPlayer : IDisposable
         {
             Stop();
 
-            if (_flacPluginHandle != 0)
+            foreach (var plugin in _pluginHandles.Where(plugin => plugin.Value != 0))
             {
-                Bass.PluginFree(_flacPluginHandle);
+                Bass.PluginFree(plugin.Value);
             }
 
             Bass.Free();
@@ -193,12 +194,23 @@ public sealed class BassAudioPlayer : IDisposable
         }
     }
     
-    private void LoadPlugin(string nameWindows, string nameLinux)
+    private void LoadPlugin(string nameLinux, string nameWindows)
     {
-        var libraryName = RuntimeInformation.IsOSPlatform(OSPlatform.Linux)
-            ? nameLinux 
-            : nameWindows;
-
-        _flacPluginHandle = Bass.PluginLoad(libraryName);
+        var runtimeId = OperatingSystem.IsLinux() ? "linux-x64" : "win-x64";
+        
+        var targetLib = OperatingSystem.IsLinux() ? nameLinux : nameWindows;
+        
+        var fullPath = Path.Combine(AppContext.BaseDirectory, "runtimes", runtimeId, "native", targetLib);        
+        
+        var pluginHandle = Bass.PluginLoad(fullPath);
+        
+        if (pluginHandle == 0)
+        {
+            Core.Diagnostics.Log.Write(LogType.FATAL, $"[BassAudioPlayer] Failed to initialize plugin '{targetLib}': '{Bass.LastError}'");
+        }
+        else
+        {
+            _pluginHandles.Add(targetLib, pluginHandle);
+        }
     }
 }

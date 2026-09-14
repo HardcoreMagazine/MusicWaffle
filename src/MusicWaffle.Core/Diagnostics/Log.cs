@@ -48,8 +48,12 @@ public static class Log
         }
         
         LogFileName = $"{DateTime.Now:yyyy-MM-dd}.log";
+        
+        Write(LogType.INFO, "Initialed");
     }
     
+    //TODO if this logger version prove to be too restrictive on UI
+    // - it needs to be refactored into background queue worker
     public static void Write(LogType type, string msg)
     {
         if (string.IsNullOrEmpty(LogFileName))
@@ -63,11 +67,6 @@ public static class Log
             {
                 var logFile = Path.Combine(LogsFolder, LogFileName);
                 var isNewFile = !File.Exists(logFile);
-
-                if (isNewFile)
-                {
-                    File.Create(logFile);
-                }
                 
                 using (var writer = File.AppendText(logFile))
                 {
@@ -76,7 +75,7 @@ public static class Log
                         WriteHeader(writer);
                     }
                     
-                    writer.WriteLine($"[{DateTime.Now:yyyy-MM-dd hh:mm:ss}][{type}] {msg}");
+                    writer.WriteLine($"[{DateTime.Now:O}][{type}] {msg}");
                 }
             }
             catch
@@ -90,8 +89,9 @@ public static class Log
     {
         var osDescription = RuntimeInformation.OSDescription;
         
-        writer.WriteLine($"[{DateTime.Now:yyyy-MM-dd hh:mm:ss}][{LogType.INFO}] MusicWaffle - v{AppVersion}");
-        writer.WriteLine($"[{DateTime.Now:yyyy-MM-dd hh:mm:ss}][{LogType.INFO}] OS: {osDescription}");
-        writer.WriteLine($"===============================================================");
+        writer.WriteLine($"=========================================================================================");
+        writer.WriteLine($"[{DateTime.Now:O}][{LogType.INFO}] MusicWaffle {AppVersion}");
+        writer.WriteLine($"[{DateTime.Now:O}][{LogType.INFO}] OS: {osDescription}");
+        writer.WriteLine($"=========================================================================================");
     }
 }

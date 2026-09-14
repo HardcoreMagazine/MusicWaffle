@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views.Popup;
 
@@ -55,7 +56,7 @@ public partial class SettingsWindow : Window
         }
         catch (Exception ex)
         {
-            //TODO error logging?
+            Core.Diagnostics.Log.Write(LogType.ERROR, $"[Avalonia.SettingsWindow] Reboot popup error: '{ex.Message}'");
         }
     }
 }

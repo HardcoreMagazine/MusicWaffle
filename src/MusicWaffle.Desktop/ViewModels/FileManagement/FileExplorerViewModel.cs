@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models;
 using MusicWaffle.Localization;
 
@@ -141,13 +142,9 @@ internal partial class FileExplorerViewModel : ObservableObject
                     FilesLoaded?.Invoke(CurrentNodeFiles);
                 });
             }
-            catch (UnauthorizedAccessException)
+            catch (Exception ex)
             {
-                //permissions
-            }
-            catch (Exception)
-            {
-                //other IO errors
+                Core.Diagnostics.Log.Write(LogType.ERROR, $"[FileExplorerViewModel] Failed to access path='{folderPath}', ex: '{ex.Message}'");
             }
         }
     }
@@ -178,70 +175,90 @@ internal partial class FileExplorerViewModel : ObservableObject
             {
                 LoadLinuxDrives();
             }
-            //else log error
+            else
+            {
+                Core.Diagnostics.Log.Write(LogType.FATAL, $"[FileExplorerViewModel] Unsupported OS");
+            }
         }
     }
     
     private void LoadWindowsDrives()
     {
-        foreach (var drive in DriveInfo.GetDrives())
+        try
         {
-            if (drive.IsReady)
+            foreach (var drive in DriveInfo.GetDrives())
             {
-                var volLetter = drive.Name.TrimEnd('\\');
-                
-                var volLabel = string.IsNullOrWhiteSpace(drive.VolumeLabel) 
-                    ? "Local Disk" 
-                    : drive.VolumeLabel;
-                
-                DirectoryTree.Add(new FileNodeViewModel(drive.RootDirectory.FullName, $"{volLabel} ({volLetter})", isDrive: true));
+                if (drive.IsReady)
+                {
+                    var volLetter = drive.Name.TrimEnd('\\');
+
+                    var volLabel = string.IsNullOrWhiteSpace(drive.VolumeLabel)
+                        ? "Local Disk"
+                        : drive.VolumeLabel;
+
+                    DirectoryTree.Add(new FileNodeViewModel(drive.RootDirectory.FullName, $"{volLabel} ({volLetter})",
+                        isDrive: true));
+                }
             }
+        }
+        catch (Exception ex)
+        {
+            Core.Diagnostics.Log.Write(LogType.ERROR, $"[FileExplorerViewModel] Failed to enumerate Windows drives: '{ex.Message}'");
         }
     }
     
     private void LoadLinuxDrives()
     {
-        var allDrives = DriveInfo.GetDrives()
-            .Where(d => d.IsReady && d.Name != "/" && !IsSystemOrSnapDrive(d))
-            .ToList();
-
-        var permanentDrives = new List<FileNodeViewModel>();
-        var networkDrives = new List<FileNodeViewModel>();
-        var removableDrives = new List<FileNodeViewModel>();
-
-        foreach (var drive in allDrives)
+        try
         {
-            var displayName = GetLinuxDriveDisplayName(drive);
-            var node = new FileNodeViewModel(drive.Name, displayName, isDrive: true);
+            var allDrives = DriveInfo.GetDrives()
+                .Where(d => d.IsReady && d.Name != "/" && !IsSystemOrSnapDrive(d))
+                .ToList();
 
-            if (IsNetworkDrive(drive))
+            var permanentDrives = new List<FileNodeViewModel>();
+            var networkDrives = new List<FileNodeViewModel>();
+            var removableDrives = new List<FileNodeViewModel>();
+
+            foreach (var drive in allDrives)
             {
-                networkDrives.Add(node);
-            }
-            else
-            {
-                if (IsRemovableDrive(drive))
+                var displayName = GetLinuxDriveDisplayName(drive);
+                var node = new FileNodeViewModel(drive.Name, displayName, isDrive: true);
+
+                if (IsNetworkDrive(drive))
                 {
-                    removableDrives.Add(node);
+                    networkDrives.Add(node);
                 }
                 else
                 {
-                    permanentDrives.Add(node);
+                    if (IsRemovableDrive(drive))
+                    {
+                        removableDrives.Add(node);
+                    }
+                    else
+                    {
+                        permanentDrives.Add(node);
+                    }
                 }
             }
-        }
 
-        foreach (var node in permanentDrives)
-        {
-            DirectoryTree.Add(node);
+            foreach (var node in permanentDrives)
+            {
+                DirectoryTree.Add(node);
+            }
+
+            foreach (var node in networkDrives)
+            {
+                DirectoryTree.Add(node);
+            }
+
+            foreach (var node in removableDrives)
+            {
+                DirectoryTree.Add(node);
+            }
         }
-        foreach (var node in networkDrives)
+        catch (Exception ex)
         {
-            DirectoryTree.Add(node);
-        }
-        foreach (var node in removableDrives)
-        {
-            DirectoryTree.Add(node);
+            Core.Diagnostics.Log.Write(LogType.ERROR, $"[FileExplorerViewModel] Failed to enumerate Linux drives: '{ex.Message}'");
         }
     }
     

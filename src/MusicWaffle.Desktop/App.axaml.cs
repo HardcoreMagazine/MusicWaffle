@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using MusicWaffle.Core.Database;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views;
@@ -18,8 +19,16 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        // ThemeEngine must be initialized BEFORE the app renders, and AFTER the app itself is initialized
+        // initialize logger service
+        var appVer = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version;
+        Core.Diagnostics.Log.Init($"{appVer?.Major}.{appVer?.Minor}.{appVer?.Build}");
+        
+        // then copy app assets to special %appdata% folder (if asset folder exists it won't be copied)
+        DynamicAssetsManagementService.SeedDefaultAssets();
+        
+        // initialize theme engine
         ThemeEngine.Initialize(); 
+        // ThemeEngine must be initialized BEFORE the app renders, and AFTER the app itself is initialized
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
@@ -36,8 +45,10 @@ public partial class App : Application
             {
                 if (desktop.MainWindow?.DataContext is MainViewModel mvm)
                 {
-                    PreferencesManager.Instance.Set("PlayerSession", mvm.ExportPlayerSession());
                     mvm.Player.DisposeBassPlayer();
+                    
+                    var currentSession = mvm.ExportPlayerSession();
+                    PreferencesManager.Instance.Set("PlayerSession", currentSession);
                 }
             };
             

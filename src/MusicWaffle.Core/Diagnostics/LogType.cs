@@ -11,7 +11,7 @@ public enum LogType
     /// </summary>
     INFO,
     /// <summary>
-    /// Warnings Messages
+    /// Warning Messages
     /// </summary>
     WARNING,
     /// <summary>
@@ -19,7 +19,7 @@ public enum LogType
     /// </summary>
     ERROR,
     /// <summary>
-    /// Critical errors that cause entire app to shut down
+    /// Critical errors that could limit app functionality, e.g. core component initialization failure
     /// </summary>
     FATAL,
 }

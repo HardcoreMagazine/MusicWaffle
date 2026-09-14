@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using MusicWaffle.Core.Database;
+using MusicWaffle.Core.Diagnostics;
 using Newtonsoft.Json;
 
 namespace MusicWaffle.Localization;
@@ -18,12 +19,16 @@ public sealed class LocalizationManager : INotifyPropertyChanged
     /// <summary>
     /// The mechanism for retrieving localizable strings by JSON key (case-sensitive)
     /// </summary>
-    public string this[string key] => _localizableStrings.TryGetValue(key, out var val) ? val : $"[{key}]"; 
-    
+    public string this[string key] => _localizableStrings.TryGetValue(key, out var val) ? val : $"[{key}]";
+
     private Dictionary<string, string> _localizableStrings = [];
+
+    private readonly string _translationsDir;
 
     public LocalizationManager()
     {
+        _translationsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Translations");
+        
         GetTranslations();
 
         // try to use local culture
@@ -43,47 +48,61 @@ public sealed class LocalizationManager : INotifyPropertyChanged
 
     private void GetTranslations()
     {
-        var baseDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Translations");
-        if (Directory.Exists(baseDir))
+        if (Directory.Exists(_translationsDir))
         {
+            try
+            {
+                var languageOptions =
+                    from file in Directory.EnumerateFiles(_translationsDir, "*.json")
+                    select Path.GetFileNameWithoutExtension(file)
+                    into code
+                    let displayName = CultureInfo.GetCultureInfo(code).NativeName
+                    select new LanguageOption(code, displayName);
 
-            var languageOptions =
-                from file in Directory.EnumerateFiles(baseDir, "*.json")
-                select Path.GetFileNameWithoutExtension(file) into code
-                let displayName = CultureInfo.GetCultureInfo(code).NativeName
-                select new LanguageOption(code, displayName);
-
-            AvailableLanguages = languageOptions.ToList();
-
-            OnPropertyChanged(nameof(AvailableLanguages));
+                AvailableLanguages = languageOptions.ToList();
+                
+                OnPropertyChanged(nameof(AvailableLanguages));
+            }
+            catch (Exception ex)
+            {
+                Core.Diagnostics.Log.Write(LogType.WARNING, $"[LocalizationManager] Failed to get translations: '{ex.Message}'");
+            }
         }
     }
 
     public void LoadCulture(string code)
     {
-        var baseDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Translations");
-        var filePath = Path.Combine(baseDir, $"{code}.json");
-
-        // neutral culture fallback (e.g. "en-GB" -> "en")
-        if (!File.Exists(filePath))
+        try
         {
-            filePath = Path.Combine(baseDir, $"{code.Split('-').First()}.json");
-            // when fallback is missing - do nothing
+            var filePath = Path.Combine(_translationsDir, $"{code}.json");
+
+            // neutral culture fallback (e.g. "en-GB" -> "en")
             if (!File.Exists(filePath))
             {
-                return;
+                filePath = Path.Combine(_translationsDir, $"{code.Split('-').First()}.json");
+                // when fallback is missing - do nothing
+                if (!File.Exists(filePath))
+                {
+                    return;
+                }
             }
+            
+            var json = File.ReadAllText(filePath);
+            _localizableStrings = JsonConvert.DeserializeObject<Dictionary<string, string>>(json) 
+                                  ?? throw new Exception($"Failed to deserialize localization strings from JSON, path='{filePath}'");
+            CurrentCulture = code;
+
+            PreferencesManager.Instance.Set("Language", code); // save preference
+
+            // OnPropertyChanged(string.Empty);
+            OnPropertyChanged("Item[]");
+            OnPropertyChanged("Item");
+            OnPropertyChanged(nameof(CurrentCulture));
         }
-
-        _localizableStrings = JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(filePath));
-        CurrentCulture = code;
-
-        PreferencesManager.Instance.Set("Language", code); // save preference
-
-        // OnPropertyChanged(string.Empty);
-        OnPropertyChanged("Item[]");
-        OnPropertyChanged("Item");
-        OnPropertyChanged(nameof(CurrentCulture));
+        catch (Exception ex)
+        {
+            Core.Diagnostics.Log.Write(LogType.WARNING, $"[LocalizationManager] Failed to load translation: '{ex.Message}'");
+        }
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)

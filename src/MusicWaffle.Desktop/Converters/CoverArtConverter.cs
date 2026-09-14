@@ -24,10 +24,14 @@ public class CoverArtConverter : IValueConverter
                     return new Bitmap(ms);
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // when user is rapidly changing active track - an error might occur,
                 // in such case - show default cover instead
+                
+                // logging is disabled here for a simple reason: this error occurs way too often
+                //Core.Diagnostics.Log.Write(Core.Diagnostics.LogType.WARNING, $"[CoverArtConverter] Failed to read bitmap: '{ex.Message}'");
+                
                 return DefaultCover;
             }
         }

@@ -8,7 +8,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
 using MusicWaffle.Core.Database;
-using MusicWaffle.Desktop.Models;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 using Newtonsoft.Json;
 
@@ -24,8 +24,9 @@ internal static class ThemeEngine
 
     private static ResourceDictionary? _liveDictionary;
     private static ResourceDictionary? _fallbackDictionary;
-    private static readonly string _themesDir = Path.Combine(AppContext.BaseDirectory, "Themes");
-    //TODO might need to edit these paths on building app as a whole, not just Desktop.
+
+    private static readonly string _themesDir = 
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Themes");
     
     /// <summary>
     /// Call this method before creating "MainWindow" in "App.axaml.cs"
@@ -68,14 +69,14 @@ internal static class ThemeEngine
                         result.Add(theme);
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
                     // malformed file — skip, don't block startup
-                    //TODO: in the future, add logging so the developer would know what went wrong
+                    Core.Diagnostics.Log.Write(LogType.WARNING, $"[ThemeEngine] Failed to load JSON theme: '{ex.Message}'");
                 }
             }
         }
-        
+
         return result;
     }
     
@@ -106,10 +107,12 @@ internal static class ThemeEngine
                     ? LoadDefaults(theme.CompiledSource)
                     : BuildFromColors(theme);
             }
-            catch
+            catch (Exception ex)
             {
                 theme = Registry.FallbackTheme;
                 resolved = _fallbackDictionary;
+                
+                Core.Diagnostics.Log.Write(LogType.WARNING, $"[ThemeEngine] Failed to apply Theme: '{ex.Message}'");
             }
 
             // Update application resources on runtime
@@ -170,9 +173,10 @@ internal static class ThemeEngine
         {
             return new SolidColorBrush(Color.Parse(value));
         }
-        catch
+        catch (Exception ex)
         {
-            //TODO: upon adding logging: log error here 
+            Core.Diagnostics.Log.Write(LogType.WARNING, $"[ThemeEngine] Failed to parse Color into SolidColorBrush: '{ex.Message}'");
+            
             return Brushes.Transparent;
         }
     }

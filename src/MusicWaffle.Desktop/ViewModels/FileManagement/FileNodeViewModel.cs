@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Core.Diagnostics;
 
 namespace MusicWaffle.Desktop.ViewModels.FileManagement;
 
@@ -77,10 +78,11 @@ internal partial class FileNodeViewModel : ObservableObject
                 Children.Add(dir);
             }
         }
-        catch (Exception)
+        catch (Exception ex) // access denied or invalid path
         {
-            // Access denied or invalid path
             Children.Clear();
+            
+            Core.Diagnostics.Log.Write(LogType.ERROR, $"[FileNodeViewModel] Failed to load children: '{ex.Message}'");
         }
         finally
         {
