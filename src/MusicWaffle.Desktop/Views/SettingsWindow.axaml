@@ -1,53 +1,92 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
         CanResize="False"
-        Height="600" 
-        Width="500"
-        mc:Ignorable="d"
+        Height="600" Width="500"
         Title="{loc:Localize Settings, StringFormat='MusicWaffle - {0}'}"
         x:DataType="vm:SettingsViewModel"
         x:Class="MusicWaffle.Desktop.Views.SettingsWindow">
     
-    <!--TODO: styling-->
-    
-    <StackPanel Margin="5">
-        <TabControl TabStripPlacement="Left">
-            <TabItem Header="{loc:Localize General}" FontSize="13">
-                <StackPanel Orientation="Vertical" Spacing="10" Margin="0,20">
-                    <!-- language -->
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock Text="{loc:Localize Language}" />
-                        <ComboBox ItemsSource="{Binding LanguageList}"
-                                  SelectedItem="{Binding SelectedLanguage}"
-                                  DisplayMemberBinding="{Binding DisplayName}" />
-                    </StackPanel>
-                    <!-- theme -->
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock Text="{loc:Localize Theme}" />
-                        <ComboBox ItemsSource="{Binding ThemeList}"
-                                  SelectedItem="{Binding SelectedTheme}"
-                                  DisplayMemberBinding="{Binding DisplayName}" />
-                        <Button Content="Apply" 
-                                HorizontalAlignment="Right"
-                                Background="PaleVioletRed"
-                                Foreground="Black"
-                                Command="{Binding ApplyCommand}" />
-                    </StackPanel>
-                    <StackPanel>
-                        <CheckBox Content="{loc:Localize CheckForUpdatesOnStartup}" IsChecked="False" />
-                    </StackPanel>
-                </StackPanel>
+    <Grid RowDefinitions="*, Auto" 
+          Classes="settings-window-grid">
+        <!--Layout: 
+            row 1: main content 
+            row 2: apply/cancel/reset buttons-->
+        <TabControl Grid.Row="0">
+            <!-- General application settings -->
+            <TabItem Header="{loc:Localize General}" >
+                <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto">
+                    <!--Layout: setting name - setting field-->
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MaxWidth="150"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <TextBlock Grid.Row="0" Grid.Column="0" 
+                               Text="{loc:Localize Language}" />
+                    
+                    <ComboBox Grid.Row="0" Grid.Column="1" 
+                              ItemsSource="{Binding LanguageList}"
+                              SelectedItem="{Binding SelectedLanguage}"
+                              DisplayMemberBinding="{Binding DisplayName}" />
+                    
+                    <TextBlock Grid.Row="1" Grid.Column="0"
+                               Text="{loc:Localize Theme}" />
+                    
+                    <ComboBox Grid.Row="1" Grid.Column="1" 
+                              ItemsSource="{Binding ThemeList}"
+                              SelectedItem="{Binding SelectedTheme}"
+                              DisplayMemberBinding="{Binding DisplayName}" />
+                    
+                    <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" 
+                              IsChecked="False" 
+                              Content="{loc:Localize CheckForUpdatesOnStartup}" />
+                    
+                    <!--TODO: low: localizations-->
+                    <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" 
+                              IsChecked="True" 
+                              Content="Confirm file move operation when using drag and drop" />
+                    
+                    <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
+                              IsChecked="True" 
+                              Content="Confirm permanent file deletions" />
+                    
+                    <CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" 
+                              IsChecked="False" 
+                              Content="Confirm closing when a track is still playing" />
+                </Grid>
             </TabItem>
-            <TabItem Header="{loc:Localize Hotkeys}" FontSize="13"></TabItem>
-            <TabItem Header="{loc:Localize Player}" FontSize="13"></TabItem>
-            <TabItem Header="{loc:Localize Tools}" FontSize="13"></TabItem>
-            <TabItem Header="{loc:Localize Devices}" FontSize="13"></TabItem> <!-- stream audio to bluetooth/LAN devices -->
-            <TabItem Header="{loc:Localize Plugins}" FontSize="13"></TabItem>
+            
+            <!--disabled for now-->
+            <TabItem Header="{loc:Localize Hotkeys}" IsEnabled="False" Opacity="0.4"></TabItem>
+            
+            <TabItem Header="{loc:Localize Player}">
+                <!--TODO: med: add player settings-->
+                <TextBlock Text="TBA"/>
+            </TabItem>
+            
+            <!--disabled for now-->
+            <TabItem Header="{loc:Localize Tools}" IsEnabled="False" Opacity="0.4"></TabItem>
+            
+            <!--disabled for now-->
+            <!-- Playback device; audio streaming devices -->
+            <TabItem Header="{loc:Localize Devices}" IsEnabled="False" Opacity="0.4"></TabItem>
+            
+            <!--disabled for now-->
+            <TabItem Header="{loc:Localize Plugins}" IsEnabled="False" Opacity="0.4"></TabItem>
+            
         </TabControl>
-    </StackPanel>
+        <StackPanel Grid.Row="1">
+            <!--TODO: low: localizations -->
+            <Button Content="Reset" />
+            
+            <Button Content="Save &amp; Apply" 
+                    Command="{Binding ApplyCommand}" />
+            
+            <Button Content="Cancel" />
+            
+        </StackPanel>
+    </Grid>
     
 </Window>

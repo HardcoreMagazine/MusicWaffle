@@ -56,13 +56,14 @@ internal class SettingsViewModel : ViewModelBase
         
         ApplyCommand = new RelayCommand(() =>
         {
-            ThemeEngine.ApplyTheme(SelectedTheme);
+            // if (SelectedLanguage.Code != LocalizationManager.Instance.CurrentCulture
+            //     || SelectedTheme.DisplayName != ThemeEngine.Current.DisplayName)
+            // {
+                ThemeEngine.ApplyTheme(SelectedTheme);
             
-            if (SelectedLanguage.Code != LocalizationManager.Instance.CurrentCulture)
-            {
                 LocalizationManager.Instance.LoadCulture(SelectedLanguage.Code);
                 RestartRequested?.Invoke();
-            }
+            // }
         });
     }
 

@@ -56,6 +56,8 @@ public static class Log
     // - it needs to be refactored into background queue worker
     public static void Write(LogType type, string msg)
     {
+        return; // TODO: critical: delete this line of code when done with SETTINGS
+        
         if (string.IsNullOrEmpty(LogFileName))
         {
             Init("DEV_FAIL_INIT_METHOD_NOT_CALLED");

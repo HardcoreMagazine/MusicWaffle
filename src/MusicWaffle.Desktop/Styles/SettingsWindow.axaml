@@ -1,0 +1,84 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style Selector="Grid.settings-window-grid">
+        
+        <Setter Property="Margin" Value="10" />
+        
+        <Style Selector="^ > TabControl">
+            <Setter Property="TabStripPlacement" Value="Left" />
+            
+            <Style Selector="^ > TabItem">
+                <Setter Property="FontSize" Value="13" />
+                
+                <Style Selector="^ > Grid">
+                    <Setter Property="Margin" Value="10" />
+                    <Setter Property="RowSpacing" Value="10" />
+                    <Setter Property="ColumnSpacing" Value="20" />
+                    
+                    <Style Selector="^ > TextBlock">
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                        <Setter Property="HorizontalAlignment" Value="Left" />
+                    </Style>
+                    
+                    <Style Selector="^ > ComboBox">
+                        <!-- stretch combobox to use 100% of available grid space -->
+                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                        
+                        <!-- selected item  -->
+                        <Style Selector="^ ComboBoxItem:selected /template/ ContentPresenter">
+                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        </Style>
+        
+                        <!-- hover over selected item -->
+                        <Style Selector="^ ComboBoxItem:selected:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+                        </Style>
+                    </Style>
+                    
+                    <Style Selector="^ CheckBox">
+                        <Style Selector="^ AccessText">
+                            <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
+                        </Style>
+                        
+                        <Style Selector="^:checked /template/ Border#NormalRectangle">
+                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource ActiveItemBackground}" />
+                        </Style>
+                        
+                        <Style Selector="^:unchecked /template/ Border#NormalRectangle">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource TextForeground}" />
+                        </Style>
+                    </Style>
+                    
+                </Style>
+            </Style>
+            
+        </Style>
+        
+        <Style Selector="^ > StackPanel">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="10" />
+            
+            <Style Selector="^ > Button">
+                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                
+                <Style Selector="^:pressed /template/ ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                </Style>
+            </Style>
+            
+        </Style>
+        
+    </Style>
+
+</Styles>

@@ -1,6 +1,6 @@
 ﻿namespace MusicWaffle.Desktop.Models;
 
-internal class AppSettings
+internal partial class AppSettings
 {
     //TBA
 }
