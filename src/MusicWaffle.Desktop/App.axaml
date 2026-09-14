@@ -26,10 +26,18 @@
     </Application.Resources>
     
     <Application.Styles>
+        <!-- default theme - without it - displaying logic breaks -->
         <FluentTheme/>
+        
+        <!-- library connections -->
         <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml" />
+        
+        <!-- app own styles -->
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/GlobalStyles.axaml" />
+        
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/MainWindow.axaml" />
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/AboutWindow.axaml" />
+        
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/PlaybackContols.axaml" />
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/QueueControls.axaml" />
     </Application.Styles>

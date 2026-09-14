@@ -2,40 +2,32 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
         CanResize="False"
-        Height="600" Width="450"
-        MinHeight="600" MinWidth="450"
+        Height="500" Width="375"
+        WindowStartupLocation="CenterScreen"
         Title="{loc:Localize AboutWindow, StringFormat='MusicWaffle - {0}'}"
         x:Class="MusicWaffle.Desktop.Views.AboutWindow">
     
-    <!--TODO: styles-->
-    
-    <StackPanel Margin="20">
+    <Grid Classes="about-window-grid" 
+          RowDefinitions="Auto, Auto, *, Auto, Auto">
         
-        <TextBlock Text="MusicWaffle"
-                   VerticalAlignment="Top" 
-                   HorizontalAlignment="Center" />
+        <TextBlock Grid.Row="0" 
+                   Classes="text-header" 
+                   Text="MusicWaffle" />
         
-        <TextBlock x:Name="AppVersion" 
-                   Padding="0,10"
-                   VerticalAlignment="Top" 
-                   HorizontalAlignment="Center" />
+        <!-- 'AppVersion.Text' value is set programmatically, inside c# component -->
+        <TextBlock Grid.Row="1" 
+                   x:Name="AppVersion" />
         
-        <TextBlock Text="{loc:Localize AppDescription}" 
-                   TextWrapping="Wrap"
-                   Padding="0,10"
-                   VerticalAlignment="Center" 
-                   HorizontalAlignment="Center" />
+        <TextBlock Grid.Row="2" 
+                   Text="{loc:Localize AppDescription}" />
 
-        <HyperlinkButton NavigateUri="https://github.com/HardcoreMagazine/MusicWaffle" 
+        <HyperlinkButton Grid.Row="3" 
                          Content="{loc:Localize GithubPageLink}" 
-                         VerticalAlignment="Center"
-                         HorizontalAlignment="Center" />
+                         NavigateUri="https://github.com/HardcoreMagazine/MusicWaffle" />
         
-        <TextBlock Text="{loc:Localize FullLicenseString}" 
-                   Padding="0,10"
-                   VerticalAlignment="Center" 
-                   HorizontalAlignment="Center" />
+        <TextBlock Grid.Row="4" 
+                   Text="{loc:Localize FullLicenseString}" />
         
-    </StackPanel>
+    </Grid>
     
 </Window>
