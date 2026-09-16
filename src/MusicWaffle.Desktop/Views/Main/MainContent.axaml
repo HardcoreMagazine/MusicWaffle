@@ -9,12 +9,13 @@
     
     <Grid RowDefinitions="0.027*, 0.973*">
         <Grid.ColumnDefinitions>
-            <!--TODO load THIS grid column size settings from local DB-->
-            <ColumnDefinition MinWidth="215" MaxWidth="800" Width="0.2*" /> <!-- 0 left content -->
-            <ColumnDefinition Width="Auto" /> <!-- 1 splitter left -->
-            <ColumnDefinition Width="0.6*" /> <!-- 2 central content -->
-            <ColumnDefinition Width="Auto" /> <!-- 3 splitter right -->
-            <ColumnDefinition MinWidth="280" MaxWidth="800" Width="0.2*" /> <!-- 4 right content -->
+            <ColumnDefinition MinWidth="215" MaxWidth="800" 
+                              Width="{Binding GraphicSettings.MainContentLeftColumnWidth, Mode=TwoWay}" />
+            <ColumnDefinition Width="Auto" /> <!-- grid splitter left -->
+            <ColumnDefinition Width="0.6*" />
+            <ColumnDefinition Width="Auto" /> <!-- grid splitter right -->
+            <ColumnDefinition MinWidth="280" MaxWidth="800" 
+                              Width="{Binding GraphicSettings.MainContentRightColumnWidth, Mode=TwoWay}" />
         </Grid.ColumnDefinitions>
         
         <!--TOP INTER-BAR-->
@@ -22,7 +23,7 @@
             <TextBlock Classes="inter-bar" Text="{loc:Localize Library}" />
         </Grid>
         <Grid Grid.Column="2" Grid.Row="0">
-            <!--TODO (maybe later): alphabetical index (#, A-Z) -->
+            <!--TODO: low (maybe later): alphabetical index (#, A-Z) -->
             <TextBlock Classes="inter-bar" Text="{loc:Localize Tracks}" />
         </Grid>
         <Grid Grid.Column="4" Grid.Row="0">
@@ -41,8 +42,9 @@
                     <TreeView Grid.Row="0" Classes="nav-tree-group"
                               x:Name="LibraryTree"
                               SelectionChanged="OnTreeViewSelectionChanged">
-                        <TreeViewItem Header="{loc:Localize All}" IsExpanded="True">
-                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
+                        <TreeViewItem Header="{loc:Localize All}" 
+                                      IsExpanded="{Binding GraphicSettings.LibrarySectionExpanded, Mode=TwoWay}">
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Music-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -52,7 +54,7 @@
                                     <!-- not the same as 'Music' folder in 'Computer' group-->
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Podcasts-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -61,7 +63,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Audiobooks-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -70,7 +72,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Online Radio-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -79,7 +81,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Playback History-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -94,8 +96,9 @@
                     <TreeView Grid.Row="1" Classes="nav-tree-group"
                               x:Name="PlaylistsTree"
                               SelectionChanged="OnTreeViewSelectionChanged">
-                        <TreeViewItem Header="{loc:Localize Playlists}" IsExpanded="True">
-                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
+                        <TreeViewItem Header="{loc:Localize Playlists}" 
+                                      IsExpanded="{Binding GraphicSettings.PlaylistsSectionExpanded, Mode=TwoWay}">
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Playlist Explorer-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -104,7 +107,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Recently Added-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -113,7 +116,7 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Top 25 Most Played-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -128,8 +131,10 @@
                     <TreeView Grid.Row="2" Classes="nav-tree-group"
                               x:Name="ServicesTree"
                               SelectionChanged="OnTreeViewSelectionChanged">
-                        <TreeViewItem Header="{loc:Localize Services}" IsExpanded="True">
-                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
+                        <!--TODO: med: is expanded bindings!!!-->
+                        <TreeViewItem Header="{loc:Localize Services}" 
+                                      IsExpanded="{Binding GraphicSettings.ServicesSectionExpanded, Mode=TwoWay}">
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--SoundCloud Search-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -138,7 +143,18 @@
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
-                            <TreeViewItem IsEnabled="False" Focusable="False" Opacity="0.4">
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
+                                <TreeViewItem.Header>
+                                    <!--SoundCloud Search-->
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <!--TODO: low: icon, localization-->
+                                        <!-- <PathIcon Grid.Column="0" Data="{StaticResource SpotifyIcon}" /> -->
+                                        <!-- <TextBlock Grid.Column="1" Text="{loc:Localize SoundCloudSearch}" /> -->
+                                        <TextBlock Grid.Column="1" Text="Spotify Search" />
+                                    </Grid>
+                                </TreeViewItem.Header>
+                            </TreeViewItem>
+                            <TreeViewItem IsEnabled="False" Opacity="0.4">
                                 <TreeViewItem.Header>
                                     <!--Upcoming Releases-->
                                     <Grid ColumnDefinitions="Auto,*">
@@ -172,7 +188,7 @@
                             </TreeDataTemplate>
                         </TreeView.DataTemplates>
                         <!-- root -->
-                        <TreeViewItem IsExpanded="True" 
+                        <TreeViewItem IsExpanded="{Binding GraphicSettings.ComputerSectionExpanded, Mode=TwoWay}" 
                                       ItemsSource="{Binding Explorer.DirectoryTree}"
                                       Header="{loc:Localize Computer}" />
                     </TreeView>
@@ -201,7 +217,8 @@
         <Grid Grid.Column="4" Grid.Row="1" >
             <Grid Classes="nav-panel">
                 <Grid.RowDefinitions>
-                    <RowDefinition MinHeight="58" Height="0.326*" />
+                    <RowDefinition MinHeight="58" 
+                                   Height="{Binding GraphicSettings.UpcomingTracksRowHeight, Mode=TwoWay}" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition MinHeight="160" Height="0.674*" />
                 </Grid.RowDefinitions>
@@ -243,7 +260,8 @@
                 <GridSplitter Grid.Row="1" Classes="inter-grid-splitter gs-nav-right" />
                 <!--Tabbed window (2 tabs): Track Information & Lyrics-->
                 <Grid Grid.Row="2">
-                    <TabControl Classes="nav-tabbed-info">
+                    <TabControl Classes="nav-tabbed-info"
+                                SelectedIndex="{Binding GraphicSettings.SelectedInfoTabIndex, Mode=TwoWay}">
                         <TabItem Header="{loc:Localize TrackInformation}">
                             <Grid Margin="12"
                                   RowSpacing="5"
@@ -271,8 +289,10 @@
                         <TabItem Header="{loc:Localize Lyrics}">
                             <ScrollViewer Classes="upcoming-queue-scrollbar"
                                           Margin="12,12,0,12">
+                                <!--TODO: med: custom display logic for SYNCED lyrics-->
                                 <TextBlock TextWrapping="Wrap"
                                            Text="{Binding Player.ActiveTrack?.Lyrics}" />
+                                <!--TODO: add box toggle that would allow editing lyrics & embedding (saving) to file-->
                             </ScrollViewer>
                         </TabItem>
                     </TabControl>

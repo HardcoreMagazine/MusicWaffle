@@ -19,6 +19,7 @@
                     <PathIcon Data="{StaticResource PreviousTrackIcon}" />
                 </Button>
                 <!-- play-pause -->
+                <!--TODO: med: KB shortcut: 'Spacebar' pauses/resumes playback (same as button click)-->
                 <ToggleButton Classes="ctrl-toggle-btn play-pause-btn"
                               IsChecked="{Binding Player.Playing, Mode=TwoWay}">
                     <!-- grid allows to stack PathIcon-s "on top of each other" -->

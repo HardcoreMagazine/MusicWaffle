@@ -31,7 +31,7 @@ internal static class ThemeEngine
     /// <summary>
     /// Call this method before creating "MainWindow" in "App.axaml.cs"
     /// </summary>
-    public static void Initialize()
+    public static void Initialize(string preferredThemeName)
     {
         // defaults should be loaded first, in case of trouble
         _fallbackDictionary = LoadDefaults(Registry.FallbackTheme.CompiledSource!);
@@ -43,10 +43,9 @@ internal static class ThemeEngine
 
         _liveDictionary = new ResourceDictionary();
         Application.Current?.Resources.MergedDictionaries.Add(_liveDictionary);
-        
-        var preferredTheme = PreferencesManager.Instance.Get("Theme", "Night (Default)"); // load/initialize preference
 
-        ApplyTheme(AvailableThemes.FirstOrDefault(x => x.DisplayName == preferredTheme));
+        var preferredTheme = AvailableThemes.FirstOrDefault(x => x.DisplayName == preferredThemeName);
+        ApplyTheme(preferredTheme);
     }
     
     /// <summary>
@@ -141,8 +140,6 @@ internal static class ThemeEngine
                 : ThemeVariant.Light;
 
             Current = theme;
-            
-            PreferencesManager.Instance.Set("Theme", theme.DisplayName); // save preference
         }
     }
     

@@ -2,6 +2,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
 using MusicWaffle.Desktop.ViewModels.Playback;
 
@@ -20,6 +21,9 @@ internal partial class MainViewModel : ViewModelBase
     public FileExplorerViewModel Explorer { get; } = new();
     public TrackListViewModel TrackList { get; } = new();
     public PlayerViewModel Player { get; }
+    
+    public readonly AppSettingsService AppSettingsService;
+    public AppSettings.GUISettings GraphicSettings => AppSettingsService.Current.GUI;
 
     [ObservableProperty]
     private string _windowTitle = DefaultTitle;
@@ -31,10 +35,13 @@ internal partial class MainViewModel : ViewModelBase
     /// </summary>
     private static bool SessionRestored { get; set; } = false;
     
-    public MainViewModel(PlayerSession session)
+    
+    public MainViewModel(PlayerSession session, AppSettingsService appSettingsService)
     {
+        AppSettingsService = appSettingsService;
+        
         // initialize with defaults
-        Player = new PlayerViewModel(new PlayerSession());
+        Player = new PlayerViewModel(new PlayerSession(), appSettingsService.Current.Player);
         
         // try to load last active node
         // on success it will also trigger 'Explorer.FilesLoaded' event

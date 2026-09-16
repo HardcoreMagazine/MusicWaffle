@@ -36,7 +36,7 @@
                         </Style>
                     </Style>
                     
-                    <Style Selector="^ CheckBox">
+                    <Style Selector="^ > CheckBox">
                         <Style Selector="^ AccessText">
                             <Setter Property="Foreground" Value="{DynamicResource TextForeground}" />
                         </Style>
@@ -52,9 +52,21 @@
                         </Style>
                     </Style>
                     
+                    <Style Selector="^ > Button">
+                        <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                
+                        <Style Selector="^:pressed /template/ ContentPresenter">
+                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                        </Style>
+                        <Style Selector="^:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                        </Style>
+                    </Style>
                 </Style>
             </Style>
-            
         </Style>
         
         <Style Selector="^ > StackPanel">
@@ -76,9 +88,6 @@
                     <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
                 </Style>
             </Style>
-            
         </Style>
-        
     </Style>
-
 </Styles>

@@ -49,15 +49,13 @@ public static class Log
         
         LogFileName = $"{DateTime.Now:yyyy-MM-dd}.log";
         
-        Write(LogType.INFO, "Initialed");
+        WriteInternal(LogType.INFO, string.Empty, true);
     }
-    
+
     //TODO if this logger version prove to be too restrictive on UI
     // - it needs to be refactored into background queue worker
-    public static void Write(LogType type, string msg)
+    private static void WriteInternal(LogType type, string msg, bool init = false)
     {
-        return; // TODO: critical: delete this line of code when done with SETTINGS
-        
         if (string.IsNullOrEmpty(LogFileName))
         {
             Init("DEV_FAIL_INIT_METHOD_NOT_CALLED");
@@ -76,8 +74,11 @@ public static class Log
                     {
                         WriteHeader(writer);
                     }
-                    
-                    writer.WriteLine($"[{DateTime.Now:O}][{type}] {msg}");
+
+                    if (!init)
+                    {
+                        writer.WriteLine($"[{DateTime.Now:O}][{type}] {msg}");
+                    }
                 }
             }
             catch
@@ -85,6 +86,11 @@ public static class Log
                 // ignored
             }
         }
+    }
+    
+    public static void Write(LogType type, string msg)
+    {
+        WriteInternal(type, msg);
     }
     
     private static void WriteHeader(StreamWriter writer)

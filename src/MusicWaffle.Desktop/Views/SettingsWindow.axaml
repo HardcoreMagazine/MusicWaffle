@@ -13,6 +13,7 @@
         <!--Layout: 
             row 1: main content 
             row 2: apply/cancel/reset buttons-->
+        
         <TabControl Grid.Row="0">
             <!-- General application settings -->
             <TabItem Header="{loc:Localize General}" >
@@ -27,33 +28,33 @@
                                Text="{loc:Localize Language}" />
                     
                     <ComboBox Grid.Row="0" Grid.Column="1" 
-                              ItemsSource="{Binding LanguageList}"
-                              SelectedItem="{Binding SelectedLanguage}"
-                              DisplayMemberBinding="{Binding DisplayName}" />
+                              ItemsSource="{Binding Languages}"
+                              DisplayMemberBinding="{Binding DisplayName}"
+                              SelectedItem="{Binding Language, Mode=TwoWay}" />
                     
                     <TextBlock Grid.Row="1" Grid.Column="0"
                                Text="{loc:Localize Theme}" />
                     
                     <ComboBox Grid.Row="1" Grid.Column="1" 
-                              ItemsSource="{Binding ThemeList}"
-                              SelectedItem="{Binding SelectedTheme}"
-                              DisplayMemberBinding="{Binding DisplayName}" />
+                              ItemsSource="{Binding Themes}"
+                              DisplayMemberBinding="{Binding DisplayName}" 
+                              SelectedItem="{Binding Theme, Mode=TwoWay}" />
                     
                     <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" 
-                              IsChecked="False" 
+                              IsChecked="{Binding Snapshot.General.CheckForUpdatesOnStartup, Mode=TwoWay}" 
                               Content="{loc:Localize CheckForUpdatesOnStartup}" />
                     
                     <!--TODO: low: localizations-->
                     <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" 
-                              IsChecked="True" 
+                              IsChecked="{Binding Snapshot.General.ConfirmMoveOnDragDrop, Mode=TwoWay}" 
                               Content="Confirm file move operation when using drag and drop" />
                     
                     <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
-                              IsChecked="True" 
+                              IsChecked="{Binding Snapshot.General.ConfirmPermanentDelete, Mode=TwoWay}" 
                               Content="Confirm permanent file deletions" />
                     
                     <CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" 
-                              IsChecked="False" 
+                              IsChecked="{Binding Snapshot.General.ConfirmAppCloseOnPlaying, Mode=TwoWay}" 
                               Content="Confirm closing when a track is still playing" />
                 </Grid>
             </TabItem>
@@ -62,8 +63,25 @@
             <TabItem Header="{loc:Localize Hotkeys}" IsEnabled="False" Opacity="0.4"></TabItem>
             
             <TabItem Header="{loc:Localize Player}">
-                <!--TODO: med: add player settings-->
-                <TextBlock Text="TBA"/>
+                <Grid RowDefinitions="Auto, Auto">
+                    <!--TODO: low: localizations-->
+                    <CheckBox Grid.Row="0" 
+                              IsChecked="{Binding Snapshot.Player.SaveActiveTrackPlaytime, Mode=TwoWay}" 
+                              Content="Save active track playtime on shutdown" />
+                    
+                    <CheckBox Grid.Row="1" 
+                              IsChecked="{Binding Snapshot.Player.BeginPlayOnDoubleClick, Mode=TwoWay}" 
+                              Content="Begin playback on double pointer click" />
+                </Grid>
+            </TabItem>
+
+            <!--TODO: low: localizations-->
+            <TabItem Header="Interface">
+                <Grid RowDefinitions="Auto">
+                    <!--TODO: low: localizations-->
+                    <Button Content="Reset all GUI preferences" 
+                            Click="ResetInterfaceBtnOnClick" />
+                </Grid>
             </TabItem>
             
             <!--disabled for now-->
@@ -77,16 +95,22 @@
             <TabItem Header="{loc:Localize Plugins}" IsEnabled="False" Opacity="0.4"></TabItem>
             
         </TabControl>
+        
         <StackPanel Grid.Row="1">
-            <!--TODO: low: localizations -->
-            <Button Content="Reset" />
+            <!--TODO: low: localizations-->
+            <!--TODO: high: reset confirmation popup-->
+            <Button Content="Reset"
+                    Click="ResetBtnOnClick" />
             
-            <Button Content="Save &amp; Apply" 
-                    Command="{Binding ApplyCommand}" />
+            <Button Content="Apply" 
+                    Click="ApplyBtnOnClick"/>
             
-            <Button Content="Cancel" />
-            
+            <Button Content="Cancel" 
+                    IsDefault="True" 
+                    Click="CancelBtnOnClick" />
+            <!--TODO: low: check if 'default' button need custom styling-->
         </StackPanel>
+        
     </Grid>
     
 </Window>

@@ -104,6 +104,8 @@ internal partial class PlayerViewModel : ObservableObject
     
     private List<Track> _unshuffledQueue = []; // duplicates raw Queue order
     
+    private AppSettings.PlayerSettings _playerSettings;
+    
     private BassAudioPlayer _bassPlayer;
     
     private readonly DispatcherTimer _progressTimer; // used to track player progress
@@ -112,9 +114,10 @@ internal partial class PlayerViewModel : ObservableObject
 
     private bool _isSeeking = false;
     
-    public PlayerViewModel(PlayerSession session)
+    public PlayerViewModel(PlayerSession session, AppSettings.PlayerSettings playerSettings)
     {
-        //TODO ENABLE CUSTOMIZING WHAT TO SAVE AND WHAT TO NOT SAVE AS A USER SETTING [APP SETTINGS]
+        _playerSettings = playerSettings;
+        
         LoadSession(session);
         
         _bassPlayer = new BassAudioPlayer();
@@ -146,7 +149,7 @@ internal partial class PlayerViewModel : ObservableObject
         _unshuffledQueue.AddRange(session.UnshuffledQueue.Select(x => new Track(x)));
         
         ActiveTrackIndex = session.ActiveTrackIndex;
-        if (false) //TODO this is 'app setting'
+        if (_playerSettings.SaveActiveTrackPlaytime)
         {
             ActiveTrackPlaytime = session.ActiveTrackPlaytime;
         }
@@ -181,7 +184,7 @@ internal partial class PlayerViewModel : ObservableObject
         {
             ActiveTrackIndex = index;
             
-            if (!Playing && true) //TODO: app setting: behaviour: play audio on double click
+            if (!Playing && _playerSettings.BeginPlayOnDoubleClick)
             {
                 Playing = true;
             }

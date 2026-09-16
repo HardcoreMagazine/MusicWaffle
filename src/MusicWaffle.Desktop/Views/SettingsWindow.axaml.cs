@@ -3,20 +3,22 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Interactivity;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views.Popup;
 
 namespace MusicWaffle.Desktop.Views;
 
-public partial class SettingsWindow : Window
+internal partial class SettingsWindow : Window
 {
     private Window? ParentWindow => GetTopLevel(this) as Window;
     
-    public SettingsWindow()
+    public SettingsWindow(AppSettingsService appSettings)
     {
         InitializeComponent();
-        DataContext = new SettingsViewModel();
+        DataContext = new SettingsViewModel(appSettings);
     }
     
     protected override void OnDataContextChanged(EventArgs e)
@@ -25,32 +27,32 @@ public partial class SettingsWindow : Window
 
         if (DataContext is SettingsViewModel vm)
         {
+            // in case user delays restart several times
             vm.RestartRequested -= OnRestartRequested;
             vm.RestartRequested += OnRestartRequested;
         }
     }
-
+    
     private async void OnRestartRequested()
     {
         try
         {
-            if (ParentWindow != null)
+            var restartNow = await new RestartDialog().ShowDialog<bool>(ParentWindow!);
+            if (restartNow)
             {
-                var restartNow = await new RestartDialog().ShowDialog<bool>(ParentWindow);
-                if (restartNow)
+                // try to start a new process on background
+                var processPath = Environment.ProcessPath;
+                if (!string.IsNullOrEmpty(processPath))
                 {
-                    var processPath = Environment.ProcessPath;
-                    if (!string.IsNullOrEmpty(processPath))
-                    {
-                        Process.Start(processPath);
-                        
-                        if (Application.Current!.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-                        {
-                            // cast shutdown spell upon current instance
-                            desktop.Shutdown(); 
-                            // mustn't use 'environment.exit' as it keeps demons in our memory
-                        }
-                    }
+                    Process.Start(processPath);
+                }
+                 
+                // then, regardless if new start was successful -> shut down current instance
+                if (Application.Current!.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                {
+                    // cast shutdown spell upon current instance
+                    desktop.Shutdown(); 
+                    // mustn't use 'environment.exit' as it keeps demons in our memory
                 }
             }
         }
@@ -58,5 +60,34 @@ public partial class SettingsWindow : Window
         {
             Core.Diagnostics.Log.Write(LogType.ERROR, $"[Avalonia.SettingsWindow] Reboot popup error: '{ex.Message}'");
         }
+    }
+    
+    private void ResetInterfaceBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SettingsViewModel svm)
+        {
+            svm.ResetInterfaceToDefaultsCommand.Execute(e);
+        }
+    }
+
+    private void ResetBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SettingsViewModel svm)
+        {
+            svm.ResetToDefaultsCommand.Execute(e);
+        }
+    }
+    
+    private void ApplyBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SettingsViewModel svm)
+        {
+            svm.ApplySnapshotCommand.Execute(e);
+        }
+    }
+    
+    private void CancelBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        Close();
     }
 }

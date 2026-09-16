@@ -61,7 +61,7 @@ internal partial class TrackListViewModel : ObservableObject
                 new TextColumn<Track, string>(LocalizationManager.Instance["DateCreated"], t => t.DateCreated, StarWidth),
             }
         };
-        // initialize default sort on startup
+        // initialize last sort on startup
         MainTableData.SortBy(MainTableData.Columns[_sortColumnIndex], _sortDirection);
         
         // subscribe calculated properties to changes in ActiveAlbum

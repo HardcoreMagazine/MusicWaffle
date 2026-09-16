@@ -3,7 +3,7 @@
         xmlns:main="clr-namespace:MusicWaffle.Desktop.Views.Main"
         xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
         xmlns:services="clr-namespace:MusicWaffle.Desktop.Services"
-        WindowState="Maximized"
+        WindowState="{Binding GraphicSettings.WindowState}"
         MinWidth="1280"
         MinHeight="720"
         Title="{Binding WindowTitle}"

@@ -28,7 +28,7 @@ internal static class DynamicAssetsManagementService
             var sourceDir = Path.Combine(AppContext.BaseDirectory, folderName);
             if (Directory.Exists(sourceDir)) // user somehow managed to delete source folders
             {
-                // create target (it doesnt exist)
+                // create target (it doesn't exist)
                 Directory.CreateDirectory(targetDir);
 
                 // copy each file from source to target [if file doesn't exist already]

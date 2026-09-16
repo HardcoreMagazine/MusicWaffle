@@ -1,7 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using MusicWaffle.Core.Database;
 using MusicWaffle.Core.Diagnostics;
 using Newtonsoft.Json;
 
@@ -13,7 +12,8 @@ public sealed class LocalizationManager : INotifyPropertyChanged
     
     public event PropertyChangedEventHandler? PropertyChanged;
     
-    public string CurrentCulture { get; private set; }
+    public string CurrentCulture { get; private set; } = string.Empty;
+    
     public IReadOnlyList<LanguageOption> AvailableLanguages { get; private set; } = [];
     
     /// <summary>
@@ -25,25 +25,32 @@ public sealed class LocalizationManager : INotifyPropertyChanged
 
     private readonly string _translationsDir;
 
-    public LocalizationManager()
+    private bool _initialized = false;
+    
+    private LocalizationManager()
     {
         _translationsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Translations");
-        
         GetTranslations();
+    }
 
-        // try to use local culture
-        var defaultCulture = CultureInfo.CurrentCulture.Name;
-        if (AvailableLanguages.FirstOrDefault(x => x.Code == defaultCulture) == null)
+    public string Initialize(string preferredCulture)
+    {
+        if (!_initialized)
         {
-            // on failure (lack of translation) -> set to fallback
-            defaultCulture = "en-001";
+            var localCulture = CultureInfo.CurrentCulture.Name;
+            
+            var targetCulture = AvailableLanguages.FirstOrDefault(x => x.Code == localCulture) != null
+                ? localCulture
+                : preferredCulture;
+
+            LoadCulture(targetCulture); // ensure preferred translation is loaded before AXAML views bind
+
+            return targetCulture;
         }
-        
-        var preferredCulture = PreferencesManager.Instance.Get("Language", defaultCulture); // load/initialize preference
-        
-        CurrentCulture = preferredCulture;
-        
-        LoadCulture(preferredCulture); // ensure preferred translation is loaded before AXAML views bind
+        else
+        {
+            return preferredCulture;
+        }
     }
 
     private void GetTranslations()
@@ -91,8 +98,6 @@ public sealed class LocalizationManager : INotifyPropertyChanged
             _localizableStrings = JsonConvert.DeserializeObject<Dictionary<string, string>>(json) 
                                   ?? throw new Exception($"Failed to deserialize localization strings from JSON, path='{filePath}'");
             CurrentCulture = code;
-
-            PreferencesManager.Instance.Set("Language", code); // save preference
 
             // OnPropertyChanged(string.Empty);
             OnPropertyChanged("Item[]");

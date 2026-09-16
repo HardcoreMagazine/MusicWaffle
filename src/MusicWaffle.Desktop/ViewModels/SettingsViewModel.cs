@@ -1,74 +1,101 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Windows.Input;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.ViewModels;
 
-internal class SettingsViewModel : ViewModelBase
+internal partial class SettingsViewModel : ViewModelBase
 {
     public event Action? RestartRequested;
-    public new event PropertyChangedEventHandler? PropertyChanged;
-    public ICommand ApplyCommand { get; }
     
-    public IReadOnlyList<ThemeDefinition> ThemeList => ThemeEngine.AvailableThemes;
-    public IReadOnlyList<LanguageOption> LanguageList => LocalizationManager.Instance.AvailableLanguages;
-    
-    public ThemeDefinition SelectedTheme
-    {
-        get => _selectedTheme;
-        set
-        {
-            if (_selectedTheme != value)
-            {
-                _selectedTheme = value;
-                OnPropertyChanged();
-            }
-        }
-    }
-    public LanguageOption SelectedLanguage
-    {
-        get => _selectedLanguage;
-        set
-        {
-            if (_selectedLanguage != value) // no apply if current
-            {
-                _selectedLanguage = value; 
-                OnPropertyChanged();
-            }
-        }
-    }
-    
-    private ThemeDefinition _selectedTheme;
-    private LanguageOption _selectedLanguage;
+    public IReadOnlyList<ThemeDefinition> Themes => ThemeEngine.AvailableThemes;
+    public IReadOnlyList<LanguageOption> Languages => LocalizationManager.Instance.AvailableLanguages;
 
-    public SettingsViewModel()
+    [ObservableProperty]
+    private ThemeDefinition? _theme = ThemeEngine.Current;
+    
+    [ObservableProperty]
+    private LanguageOption? _language = LocalizationManager.Instance.AvailableLanguages
+        .FirstOrDefault(x => x.Code == LocalizationManager.Instance.CurrentCulture);
+    
+    [ObservableProperty]
+    private AppSettings _snapshot;
+    
+    private readonly AppSettingsService _appSettingsService;
+    
+    public SettingsViewModel(AppSettingsService appSettingsService)
     {
-        _selectedTheme = ThemeEngine.Current;
-        _selectedLanguage = LocalizationManager.Instance.AvailableLanguages
-            .First(x => x.Code == LocalizationManager.Instance.CurrentCulture);
+        _appSettingsService = appSettingsService;
+
+        // instead of using live values -> capture a snapshot of current
+        // and use it inside settings window
+        // so when the user doesn't hit 'apply' - no changes are made
+        Snapshot = _appSettingsService.GetSnapshot();
+    }
+    
+    partial void OnLanguageChanged(LanguageOption? value)
+    {
+        if (Snapshot != null && value != null && Snapshot.General.LocaleCode != value.Code)
+        {
+            Snapshot.General.LocaleCode = value.Code;
+        }
+    }
+    
+    partial void OnThemeChanged(ThemeDefinition? value)
+    {
+        if (Snapshot != null && value != null && Snapshot.General.ThemeName != value.DisplayName)
+        {
+            Snapshot.General.ThemeName = value.DisplayName;
+        }
+    }
+    
+    [RelayCommand]
+    private void ApplySnapshot()
+    {
+        _appSettingsService.Apply(Snapshot);
         
-        ApplyCommand = new RelayCommand(() =>
+        if (_appSettingsService.IsRestartRequired)
         {
-            // if (SelectedLanguage.Code != LocalizationManager.Instance.CurrentCulture
-            //     || SelectedTheme.DisplayName != ThemeEngine.Current.DisplayName)
-            // {
-                ThemeEngine.ApplyTheme(SelectedTheme);
+            // we use dumb-firing mechanism in this case because either change will require restart
+            if (Theme != null)
+            {
+                ThemeEngine.ApplyTheme(Theme);
+            }
             
-                LocalizationManager.Instance.LoadCulture(SelectedLanguage.Code);
-                RestartRequested?.Invoke();
-            // }
-        });
+            if (Language != null)
+            {
+                LocalizationManager.Instance.LoadCulture(Language.Code);
+            }
+            
+            RestartRequested?.Invoke();
+        }
     }
-
-    private new void OnPropertyChanged([CallerMemberName] string? name = null)
+    
+    [RelayCommand]
+    private void ResetToDefaults()
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        //TODO: high: popup window with confirmation @ need to make dynamic popup window...
+        var defaults = new AppSettings();
+        
+        Snapshot.General = defaults.General;
+        Snapshot.Player = defaults.Player;
+        
+        ApplySnapshot();
+    }
+    
+    [RelayCommand]
+    private void ResetInterfaceToDefaults()
+    {
+        //TODO: high: popup window with confirmation @ need to make dynamic popup window...
+        var defaults = new AppSettings();
+        _appSettingsService.ApplyInterface(defaults);
     }
 }
