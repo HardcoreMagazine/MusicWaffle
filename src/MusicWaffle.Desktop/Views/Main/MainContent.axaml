@@ -202,11 +202,25 @@
         <!-- Main table, displays tracks in currently selected folder -->
         <Grid Grid.Column="2" Grid.Row="1">
             <Grid Classes="main-table">
-                <!--custom TableDataGrid: https://github.com/fidarit/TreeDataGrid.Avalonia -->
-                <TreeDataGrid Source="{Binding TrackList.MainTableData}" 
-                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                              DoubleTapped="MainTableOnDoubleClick" />
                 <!--TODO dynamic table columns, modify with right-click menu, remember selected, remember column width -->
+                <!--custom TableDataGrid: https://github.com/fidarit/TreeDataGrid.Avalonia -->
+                <TreeDataGrid Source="{Binding TrackList.MainTableData}"
+                              DoubleTapped="MainTableOnDoubleClick"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <TreeDataGrid.Styles>
+                        <Style Selector="TreeDataGridColumnHeader">
+                            <Setter Property="ContextMenu">
+                                <ContextMenu>
+                                    <!--TODO: low: localization-->
+                                    <!--TODO: low: context menu styling-->
+                                    <MenuItem Header="Change Displayed Columns..." 
+                                              Click="CustomizeColumnsMenuItemOnClick" />
+                                </ContextMenu>
+                            </Setter>
+                        </Style>
+                    </TreeDataGrid.Styles>
+                </TreeDataGrid>
+                
             </Grid>
         </Grid>
         <!--SPLITTER RIGHT-->

@@ -19,7 +19,7 @@ internal partial class MainViewModel : ViewModelBase
     //PRIVATE METHOD
     
     public FileExplorerViewModel Explorer { get; } = new();
-    public TrackListViewModel TrackList { get; } = new();
+    public TrackListViewModel TrackList { get; }
     public PlayerViewModel Player { get; }
     
     public readonly AppSettingsService AppSettingsService;
@@ -35,13 +35,13 @@ internal partial class MainViewModel : ViewModelBase
     /// </summary>
     private static bool SessionRestored { get; set; } = false;
     
-    
-    public MainViewModel(PlayerSession session, AppSettingsService appSettingsService)
+    public MainViewModel(PlayerSession session, AppSettingsService appSettings)
     {
-        AppSettingsService = appSettingsService;
+        AppSettingsService = appSettings;
+        TrackList = new TrackListViewModel(appSettings);
         
         // initialize with defaults
-        Player = new PlayerViewModel(new PlayerSession(), appSettingsService.Current.Player);
+        Player = new PlayerViewModel(new PlayerSession(), appSettings.Current.Player);
         
         // try to load last active node
         // on success it will also trigger 'Explorer.FilesLoaded' event

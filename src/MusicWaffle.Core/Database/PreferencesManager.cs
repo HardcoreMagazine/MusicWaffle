@@ -37,8 +37,8 @@ public class PreferencesManager
             {
                 try
                 {
-                    return JsonConvert.DeserializeObject<T>(pref.Value) 
-                           ?? fallbackValue;
+                    var value = JsonConvert.DeserializeObject<T>(pref.Value);
+                    return value ?? fallbackValue;
                 }
                 catch
                 {

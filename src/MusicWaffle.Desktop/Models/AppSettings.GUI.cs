@@ -1,5 +1,6 @@
-﻿using Avalonia.Controls;
-using Avalonia.Threading;
+﻿using System.ComponentModel;
+using System.Linq;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Converters;
 using Newtonsoft.Json;
@@ -39,7 +40,36 @@ internal partial class AppSettings
         
         [ObservableProperty]
         private int _selectedInfoTabIndex = 0;
+        
+        [ObservableProperty]
+        private ColumnItem[] _availableColumns = 
+        [
+            new(nameof(Track.FullPath)),
+            new(nameof(Track.Size)),
+        ];
+        
+        [ObservableProperty]
+        private ColumnItem[] _activeColumns = 
+        [
+            new(nameof(Track.Filename)),
+            new(nameof(Track.Title)),
+            new(nameof(Track.Artist)),
+            new(nameof(Track.Album)),
+            new(nameof(Track.Duration)),
+            new(nameof(Track.PlayCount)),
+            new(nameof(Track.HasLyrics)),
+            new(nameof(Track.DateCreated)),
+        ];
+        
+        [ObservableProperty]
+        private ListSortDirection _tableSortDirection = ListSortDirection.Ascending;
+        
+        [ObservableProperty]
+        private ColumnItem _tableSortColumn = new(nameof(Track.Filename));
 
+        [JsonIgnore]
+        public int TableSortColumnIndex => ActiveColumns.ToList().FindIndex(x => x.Key == TableSortColumn?.Key);
+        
         public void UpdateAll(GUISettings values)
         {
             WindowState = values.WindowState;
@@ -51,6 +81,8 @@ internal partial class AppSettings
             MainContentRightColumnWidth = values.MainContentRightColumnWidth;
             UpcomingTracksRowHeight = values.UpcomingTracksRowHeight;
             SelectedInfoTabIndex = values.SelectedInfoTabIndex;
+            AvailableColumns = values.AvailableColumns;
+            ActiveColumns = values.ActiveColumns;
         }
     }
 }

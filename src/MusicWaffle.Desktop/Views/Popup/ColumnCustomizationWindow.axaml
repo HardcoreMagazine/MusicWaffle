@@ -1,0 +1,97 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels.Popup"
+        Title="Choose Columns"
+        Width="600" Height="450"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner" 
+        x:DataType="vm:ColumnCustomizationViewModel" 
+        x:Class="MusicWaffle.Desktop.Views.Popup.ColumnCustomizationWindow">
+    
+    <!--TODO: low: styling-->
+    <!--TODO: low: localizations-->
+    
+    <Grid RowDefinitions="*,Auto" Margin="16">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
+            
+            <!-- Available columns list -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                <TextBlock Grid.Row="0" 
+                           Text="Available Columns" 
+                           FontWeight="SemiBold" 
+                           Margin="0,0,0,8" />
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding AvailableColumns}"
+                         SelectedItem="{Binding SelectedAvailableItem}"
+                         SelectionMode="Single"
+                         DoubleTapped="AvailableListOnDoubleClick">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Header}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <!-- Buttons block -->
+            <StackPanel Grid.Column="1" 
+                        VerticalAlignment="Center" 
+                        Spacing="8" 
+                        Margin="12,0">
+                <Button Content="up" 
+                        ToolTip.Tip="Move Up" 
+                        Command="{Binding MoveUpCommand}" 
+                        Width="40" 
+                        HorizontalContentAlignment="Center" />
+                <Button Content="down" 
+                        ToolTip.Tip="Move Down" 
+                        Command="{Binding MoveDownCommand}" 
+                        Width="40" 
+                        HorizontalContentAlignment="Center" />
+                <Button Content="right" 
+                        ToolTip.Tip="Add Column" 
+                        Command="{Binding MoveToActiveCommand}" 
+                        Width="40" 
+                        HorizontalContentAlignment="Center" />
+                <Button Content="left" 
+                        ToolTip.Tip="Remove Column" 
+                        Command="{Binding MoveToAvailableCommand}" 
+                        Width="40" 
+                        HorizontalContentAlignment="Center" />
+            </StackPanel>
+
+            <!-- Active columns list -->
+            <Grid Grid.Column="2" RowDefinitions="Auto,*">
+                <TextBlock Grid.Row="0" 
+                           Text="Active Columns" 
+                           FontWeight="SemiBold" 
+                           Margin="0,0,0,8" />
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding ActiveColumns}"
+                         SelectedItem="{Binding SelectedActiveItem}"
+                         SelectionMode="Single"
+                         DoubleTapped="ActiveListOnDoubleClick">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Header}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Grid>
+
+        <!-- Action buttons -->
+        <StackPanel Grid.Row="1" 
+                    Orientation="Horizontal" 
+                    HorizontalAlignment="Right" 
+                    Spacing="8" 
+                    Margin="0,16,0,0">
+            <Button Content="Apply" 
+                    Click="OnApplyClick"
+                    HorizontalContentAlignment="Center" />
+            <Button Content="Cancel" 
+                    Click="OnCancelClick"
+                    HorizontalContentAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</Window>

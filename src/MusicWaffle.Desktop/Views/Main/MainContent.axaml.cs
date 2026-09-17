@@ -1,15 +1,22 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
+using MusicWaffle.Desktop.ViewModels.Popup;
+using MusicWaffle.Desktop.Views.Popup;
 
 namespace MusicWaffle.Desktop.Views.Main;
 
 public partial class MainContent : UserControl
 {
+    private Window ParentWindow => TopLevel.GetTopLevel(this) as Window;
+    
     private TreeViewItem? SelectedTreeViewItem;
     
     public MainContent()
@@ -97,6 +104,33 @@ public partial class MainContent : UserControl
                     }
                 }
             }, DispatcherPriority.Loaded);
+        }
+    }
+    
+    private async void CustomizeColumnsMenuItemOnClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (DataContext is MainViewModel vm)
+            {
+                var snapshot = vm.AppSettingsService.GetSnapshot();
+            
+                var ccvm = new ColumnCustomizationViewModel(snapshot.GUI.AvailableColumns, snapshot.GUI.ActiveColumns);
+            
+                if (await new ColumnCustomizationWindow(ccvm).ShowDialog<bool>(ParentWindow))
+                {
+                    var activeNew = ccvm.GetActive();
+                
+                    vm.GraphicSettings.ActiveColumns = activeNew;
+                    vm.GraphicSettings.AvailableColumns = ccvm.GetAvailable();
+                
+                    vm.TrackList.MainTableCustomizeColumnsCommand.Execute(activeNew);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Core.Diagnostics.Log.Write(LogType.ERROR, $"[Avalonia.MainContent] Exception thrown by 'CustomizeColumnsMenuItemOnClick': '{ex.Message}'");
         }
     }
 }
