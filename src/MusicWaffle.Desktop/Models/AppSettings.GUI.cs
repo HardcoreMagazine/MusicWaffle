@@ -59,7 +59,7 @@ internal partial class AppSettings
             new ColumnItem(nameof(Track.Album)),
             new ColumnItem(nameof(Track.Duration)),
             new ColumnItem(nameof(Track.PlayCount)),
-            new ColumnItem(nameof(Track.HasLyrics)),
+            new ColumnItem(nameof(Track.Lyrics.HasLyrics)),
         ];
         
         [ObservableProperty]

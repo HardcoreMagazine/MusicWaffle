@@ -1,4 +1,5 @@
-﻿using Avalonia.Threading;
+﻿using System;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Core.Audio;
@@ -21,6 +22,10 @@ internal partial class PlayerViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
     private double _activeTrackPlaytime;
+    
+    private int _activeLyricIndex = -1;
+    
+    public event Action<SyncLyricLine>? ActiveLyricChanged;
     
     partial void OnActiveTrackIndexChanged(int oldValue, int newValue)
     {
@@ -112,11 +117,58 @@ internal partial class PlayerViewModel
                 {
                     _bassPlayer.Position = value;
                 }
+                
             }
             else
             {
                 Dispatcher.UIThread.Post(() => ActiveTrackPlaytime = 0d);
             }
+        }
+        UpdateSyncedLyrics(value);
+    }
+    
+    private void UpdateSyncedLyrics(double seconds)
+    {
+        var syncedLines = ActiveTrack?.Lyrics?.SyncedLyrics;
+        if (syncedLines == null || syncedLines.Count == 0)
+        {
+            _activeLyricIndex = -1;
+            return;
+        }
+
+        var currentPosition = TimeSpan.FromSeconds(seconds);
+        var newIndex = -1;
+
+        for (var i = 0; i < syncedLines.Count; i++)
+        {
+            if (syncedLines[i].Timestamp <= currentPosition)
+            {
+                newIndex = i;
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        if (newIndex != _activeLyricIndex)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_activeLyricIndex >= 0 && _activeLyricIndex < syncedLines.Count)
+                {
+                        syncedLines[_activeLyricIndex].IsActive = false;
+                }
+
+                _activeLyricIndex = newIndex;
+
+                if (_activeLyricIndex >= 0 && _activeLyricIndex < syncedLines.Count)
+                {
+                    var activeLine = syncedLines[_activeLyricIndex];
+                    activeLine.IsActive = true;
+                    ActiveLyricChanged?.Invoke(activeLine);
+                }
+            });
         }
     }
     

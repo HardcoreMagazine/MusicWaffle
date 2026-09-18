@@ -30,10 +30,7 @@ internal partial class Track : ObservableObject
     private double _duration = 0d;
 
     [ObservableProperty]
-    private string _hasLyrics = string.Empty; // either "Y(S)" or "Y(U)" or "N" or ""
-    
-    [ObservableProperty]
-    private string _lyrics = string.Empty; // actual text
+    private TrackLyrics _lyrics = new TrackLyrics(LyricsInfo.LyricsFormat.OTHER);
 
     [ObservableProperty]
     private int _playCount = 0;
@@ -75,11 +72,9 @@ internal partial class Track : ObservableObject
         _album = track.Album;
         _duration = track.DurationMs / 1000d;
         
-        var lc = GetLyricsData(track);
-        _hasLyrics = lc.HasLyrics;
-        _lyrics = lc.Lyrics;
+        _lyrics = GetLyricsData(track);
         
-        _playCount = 0; //TODO local DB-linked property 
+        _playCount = 0; //TODO: low: local DB-linked property 
         
         _dateCreated = file.CreationTime.ToString("dd/MM/yyyy HH:mm");
         _size = file.Length;
@@ -94,7 +89,7 @@ internal partial class Track : ObservableObject
         _coverArt = trackCover ?? anyCover ?? null;
     }
 
-    private static (string HasLyrics, string Lyrics) GetLyricsData(ATL.Track track)
+    private static TrackLyrics GetLyricsData(ATL.Track track)
     {
         if (track.Lyrics != null && track.Lyrics.Count > 0)
         {
@@ -103,22 +98,45 @@ internal partial class Track : ObservableObject
             if (syncedLyrics != null)
             {
                 var lyricsFormatted = syncedLyrics.SynchronizedLyrics
-                    .Select(p => $@"[{TimeSpan.FromMilliseconds(p.TimestampStart):mm\:ss\.fff}] {p.Text}");
-
-                var lyricsText = string.Join(Environment.NewLine, lyricsFormatted);
-
-                return ("Y (S)", lyricsText);
+                    .Where(x => !IsMetadataTag(x.Text))
+                    .Select(x => new SyncLyricLine(x.TimestampStart, x.Text))
+                    .ToList();
+                
+                return new TrackLyrics(LyricsInfo.LyricsFormat.SYNCHRONIZED, null, lyricsFormatted);
             }
             
+            // if no synced lyrics found -> try to pull unsynced
             var lyrics = track.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
             if (lyrics != null)
             {
-                return ("Y (U)", lyrics.UnsynchronizedLyrics);
+                return new TrackLyrics(LyricsInfo.LyricsFormat.UNSYNCHRONIZED, lyrics.UnsynchronizedLyrics);
             }
             // else return default
         }
         
         // default (unknown state / no lyrics):
-        return ("N", "No Lyrics");
+        return new TrackLyrics(LyricsInfo.LyricsFormat.OTHER);
+    }
+    
+    private static bool IsMetadataTag(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return true;
+        }
+        else
+        {
+            //TODO: low: this filter needs slight adjustment in the future
+            var txt = value.Trim();
+            return txt.StartsWith("[") 
+                   && txt.Contains(":") 
+                   && (txt.StartsWith("[id:", StringComparison.OrdinalIgnoreCase) 
+                       || txt.StartsWith("[ar:", StringComparison.OrdinalIgnoreCase) 
+                       || txt.StartsWith("[al:", StringComparison.OrdinalIgnoreCase) 
+                       || txt.StartsWith("[ti:", StringComparison.OrdinalIgnoreCase) 
+                       || txt.StartsWith("[length:", StringComparison.OrdinalIgnoreCase) 
+                       || txt.StartsWith("[by:", StringComparison.OrdinalIgnoreCase) 
+                       || txt.StartsWith("[offset:", StringComparison.OrdinalIgnoreCase));
+        }
     }
 }

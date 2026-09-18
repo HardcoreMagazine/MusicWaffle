@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
 using MusicWaffle.Desktop.ViewModels.Popup;
@@ -22,6 +23,7 @@ public partial class MainContent : UserControl
     public MainContent()
     {
         InitializeComponent();
+        DataContextChanged += OnDataContextChanged;
     }
 
     private void MainTableOnDoubleClick(object? sender, TappedEventArgs e)
@@ -132,5 +134,19 @@ public partial class MainContent : UserControl
         {
             Core.Diagnostics.Log.Write(LogType.ERROR, $"[Avalonia.MainContent] Exception thrown by 'CustomizeColumnsMenuItemOnClick': '{ex.Message}'");
         }
+    }
+    
+    private void OnDataContextChanged(object? sender, EventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.Player.ActiveLyricChanged -= OnActiveLyricChanged;
+            vm.Player.ActiveLyricChanged += OnActiveLyricChanged;
+        }
+    }
+
+    private void OnActiveLyricChanged(SyncLyricLine activeLine)
+    {
+        LyricsListBox.ScrollIntoView(activeLine);
     }
 }

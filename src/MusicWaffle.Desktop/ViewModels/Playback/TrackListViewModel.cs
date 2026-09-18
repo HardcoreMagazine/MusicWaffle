@@ -22,7 +22,7 @@ internal partial class TrackListViewModel : ObservableObject
     //Collections:
     //2) active columns width
     public FlatTreeDataGridSource<Track> MainTableData { get; private set; }
-    public ObservableCollection<Track> ActiveAlbum { get; private set; } = new();
+    public ObservableCollection<Track> ActiveAlbum { get; private set; } = [];
     
     public IEnumerable<Track> SortedActiveAlbum => MainTableData.Rows.Select(x => (Track)x.Model);
 
@@ -192,7 +192,7 @@ internal partial class TrackListViewModel : ObservableObject
         }
         else
         {
-            // fallback
+            // fallback|reset
             _appSettingsService.Current.GUI.TableSortColumn = _guiSettings.ActiveColumns[0];
             _appSettingsService.Current.GUI.TableSortDirection = ListSortDirection.Ascending;
             
@@ -256,8 +256,8 @@ internal partial class TrackListViewModel : ObservableObject
             nameof(Track.PlayCount) => new TextColumn<Track,int>(ci.Header, 
                 t => t.PlayCount, ci.Width),
             
-            nameof(Track.HasLyrics) => new TextColumn<Track,string>(ci.Header, 
-                t => t.HasLyrics, ci.Width),
+            nameof(Track.Lyrics.HasLyrics) => new TextColumn<Track,string>(ci.Header, 
+                t => t.Lyrics.HasLyrics, ci.Width),
             
             nameof(Track.Size) => new TextColumn<Track,string>(ci.Header, 
                 t => BytesConverterService.BytesToNamedString(t.Size), ci.Width),
