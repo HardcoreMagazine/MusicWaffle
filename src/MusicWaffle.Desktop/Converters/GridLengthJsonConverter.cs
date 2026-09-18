@@ -10,12 +10,18 @@ internal class GridLengthJsonConverter : JsonConverter<GridLength>
 {
     /// <summary>
     /// Converts GridLength to JSON string.
-    /// Method is 'flattened' to work only with absolute values (in 'px'/'pixel').
+    /// Method is 'flattened' to work only with 'Star' and 'Absolute' ('Pixel') values.
     /// </summary>
     public override void WriteJson(JsonWriter writer, GridLength value, JsonSerializer serializer)
     {
-        // method expects pixel values, NOT Star/Auto
-        writer.WriteValue(value.Value.ToString(CultureInfo.InvariantCulture));
+        if (value.IsStar)
+        {
+            writer.WriteValue($"{value.Value}*");
+        }
+        else
+        {
+            writer.WriteValue(value.Value.ToString(CultureInfo.InvariantCulture));
+        }
     }
 
     public override GridLength ReadJson(JsonReader reader, Type objectType, GridLength existingValue, bool hasExistingValue, JsonSerializer serializer)

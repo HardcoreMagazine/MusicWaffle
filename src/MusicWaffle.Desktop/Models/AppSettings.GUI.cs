@@ -41,31 +41,32 @@ internal partial class AppSettings
         [ObservableProperty]
         private int _selectedInfoTabIndex = 0;
         
+        //TODO: low: localizations for each column name
         [ObservableProperty]
         private ColumnItem[] _availableColumns = 
         [
-            new(nameof(Track.FullPath)),
-            new(nameof(Track.Size)),
+            new ColumnItem(nameof(Track.FullPath)),
+            new ColumnItem(nameof(Track.Size)),
+            new ColumnItem(nameof(Track.DateCreated)),
         ];
         
         [ObservableProperty]
         private ColumnItem[] _activeColumns = 
         [
-            new(nameof(Track.Filename)),
-            new(nameof(Track.Title)),
-            new(nameof(Track.Artist)),
-            new(nameof(Track.Album)),
-            new(nameof(Track.Duration)),
-            new(nameof(Track.PlayCount)),
-            new(nameof(Track.HasLyrics)),
-            new(nameof(Track.DateCreated)),
+            new ColumnItem(nameof(Track.Filename)),
+            new ColumnItem(nameof(Track.Title)),
+            new ColumnItem(nameof(Track.Artist)),
+            new ColumnItem(nameof(Track.Album)),
+            new ColumnItem(nameof(Track.Duration)),
+            new ColumnItem(nameof(Track.PlayCount)),
+            new ColumnItem(nameof(Track.HasLyrics)),
         ];
         
         [ObservableProperty]
         private ListSortDirection _tableSortDirection = ListSortDirection.Ascending;
         
         [ObservableProperty]
-        private ColumnItem _tableSortColumn = new(nameof(Track.Filename));
+        private ColumnItem _tableSortColumn = new ColumnItem(nameof(Track.Filename));
 
         [JsonIgnore]
         public int TableSortColumnIndex => ActiveColumns.ToList().FindIndex(x => x.Key == TableSortColumn?.Key);

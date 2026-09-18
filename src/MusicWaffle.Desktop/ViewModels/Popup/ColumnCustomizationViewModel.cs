@@ -30,9 +30,15 @@ internal partial class ColumnCustomizationViewModel : ViewModelBase
         ActiveColumns.CollectionChanged += (_, _) => RefreshActiveCommandStates();
     }
     
+    /// <summary>
+    /// Returns currently active items
+    /// </summary>
     public ColumnItem[] GetActive() => ActiveColumns.ToArray();
     
-    public ColumnItem[] GetAvailable() => AvailableColumns.ToArray();
+    /// <summary>
+    /// Returns currently available items, resetting their width to default
+    /// </summary>
+    public ColumnItem[] GetAvailable() => AvailableColumns.Select(x => new ColumnItem(x.Key)).ToArray();
     
     private void RefreshActiveCommandStates()
     {

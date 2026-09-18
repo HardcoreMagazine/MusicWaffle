@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -30,21 +31,21 @@ internal partial class TrackListViewModel : ObservableObject
     public string AlbumSizeTotal => BytesConverterService.BytesToNamedString(ActiveAlbum.Sum(x => x.Size));
     
     public string AlbumPlaytimeTotal => TimeConverterService.DoubleToTimeString(ActiveAlbum.Sum(track => track.Duration));
-
-    private static readonly GridLength StarWidth = new GridLength(1, GridUnitType.Star); // => 1*
     
     private readonly AppSettingsService _appSettingsService;
     private AppSettings.GUISettings _guiSettings => _appSettingsService.Current.GUI;
+    
+    private readonly DispatcherTimer _resizeDebounceTimer;
+    
+    private bool _isNormalizing;
     
     public TrackListViewModel(AppSettingsService appSettings)
     {
         _appSettingsService = appSettings;
         
-        // initialize table on startup
         MainTableData = new FlatTreeDataGridSource<Track>(ActiveAlbum);
         
-        // initialize last sort on startup
-        BuildTableColumns(_guiSettings.ActiveColumns.ToList());
+        BuildTableColumns(_guiSettings.ActiveColumns);
         
         RestoreSort();
         
@@ -55,6 +56,9 @@ internal partial class TrackListViewModel : ObservableObject
             OnPropertyChanged(nameof(AlbumPlaytimeTotal));
             OnPropertyChanged(nameof(AlbumSuffix));
         };
+        
+        _resizeDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+        _resizeDebounceTimer.Tick += OnResizeDebounceTimerTick;
     }
 
     public void SyncActiveTrack(Track track)
@@ -94,26 +98,88 @@ internal partial class TrackListViewModel : ObservableObject
     
     private void OnColumnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(IColumn.SortDirection) && sender is IColumn<Track> column && column.SortDirection.HasValue)
+        if (!_isNormalizing) // do not attempt to change columns while user is dragging column resize bar 
         {
-            var index = MainTableData.Columns.IndexOf(column);
-            if (index >= 0 && index < _guiSettings.ActiveColumns.Count())
+            if (sender is IColumn<Track> column)
             {
-                _appSettingsService.Current.GUI.TableSortColumn = _guiSettings.ActiveColumns[index];
-                _appSettingsService.Current.GUI.TableSortDirection = column.SortDirection.Value;
+                var index = MainTableData.Columns.IndexOf(column);
+                if (index >= 0 && index < _guiSettings.ActiveColumns.Length)
+                {
+                    switch (e.PropertyName)
+                    {
+                        case nameof(IColumn.SortDirection):
+                            if (column.SortDirection.HasValue)
+                            {
+                                _appSettingsService.Current.GUI.TableSortColumn = _guiSettings.ActiveColumns[index];
+                                _appSettingsService.Current.GUI.TableSortDirection = column.SortDirection.Value;
+                            }
+                            break;
+                        case nameof(IColumn.ActualWidth):
+                            if (column.Width.IsAbsolute)
+                            {
+                                _resizeDebounceTimer.Stop();
+                                _resizeDebounceTimer.Start();
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+        }
+    }
+    
+    private void OnResizeDebounceTimerTick(object? sender, EventArgs e)
+    {
+        _resizeDebounceTimer.Stop();
+
+        var totalWidth = 0d;
+        foreach (var col in MainTableData.Columns)
+        {
+            //TODO: low|long: online info is contradictory, extensive testing is needed: use or not to use width validation
+            //if (!double.IsNaN(col.ActualWidth) && col.ActualWidth > 0d)
+            //{
+                totalWidth += col.ActualWidth;
+            //}
+        }
+
+        if (totalWidth > 0)
+        {
+            _isNormalizing = true;
+            try
+            {
+                for (var i = 0; i < MainTableData.Columns.Count; i++)
+                {
+                    if (i < _guiSettings.ActiveColumns.Length)
+                    {
+                        var col = MainTableData.Columns[i];
+                        //if (!double.IsNaN(col.ActualWidth) && col.ActualWidth > 0d)
+                        //{
+                            var starRatio = Math.Round(col.ActualWidth / totalWidth, 4);
+                            var newStarWidth = new GridLength(starRatio, GridUnitType.Star);
+
+                            MainTableData.Columns.SetColumnWidth(i, newStarWidth);
+                            _appSettingsService.Current.GUI.ActiveColumns[i].Width = newStarWidth;
+                        //}
+                    }
+                }
+            }
+            finally
+            {
+                _isNormalizing = false;
             }
         }
     }
     
     [RelayCommand]
-    private void MainTableCustomizeColumns(List<ColumnItem> newActive)
+    private void MainTableCustomizeColumns(ColumnItem[] active)
     {
-        // we only need to check one collection - items don't just disappear from these lists
-        if (!_appSettingsService.Current.GUI.ActiveColumns.Except(newActive).Any()) // if collection A contains all items of collection B
+        // if collection A contains all items of collection B:
+        if (!_appSettingsService.Current.GUI.ActiveColumns.Except(active).Any())
         {
-            BuildTableColumns(newActive);
+            BuildTableColumns(active);
             RestoreSort();
-
+            
             _appSettingsService.ApplyInterface(_appSettingsService.Current);
         }
     }
@@ -134,7 +200,7 @@ internal partial class TrackListViewModel : ObservableObject
         }
     }
     
-    private void BuildTableColumns(List<ColumnItem> columns)
+    private void BuildTableColumns(ColumnItem[] columns)
     {
         if (MainTableData.Columns.Count > 0)
         {
@@ -170,34 +236,34 @@ internal partial class TrackListViewModel : ObservableObject
         return ci.Key switch
         {
             nameof(Track.Filename) => new TextColumn<Track,string>(ci.Header, 
-                t => t.Filename, StarWidth),
+                t => t.Filename, ci.Width),
             
             nameof(Track.FullPath) => new TextColumn<Track,string>(ci.Header, 
-                t => t.FullPath, StarWidth),
+                t => t.FullPath, ci.Width),
             
             nameof(Track.Title) => new TextColumn<Track,string>(ci.Header, 
-                t => t.Title, StarWidth),
+                t => t.Title, ci.Width),
             
             nameof(Track.Artist) => new TextColumn<Track,string>(ci.Header, 
-                t => t.Artist, StarWidth),
+                t => t.Artist, ci.Width),
             
             nameof(Track.Album) => new TextColumn<Track,string>(ci.Header, 
-                t => t.Album, StarWidth),
+                t => t.Album, ci.Width),
             
             nameof(Track.Duration) => new TextColumn<Track,string>(ci.Header, 
-                t => TimeConverterService.DoubleToTimeString(t.Duration), StarWidth),
+                t => TimeConverterService.DoubleToTimeString(t.Duration), ci.Width),
             
             nameof(Track.PlayCount) => new TextColumn<Track,int>(ci.Header, 
-                t => t.PlayCount, StarWidth),
+                t => t.PlayCount, ci.Width),
             
             nameof(Track.HasLyrics) => new TextColumn<Track,string>(ci.Header, 
-                t => t.HasLyrics, StarWidth),
+                t => t.HasLyrics, ci.Width),
             
             nameof(Track.Size) => new TextColumn<Track,string>(ci.Header, 
-                t => BytesConverterService.BytesToNamedString(t.Size), StarWidth),
+                t => BytesConverterService.BytesToNamedString(t.Size), ci.Width),
             
             nameof(Track.DateCreated) => new TextColumn<Track,string>(ci.Header, 
-                t => t.DateCreated, StarWidth),
+                t => t.DateCreated, ci.Width),
             
             _ => null
         };
