@@ -314,6 +314,7 @@
                                          IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
                                          ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
                                          Background="Transparent"
+                                         SelectionChanged="OnLyricsSelectionChanged"
                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                     <ListBox.Styles>
                                         <Style Selector="ListBoxItem">

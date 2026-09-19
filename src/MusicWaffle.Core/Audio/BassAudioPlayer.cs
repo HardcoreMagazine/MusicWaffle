@@ -172,8 +172,11 @@ public sealed class BassAudioPlayer : IDisposable
             _playbackStream = 0;
             _decodeStream = 0;
         }
-        
-        _lastPosition = 0d;
+
+        if (State == PlaybackState.Playing)
+        {
+            _lastPosition = 0d;
+        }
         
         State = PlaybackState.Stopped;
     }

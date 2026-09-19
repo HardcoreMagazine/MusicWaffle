@@ -149,4 +149,13 @@ public partial class MainContent : UserControl
     {
         LyricsListBox.ScrollIntoView(activeLine);
     }
+    
+    private void OnLyricsSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && LyricsListBox.SelectedItem is SyncLyricLine line)
+        {
+            vm.Player.SeekToLyric(line);
+            LyricsListBox.SelectedItem = null;
+        }
+    }
 }

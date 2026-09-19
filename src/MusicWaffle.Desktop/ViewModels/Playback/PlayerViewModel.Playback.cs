@@ -27,6 +27,14 @@ internal partial class PlayerViewModel
     
     public event Action<SyncLyricLine>? ActiveLyricChanged;
     
+    public void SeekToLyric(SyncLyricLine? line)
+    {
+        if (line != null)
+        {
+            ActiveTrackPlaytime = line.Timestamp.TotalSeconds;
+        }
+    }
+    
     partial void OnActiveTrackIndexChanged(int oldValue, int newValue)
     {
         if (oldValue >= 0 && oldValue < Queue.Count)
@@ -113,62 +121,51 @@ internal partial class PlayerViewModel
         {
             if (ActiveTrack != null)
             {
-                if (_bassPlayer.State == PlaybackState.Playing && Playing)
-                {
-                    _bassPlayer.Position = value;
-                }
-                
+                _bassPlayer.Position = value;
             }
             else
             {
                 Dispatcher.UIThread.Post(() => ActiveTrackPlaytime = 0d);
             }
         }
+        
         UpdateSyncedLyrics(value);
     }
     
     private void UpdateSyncedLyrics(double seconds)
     {
-        var syncedLines = ActiveTrack?.Lyrics?.SyncedLyrics;
-        if (syncedLines == null || syncedLines.Count == 0)
+        if (ActiveTrack != null
+            && ActiveTrack.Lyrics.SyncedLyrics != null
+            && ActiveTrack.Lyrics.SyncedLyrics.Count > 0)
+        {
+            var nextIndex = ActiveTrack.Lyrics.SyncedLyrics
+                .FindLastIndex(x => x.Timestamp <= TimeSpan.FromSeconds(seconds));
+            
+            if (nextIndex != _activeLyricIndex)
+            {
+                //TODO: low: Dispatcher is not required for this to work, but it seemingly enables more consistency;
+                // additional testing/opinion is required
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (_activeLyricIndex >= 0 && _activeLyricIndex < ActiveTrack.Lyrics.SyncedLyrics.Count)
+                    {
+                        ActiveTrack.Lyrics.SyncedLyrics[_activeLyricIndex].IsActive = false;
+                    }
+                    
+                    _activeLyricIndex = nextIndex;
+                    
+                    if (_activeLyricIndex >= 0 && _activeLyricIndex < ActiveTrack.Lyrics.SyncedLyrics.Count)
+                    {
+                        var activeLine = ActiveTrack.Lyrics.SyncedLyrics[_activeLyricIndex];
+                        activeLine.IsActive = true;
+                        ActiveLyricChanged?.Invoke(activeLine);
+                    }
+                });
+            }
+        }
+        else
         {
             _activeLyricIndex = -1;
-            return;
-        }
-
-        var currentPosition = TimeSpan.FromSeconds(seconds);
-        var newIndex = -1;
-
-        for (var i = 0; i < syncedLines.Count; i++)
-        {
-            if (syncedLines[i].Timestamp <= currentPosition)
-            {
-                newIndex = i;
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        if (newIndex != _activeLyricIndex)
-        {
-            Dispatcher.UIThread.Post(() =>
-            {
-                if (_activeLyricIndex >= 0 && _activeLyricIndex < syncedLines.Count)
-                {
-                        syncedLines[_activeLyricIndex].IsActive = false;
-                }
-
-                _activeLyricIndex = newIndex;
-
-                if (_activeLyricIndex >= 0 && _activeLyricIndex < syncedLines.Count)
-                {
-                    var activeLine = syncedLines[_activeLyricIndex];
-                    activeLine.IsActive = true;
-                    ActiveLyricChanged?.Invoke(activeLine);
-                }
-            });
         }
     }
     
