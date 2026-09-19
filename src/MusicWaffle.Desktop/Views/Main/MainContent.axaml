@@ -218,6 +218,8 @@
                             </Setter>
                         </Style>
                     </TreeDataGrid.Styles>
+                    <!--TODO: low: tooltip for column header-->
+                    <!--TODO: low: tooltip for table cells-->
                 </TreeDataGrid>
             </Grid>
         </Grid>
@@ -301,16 +303,16 @@
                             <Grid Margin="12,12,0,12">
                                 <!-- UNSYNCED / NO LYRICS -->
                                 <ScrollViewer Classes="upcoming-queue-scrollbar"
-                                              IsVisible="{Binding Player.ActiveTrack.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
+                                              IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
                                     <TextBlock TextWrapping="Wrap"
-                                               Text="{Binding Player.ActiveTrack.Lyrics.UnsyncedLyrics}" />
+                                               Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics}" />
                                 </ScrollViewer>
 
                                 <!-- SYNCED LYRICS -->
                                 <ListBox x:Name="LyricsListBox"
                                          Classes="upcoming-queue-scrollbar"
-                                         IsVisible="{Binding Player.ActiveTrack.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                         ItemsSource="{Binding Player.ActiveTrack.Lyrics.SyncedLyrics}"
+                                         IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                         ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
                                          Background="Transparent"
                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                     <ListBox.Styles>
