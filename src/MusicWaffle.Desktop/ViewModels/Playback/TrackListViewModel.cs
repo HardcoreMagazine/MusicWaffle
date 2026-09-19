@@ -131,8 +131,9 @@ internal partial class TrackListViewModel : ObservableObject
     
     private void OnResizeDebounceTimerTick(object? sender, EventArgs e)
     {
+        //TODO: low: this resize logic works, but its clanky and flawed; needs to be replaced long-term
         _resizeDebounceTimer.Stop();
-
+        
         var totalWidth = 0d;
         foreach (var col in MainTableData.Columns)
         {

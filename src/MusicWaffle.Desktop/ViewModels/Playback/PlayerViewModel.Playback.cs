@@ -76,14 +76,21 @@ internal partial class PlayerViewModel
             _progressTimer.Start();
             if (_bassPlayer.State == PlaybackState.Paused)
             {
-                _bassPlayer.Resume();
+                if (ActiveTrack != null)
+                {
+                    _bassPlayer.Resume();
+                }
+                else
+                {
+                    _bassPlayer.Stop();
+                }
             }
             else
             {
                 if (ActiveTrack != null)
                 {
-                    _bassPlayer.Play(ActiveTrack.FullPath);
                     UpdateTrackDurationFromStream();
+                    _bassPlayer.Play(ActiveTrack.FullPath);
                 }
             }
         }

@@ -434,7 +434,88 @@
             <Setter Property="MaxHeight" Value="3" />
             <Setter Property="Height" Value="3" />
         </Style>
-    
     </Style>
     
+    <Style Selector="Grid.lyrics-grid">
+        <Setter Property="Margin" Value="12,12,0,12" />
+        
+        <Style Selector="^ ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="AllowAutoHide" Value="False" />
+            
+            <!-- both scrollbars -->
+            <Style Selector="^ > Grid > ScrollBar Grid">
+                <!-- up & down control arrows -->
+                <Style Selector="^ RepeatButton">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <!-- scrollbar control thumb -->
+                <Style Selector="^ Thumb">
+                    <!-- default state -->
+                    <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                    <!-- thumb on pointerover -->
+                    <Style Selector="^:pointerover Border">
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        <Setter Property="Opacity" Value="0.8" />
+                    </Style>
+                    <!-- thumb on press/hold -->
+                    <Style Selector="^:pressed Border">
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        <Setter Property="Opacity" Value="0.8" />
+                    </Style>
+                </Style>
+            </Style>
+            <!-- vertical scrollbar -->
+            <Style Selector="^ > Grid > ScrollBar:vertical">
+                <!-- general scrollbar settings -->
+                <Setter Property="MinWidth" Value="6" />
+                <Setter Property="Width" Value="6" />
+
+                <Style Selector="^ Grid">
+                    <!-- hide scrollbar background (no, the "transparent background" won't fix that) -->
+                    <Setter Property="Width" Value="0" />
+                    <!-- scrollbar control thumb -->
+                    <Style Selector="^ Thumb">
+                        <Setter Property="Width" Value="4" />
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+        
+        <!-- unsynced/no lyrics lyrics box -->
+        <Style Selector="^ > ScrollViewer > TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        
+        <!-- synced lyrics -->
+        <Style Selector="^ > ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            
+            <Style Selector="^ ListBoxItem">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="0,3" />
+                
+                <Style Selector="^:pointerover /template/ ContentPresenter">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Opacity" Value="0.9" />
+                </Style>
+                
+                <Style Selector="^ TextBlock">
+                    <Setter Property="FontSize" Value="13" />
+                    
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                    <Setter Property="HorizontalAlignment" Value="Center" />
+                    <Setter Property="TextAlignment" Value="Center" />
+                    
+                    <!-- default state -->
+                    <Setter Property="Opacity" Value="0.3" />
+                    <!-- active state -->
+                    <Style Selector="^.activeLyric">
+                        <Setter Property="Opacity" Value="1" />
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+    </Style>
 </Styles>

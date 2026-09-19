@@ -147,7 +147,7 @@ public partial class MainContent : UserControl
 
     private void OnActiveLyricChanged(SyncLyricLine activeLine)
     {
-        LyricsListBox.ScrollIntoView(activeLine);
+        LyricsListBox.ScrollIntoView(activeLine); //TODO: med: this is working, but we need to do it better 
     }
     
     private void OnLyricsSelectionChanged(object? sender, SelectionChangedEventArgs e)
