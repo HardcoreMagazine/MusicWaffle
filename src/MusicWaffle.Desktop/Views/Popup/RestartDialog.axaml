@@ -10,6 +10,7 @@
         Title="{loc:Localize RestartDialog}"
         x:Class="MusicWaffle.Desktop.Views.Popup.RestartDialog">
     
+    <!--TODO: low: styling-->
     <StackPanel Margin="20" Spacing="15">
         <TextBlock Text="{loc:Localize RestartRequiredMessage}"
                    TextWrapping="Wrap" />

@@ -12,7 +12,7 @@ internal partial class AppSettings
     public partial class GUISettings : ObservableObject
     {
         [ObservableProperty]
-        private WindowState _windowState = WindowState.Maximized;
+        private WindowState _windowState = WindowState.Maximized; //TODO: low: window state is not applied correctly on startup
         
         [ObservableProperty]
         private bool _librarySectionExpanded = true;
