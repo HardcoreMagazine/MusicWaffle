@@ -115,5 +115,34 @@
             <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
         </Style>
     </Style>
+    
+    <Style Selector="StackPanel.confirm-dialog-panel">
+        <Setter Property="Margin" Value="15" />
+        <Setter Property="Spacing" Value="15" />
+        <Setter Property="Orientation" Value="Vertical" />
+        
+        <Style Selector="^ TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="^ StackPanel">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Spacing" Value="10" />
+            
+            <Style Selector="^ Button">
+                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+            
+                <Style Selector="^:pressed /template/ ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                </Style>
+                <Style Selector="^:pointerover /template/ ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                </Style>
+            </Style>
+        </Style>
+    </Style>
 
 </Styles>

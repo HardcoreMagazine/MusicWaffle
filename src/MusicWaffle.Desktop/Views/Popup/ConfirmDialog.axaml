@@ -1,0 +1,24 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        Title="Confirm"
+        Width="300" 
+        Height="200"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        x:Class="MusicWaffle.Desktop.Views.Popup.ConfirmDialog">
+    
+    <StackPanel Classes="confirm-dialog-panel">
+        <TextBlock x:Name="MessageTextBlock" />
+
+        <StackPanel>
+            <Button Content="{loc:Localize Confirm}"
+                    IsDefault="True"
+                    Click="ConfirmBtnOnClick" />
+            <Button Content="{loc:Localize Cancel}"
+                    IsCancel="True"
+                    Click="CancelBtnOnClick" />
+        </StackPanel>
+    </StackPanel>
+    
+</Window>

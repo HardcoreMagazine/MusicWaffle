@@ -8,12 +8,13 @@ using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views.Popup;
+using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Views;
 
 internal partial class SettingsWindow : Window
 {
-    private Window? ParentWindow => GetTopLevel(this) as Window;
+    private Window ParentWindow => GetTopLevel(this) as Window;
     
     public SettingsWindow(AppSettingsService appSettings)
     {
@@ -62,19 +63,29 @@ internal partial class SettingsWindow : Window
         }
     }
     
-    private void ResetInterfaceBtnOnClick(object? sender, RoutedEventArgs e)
+    private async void ResetInterfaceBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is SettingsViewModel svm)
         {
-            svm.ResetInterfaceToDefaultsCommand.Execute(e);
+            var dialog = new ConfirmDialog(LocalizationManager.Instance["ResetInterface"], LocalizationManager.Instance["ResetInterfaceText"]);
+
+            if (await dialog.ShowDialog<bool>(ParentWindow))
+            {
+                svm.ResetInterfaceToDefaultsCommand.Execute(e);
+            }
         }
     }
 
-    private void ResetBtnOnClick(object? sender, RoutedEventArgs e)
+    private async void ResetBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is SettingsViewModel svm)
         {
-            svm.ResetToDefaultsCommand.Execute(e);
+            var dialog = new ConfirmDialog(LocalizationManager.Instance["ResetInterface"], LocalizationManager.Instance["ResetInterfaceText"]);
+
+            if (await dialog.ShowDialog<bool>(ParentWindow))
+            {
+                svm.ResetToDefaultsCommand.Execute(e);
+            }
         }
     }
     

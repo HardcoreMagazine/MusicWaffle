@@ -66,20 +66,20 @@
                 <Grid RowDefinitions="Auto, Auto">
                     <!--TODO: low: localizations-->
                     <CheckBox Grid.Row="0" 
-                              IsChecked="{Binding Snapshot.Player.SaveActiveTrackPlaytime, Mode=TwoWay}" 
-                              Content="Save active track playtime on shutdown" />
+                              Content="{loc:Localize SaveTimeOnShutdown}"
+                              IsChecked="{Binding Snapshot.Player.SaveActiveTrackPlaytime, Mode=TwoWay}" />
                     
                     <CheckBox Grid.Row="1" 
-                              IsChecked="{Binding Snapshot.Player.BeginPlayOnDoubleClick, Mode=TwoWay}" 
-                              Content="Begin playback on double pointer click" />
+                              Content="{loc:Localize BeginPlaybackOnDPC}" 
+                              IsChecked="{Binding Snapshot.Player.BeginPlayOnDoubleClick, Mode=TwoWay}" />
                 </Grid>
             </TabItem>
 
             <!--TODO: low: localizations-->
-            <TabItem Header="Interface">
+            <TabItem Header="{loc:Localize Interface}">
                 <Grid RowDefinitions="Auto">
                     <!--TODO: low: localizations-->
-                    <Button Content="Reset all GUI preferences" 
+                    <Button Content="{loc:Localize ResetGUIPreferences}" 
                             Click="ResetInterfaceBtnOnClick" />
                 </Grid>
             </TabItem>
@@ -99,13 +99,13 @@
         <StackPanel Grid.Row="1">
             <!--TODO: low: localizations-->
             <!--TODO: high: reset confirmation popup-->
-            <Button Content="Reset"
+            <Button Content="{loc:Localize Reset}"
                     Click="ResetBtnOnClick" />
             
-            <Button Content="Apply" 
+            <Button Content="{loc:Localize Apply}" 
                     Click="ApplyBtnOnClick"/>
             
-            <Button Content="Cancel" 
+            <Button Content="{loc:Localize Cancel}" 
                     IsDefault="True" 
                     Click="CancelBtnOnClick" />
             <!--TODO: low: check if 'default' button need custom styling-->
