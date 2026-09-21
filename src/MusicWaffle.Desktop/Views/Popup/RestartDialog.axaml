@@ -10,13 +10,11 @@
         Title="{loc:Localize RestartDialog}"
         x:Class="MusicWaffle.Desktop.Views.Popup.RestartDialog">
     
-    <!--TODO: low: styling-->
-    <StackPanel Margin="20" Spacing="15">
+    <!--TODO: low: localizations-->
+    <StackPanel Classes="restart-popup-window">
         <TextBlock Text="{loc:Localize RestartRequiredMessage}"
                    TextWrapping="Wrap" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
-                    Spacing="10"
-                    Margin="0,10,0,0">
+        <StackPanel>
             <Button Content="{loc:Localize Later}"
                     Click="LaterOnClick"
                     IsCancel="True" />

@@ -211,8 +211,7 @@
                             <Setter Property="ContextMenu">
                                 <ContextMenu>
                                     <!--TODO: low: localization-->
-                                    <!--TODO: low: styling-->
-                                    <MenuItem Header="Change Displayed Columns..." 
+                                    <MenuItem Header="{loc:Localize ChangeDisplayedColumns}" 
                                               Click="CustomizeColumnsMenuItemOnClick" />
                                 </ContextMenu>
                             </Setter>
