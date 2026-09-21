@@ -33,14 +33,14 @@
         <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml" />
         
         <!-- app own styles -->
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/GlobalStyles.axaml" />
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Global.axaml" />
         
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/MainWindow.axaml" />
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/AboutWindow.axaml" />
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/SettingsWindow.axaml" />
+        <!-- <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/MainWindow.axaml" /> -->
+        <!-- <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/AboutWindow.axaml" /> -->
+        <!-- <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/SettingsWindow.axaml" /> -->
         
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/PlaybackContols.axaml" />
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/QueueControls.axaml" />
+        <!-- <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/PlaybackContols.axaml" /> -->
+        <!-- <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Controls/QueueControls.axaml" /> -->
     </Application.Styles>
 
 </Application>
