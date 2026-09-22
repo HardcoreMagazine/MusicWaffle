@@ -67,14 +67,32 @@
     
     <!-- Button -->
     <Style Selector="Button">
-        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
-        
-        <Style Selector="^:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+        <!-- normal btn -->
+        <Style Selector="^">
+            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+            
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+            </Style>
+
+            <Style Selector="^:pressed /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+            </Style>
         </Style>
 
-        <Style Selector="^:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+        <!-- playback controls btn -->
+        <Style Selector="^.btn-playback-ctrl">
+            <Setter Property="Background" Value="Transparent" />
+            
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Opacity" Value="0.7" />
+            </Style>
+
+            <Style Selector="^:pressed /template/ ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Opacity" Value="0.7" />
+            </Style>
         </Style>
     </Style>
     
@@ -85,10 +103,25 @@
         
         <Style Selector="^:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Opacity" Value="0.7" />
         </Style>
 
         <Style Selector="^:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        
+        <Style Selector="^:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        
+        <Style Selector="^:indeterminate /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        
+        <!-- special styling for indeterminate on pointerover -->
+        <Style Selector="^:indeterminate:pointerover /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
     </Style>
     
@@ -142,6 +175,55 @@
         <Style Selector="^:open /template/ Popup#PART_Popup Border">
             <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
         </Style>
+    </Style>
+    
+    <!-- Sliders -->
+    <Style Selector="Slider">
+        <Setter Property="Background" Value="{DynamicResource TextForeground}" />
+        <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
+                
+        <!-- slider thumb -->
+        <!-- NOTE: changing thumb size may affect calculation results in some properties; default = 13*13 -->
+        <!-- NOTE: the ':vertical' and ':horizontal' pseudoclasses are not optional when setting GLOBAL slider styling -->
+        <Style Selector="^:vertical /template/ Thumb">
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+        </Style>
+        <Style Selector="^:horizontal /template/ Thumb">
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+        </Style>
+        
+        <Style Selector="^:pointerover">
+            <!-- slider track 'progress' on pointerover -->
+            <Style Selector="^ /template/ RepeatButton#PART_DecreaseButton">
+                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+            </Style>
+            <!-- slider track 'remaining' on pointerover -->
+            <Style Selector="^ /template/ RepeatButton#PART_IncreaseButton">
+                <Setter Property="Background" Value="{DynamicResource TextForeground}" />
+            </Style>
+        </Style>
+        
+        <Style Selector="^:pressed">
+            <Style Selector="^ /template/ RepeatButton#PART_DecreaseButton">
+                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+            </Style>
+            <Style Selector="^ /template/ RepeatButton#PART_IncreaseButton">
+                <Setter Property="Background" Value="{DynamicResource TextForeground}" />
+            </Style>
+        </Style>
+    </Style>
+    
+    <!-- Custom Popup Box -->
+    <Style Selector="Popup > Border">
+        <Setter Property="Padding" Value="5" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ActiveItemBackground}" />
     </Style>
     
 </Styles>
