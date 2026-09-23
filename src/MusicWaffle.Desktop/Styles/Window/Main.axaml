@@ -100,67 +100,6 @@
                     <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
                 </Style>
             </Style>
-            
-            <!--TODO: HIGH: SCROLLBAR TO GLOBAL SETTING-->
-            <!--<Style Selector="TreeView.nav-panel-left-scrollbar ScrollViewer">
-                <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
-                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
-                <Setter Property="AllowAutoHide" Value="False" />
-                
-                ~1~ both scrollbars @1@
-                <Style Selector="^ > Grid > ScrollBar Grid">
-                    ~1~ up & down control arrows @1@
-                    <Style Selector="^ RepeatButton">
-                        <Setter Property="IsVisible" Value="False" />
-                    </Style>
-                    ~1~ scrollbar control thumb @1@
-                    <Style Selector="^ Thumb">
-                        ~1~ default state @1@
-                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
-                        ~1~ thumb on pointerover @1@
-                        <Style Selector="^:pointerover Border">
-                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
-                            <Setter Property="Opacity" Value="0.8" />
-                        </Style>
-                        ~1~ thumb on press/hold @1@
-                        <Style Selector="^:pressed Border">
-                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
-                            <Setter Property="Opacity" Value="0.8" />
-                        </Style>
-                    </Style>
-                </Style>
-                ~1~ vertical scrollbar @1@
-                <Style Selector="^ > Grid > ScrollBar:vertical">
-                    ~1~ general scrollbar settings @1@
-                    <Setter Property="MinWidth" Value="6" />
-                    <Setter Property="Width" Value="6" />
-
-                    <Style Selector="^ Grid">
-                        ~1~ hide scrollbar background (no, the "transparent background" won't fix that) @1@
-                        <Setter Property="Width" Value="0" />
-                        ~1~ scrollbar control thumb @1@
-                        <Style Selector="^ Thumb">
-                            <Setter Property="Width" Value="4" />
-                        </Style>
-                    </Style>
-                </Style>
-                ~1~ horizontal scrollbar @1@
-                <Style Selector="^ > Grid > ScrollBar:horizontal">
-                    ~1~ general scrollbar settings @1@
-                    <Setter Property="MinHeight" Value="6" />
-                    <Setter Property="Height" Value="6" />
-                    
-                    <Style Selector="^ Grid">
-                        ~1~ hide scrollbar background (no, the "transparent background" won't fix that) @1@
-                        <Setter Property="Height" Value="0" />
-                        ~1~ scrollbar control thumb @1@
-                        <Style Selector="^ Thumb">
-                            <Setter Property="Height" Value="4" />
-                        </Style>
-                    </Style>
-                </Style>
-            </Style>-->
-            
         </Style>
     </Style>
     

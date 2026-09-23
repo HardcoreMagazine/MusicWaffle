@@ -186,6 +186,67 @@
         </Style>
     </Style>
     
+    <!-- Scrollbars -->
+    <Style Selector="ScrollViewer">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="AllowAutoHide" Value="False" />
+        
+        <Style Selector="^ ScrollBar">
+            <!-- vertical & horizontal -->
+            <Style Selector="^ Grid">
+                <!-- control arrows (near bar edges) -->
+                <Style Selector="^ RepeatButton">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <!-- scrollbar control thumb -->
+                <Style Selector="^ Thumb">
+                    <Style Selector="^:pointerover Border">
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        <Setter Property="Opacity" Value="0.7" />
+                    </Style>
+                    
+                    <Style Selector="^:pressed Border">
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        <Setter Property="Opacity" Value="0.7" />
+                    </Style>
+                </Style>
+            </Style>
+            <!-- vertical bars -->
+            <Style Selector="^:vertical">
+                <Setter Property="MinWidth" Value="6" />
+                <Setter Property="Width" Value="6" />
+                
+                <Style Selector="^ Grid">
+                    <Style Selector="^ Thumb">
+                        <!-- to apply bg color to thumb we need to target :vertical/:horizontal specifically -->
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        
+                        <Setter Property="Width" Value="4" />
+                    </Style>
+                    <!-- hide scrollbar background -->
+                    <Setter Property="Width" Value="0" />
+                </Style>
+            </Style>
+            <!-- horizontal bars -->
+            <Style Selector="^:horizontal">
+                <Setter Property="MinHeight" Value="6" />
+                <Setter Property="Height" Value="6" />
+                
+                <Style Selector="^ Grid">
+                    <Style Selector="^ Thumb">
+                        <!-- to apply bg color to thumb we need to target :vertical/:horizontal specifically -->
+                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        
+                        <Setter Property="Height" Value="4" />
+                    </Style>
+                    <!-- hide scrollbar background -->
+                    <Setter Property="Height" Value="0" />
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
     <!-- Sliders -->
     <Style Selector="Slider">
         <Setter Property="Background" Value="{DynamicResource TextForeground}" />
