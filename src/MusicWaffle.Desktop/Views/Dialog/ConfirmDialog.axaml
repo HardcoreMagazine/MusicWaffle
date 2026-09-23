@@ -1,0 +1,25 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        Width="300" 
+        Height="150"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        CanMinimize="False"
+        ShowInTaskbar="False"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.ConfirmDialog">
+    
+    <!--TODO: med: unify Restart & ConfirmDialog-->
+    <Grid Classes="dialog" RowDefinitions="*,Auto">
+        <TextBlock Grid.Row="0" x:Name="MessageTextBlock" />
+        <StackPanel Grid.Row="1">
+            <Button Content="{loc:Localize Confirm}"
+                    Click="ConfirmBtnOnClick" 
+                    IsDefault="True" />
+            <Button Content="{loc:Localize Cancel}"
+                    Click="CancelBtnOnClick" 
+                    IsCancel="True" />
+        </StackPanel>
+    </Grid>
+    
+</Window>

@@ -1,18 +1,18 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
 
-namespace MusicWaffle.Desktop.Views.Popup;
+namespace MusicWaffle.Desktop.Views.Dialog;
 
-public partial class RestartDialog : Window
+public partial class RestartRequested : Window
 {
-    public RestartDialog()
+    public RestartRequested()
     {
         InitializeComponent();
     }
     
     private void LaterOnClick(object? sender, RoutedEventArgs e)
     {
-        Close(false);
+        Close();
     }
 
     private void RestartNowOnClick(object? sender, RoutedEventArgs e)

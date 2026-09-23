@@ -1,11 +1,11 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
 
-namespace MusicWaffle.Desktop.Views.Popup;
+namespace MusicWaffle.Desktop.Views.Dialog;
 
-public partial class ConfirmDialog : Window
+internal partial class ConfirmDialog : Window
 {
-    public ConfirmDialog()
+    private ConfirmDialog()
     {
         InitializeComponent();
     }

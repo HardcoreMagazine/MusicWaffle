@@ -9,6 +9,8 @@ using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views.Popup;
 using MusicWaffle.Localization;
+using ConfirmDialog = MusicWaffle.Desktop.Views.Dialog.ConfirmDialog;
+using RestartRequested = MusicWaffle.Desktop.Views.Dialog.RestartRequested;
 
 namespace MusicWaffle.Desktop.Views;
 
@@ -38,7 +40,7 @@ internal partial class SettingsWindow : Window
     {
         try
         {
-            var restartNow = await new RestartDialog().ShowDialog<bool>(ParentWindow!);
+            var restartNow = await new RestartRequested().ShowDialog<bool>(ParentWindow!);
             if (restartNow)
             {
                 // try to start a new process on background
