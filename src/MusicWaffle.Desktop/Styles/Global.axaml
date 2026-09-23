@@ -29,7 +29,7 @@
         <Style Selector="^.font-m-s">
             <Setter Property="FontSize" Value="13" />
         </Style>
-
+        
         <Style Selector="^.font-s">
             <Setter Property="FontSize" Value="12" />
         </Style>
@@ -92,6 +92,10 @@
             <Style Selector="^:pressed /template/ ContentPresenter">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="Opacity" Value="0.7" />
+            </Style>
+            
+            <Style Selector="^:disabled /template/ ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
             </Style>
         </Style>
     </Style>
@@ -224,6 +228,14 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource ActiveItemBackground}" />
+    </Style>
+    
+    <!-- Custom styling for 'disabled' pseudoclass -->
+    <Style Selector="Button:disabled, 
+                     TreeViewItem:disabled, 
+                     TabItem:disabled, 
+                     MenuItem:disabled">
+        <Setter Property="Opacity" Value="0.3" />
     </Style>
     
 </Styles>

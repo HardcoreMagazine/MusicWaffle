@@ -60,7 +60,7 @@
             </TabItem>
             
             <!--disabled for now-->
-            <TabItem Header="{loc:Localize Hotkeys}" IsEnabled="False" Opacity="0.4"></TabItem>
+            <TabItem Header="{loc:Localize Hotkeys}" IsEnabled="False"></TabItem>
             
             <TabItem Header="{loc:Localize Player}">
                 <Grid RowDefinitions="Auto, Auto">
@@ -85,14 +85,14 @@
             </TabItem>
             
             <!--disabled for now-->
-            <TabItem Header="{loc:Localize Tools}" IsEnabled="False" Opacity="0.4"></TabItem>
+            <TabItem Header="{loc:Localize Tools}" IsEnabled="False"></TabItem>
             
             <!--disabled for now-->
             <!-- Playback device; audio streaming devices -->
-            <TabItem Header="{loc:Localize Devices}" IsEnabled="False" Opacity="0.4"></TabItem>
+            <TabItem Header="{loc:Localize Devices}" IsEnabled="False"></TabItem>
             
             <!--disabled for now-->
-            <TabItem Header="{loc:Localize Plugins}" IsEnabled="False" Opacity="0.4"></TabItem>
+            <TabItem Header="{loc:Localize Plugins}" IsEnabled="False"></TabItem>
             
         </TabControl>
         

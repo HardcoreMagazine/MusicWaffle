@@ -11,15 +11,18 @@
                 <!-- Application Menu -->
                 <Menu DockPanel.Dock="Top">
                     <MenuItem Header="{loc:Localize Navigation.File}">
-                        <!-- <MenuItem Header="{loc:Localize Navigation.AddFilesToLibrary}" /> -->
-                        <!-- <MenuItem Header="{loc:Localize Navigation.ScanFoldersForNewFiles}" /> -->
+                        <MenuItem Header="{loc:Localize Navigation.AddFilesToLibrary}"
+                                  IsEnabled="False" /> <!--TEMP DISABLED-->
+                        <MenuItem Header="{loc:Localize Navigation.ScanFoldersForNewFiles}"
+                                  IsEnabled="False" /> <!--TEMP DISABLED-->
                         <MenuItem Header="{loc:Localize Navigation.Settings}" 
                                   Click="SettingsBtnOnClick" />
                         <MenuItem Header="{loc:Localize Navigation.Exit}" 
                                   Click="ExitBtnOnClick" />
                     </MenuItem>
                     <MenuItem Header="{loc:Localize Navigation.Help}">
-                        <!-- <MenuItem Header="{loc:Localize Navigation.OnlineHelp}" /> -->
+                        <MenuItem Header="{loc:Localize Navigation.OnlineHelp}" 
+                                  IsEnabled="False" /> <!--TEMP DISABLED-->
                         <MenuItem Header="{loc:Localize Navigation.About}" 
                                   Click="AboutMenuOnClick"/>
                     </MenuItem>
@@ -29,6 +32,7 @@
         <!-- Empty space (for now) -->
         <Grid Grid.Column="1" />
         <!-- Empty space (for now) -->
+        <!--TODO: low: add settings button shortcut ('gear' icon)-->
         <Grid Grid.Column="2" />
     </Grid>
     

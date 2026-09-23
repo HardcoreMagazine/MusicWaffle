@@ -46,8 +46,7 @@
                        Text="{Binding Player.ActiveTrackFullName}" />
             <!-- Active track: 'current playtime' / 'total playtime' -->
             <TextBlock Grid.Row="0" 
-                       TextAlignment="Right"
-                       Classes="font-m-s">
+                       TextAlignment="Right">
                 <TextBlock.Text>
                     <!-- playtime m:ss / total_playtime m:ss -->
                     <MultiBinding StringFormat="{}{0} / {1}">
@@ -120,7 +119,7 @@
                     </Popup>
                 </StackPanel>
                 <!--Equalizer btn-->
-                <Button Classes="btn-playback-ctrl">
+                <Button Classes="btn-playback-ctrl" IsEnabled="False"> <!--TEMP DISABLED-->
                     <PathIcon Classes="icon-m" Data="{StaticResource EqualizerIcon}" />
                 </Button>
                 <!--Repeat btn-->

@@ -375,19 +375,6 @@
         </Style>
     </Style>
     
-    <!-- Inter Bars (between header & body, body & footer) -->
-    <Style Selector="TextBlock.inter-bar">
-        <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
-        <Setter Property="Opacity" Value="0.5" />
-        <Setter Property="Padding" Value="10,0" />
-    </Style>
-    
-    <!-- Inter Bar: Playback summary (file_count, size_on_disk, total_playtime / queue: queue_playtime)-->
-    <Style Selector="TextBlock.playback-summary">
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="TextAlignment" Value="Right" />
-    </Style>
-    
     <!-- GridSplitter for THE central grid -->
     <Style Selector="GridSplitter.inter-grid-splitter">
         <!-- fully matches 'inter-bar' style -->
