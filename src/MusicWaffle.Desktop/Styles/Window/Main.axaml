@@ -38,12 +38,19 @@
         <Setter Property="Padding" Value="10,0" />
     </Style>
     
-    <Style Selector="Grid.tree-navigation-grid Grid">
+    <Style Selector="Grid.tree-navigation-grid > Grid">
         <Setter Property="Margin" Value="5,0" />
         <Setter Property="RowSpacing" Value="15" />
         
         <!-- Navigation group -->
         <Style Selector="^ TreeView">
+            <!-- local scrollbar overrides (non-optional) -->
+            <Style Selector="^ ScrollViewer">
+                <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+                <Setter Property="AllowAutoHide" Value="False" />
+            </Style>
+            
             <!-- global item settings -->
             <Style Selector="^ TreeViewItem" x:DataType="vm:FileNodeViewModel">
                 <Setter Property="MinHeight" Value="25" />
@@ -62,7 +69,7 @@
             </Style>
             
             <!-- tree leaf -->
-            <Style Selector="^ TreeViewItem TreeViewItem">
+            <Style Selector="^ > TreeViewItem TreeViewItem">
                 <!-- special styling for PathIcon+TextBlock -->
                 <Style Selector="^ > Grid">
                     <Setter Property="ColumnSpacing" Value="7" />

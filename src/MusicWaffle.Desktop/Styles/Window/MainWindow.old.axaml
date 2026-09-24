@@ -8,8 +8,6 @@
         <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
     </Style>
     
-
-    
     <!-- Central panel, tracks table -->
     <Style Selector="Grid.main-table TreeDataGrid">
         <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>

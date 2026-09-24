@@ -192,7 +192,7 @@
         <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
         <Setter Property="AllowAutoHide" Value="False" />
         
-        <Style Selector="^ ScrollBar">
+        <Style Selector="^ > Grid > ScrollBar">
             <!-- vertical & horizontal -->
             <Style Selector="^ Grid">
                 <!-- control arrows (near bar edges) -->
@@ -233,7 +233,7 @@
                 <Setter Property="MinHeight" Value="6" />
                 <Setter Property="Height" Value="6" />
                 
-                <Style Selector="^ Grid">
+                <Style Selector="^ > Grid">
                     <Style Selector="^ Thumb">
                         <!-- to apply bg color to thumb we need to target :vertical/:horizontal specifically -->
                         <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />

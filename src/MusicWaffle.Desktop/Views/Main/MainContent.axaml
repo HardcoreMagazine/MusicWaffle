@@ -163,9 +163,9 @@
                         </TreeViewItem>
                     </TreeView>
                     <!--Computer-->
-                    <TreeView Grid.Row="3" Classes="computer-dynamic-branch"
-                              SelectedItem="{Binding  Explorer.SelectedNode, Mode=TwoWay}"
+                    <TreeView Grid.Row="3" 
                               x:Name="ComputerTree"
+                              SelectedItem="{Binding  Explorer.SelectedNode, Mode=TwoWay}"
                               SelectionChanged="OnTreeViewSelectionChanged">
                         <!-- Custom Template for FileNodeViewModel items -->
                         <TreeView.DataTemplates>
