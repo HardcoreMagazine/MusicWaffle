@@ -138,7 +138,7 @@
         <Setter Property="Padding" Value="0" />
         <Setter Property="Margin" Value="0" />
         
-        <!-- center/stretch tabs within parent container -->
+        <!-- center & stretch tabs within parent container -->
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
                 <UniformGrid Rows="1"/>
@@ -157,9 +157,9 @@
             
             <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
             
-            <Setter Property="MinHeight" Value="20" />
             <Setter Property="MaxHeight" Value="20" />
             <Setter Property="Height" Value="20" />
+            <Setter Property="MinHeight" Value="20" />
             
             <Style Selector="^ AccessText">
                 <!-- makes text a bit more readable, at least for default 'en' locale -->
@@ -178,40 +178,38 @@
             </Style>
             
             <!-- general active track info -->
-            <Style Selector="^.tab-item-info-general">
-                <Style Selector="^ > Grid">
-                    <Setter Property="Margin" Value="12" />
-                    <Setter Property="RowSpacing" Value="6" />
-                    
-                    <Style Selector="^ > TextBlock">
-                        <Setter Property="TextWrapping" Value="Wrap" />
-                    </Style>
-                    
-                    <Style Selector="^ > Image">
-                        <Setter Property="Margin" Value="25" />
-                        <Setter Property="MaxHeight" Value="300" />
-                        <Setter Property="MaxWidth" Value="300" />
-                    </Style>
+            <Style Selector="^.tab-item-info-general > Grid > Grid">
+                <Setter Property="Margin" Value="12" />
+                <Setter Property="RowSpacing" Value="6" />
+                
+                <Style Selector="^ > TextBlock">
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
+                
+                <Style Selector="^ > Image">
+                    <Setter Property="Margin" Value="25" />
+                    <Setter Property="MaxHeight" Value="300" />
+                    <Setter Property="MaxWidth" Value="300" />
                 </Style>
             </Style>
             
-            <!--~1~ active track lyrics @1@
+            <!-- active track lyrics -->
             <Style Selector="^.tab-item-info-lyrics">
-                <Style Selector="^ > Grid">
-                     ~1~ no margin on the right, allows scrollbar to live peacefully/non-indented @1@
+                <Style Selector="^ > Grid > Grid">
+                     <!-- no margin on the right, allows scrollbar to live peacefully/non-indented -->
                     <Setter Property="Margin" Value="12,12,0,12" />
                      
                     <Setter Property="RowSpacing" Value="6" />
                 </Style>
                 
-                ~1~ 'unsynced' / 'no lyrics' subcontainer @1@
+                <!-- 'unsynced' / 'no lyrics' subcontainer -->
                 <Style Selector="^ TextBlock">
                     <Setter Property="TextWrapping" Value="Wrap" />
-                    ~1~ matches font-m-s @1@
+                    <!-- matches font-m-s -->
                     <Setter Property="FontSize" Value="13" />
                 </Style>
 
-                ~1~ 'synced lyrics' subcontainer @1@
+                <!-- 'synced lyrics' subcontainer -->
                 <Style Selector="^ > Grid">
                     <Style Selector="^ > ListBox">
                         <Setter Property="Background" Value="Transparent" />
@@ -226,16 +224,16 @@
                             </Style>
                     
                             <Style Selector="^ TextBlock">
-                                ~1~ matches font-m-s @1@
+                                <!-- matches font-m-s -->
                                 <Setter Property="FontSize" Value="13" />
                         
                                 <Setter Property="TextWrapping" Value="Wrap" />
                                 <Setter Property="HorizontalAlignment" Value="Center" />
                                 <Setter Property="TextAlignment" Value="Center" />
                         
-                                ~1~ default state @1@
+                                <!-- default state -->
                                 <Setter Property="Opacity" Value="0.3" />
-                                ~1~ active state @1@
+                                <!-- active state -->
                                 <Style Selector="^.activeLyric">
                                     <Setter Property="Opacity" Value="1" />
                                 </Style>
@@ -243,7 +241,7 @@
                         </Style>
                     </Style>
                 </Style>
-            </Style>-->
+            </Style>
         </Style>
     </Style>
     

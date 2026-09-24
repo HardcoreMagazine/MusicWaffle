@@ -265,25 +265,24 @@
                         </ItemsControl>
                     </ScrollViewer>
                 </Grid>
+                
                 <GridSplitter Grid.Row="1" Classes="grid-splitter-horizontal" />
+                
                 <!--Tabbed window (2 tabs): Track Information & Lyrics-->
                 <Grid Grid.Row="2">
                     <TabControl Classes="nav-tabbed-info" 
                                 SelectedIndex="{Binding GraphicSettings.SelectedInfoTabIndex, Mode=TwoWay}">
                         <TabItem Classes="tab-item-info-general" 
                                  Header="{loc:Localize TrackInformation}">
-                            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                            <Grid>
+                                <Grid  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="12">
                                 <TextBlock Grid.Row="0" 
-                                           Classes="font-m-s"
                                            Text="{Binding Player.ActiveTrack?.Title}" />
                                 <TextBlock Grid.Row="1" 
-                                           Classes="font-m-s"
                                            Text="{Binding Player.ActiveTrack?.Artist}" />
                                 <TextBlock Grid.Row="2" 
-                                           Classes="font-m-s"
                                            Text="{Binding Player.ActiveTrack?.Album}" />
                                 <TextBlock Grid.Row="3" 
-                                           Classes="font-m-s"
                                            Text="{Binding Player.ActiveTrack?.DateCreated}" />
                                 <TextBlock Grid.Row="4"
                                            Classes="font-s"
@@ -291,28 +290,31 @@
                                 <Image Grid.Row="5"
                                        Source="{Binding Player.ActiveTrack?.CoverArt, Converter={StaticResource CoverArtConverter}}"
                                        IsVisible="{Binding Player.ActiveTrack, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                </Grid>
                             </Grid>
                         </TabItem>
                         <TabItem Classes="tab-item-info-lyrics" 
                                  Header="{loc:Localize Lyrics}">
                             <Grid>
-                                <!--No lyrics / Unsynced lyrics  -->
-                                <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                    <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics}" />
-                                </ScrollViewer>
-                                <!-- Synced lyrics -->
-                                <ListBox x:Name="LyricsListBox"
-                                         IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                         ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
-                                         SelectionChanged="OnLyricsSelectionChanged"
-                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate DataType="models:SyncLyricLine">
-                                            <TextBlock Classes.activeLyric="{Binding IsActive}"
-                                                       Text="{Binding Text}" />
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
+                                <Grid>
+                                    <!--No lyrics / Unsynced lyrics  -->
+                                    <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics}" />
+                                    </ScrollViewer>
+                                    <!-- Synced lyrics -->
+                                    <ListBox x:Name="LyricsListBox"
+                                             IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                             ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
+                                             SelectionChanged="OnLyricsSelectionChanged"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate DataType="models:SyncLyricLine">
+                                                <TextBlock Classes.activeLyric="{Binding IsActive}"
+                                                           Text="{Binding Text}" />
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Grid>
                             </Grid>
                         </TabItem>
                     </TabControl>

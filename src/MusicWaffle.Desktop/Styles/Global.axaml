@@ -154,7 +154,7 @@
         </Style>
     </Style>
     
-    <!-- TabControl items -->
+    <!-- TabControl items (tab button part) -->
     <Style Selector="TabControl TabItem">
         <Setter Property="FontWeight" Value="Medium" />
         
