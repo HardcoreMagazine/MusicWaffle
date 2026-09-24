@@ -38,6 +38,7 @@
         <Setter Property="Padding" Value="10,0" />
     </Style>
     
+    <!-- Tree Navigation (center left panel) -->
     <Style Selector="Grid.tree-navigation-grid > Grid">
         <Setter Property="Margin" Value="5,0" />
         <Setter Property="RowSpacing" Value="15" />
@@ -107,6 +108,27 @@
                     <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
                 </Style>
             </Style>
+        </Style>
+    </Style>
+    
+    <!-- GridSplitter -->
+    <!-- this will target ALL GridSplitter-s, but styling is specific for main content -->
+    <!-- TLDR: I am uncertain how to proceed here -->
+    <Style Selector="GridSplitter">
+        <!-- fully matches inter bar style -->
+        <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+        <Setter Property="Opacity" Value="0.5" />
+
+        <!-- Center -->
+        <Style Selector="^.grid-splitter-vertical">
+            <Setter Property="MinWidth" Value="3" />
+            <Setter Property="MaxWidth" Value="3" />
+            <Setter Property="Width" Value="3" />
+        </Style>
+        <Style Selector="^.grid-splitter-horizontal">
+            <Setter Property="MinHeight" Value="3" />
+            <Setter Property="MaxHeight" Value="3" />
+            <Setter Property="Height" Value="3" />
         </Style>
     </Style>
     

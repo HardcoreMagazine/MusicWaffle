@@ -193,7 +193,7 @@
         </Grid>
         <!--SPLITTER LEFT-->
         <GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" 
-                      Classes="inter-grid-splitter gs-main-table" />
+                      Classes="grid-splitter-vertical" />
         <!--END SPLITTER LEFT-->
         <!-- Main table, displays tracks in currently selected folder -->
         <Grid Grid.Column="2" Grid.Row="1">
@@ -220,7 +220,7 @@
         </Grid>
         <!--SPLITTER RIGHT-->
         <GridSplitter Grid.Column="3" Grid.Row="0" Grid.RowSpan="2" 
-                      Classes="inter-grid-splitter gs-main-table" />
+                      Classes="grid-splitter-vertical" />
         <!--END SPLITTER RIGHT-->
         <!-- Playback Info Panel-->
         <Grid Grid.Column="4" Grid.Row="1" >
@@ -265,7 +265,7 @@
                         </ItemsControl>
                     </ScrollViewer>
                 </Grid>
-                <GridSplitter Grid.Row="1" Classes="inter-grid-splitter gs-nav-right" />
+                <GridSplitter Grid.Row="1" Classes="grid-splitter-horizontal" />
                 <!--Tabbed window (2 tabs): Track Information & Lyrics-->
                 <Grid Grid.Row="2">
                     <TabControl Classes="nav-tabbed-info"
