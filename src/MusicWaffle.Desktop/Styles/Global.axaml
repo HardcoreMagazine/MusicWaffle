@@ -158,16 +158,16 @@
     <Style Selector="TabControl TabItem">
         <Setter Property="FontWeight" Value="Medium" />
         
+        <!-- matches font-m-s -->
+        <Setter Property="FontSize" Value="13" />
+        
+        <!-- selected item highlight (underline/sideline) -->
         <Style Selector="^:selected /template/ Border#PART_SelectedPipe">
             <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}"/>
         </Style>
         
-        <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
-        </Style>
-        
-        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource ActiveItemBackground}" />
+        <Style Selector="^:pointerover /template/ Border">
+            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
         </Style>
     </Style>
     
@@ -217,7 +217,7 @@
                 <Setter Property="MinWidth" Value="6" />
                 <Setter Property="Width" Value="6" />
                 
-                <Style Selector="^ Grid">
+                <Style Selector="^ > Grid">
                     <Style Selector="^ Thumb">
                         <!-- to apply bg color to thumb we need to target :vertical/:horizontal specifically -->
                         <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />

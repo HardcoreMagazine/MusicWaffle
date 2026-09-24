@@ -48,10 +48,10 @@ internal partial class PlayerViewModel
         }
         
         ActiveTrackPlaytime = 0d;
-
+        
         if (ActiveTrack != null)
         {
-            // notify chang on valid ActiveTrack 
+            // notify change on valid ActiveTrack 
             OnPropertyChanged(nameof(ActiveTrack));
         }
         

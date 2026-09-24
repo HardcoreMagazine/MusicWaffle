@@ -90,7 +90,7 @@
                 <!-- inactive leaf -->
                 <Style Selector="^">
                     <Style Selector="^ /template/ Border#PART_LayoutRoot:pointerover">
-                        <Setter Property="Opacity" Value="0.8" />
+                        <Setter Property="Opacity" Value="0.7" />
                         <Setter Property="Background" Value="Transparent" />
                     </Style>
                     
@@ -129,6 +129,121 @@
             <Setter Property="MinHeight" Value="3" />
             <Setter Property="MaxHeight" Value="3" />
             <Setter Property="Height" Value="3" />
+        </Style>
+    </Style>
+    
+    <!-- Track information (right bottom panel) -->
+    <Style Selector="TabControl.nav-tabbed-info">
+        <!-- override default spacing -->
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        
+        <!-- center/stretch tabs within parent container -->
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <UniformGrid Rows="1"/>
+            </ItemsPanelTemplate>
+        </Setter>
+        
+        <Style Selector="^ /template/ ItemsPresenter">
+            <!-- removes one tiny gap introduced by use of 'UniformGrid' -->
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        
+        <Style Selector="^ TabItem">
+            <!-- tab item (button) itself -->
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            
+            <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+            
+            <Setter Property="MinHeight" Value="20" />
+            <Setter Property="MaxHeight" Value="20" />
+            <Setter Property="Height" Value="20" />
+            
+            <Style Selector="^ AccessText">
+                <!-- makes text a bit more readable, at least for default 'en' locale -->
+                <Setter Property="Padding" Value="0,0,0,2" />
+            </Style>
+            
+            <!-- current active tab: highlight (underline) -->
+            <Style Selector="^:selected /template/ Border#PART_SelectedPipe">
+                <Setter Property="MaxHeight" Value="1"/>
+                <Setter Property="MinHeight" Value="1"/>
+            </Style>
+            
+            <Style Selector="^ > Grid">
+                <!-- background for contents of the TabItem -->
+                <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" />
+            </Style>
+            
+            <!-- general active track info -->
+            <Style Selector="^.tab-item-info-general">
+                <Style Selector="^ > Grid">
+                    <Setter Property="Margin" Value="12" />
+                    <Setter Property="RowSpacing" Value="6" />
+                    
+                    <Style Selector="^ > TextBlock">
+                        <Setter Property="TextWrapping" Value="Wrap" />
+                    </Style>
+                    
+                    <Style Selector="^ > Image">
+                        <Setter Property="Margin" Value="25" />
+                        <Setter Property="MaxHeight" Value="300" />
+                        <Setter Property="MaxWidth" Value="300" />
+                    </Style>
+                </Style>
+            </Style>
+            
+            <!--~1~ active track lyrics @1@
+            <Style Selector="^.tab-item-info-lyrics">
+                <Style Selector="^ > Grid">
+                     ~1~ no margin on the right, allows scrollbar to live peacefully/non-indented @1@
+                    <Setter Property="Margin" Value="12,12,0,12" />
+                     
+                    <Setter Property="RowSpacing" Value="6" />
+                </Style>
+                
+                ~1~ 'unsynced' / 'no lyrics' subcontainer @1@
+                <Style Selector="^ TextBlock">
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                    ~1~ matches font-m-s @1@
+                    <Setter Property="FontSize" Value="13" />
+                </Style>
+
+                ~1~ 'synced lyrics' subcontainer @1@
+                <Style Selector="^ > Grid">
+                    <Style Selector="^ > ListBox">
+                        <Setter Property="Background" Value="Transparent" />
+                
+                        <Style Selector="^ ListBoxItem">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Padding" Value="0,3" />
+                    
+                            <Style Selector="^:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Opacity" Value="0.7" />
+                            </Style>
+                    
+                            <Style Selector="^ TextBlock">
+                                ~1~ matches font-m-s @1@
+                                <Setter Property="FontSize" Value="13" />
+                        
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                                <Setter Property="HorizontalAlignment" Value="Center" />
+                                <Setter Property="TextAlignment" Value="Center" />
+                        
+                                ~1~ default state @1@
+                                <Setter Property="Opacity" Value="0.3" />
+                                ~1~ active state @1@
+                                <Style Selector="^.activeLyric">
+                                    <Setter Property="Opacity" Value="1" />
+                                </Style>
+                            </Style>
+                        </Style>
+                    </Style>
+                </Style>
+            </Style>-->
         </Style>
     </Style>
     

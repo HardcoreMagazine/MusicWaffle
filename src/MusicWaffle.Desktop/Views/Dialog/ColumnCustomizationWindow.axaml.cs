@@ -3,7 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using MusicWaffle.Desktop.ViewModels.Popup;
 
-namespace MusicWaffle.Desktop.Views.Popup;
+namespace MusicWaffle.Desktop.Views.Dialog;
 
 internal partial class ColumnCustomizationWindow : Window
 {

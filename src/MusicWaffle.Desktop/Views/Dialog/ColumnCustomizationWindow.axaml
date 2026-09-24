@@ -7,7 +7,7 @@
         CanResize="False"
         WindowStartupLocation="CenterOwner" 
         x:DataType="vm:ColumnCustomizationViewModel" 
-        x:Class="MusicWaffle.Desktop.Views.Popup.ColumnCustomizationWindow">
+        x:Class="MusicWaffle.Desktop.Views.Dialog.ColumnCustomizationWindow">
     
     <!--TODO: low: localizations-->
     

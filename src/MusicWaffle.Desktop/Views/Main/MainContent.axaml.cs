@@ -10,7 +10,7 @@ using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
 using MusicWaffle.Desktop.ViewModels.Popup;
-using MusicWaffle.Desktop.Views.Popup;
+using ColumnCustomizationWindow = MusicWaffle.Desktop.Views.Dialog.ColumnCustomizationWindow;
 
 namespace MusicWaffle.Desktop.Views.Main;
 

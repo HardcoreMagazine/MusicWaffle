@@ -7,7 +7,6 @@ using Avalonia.Interactivity;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels;
-using MusicWaffle.Desktop.Views.Popup;
 using MusicWaffle.Localization;
 using ConfirmDialog = MusicWaffle.Desktop.Views.Dialog.ConfirmDialog;
 using RestartRequested = MusicWaffle.Desktop.Views.Dialog.RestartRequested;
