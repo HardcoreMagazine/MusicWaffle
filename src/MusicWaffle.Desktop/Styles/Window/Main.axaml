@@ -39,84 +39,6 @@
         <Setter Property="Padding" Value="10,0" />
     </Style>
     
-    <!-- Tree Navigation (center left panel) -->
-    <Style Selector="Grid.tree-navigation-grid">
-        <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" />
-        
-        <Style Selector="^ > Grid">
-            <Setter Property="RowSpacing" Value="15" />
-            
-            <!-- Navigation group -->
-            <Style Selector="^ TreeView">
-                
-                <!-- local scrollbar overrides (non-optional) -->
-                <Style Selector="^ ScrollViewer">
-                    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
-                    <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
-                    <Setter Property="AllowAutoHide" Value="False" />
-                </Style>
-                
-                <!-- global item settings -->
-                <Style Selector="^ TreeViewItem" x:DataType="vm:FileNodeViewModel">
-                    <Setter Property="Margin" Value="5,0" />
-                    <Setter Property="MinHeight" Value="25" />
-                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-                </Style>
-                
-                <!-- tree root -->
-                <Style Selector="^ > TreeViewItem">
-                    <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
-                        <Setter Property="Background" Value="Transparent" />
-                    </Style>
-                    
-                    <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
-                        <Setter Property="Background" Value="Transparent" />
-                    </Style>
-                </Style>
-                
-                <!-- tree leaf -->
-                <Style Selector="^ > TreeViewItem TreeViewItem">
-                    <!-- special styling for PathIcon+TextBlock -->
-                    <Style Selector="^ > Grid">
-                        <Setter Property="ColumnSpacing" Value="7" />
-                        
-                        <!-- special OS folders -->
-                        <Style Selector="^ PathIcon.music">
-                            <Setter Property="Data" Value="{StaticResource MusicIcon}" />
-                        </Style>
-                        <Style Selector="^ PathIcon.downloads">
-                            <Setter Property="Data" Value="{StaticResource DownloadsIcon}" />
-                        </Style>
-                        <Style Selector="^ PathIcon.drive">
-                            <Setter Property="Data" Value="{StaticResource DiskIcon}" />
-                        </Style>
-                    </Style>
-                    
-                    <!-- inactive leaf -->
-                    <Style Selector="^">
-                        <Style Selector="^ /template/ Border#PART_LayoutRoot:pointerover">
-                            <Setter Property="Opacity" Value="0.7" />
-                            <Setter Property="Background" Value="Transparent" />
-                        </Style>
-                        
-                        <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
-                            <Setter Property="Background" Value="Transparent" />
-                        </Style>
-                        
-                        <Style Selector="^:pressed /template/ Border#PART_LayoutRoot">
-                            <Setter Property="Background" Value="Transparent" />
-                        </Style>
-                    </Style>
-                    
-                    <!-- active leaf -->
-                    <Style Selector="^.active-tree-item /template/ Border#PART_LayoutRoot">
-                        <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
-                    </Style>
-                </Style>
-            </Style>
-        </Style>
-    </Style>
-    
     <!-- GridSplitter -->
     <!-- this will target ALL GridSplitter-s, but styling is specific for main content -->
     <!-- TLDR: I am uncertain how to proceed here -->
@@ -138,45 +60,118 @@
         </Style>
     </Style>
     
-    <!-- Track Queue (right top panel) -->
-    <Style Selector="Grid.upcoming-tracks-box">
+    <!-- Generalized navigation panel -->
+    <Style Selector="Grid.navigation-panel">
         <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" />
+    </Style>
+    
+    <!-- Tree Navigation (center left panel) -->
+    <Style Selector="Grid.tree-navigation-grid > Grid">
+        <Setter Property="RowSpacing" Value="15" />
         
-        <!-- Queue Item -->
-        <Style Selector="^ > ScrollViewer">
-            <Style Selector="^ > ItemsControl > ContentPresenter > Grid">
-                <Setter Property="Margin" Value="2" />
-                <Setter Property="Focusable" Value="True" />
-                
-                <!-- grid: functional binding: active item: set color -->
-                <Style Selector="^" x:DataType="models:Track">
-                    <Setter Property="Background" 
-                            Value="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}}" />
+        <!-- Navigation group -->
+        <Style Selector="^ TreeView">
+            <!-- local scrollbar overrides (non-optional) -->
+            <Style Selector="^ ScrollViewer">
+                <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+                <Setter Property="AllowAutoHide" Value="False" />
+            </Style>
+            
+            <!-- global item settings -->
+            <Style Selector="^ TreeViewItem" x:DataType="vm:FileNodeViewModel">
+                <Setter Property="Margin" Value="5,0" />
+                <Setter Property="MinHeight" Value="25" />
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            </Style>
+            
+            <!-- tree root -->
+            <Style Selector="^ > TreeViewItem">
+                <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="Transparent" />
                 </Style>
                 
-                <!-- grid (queue item) upon pointerover -->
-                <Style Selector="^:pointerover">
-                    <Setter Property="Opacity" Value="0.7" />
+                <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+            </Style>
+            
+            <!-- tree leaf -->
+            <Style Selector="^ > TreeViewItem TreeViewItem">
+                <!-- special styling for PathIcon+TextBlock -->
+                <Style Selector="^ > Grid">
+                    <Setter Property="ColumnSpacing" Value="7" />
+                    
+                    <!-- special OS folders -->
+                    <Style Selector="^ PathIcon.music">
+                        <Setter Property="Data" Value="{StaticResource MusicIcon}" />
+                    </Style>
+                    <Style Selector="^ PathIcon.downloads">
+                        <Setter Property="Data" Value="{StaticResource DownloadsIcon}" />
+                    </Style>
+                    <Style Selector="^ PathIcon.drive">
+                        <Setter Property="Data" Value="{StaticResource DiskIcon}" />
+                    </Style>
                 </Style>
                 
-                <Style Selector="^ TextBlock.queue-item-title">
-                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                    <Setter Property="TextAlignment" Value="Left" />
-                    <Setter Property="Padding" Value="10,10,0,0" />
+                <!-- inactive leaf -->
+                <Style Selector="^">
+                    <Style Selector="^ /template/ Border#PART_LayoutRoot:pointerover">
+                        <Setter Property="Opacity" Value="0.7" />
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    
+                    <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    
+                    <Style Selector="^:pressed /template/ Border#PART_LayoutRoot">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
                 </Style>
                 
-                <Style Selector="^ TextBlock.queue-item-duration">
-                    <Setter Property="TextAlignment" Value="Right" />
-                    <Setter Property="Padding" Value="0,10,10,0" />
+                <!-- active leaf -->
+                <Style Selector="^.active-tree-item /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
                 </Style>
-                
-                <Style Selector="^ TextBlock.queue-item-artist">
-                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                    <Setter Property="Opacity" Value="0.5" />
-                    <Setter Property="FontWeight" Value="Light" />
-                    <Setter Property="TextAlignment" Value="Left" />
-                    <Setter Property="Padding" Value="10,0,0,10" />
-                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
+    <!-- Track Queue (right top panel) -->
+    <Style Selector="Grid.upcoming-tracks-box > ScrollViewer">
+        <Style Selector="^ > ItemsControl > ContentPresenter > Grid">
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="Focusable" Value="True" />
+            
+            <!-- grid: functional binding: active item: set color -->
+            <Style Selector="^" x:DataType="models:Track">
+                <Setter Property="Background" 
+                        Value="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}}" />
+            </Style>
+            
+            <!-- grid (queue item) upon pointerover -->
+            <Style Selector="^:pointerover">
+                <Setter Property="Opacity" Value="0.7" />
+            </Style>
+            
+            <Style Selector="^ TextBlock.queue-item-title">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="TextAlignment" Value="Left" />
+                <Setter Property="Padding" Value="10,10,0,0" />
+            </Style>
+            
+            <Style Selector="^ TextBlock.queue-item-duration">
+                <Setter Property="TextAlignment" Value="Right" />
+                <Setter Property="Padding" Value="0,10,10,0" />
+            </Style>
+            
+            <Style Selector="^ TextBlock.queue-item-artist">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="Opacity" Value="0.5" />
+                <Setter Property="FontWeight" Value="Light" />
+                <Setter Property="TextAlignment" Value="Left" />
+                <Setter Property="Padding" Value="10,0,0,10" />
             </Style>
         </Style>
     </Style>
@@ -221,13 +216,8 @@
                 <Setter Property="MinHeight" Value="1"/>
             </Style>
             
-            <Style Selector="^ > Grid">
-                <!-- background for contents of the TabItem -->
-                <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" />
-                
-                <Style Selector="^ > Grid TextBlock">
+            <Style Selector="^ > Grid > Grid TextBlock">
                     <Setter Property="TextWrapping" Value="Wrap" />
-                </Style>
             </Style>
             
             <!-- active track general info -->

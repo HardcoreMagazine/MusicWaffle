@@ -34,7 +34,7 @@
         <!--PRIMARY BODY && SPLITTERS-->
         <!-- Navigation panel -->
         <Grid Grid.Column="0" Grid.Row="1">
-            <Grid Classes="tree-navigation-grid">
+            <Grid Classes="navigation-panel tree-navigation-grid">
                 <Grid RowDefinitions="Auto,Auto,Auto,*">
                     <!--Library-->
                     <TreeView Grid.Row="0" 
@@ -224,7 +224,7 @@
         <!--END SPLITTER RIGHT-->
         <!-- Playback Info Panel-->
         <Grid Grid.Column="4" Grid.Row="1" >
-            <Grid Classes="nav-panel">
+            <Grid Classes="navigation-panel">
                 <Grid.RowDefinitions>
                     <RowDefinition MinHeight="58" 
                                    Height="{Binding GraphicSettings.UpcomingTracksRowHeight, Mode=TwoWay}" />
