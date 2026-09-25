@@ -1,33 +1,28 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        Width="375"
+        Height="500" 
         CanResize="False"
-        Height="500" Width="375"
         WindowStartupLocation="CenterScreen"
         Title="{loc:Localize AboutWindow, StringFormat='MusicWaffle - {0}'}"
         x:Class="MusicWaffle.Desktop.Views.AboutWindow">
     
-    <Grid Classes="about-window-grid" 
-          RowDefinitions="Auto, Auto, *, Auto, Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" 
+          Classes="about-window-grid">
         
-        <TextBlock Grid.Row="0" 
-                   Classes="text-header" 
-                   Text="MusicWaffle" />
+        <TextBlock Grid.Row="0" Classes="font-b" Text="MusicWaffle" />
         
         <!-- 'AppVersion.Text' value is set programmatically, inside c# component -->
-        <TextBlock Grid.Row="1" 
-                   x:Name="AppVersion" />
+        <TextBlock Grid.Row="1" x:Name="AppVersion" />
         
-        <TextBlock Grid.Row="2" 
-                   Text="{loc:Localize AppDescription}" />
-
+        <TextBlock Grid.Row="2" Text="{loc:Localize AppDescription}" />
+        
         <HyperlinkButton Grid.Row="3" 
                          Content="{loc:Localize GithubPageLink}" 
                          NavigateUri="https://github.com/HardcoreMagazine/MusicWaffle" />
         
-        <TextBlock Grid.Row="4" 
-                   Text="{loc:Localize FullLicenseString}" />
-        
+        <TextBlock Grid.Row="4" Text="{loc:Localize FullLicenseString}" />
     </Grid>
     
 </Window>
