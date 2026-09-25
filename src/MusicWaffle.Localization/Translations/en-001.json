@@ -4,27 +4,24 @@
   "Navigation.ScanFoldersForNewFiles": "Scan _Folders for New Files...",
   "Navigation.Settings": "_Settings",
   "Navigation.Exit": "_Exit",
-  
   "Navigation.Help": "_Help",
   "Navigation.OnlineHelp": "_Online Help",
   "Navigation.About": "_About",
-
+  
   "All": "All",
   "Music": "Music",
   "Podcasts": "Podcasts",
   "Audiobooks": "Audiobooks",
   "OnlineRadio": "Online Radio",
   "PlaybackHistory": "Playback History",
-
   "Playlists": "Playlists",
   "PlaylistExplorer": "Playlist Explorer",
   "RecentlyAdded": "Recently Added",
   "MostPlayed": "Top 25 Most Played",
-
   "Services": "Services",
   "SoundCloudSearch": "SoundCloud Search",
+  "SpotifySearch": "Spotify Search",
   "UpcomingReleases": "Upcoming Releases",
-
   "Computer": "Computer",
   "Downloads": "Downloads",
   
@@ -36,32 +33,67 @@
   "Lyrics": "Lyrics",
   
   "Filename": "Filename",
+  "FullPath": "Path",
   "Title": "Title",
   "Artist": "Artist",
   "Album": "Album",
-  "Time": "Time",
-  "PlayCount": "PlayCount",
-  "DateCreated": "DateCreated",
-
+  "Duration": "Time",
+  "PlayCount": "Play Count",
+  "HasLyrics": "Has Lyrics",
+  "LyricsSynced": "Y (S)",
+  "LyricsUnsynced": "Y (U)",
+  "LyricsNone": "N",
+  "Size": "Size",
+  "DateCreated": "Date Created",
+  
   "Settings": "Settings",
   "General": "General",
-  "Language": "Language",
-  "Theme": "Theme",
-  "CheckForUpdatesOnStartup": "Check for updates on startup",
-  
   "Hotkeys": "Hotkeys",
   "Player": "Player",
+  "Interface": "Interface",
   "Tools": "Tools",
   "Devices": "Devices",
   "Plugins": "Plugins",
-
+  "Language": "Language",
+  "Theme": "Theme",
+  "CheckForUpdatesOnStartup": "Check for updates on startup",
+  "ConfirmMoveOnDragAndDrop": "Confirm file move operation when using drag and drop",
+  "ConfirmPermanentFileDeletions": "Confirm permanent file deletions",
+  "ConfirmCloseWhenPlaying": "Confirm closing when a track is still playing",
+  "SaveTimeOnShutdown": "Save current playtime on shutdown",
+  "BeginPlaybackOnDPC": "Begin playback on double-click",
+  "ResetGUIPreferences": "Reset GUI preferences",
+  
+  "ConfirmActionDialog": "Confirm action",
+  "Apply": "Apply",
+  "Confirm": "Confirm",
+  "Reset": "Reset",
+  "Cancel": "Cancel",
+  
+  "ChangeDisplayedColumns": "Change Displayed Columns",
+  "ChooseColumnsDialog": "Change active table columns",
+  
   "RestartDialog": "Restart is required",
   "RestartRequiredMessage": "Application restart is required to apply all changes. This action will interrupt playback.",
-  "Later": "Later",
   "RestartNow": "Restart Now",
-
-  "AboutWindow": "About",
+  "RestartLater": "Later",
+  
+  "ResetInterfaceMessage": "Are you sure you want to reset user interface settings to default?",
+  "ResetAppSettingsMessage": "Are you sure you want to reset application settings to default?",
+  
+  "AboutProgram": "About",
+  "Version": "Version",
   "AppDescription": "Example description",
   "GithubPageLink": "Official GitHub Page",
-  "FullLicenseString": "AGPL-3 License"
+  "FullLicenseString": "AGPL-3 License",
+  
+  "AvailableColumns": "Available columns",
+  "ActiveColumns": "Active columns",
+  "ToAvailable": "Move to Available",
+  "ToActive": "Move to Active",
+  "MoveDown": "Move Down",
+  "MoveUp": "Move Up",
+  
+  "LiveStrings.File": "file",
+  "LiveStrings.Files": "files"
 }

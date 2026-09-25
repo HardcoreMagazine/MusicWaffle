@@ -7,9 +7,7 @@ using Avalonia.Interactivity;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels;
-using MusicWaffle.Localization;
-using ConfirmDialog = MusicWaffle.Desktop.Views.Dialog.ConfirmDialog;
-using RestartRequested = MusicWaffle.Desktop.Views.Dialog.RestartRequested;
+using MusicWaffle.Desktop.Views.Dialog;
 
 namespace MusicWaffle.Desktop.Views;
 
@@ -39,7 +37,9 @@ internal partial class SettingsWindow : Window
     {
         try
         {
-            var restartNow = await new RestartRequested().ShowDialog<bool>(ParentWindow!);
+            var restartNow = await new Confirm("RestartDialog", "RestartRequiredMessage", "RestartNow", "RestartLater")
+                .ShowDialog<bool>(ParentWindow!);
+            
             if (restartNow)
             {
                 // try to start a new process on background
@@ -60,7 +60,7 @@ internal partial class SettingsWindow : Window
         }
         catch (Exception ex)
         {
-            Core.Diagnostics.Log.Write(LogType.ERROR, $"[Avalonia.SettingsWindow] Reboot popup error: '{ex.Message}'");
+            Core.Diagnostics.Log.Write(LogType.ERROR, $"[Avalonia.SettingsWindow] Reboot dialog error: '{ex.Message}'");
         }
     }
     
@@ -68,7 +68,7 @@ internal partial class SettingsWindow : Window
     {
         if (DataContext is SettingsViewModel svm)
         {
-            var dialog = new ConfirmDialog(LocalizationManager.Instance["ResetInterface"], LocalizationManager.Instance["ResetInterfaceText"]);
+            var dialog = new Confirm("ConfirmActionDialog", "ResetInterfaceMessage");
 
             if (await dialog.ShowDialog<bool>(ParentWindow))
             {
@@ -76,12 +76,12 @@ internal partial class SettingsWindow : Window
             }
         }
     }
-
+    
     private async void ResetBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is SettingsViewModel svm)
         {
-            var dialog = new ConfirmDialog(LocalizationManager.Instance["ResetInterface"], LocalizationManager.Instance["ResetInterfaceText"]);
+            var dialog = new Confirm("ConfirmActionDialog", "ResetAppSettingsMessage");
 
             if (await dialog.ShowDialog<bool>(ParentWindow))
             {

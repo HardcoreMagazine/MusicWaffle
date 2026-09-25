@@ -10,7 +10,7 @@ using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
 using MusicWaffle.Desktop.ViewModels.Popup;
-using ColumnCustomizationWindow = MusicWaffle.Desktop.Views.Dialog.ColumnCustomizationWindow;
+using MusicWaffle.Desktop.Views.Dialog;
 
 namespace MusicWaffle.Desktop.Views.Main;
 
@@ -119,7 +119,7 @@ public partial class MainContent : UserControl
             
                 var ccvm = new ColumnCustomizationViewModel(snapshot.GUI.AvailableColumns, snapshot.GUI.ActiveColumns);
             
-                if (await new ColumnCustomizationWindow(ccvm).ShowDialog<bool>(ParentWindow))
+                if (await new ColumnCustomization(ccvm).ShowDialog<bool>(ParentWindow))
                 {
                     var activeNew = ccvm.GetActive();
                 

@@ -19,6 +19,9 @@ internal static class DynamicAssetsManagementService
     {
         try
         {
+            //TODO: med: write current version in Themes & Translations,
+            // when current version is higher than saved inside folder mark -> reset/update
+            
             var targetDir = Path.Combine(TargetRootDir, folderName);
             if (Directory.Exists(targetDir)) // if target already exists -> do not copy
             {

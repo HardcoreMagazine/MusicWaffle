@@ -14,7 +14,6 @@
         <!--Layout: 
             row 1: main content 
             row 2: reset/apply/cancel buttons-->
-        
         <TabControl Grid.Row="0">
             <!-- General application settings -->
             <TabItem Header="{loc:Localize General}">
@@ -45,18 +44,17 @@
                               IsChecked="{Binding Snapshot.General.CheckForUpdatesOnStartup, Mode=TwoWay}" 
                               Content="{loc:Localize CheckForUpdatesOnStartup}" />
                     
-                    <!--TODO: low: localizations-->
                     <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" 
                               IsChecked="{Binding Snapshot.General.ConfirmMoveOnDragDrop, Mode=TwoWay}" 
-                              Content="Confirm file move operation when using drag and drop" />
+                              Content="{loc:Localize ConfirmMoveOnDragAndDrop}" />
                     
                     <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
                               IsChecked="{Binding Snapshot.General.ConfirmPermanentDelete, Mode=TwoWay}" 
-                              Content="Confirm permanent file deletions" />
+                              Content="{loc:Localize ConfirmPermanentFileDeletions}" />
                     
                     <CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" 
                               IsChecked="{Binding Snapshot.General.ConfirmAppCloseOnPlaying, Mode=TwoWay}" 
-                              Content="Confirm closing when a track is still playing" />
+                              Content="{loc:Localize ConfirmCloseWhenPlaying}" />
                 </Grid>
             </TabItem>
             
@@ -65,7 +63,6 @@
             
             <TabItem Header="{loc:Localize Player}">
                 <Grid RowDefinitions="Auto,Auto">
-                    <!--TODO: low: localizations-->
                     <CheckBox Grid.Row="0" 
                               Content="{loc:Localize SaveTimeOnShutdown}"
                               IsChecked="{Binding Snapshot.Player.SaveActiveTrackPlaytime, Mode=TwoWay}" />
@@ -75,11 +72,9 @@
                               IsChecked="{Binding Snapshot.Player.BeginPlayOnDoubleClick, Mode=TwoWay}" />
                 </Grid>
             </TabItem>
-
-            <!--TODO: low: localizations-->
+            
             <TabItem Header="{loc:Localize Interface}">
                 <Grid RowDefinitions="Auto">
-                    <!--TODO: low: localizations-->
                     <Button Content="{loc:Localize ResetGUIPreferences}" Click="ResetInterfaceBtnOnClick" />
                 </Grid>
             </TabItem>
@@ -96,7 +91,6 @@
         </TabControl>
         
         <StackPanel Grid.Row="1">
-            <!--TODO: low: localizations-->
             <Button Content="{loc:Localize Reset}" Click="ResetBtnOnClick" />
             <Button Content="{loc:Localize Apply}" Click="ApplyBtnOnClick" />
             <Button Content="{loc:Localize Cancel}" Click="CancelBtnOnClick" IsDefault="True" />

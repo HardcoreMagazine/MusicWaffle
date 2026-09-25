@@ -142,12 +142,11 @@
                             </TreeViewItem>
                             <TreeViewItem IsEnabled="False">
                                 <TreeViewItem.Header>
-                                    <!--SoundCloud Search-->
+                                    <!--Spotify Search-->
                                     <Grid ColumnDefinitions="Auto,*">
-                                        <!--TODO: low: icon, localization-->
-                                        <!-- <PathIcon Grid.Column="0" Data="{StaticResource SpotifyIcon}" /> -->
-                                        <!-- <TextBlock Grid.Column="1" Text="{loc:Localize SoundCloudSearch}" /> -->
-                                        <TextBlock Grid.Column="1" Text="Spotify Search" />
+                                        <!--TODO: low: icon -->
+                                        <PathIcon Grid.Column="0" Data="{StaticResource SpotifyIcon}" />
+                                        <TextBlock Grid.Column="1" Text="{loc:Localize SpotifySearch}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -207,7 +206,6 @@
                         <Style Selector="TreeDataGridColumnHeader">
                             <Setter Property="ContextMenu">
                                 <ContextMenu>
-                                    <!--TODO: low: localization-->
                                     <MenuItem Header="{loc:Localize ChangeDisplayedColumns}" 
                                               Click="CustomizeColumnsMenuItemOnClick" />
                                 </ContextMenu>

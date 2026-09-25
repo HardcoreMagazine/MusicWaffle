@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.ViewModels.Playback;
 
@@ -18,15 +19,14 @@ namespace MusicWaffle.Desktop.ViewModels.Playback;
 /// </summary>
 internal partial class TrackListViewModel : ObservableObject
 {
-    //TODO column settings:
-    //Collections:
-    //2) active columns width
     public FlatTreeDataGridSource<Track> MainTableData { get; private set; }
     public ObservableCollection<Track> ActiveAlbum { get; private set; } = [];
     
     public IEnumerable<Track> SortedActiveAlbum => MainTableData.Rows.Select(x => (Track)x.Model);
 
-    public string AlbumSuffix => ActiveAlbum.Count == 1 ? "" : "s";
+    public string AlbumFileString => ActiveAlbum.Count == 1 
+        ? LocalizationManager.Instance["LiveStrings.File"] 
+        : LocalizationManager.Instance["LiveStrings.Files"];
     
     public string AlbumSizeTotal => BytesConverterService.BytesToNamedString(ActiveAlbum.Sum(x => x.Size));
     
@@ -54,7 +54,7 @@ internal partial class TrackListViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(AlbumSizeTotal));
             OnPropertyChanged(nameof(AlbumPlaytimeTotal));
-            OnPropertyChanged(nameof(AlbumSuffix));
+            OnPropertyChanged(nameof(AlbumFileString));
         };
         
         _resizeDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };

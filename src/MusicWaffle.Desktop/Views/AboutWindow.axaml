@@ -5,7 +5,7 @@
         Height="500" 
         CanResize="False"
         WindowStartupLocation="CenterScreen"
-        Title="{loc:Localize AboutWindow, StringFormat='MusicWaffle - {0}'}"
+        Title="{loc:Localize AboutProgram, StringFormat='MusicWaffle - {0}'}"
         x:Class="MusicWaffle.Desktop.Views.AboutWindow">
     
     <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" 

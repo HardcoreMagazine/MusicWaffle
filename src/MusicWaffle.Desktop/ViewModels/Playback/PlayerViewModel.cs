@@ -229,9 +229,11 @@ internal partial class PlayerViewModel : ObservableObject
         }
     }
     
+    //TODO right-click menu on table item: btn 'play now' [similar to double-click, but with no queue override - just replaces current track]
     //TODO right-click menu on table item: btn 'add next' [of current 'active' item in queue]
     //TODO right-click menu on table item: : btn 'add last' [append to queue]
     
+    //TODO right-click menu on queue item: btn 'play now' [identical to double-click in this (queue) case]
     //TODO right-click menu on queue item: btn 'skip item' [does nothing if target == 'active' item]
     
     public PlayerSession ExportPartialSession()

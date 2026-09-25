@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Models;
@@ -82,7 +81,6 @@ internal partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     private void ResetToDefaults()
     {
-        //TODO: high: popup window with confirmation @ need to make dynamic popup window...
         var defaults = new AppSettings();
         
         Snapshot.General = defaults.General;
@@ -94,7 +92,6 @@ internal partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     private void ResetInterfaceToDefaults()
     {
-        //TODO: high: popup window with confirmation @ need to make dynamic popup window...
         var defaults = new AppSettings();
         _appSettingsService.ApplyInterface(defaults);
     }

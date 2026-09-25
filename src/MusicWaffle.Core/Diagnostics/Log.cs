@@ -52,7 +52,7 @@ public static class Log
         WriteInternal(LogType.INFO, string.Empty, true);
     }
 
-    //TODO if this logger version prove to be too restrictive on UI
+    //TODO: low: if this logger version prove to be too restrictive on UI
     // - it needs to be refactored into background queue worker
     private static void WriteInternal(LogType type, string msg, bool init = false)
     {

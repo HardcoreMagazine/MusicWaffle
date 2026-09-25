@@ -41,7 +41,6 @@ internal partial class AppSettings
         [ObservableProperty]
         private int _selectedInfoTabIndex = 0;
         
-        //TODO: low: localizations for each column name
         [ObservableProperty]
         private ColumnItem[] _availableColumns = 
         [

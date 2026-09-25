@@ -19,11 +19,10 @@
             <TextBlock Classes="inter-bar-text font-s"
                        TextAlignment="Right">
                 <TextBlock.Text>
-                    <MultiBinding StringFormat="{}{0} file{1}, {2}, {3} / queued: {4}">
+                    <MultiBinding StringFormat="{}{0} {1}, {2}, {3} / queued: {4}">
                         <Binding Path="TrackList.ActiveAlbum.Count" 
                                  FallbackValue="0" />
-                        <!--TODO: low: localizations-->
-                        <Binding Path="TrackList.AlbumSuffix"
+                        <Binding Path="TrackList.AlbumFileString"
                                  FallbackValue="s" /> <!--calculated value-->
                         <Binding Path="TrackList.AlbumSizeTotal" 
                                  FallbackValue="0.0 MB" /> <!--calculated value-->

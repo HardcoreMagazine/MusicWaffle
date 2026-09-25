@@ -5,9 +5,9 @@ using MusicWaffle.Desktop.ViewModels.Popup;
 
 namespace MusicWaffle.Desktop.Views.Dialog;
 
-internal partial class ColumnCustomizationWindow : Window
+internal partial class ColumnCustomization : Window
 {
-    public ColumnCustomizationWindow(ColumnCustomizationViewModel viewModel)
+    public ColumnCustomization(ColumnCustomizationViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;

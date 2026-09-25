@@ -2,23 +2,20 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels.Popup"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
-        Title="{loc:Localize ChooseColumnsWindowTitle}"
-        Width="600" Height="450"
+        Width="600" 
+        Height="450"
         CanResize="False"
         WindowStartupLocation="CenterOwner" 
+        Title="{loc:Localize ChooseColumnsDialog}"
         x:DataType="vm:ColumnCustomizationViewModel" 
-        x:Class="MusicWaffle.Desktop.Views.Dialog.ColumnCustomizationWindow">
+        x:Class="MusicWaffle.Desktop.Views.Dialog.ColumnCustomization">
     
-    <!--TODO: low: localizations-->
-    
-    <Grid Classes="table-column-customization-grid" 
-          RowDefinitions="*,Auto">
+    <!--TODO: crit: refactor styling here-->
+    <Grid RowDefinitions="*,Auto" Classes="main-table-column-customization-dialog">
         <!-- Column lists, actions block -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
-            
             <!-- Available columns list -->
             <Grid Grid.Column="0" RowDefinitions="Auto,*">
-                <!--TODO: low: localizations-->
                 <TextBlock Grid.Row="0" 
                            Text="{loc:Localize AvailableColumns}" />
                 <ListBox Grid.Row="1"
@@ -35,7 +32,6 @@
 
             <!-- Buttons block -->
             <StackPanel Grid.Column="1">
-                <!--TODO: low: localizations-->
                 <!-- active items: order: up -->
                 <Button ToolTip.Tip="{loc:Localize MoveUp}" 
                         Command="{Binding MoveUpCommand}">
@@ -76,7 +72,6 @@
 
             <!-- Active columns list -->
             <Grid Grid.Column="2" RowDefinitions="Auto,*">
-                <!--TODO: low: localizations-->
                 <TextBlock Grid.Row="0" 
                            Text="{loc:Localize ActiveColumns}" />
                 <ListBox Grid.Row="1"
@@ -94,11 +89,11 @@
 
         <!-- Apply|Cancel buttons -->
         <StackPanel Grid.Row="1">
-            <!--TODO: low: localizations-->
             <Button Content="{loc:Localize Apply}" 
                     Click="OnApplyClick" />
             <Button Content="{loc:Localize Cancel}" 
                     Click="OnCancelClick" />
         </StackPanel>
     </Grid>
+    
 </Window>
