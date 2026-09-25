@@ -134,6 +134,97 @@
         </Style>
     </Style>
     
+    <!-- ToggleButton: state to display logic -->
+    <Style Selector="ToggleButton">
+        <!-- normal toggle -->
+        <Style Selector="^">
+            <!-- default state -->
+            <Style Selector="^:unchecked PathIcon">
+                <Style Selector="^.off-icon">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^.on-icon">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+            </Style>
+            <!-- checked state -->
+            <Style Selector="^:checked PathIcon">
+                <Style Selector="^.off-icon">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^.on-icon">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </Style>
+        </Style>
+        
+        <!-- three-state toggle -->
+        <Style Selector="^.toggle-btn-triple">
+            <Setter Property="IsThreeState" Value="True" />
+            
+            <!-- default state -->
+            <Style Selector="^:unchecked PathIcon">
+                <Style Selector="^.off-icon">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^.on-icon">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^.indeterminate-icon">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+            </Style>
+            <!-- checked state -->
+            <Style Selector="^:checked PathIcon">
+                <Style Selector="^.off-icon">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^.on-icon">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^.indeterminate-icon">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+            </Style>
+            <!-- indeterminate (double-checked) state -->
+            <Style Selector="^:indeterminate PathIcon">
+                <Style Selector="^.off-icon">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^.on-icon">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^.indeterminate-icon">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
+    <!-- Checkbox -->
+    <Style Selector="CheckBox">
+        <Style Selector="^:checked /template/ Border#NormalRectangle">
+            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ActiveItemBackground}" />
+        </Style>
+        
+        <Style Selector="^:unchecked /template/ Border#NormalRectangle">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource TextForeground}" />
+        </Style>
+    </Style>
+    
+    <!-- ComboBox items-->
+    <Style Selector="ComboBox ComboBoxItem">
+        <Style Selector="^:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+        </Style>
+        
+        <Style Selector="^:selected:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+        </Style>
+    </Style>
+    
     <!-- Hyperlink -->
     <Style Selector="HyperlinkButton">
         <Style Selector="^:pointerover">

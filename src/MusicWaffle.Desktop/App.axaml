@@ -1,9 +1,9 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="MusicWaffle.Desktop.App"
              xmlns:local="using:MusicWaffle.Desktop"
              xmlns:converters="clr-namespace:MusicWaffle.Desktop.Converters"
-             RequestedThemeVariant="Default">
+             x:Class="MusicWaffle.Desktop.App"
+             RequestedThemeVariant="Dark">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.DataTemplates>
@@ -34,12 +34,12 @@
         
         <!-- app own styles -->
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Global.axaml" />
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Global.Controls.DisplayLogic.axaml" />
         
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/Dialog.axaml" />
+        
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/Main.axaml" />
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/About.axaml" />
-        <!-- <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/SettingsWindow.axaml" /> -->
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/Settings.axaml" />
     </Application.Styles>
 
 </Application>

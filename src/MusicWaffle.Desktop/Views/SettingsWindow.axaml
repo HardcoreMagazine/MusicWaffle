@@ -2,22 +2,23 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
-        CanResize="False"
-        Height="600" Width="500"
+        Width="500" 
+        Height="600" 
+        CanResize="False" 
+        WindowStartupLocation="CenterScreen"
         Title="{loc:Localize Settings, StringFormat='MusicWaffle - {0}'}"
         x:DataType="vm:SettingsViewModel"
         x:Class="MusicWaffle.Desktop.Views.SettingsWindow">
     
-    <Grid RowDefinitions="*, Auto" 
-          Classes="settings-window-grid">
+    <Grid RowDefinitions="*,Auto" Classes="settings-window-grid">
         <!--Layout: 
             row 1: main content 
-            row 2: apply/cancel/reset buttons-->
+            row 2: reset/apply/cancel buttons-->
         
         <TabControl Grid.Row="0">
             <!-- General application settings -->
-            <TabItem Header="{loc:Localize General}" >
-                <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto">
+            <TabItem Header="{loc:Localize General}">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <!--Layout: setting name - setting field-->
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" MaxWidth="150"/>
@@ -63,7 +64,7 @@
             <TabItem Header="{loc:Localize Hotkeys}" IsEnabled="False"></TabItem>
             
             <TabItem Header="{loc:Localize Player}">
-                <Grid RowDefinitions="Auto, Auto">
+                <Grid RowDefinitions="Auto,Auto">
                     <!--TODO: low: localizations-->
                     <CheckBox Grid.Row="0" 
                               Content="{loc:Localize SaveTimeOnShutdown}"
@@ -79,8 +80,7 @@
             <TabItem Header="{loc:Localize Interface}">
                 <Grid RowDefinitions="Auto">
                     <!--TODO: low: localizations-->
-                    <Button Content="{loc:Localize ResetGUIPreferences}" 
-                            Click="ResetInterfaceBtnOnClick" />
+                    <Button Content="{loc:Localize ResetGUIPreferences}" Click="ResetInterfaceBtnOnClick" />
                 </Grid>
             </TabItem>
             
@@ -93,24 +93,14 @@
             
             <!--disabled for now-->
             <TabItem Header="{loc:Localize Plugins}" IsEnabled="False"></TabItem>
-            
         </TabControl>
         
         <StackPanel Grid.Row="1">
             <!--TODO: low: localizations-->
-            <!--TODO: high: reset confirmation popup-->
-            <Button Content="{loc:Localize Reset}"
-                    Click="ResetBtnOnClick" />
-            
-            <Button Content="{loc:Localize Apply}" 
-                    Click="ApplyBtnOnClick"/>
-            
-            <Button Content="{loc:Localize Cancel}" 
-                    IsDefault="True" 
-                    Click="CancelBtnOnClick" />
-            <!--TODO: low: check if 'default' button need custom styling-->
+            <Button Content="{loc:Localize Reset}" Click="ResetBtnOnClick" />
+            <Button Content="{loc:Localize Apply}" Click="ApplyBtnOnClick" />
+            <Button Content="{loc:Localize Cancel}" Click="CancelBtnOnClick" IsDefault="True" />
         </StackPanel>
-        
     </Grid>
     
 </Window>
