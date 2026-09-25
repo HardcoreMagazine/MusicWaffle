@@ -231,33 +231,27 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition MinHeight="160" Height="0.674*" />
                 </Grid.RowDefinitions>
-                <!--Layout specs:
-                    top (queue):            32,6% container height, user-adjustable & size-adaptive, min: 58px
-                    bottom (tabbed window): 67.4% container height, user adjustable & size-adaptive, min: 160px
-                -->
+                
                 <!--Upcoming tracks-->
-                <Grid Grid.Row="0">
-                    <ScrollViewer Classes="upcoming-queue-scrollbar">
+                <Grid Grid.Row="0" Classes="upcoming-tracks-box">
+                    <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding Player.Queue}"
                                       behaviors:AutoScrollBehavior.ActiveIndex="{Binding Player.ActiveTrackIndex}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Classes="upcoming-queue-item" 
-                                          RowDefinitions="Auto,Auto" 
-                                          ColumnDefinitions="*,Auto"
+                                    <Grid RowDefinitions="Auto,Auto" 
+                                          ColumnDefinitions="*,Auto" 
                                           DoubleTapped="QueueItemOnDoubleClick">
                                         <TextBlock Grid.Column="0" Grid.Row="0" 
-                                                   Classes="uqi-title" 
-                                                   TextTrimming="CharacterEllipsis"
-                                                   ToolTip.Tip="{Binding Title}"
+                                                   Classes="queue-item-title font-m-s" 
+                                                   ToolTip.Tip="{Binding Title}" 
                                                    Text="{Binding Title}" />
                                         <TextBlock Grid.Column="1" Grid.Row="0" 
-                                                   Classes="uqi-duration" 
+                                                   Classes="queue-item-duration font-m-s" 
                                                    Text="{Binding Duration, Converter={StaticResource TimeFormatConverter}}" />
-                                        <TextBlock Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2"
-                                                   Classes="uqi-artist"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   ToolTip.Tip="{Binding Artist}"
+                                        <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" 
+                                                   Classes="queue-item-artist font-m-s"
+                                                   ToolTip.Tip="{Binding Artist}" 
                                                    Text="{Binding Artist}" />
                                     </Grid>
                                 </DataTemplate>
