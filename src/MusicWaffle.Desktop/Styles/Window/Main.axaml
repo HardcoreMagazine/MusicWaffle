@@ -175,16 +175,16 @@
             <Style Selector="^ > Grid">
                 <!-- background for contents of the TabItem -->
                 <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" />
+                
+                <Style Selector="^ > Grid TextBlock">
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
             </Style>
             
-            <!-- general active track info -->
+            <!-- active track general info -->
             <Style Selector="^.tab-item-info-general > Grid > Grid">
                 <Setter Property="Margin" Value="12" />
                 <Setter Property="RowSpacing" Value="6" />
-                
-                <Style Selector="^ > TextBlock">
-                    <Setter Property="TextWrapping" Value="Wrap" />
-                </Style>
                 
                 <Style Selector="^ > Image">
                     <Setter Property="Margin" Value="25" />
@@ -198,45 +198,40 @@
                 <Style Selector="^ > Grid > Grid">
                      <!-- no margin on the right, allows scrollbar to live peacefully/non-indented -->
                     <Setter Property="Margin" Value="12,12,0,12" />
-                     
                     <Setter Property="RowSpacing" Value="6" />
                 </Style>
                 
-                <!-- 'unsynced' / 'no lyrics' subcontainer -->
-                <Style Selector="^ TextBlock">
-                    <Setter Property="TextWrapping" Value="Wrap" />
-                    <!-- matches font-m-s -->
-                    <Setter Property="FontSize" Value="13" />
+                <!-- 'unsynced' / 'no lyrics' subcontainer, all subcontainers -->
+                <Style Selector="^ ScrollViewer">
+                    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
                 </Style>
-
-                <!-- 'synced lyrics' subcontainer -->
-                <Style Selector="^ > Grid">
-                    <Style Selector="^ > ListBox">
-                        <Setter Property="Background" Value="Transparent" />
                 
-                        <Style Selector="^ ListBoxItem">
+                <!-- 'synced lyrics' subcontainer -->
+                <Style Selector="^ ListBox">
+                    <Setter Property="Background" Value="Transparent" />
+                    
+                    <Style Selector="^ ScrollViewer">
+                        <Setter Property="AllowAutoHide" Value="False" />
+                    </Style>
+                    
+                    <Style Selector="^ ListBoxItem">
+                        <Setter Property="Padding" Value="0,3" />
+                        
+                        
+                        <Style Selector="^:pointerover /template/ ContentPresenter">
                             <Setter Property="Background" Value="Transparent" />
-                            <Setter Property="Padding" Value="0,3" />
-                    
-                            <Style Selector="^:pointerover /template/ ContentPresenter">
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="Opacity" Value="0.7" />
-                            </Style>
-                    
-                            <Style Selector="^ TextBlock">
-                                <!-- matches font-m-s -->
-                                <Setter Property="FontSize" Value="13" />
+                            <Setter Property="Opacity" Value="0.7" />
+                        </Style>
                         
-                                <Setter Property="TextWrapping" Value="Wrap" />
-                                <Setter Property="HorizontalAlignment" Value="Center" />
-                                <Setter Property="TextAlignment" Value="Center" />
+                        <Style Selector="^ TextBlock">
+                            <Setter Property="HorizontalAlignment" Value="Center" />
+                            <Setter Property="TextAlignment" Value="Center" />
                         
-                                <!-- default state -->
-                                <Setter Property="Opacity" Value="0.3" />
-                                <!-- active state -->
-                                <Style Selector="^.activeLyric">
-                                    <Setter Property="Opacity" Value="1" />
-                                </Style>
+                            <!-- default state -->
+                            <Setter Property="Opacity" Value="0.3" />
+                            <!-- active state -->
+                            <Style Selector="^.activeLyric">
+                                <Setter Property="Opacity" Value="1" />
                             </Style>
                         </Style>
                     </Style>

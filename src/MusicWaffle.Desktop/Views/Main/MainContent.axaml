@@ -305,8 +305,7 @@
                                     <ListBox x:Name="LyricsListBox"
                                              IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
                                              ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
-                                             SelectionChanged="OnLyricsSelectionChanged"
-                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                             SelectionChanged="OnLyricsSelectionChanged">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate DataType="models:SyncLyricLine">
                                                 <TextBlock Classes.activeLyric="{Binding IsActive}"
