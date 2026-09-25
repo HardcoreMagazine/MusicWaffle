@@ -279,4 +279,63 @@
         </Style>
     </Style>
     
+    <!-- Main content table -->
+    <Style Selector="Grid.main-content-table">
+        <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
+        
+        <Style Selector="^ > TreeDataGrid">
+            <!-- table header column -->
+            <Style Selector="^ DockPanel ScrollViewer#PART_HeaderScrollViewer TreeDataGridColumnHeader">
+                <Setter Property="Padding" Value="10,0"/>
+            </Style>
+
+            <!-- table body -->
+            <Style Selector="^ DockPanel ScrollViewer#PART_ScrollViewer">
+                <Setter Property="AllowAutoHide" Value="False" />
+                
+                <!-- table row: functional binding -->
+                <Style Selector="^ TreeDataGridRow" x:DataType="models:Track">
+                    <Setter Property="Background" 
+                            Value="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}}" />
+                </Style>
+                
+                <!-- table row -->
+                <Style Selector="^ TreeDataGridRow">
+                    <Setter Property="Height" Value="22" />
+                    <Setter Property="FontWeight" Value="SemiLight" />
+                    
+                    <!-- text inside row cells -->
+                    <Style Selector="^ TextBlock">
+                        <Setter Property="Padding" Value="5,0"/>
+                    </Style>
+                    
+                    <!-- row on pointerover -->
+                    <Style Selector="^:pointerover Border">
+                        <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+                    </Style>
+                    
+                    <!-- row on select -->
+                    <Style Selector="^:selected Border">
+                        <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+                        
+                        <Style Selector="^ TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                        </Style>
+                    </Style>
+                </Style>
+                
+                <!-- completely hide horizontal scrollbar -->
+                <Style Selector="^ ScrollBar:horizontal">
+                    <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="MaxWidth" Value="0" />
+                    <Setter Property="Width" Value="0" />
+                    
+                    <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="MaxHeight" Value="0" />
+                    <Setter Property="Height" Value="0" />
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
 </Styles>

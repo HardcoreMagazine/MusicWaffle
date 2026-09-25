@@ -186,6 +186,15 @@
         </Style>
     </Style>
     
+    <!-- ContextMenu -->
+    <Style Selector="ContextMenu">
+        <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+
+        <Style Selector="^ MenuItem">
+            <Setter Property="FontWeight" Value="Light" />
+        </Style>
+    </Style>
+    
     <!-- Scrollbars -->
     <Style Selector="ScrollViewer">
         <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
