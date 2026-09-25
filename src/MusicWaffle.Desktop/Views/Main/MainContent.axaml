@@ -191,10 +191,11 @@
                 </Grid>
             </Grid>
         </Grid>
+        
         <!--SPLITTER LEFT-->
-        <GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" 
-                      Classes="grid-splitter-vertical" />
+        <GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" Classes="grid-splitter-vertical" />
         <!--END SPLITTER LEFT-->
+        
         <!-- Main table, displays tracks in currently selected folder -->
         <Grid Grid.Column="2" Grid.Row="1">
             <Grid Classes="main-content-table">
@@ -218,11 +219,13 @@
                 </TreeDataGrid>
             </Grid>
         </Grid>
+        
         <!--SPLITTER RIGHT-->
         <GridSplitter Grid.Column="3" Grid.Row="0" Grid.RowSpan="2" 
                       Classes="grid-splitter-vertical" />
         <!--END SPLITTER RIGHT-->
-        <!-- Playback Info Panel-->
+        
+        <!-- PLAYBACK INFO PANEL -->
         <Grid Grid.Column="4" Grid.Row="1" >
             <Grid Classes="navigation-panel">
                 <Grid.RowDefinitions>
@@ -314,6 +317,7 @@
                 </Grid>
             </Grid>
         </Grid>
+        <!-- END PLAYBACK INFO PANEL -->
     </Grid>
     
 </UserControl>
