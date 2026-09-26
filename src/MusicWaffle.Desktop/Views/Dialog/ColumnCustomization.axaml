@@ -17,6 +17,7 @@
             <!-- Available columns list -->
             <Grid Grid.Column="0" RowDefinitions="Auto,*">
                 <TextBlock Grid.Row="0" 
+                           Classes="font-b"
                            Text="{loc:Localize AvailableColumns}" />
                 <ListBox Grid.Row="1"
                          ItemsSource="{Binding AvailableColumns}"
@@ -29,13 +30,13 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
             </Grid>
-
+            
             <!-- Buttons block -->
             <StackPanel Grid.Column="1">
                 <!-- active items: order: up -->
                 <Button ToolTip.Tip="{loc:Localize MoveUp}" 
                         Command="{Binding MoveUpCommand}">
-                    <PathIcon Data="{StaticResource PlayIcon}">
+                    <PathIcon Classes="icon-s" Data="{StaticResource PlayIcon}">
                         <PathIcon.RenderTransform>  
                             <RotateTransform Angle="-90"/>
                         </PathIcon.RenderTransform>
@@ -44,7 +45,7 @@
                 <!-- active items: order: down -->
                 <Button ToolTip.Tip="{loc:Localize MoveDown}" 
                         Command="{Binding MoveDownCommand}">
-                    <PathIcon Data="{StaticResource PlayIcon}">
+                    <PathIcon Classes="icon-s" Data="{StaticResource PlayIcon}">
                         <PathIcon.RenderTransform>  
                             <RotateTransform Angle="90"/>
                         </PathIcon.RenderTransform>
@@ -53,7 +54,7 @@
                 <!-- available to active -->
                 <Button ToolTip.Tip="{loc:Localize ToActive}" 
                         Command="{Binding MoveToActiveCommand}">
-                    <PathIcon Data="{StaticResource PlayIcon}">
+                    <PathIcon Classes="icon-s" Data="{StaticResource PlayIcon}">
                         <PathIcon.RenderTransform>  
                             <RotateTransform Angle="0"/>
                         </PathIcon.RenderTransform>
@@ -62,17 +63,18 @@
                 <!-- active to available -->
                 <Button ToolTip.Tip="{loc:Localize ToAvailable}" 
                         Command="{Binding MoveToAvailableCommand}">
-                    <PathIcon Data="{StaticResource PlayIcon}">
+                    <PathIcon Classes="icon-s" Data="{StaticResource PlayIcon}">
                         <PathIcon.RenderTransform>  
                             <RotateTransform Angle="-180"/>
                         </PathIcon.RenderTransform>
                     </PathIcon>
                 </Button>
             </StackPanel>
-
+            
             <!-- Active columns list -->
             <Grid Grid.Column="2" RowDefinitions="Auto,*">
                 <TextBlock Grid.Row="0" 
+                           Classes="font-b"
                            Text="{loc:Localize ActiveColumns}" />
                 <ListBox Grid.Row="1"
                          ItemsSource="{Binding ActiveColumns}"
@@ -92,7 +94,9 @@
             <Button Content="{loc:Localize Apply}" 
                     Click="OnApplyClick" />
             <Button Content="{loc:Localize Cancel}" 
-                    Click="OnCancelClick" />
+                    Click="OnCancelClick" 
+                    IsDefault="True" 
+                    IsCancel="True" />
         </StackPanel>
     </Grid>
     
