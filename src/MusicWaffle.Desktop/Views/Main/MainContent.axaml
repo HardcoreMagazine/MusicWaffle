@@ -144,9 +144,8 @@
                                 <TreeViewItem.Header>
                                     <!--Spotify Search-->
                                     <Grid ColumnDefinitions="Auto,*">
-                                        <!--TODO: low: icon -->
-                                        <PathIcon Grid.Column="0" Data="{StaticResource SpotifyIcon}" />
-                                        <TextBlock Grid.Column="1" Text="{loc:Localize SpotifySearch}" />
+                                        <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource RssFeedIcon}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize SpotifySearch}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
