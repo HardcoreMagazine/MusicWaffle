@@ -400,7 +400,8 @@
     <Style Selector="Button:disabled, 
                      TreeViewItem:disabled, 
                      TabItem:disabled, 
-                     MenuItem:disabled">
+                     MenuItem:disabled,
+                     CheckBox:disabled">
         <Setter Property="Opacity" Value="0.3" />
     </Style>
     

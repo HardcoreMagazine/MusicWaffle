@@ -40,19 +40,27 @@
                               DisplayMemberBinding="{Binding DisplayName}" 
                               SelectedItem="{Binding Theme, Mode=TwoWay}" />
                     
+                    <!--TEMP DISABLED-->
                     <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" 
+                              IsEnabled="False"
                               IsChecked="{Binding Snapshot.General.CheckForUpdatesOnStartup, Mode=TwoWay}" 
                               Content="{loc:Localize CheckForUpdatesOnStartup}" />
                     
+                    <!--TEMP DISABLED-->
                     <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" 
+                              IsEnabled="False"
                               IsChecked="{Binding Snapshot.General.ConfirmMoveOnDragDrop, Mode=TwoWay}" 
                               Content="{loc:Localize ConfirmMoveOnDragAndDrop}" />
                     
+                    <!--TEMP DISABLED-->
                     <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
+                              IsEnabled="False"
                               IsChecked="{Binding Snapshot.General.ConfirmPermanentDelete, Mode=TwoWay}" 
                               Content="{loc:Localize ConfirmPermanentFileDeletions}" />
                     
+                    <!--TEMP DISABLED-->
                     <CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" 
+                              IsEnabled="False"
                               IsChecked="{Binding Snapshot.General.ConfirmAppCloseOnPlaying, Mode=TwoWay}" 
                               Content="{loc:Localize ConfirmCloseWhenPlaying}" />
                 </Grid>

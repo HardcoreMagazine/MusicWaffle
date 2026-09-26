@@ -19,12 +19,12 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
     }
-
+    
     public override void OnFrameworkInitializationCompleted()
     {
         // initialize logger service
-        var appVer = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version;
-        Core.Diagnostics.Log.Init($"{appVer?.Major}.{appVer?.Minor}.{appVer?.Build}");
+        var appVersion = System.Reflection.Assembly.GetEntryAssembly()!.GetName().Version!.ToString(3);
+        Core.Diagnostics.Log.Init(appVersion);
         
         // then copy app assets to special %appdata% folder (if asset folder exists it won't be copied)
         DynamicAssetsManagementService.SeedDefaultAssets();

@@ -66,26 +66,30 @@ internal partial class SettingsWindow : Window
     
     private async void ResetInterfaceBtnOnClick(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is SettingsViewModel svm)
+        if (DataContext is SettingsViewModel vm)
         {
             var dialog = new Confirm("ConfirmActionDialog", "ResetInterfaceMessage");
 
             if (await dialog.ShowDialog<bool>(ParentWindow))
             {
-                svm.ResetInterfaceToDefaultsCommand.Execute(e);
+                vm.ResetInterfaceToDefaultsCommand.Execute(e);
+                
+                OnRestartRequested();
             }
         }
     }
     
     private async void ResetBtnOnClick(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is SettingsViewModel svm)
+        if (DataContext is SettingsViewModel vm)
         {
             var dialog = new Confirm("ConfirmActionDialog", "ResetAppSettingsMessage");
-
+            
             if (await dialog.ShowDialog<bool>(ParentWindow))
             {
-                svm.ResetToDefaultsCommand.Execute(e);
+                vm.ResetToDefaultsCommand.Execute(e);
+                
+                OnRestartRequested();
             }
         }
     }

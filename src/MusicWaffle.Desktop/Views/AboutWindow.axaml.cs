@@ -9,7 +9,8 @@ internal partial class AboutWindow : Window
     {
         InitializeComponent();
         
-        var ver = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version;
-        AppVersion.Text = $"{LocalizationManager.Instance["Version"]} {ver?.Major}.{ver?.Minor}.{ver?.Build}";
+        var appVersion = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) 
+                         ?? "DEV_FAIL_BAD_VER_STRING";
+        AppVersion.Text = $"{LocalizationManager.Instance["Version"]} {appVersion}";
     }
 }
