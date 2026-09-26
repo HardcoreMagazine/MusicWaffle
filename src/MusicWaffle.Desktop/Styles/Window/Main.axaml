@@ -140,6 +140,8 @@
     
     <!-- Track Queue (right top panel) -->
     <Style Selector="Grid.upcoming-tracks-box > ScrollViewer">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        
         <Style Selector="^ > ItemsControl > ContentPresenter > Grid">
             <Setter Property="Margin" Value="2" />
             <Setter Property="Focusable" Value="True" />
@@ -163,7 +165,7 @@
             
             <Style Selector="^ TextBlock.queue-item-duration">
                 <Setter Property="TextAlignment" Value="Right" />
-                <Setter Property="Padding" Value="0,10,10,0" />
+                <Setter Property="Padding" Value="5,10,10,0" />
             </Style>
             
             <Style Selector="^ TextBlock.queue-item-artist">

@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Models;
 
@@ -30,7 +31,7 @@ internal partial class Track : ObservableObject
     private double _duration = 0d;
 
     [ObservableProperty]
-    private TrackLyrics _lyrics = new TrackLyrics(LyricsInfo.LyricsFormat.OTHER);
+    private TrackLyrics _lyrics = new TrackLyrics(LyricsInfo.LyricsFormat.OTHER, LocalizationManager.Instance["NoLyricsFound"]);
 
     [ObservableProperty]
     private int _playCount = 0;
@@ -105,7 +106,7 @@ internal partial class Track : ObservableObject
                 return new TrackLyrics(LyricsInfo.LyricsFormat.SYNCHRONIZED, null, lyricsFormatted);
             }
             
-            // if no synced lyrics found -> try to pull unsynced
+            // no synced lyrics found -> try to pull unsynced
             var lyrics = track.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
             if (lyrics != null)
             {
@@ -114,8 +115,8 @@ internal partial class Track : ObservableObject
             // else return default
         }
         
-        // default (unknown state / no lyrics):
-        return new TrackLyrics(LyricsInfo.LyricsFormat.OTHER);
+        // default (unknown state / no lyrics)
+        return new TrackLyrics(LyricsInfo.LyricsFormat.OTHER, LocalizationManager.Instance["NoLyricsFound"]);
     }
     
     private static bool IsMetadataTag(string? value)

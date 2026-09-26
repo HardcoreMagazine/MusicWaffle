@@ -291,8 +291,8 @@
                                  Header="{loc:Localize Lyrics}">
                             <Grid>
                                 <Grid>
-                                    <!--No lyrics / Unsynced lyrics  -->
-                                    <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <!-- No lyrics / Unsynced lyrics -->
+                                    <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
                                         <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics}" />
                                     </ScrollViewer>
                                     <!-- Synced lyrics -->
