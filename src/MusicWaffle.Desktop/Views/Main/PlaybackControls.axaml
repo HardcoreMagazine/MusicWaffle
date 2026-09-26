@@ -15,11 +15,10 @@
                         Spacing="20">
                 <!-- previous -->
                 <Button Classes="btn-playback-ctrl" 
-                        Command="{Binding Player.PlayPreviousTrackCommand}">
+                        Command="{Binding Player.PreviousTrackCommand}">
                     <PathIcon Classes="icon-b" Data="{StaticResource PreviousTrackIcon}" />
                 </Button>
                 <!-- play|pause|resume -->
-                <!--TODO: med: KB shortcut: 'Spacebar' pauses/resumes playback (same as button click)-->
                 <ToggleButton IsChecked="{Binding Player.Playing, Mode=TwoWay}">
                     <!-- grid allows to stack PathIcon-s "on top of each other" -->
                     <Grid>
@@ -31,7 +30,7 @@
                 </ToggleButton>
                 <!-- next -->
                 <Button Classes="btn-playback-ctrl" 
-                        Command="{Binding Player.PlayNextTrackCommand}">
+                        Command="{Binding Player.NextTrackCommand}">
                     <PathIcon Classes="icon-b" Data="{StaticResource NextTrackIcon}" />
                 </Button>
             </StackPanel>

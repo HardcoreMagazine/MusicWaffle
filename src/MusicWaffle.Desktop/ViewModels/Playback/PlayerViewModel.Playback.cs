@@ -62,7 +62,7 @@ internal partial class PlayerViewModel
             _bassPlayer.Stop();
             
             // then: if currently playing -> play new track
-            if (Playing && ActiveTrack != null)
+            if (ActiveTrack != null && Playing)
             {
                 _bassPlayer.Play(ActiveTrack.FullPath);
             }
@@ -121,7 +121,7 @@ internal partial class PlayerViewModel
         // playback complete -> move to the next item
         if (ActiveTrack != null && value >= ActiveTrack.Duration)
         {
-            PlayNextTrack();
+            NextTrack();
         }
         
         if (!_isTimerTick && !_isSeeking)
@@ -195,7 +195,7 @@ internal partial class PlayerViewModel
     }
 
     [RelayCommand]
-    private void PlayNextTrack()
+    private void NextTrack()
     {
         if (Queue.Count > 0 && ActiveTrackIndex >= 0)
         {
@@ -241,7 +241,7 @@ internal partial class PlayerViewModel
     }
 
     [RelayCommand]
-    private void PlayPreviousTrack()
+    private void PreviousTrack()
     {
         if (Queue.Count > 0 && ActiveTrackIndex >= 0)
         {

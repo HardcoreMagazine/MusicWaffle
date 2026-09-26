@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Converters;
 using Newtonsoft.Json;
@@ -69,6 +70,9 @@ internal partial class AppSettings
 
         [JsonIgnore]
         public int TableSortColumnIndex => ActiveColumns.ToList().FindIndex(x => x.Key == TableSortColumn?.Key);
+
+        [ObservableProperty] 
+        private Key _playPauseHotkey = Key.Space;
         
         public void UpdateAll(GUISettings values)
         {
@@ -83,6 +87,7 @@ internal partial class AppSettings
             SelectedInfoTabIndex = values.SelectedInfoTabIndex;
             AvailableColumns = values.AvailableColumns;
             ActiveColumns = values.ActiveColumns;
+            PlayPauseHotkey = values.PlayPauseHotkey;
         }
     }
 }
