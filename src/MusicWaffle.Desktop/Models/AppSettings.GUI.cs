@@ -67,12 +67,9 @@ internal partial class AppSettings
         
         [ObservableProperty]
         private ColumnItem _tableSortColumn = new ColumnItem(nameof(Track.Filename));
-
+        
         [JsonIgnore]
         public int TableSortColumnIndex => ActiveColumns.ToList().FindIndex(x => x.Key == TableSortColumn?.Key);
-
-        [ObservableProperty] 
-        private Key _playPauseHotkey = Key.Space;
         
         public void UpdateAll(GUISettings values)
         {
@@ -87,7 +84,6 @@ internal partial class AppSettings
             SelectedInfoTabIndex = values.SelectedInfoTabIndex;
             AvailableColumns = values.AvailableColumns;
             ActiveColumns = values.ActiveColumns;
-            PlayPauseHotkey = values.PlayPauseHotkey;
         }
     }
 }

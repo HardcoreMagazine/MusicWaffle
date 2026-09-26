@@ -1,5 +1,8 @@
 ﻿namespace MusicWaffle.Desktop.Models;
 
+using Avalonia.Input;
+using System.Collections.Generic;
+
 internal partial class AppSettings
 {
     public class GeneralSettings
@@ -10,5 +13,10 @@ internal partial class AppSettings
         public bool ConfirmMoveOnDragDrop { get; set; } = true;
         public bool ConfirmPermanentDelete { get; set; } = true;
         public bool ConfirmAppCloseOnPlaying { get; set; } = false;
+        
+        public List<HotkeyBinding> Hotkeys { get; set; } =
+        [
+            new HotkeyBinding(HotkeyAction.TogglePlay, [Key.Space]),
+        ];
     }
 }
