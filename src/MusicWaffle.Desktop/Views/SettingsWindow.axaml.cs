@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels;
@@ -18,7 +19,22 @@ internal partial class SettingsWindow : Window
     public SettingsWindow(AppSettingsService appSettings)
     {
         InitializeComponent();
-        DataContext = new SettingsViewModel(appSettings);
+        
+        var vm = new SettingsViewModel(appSettings);
+        DataContext = vm;
+        
+        _keyCaptureTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(3000)
+        };
+        
+        _keyCaptureTimer.Tick += KeyCaptureTimeout;
+        
+        Closing += (_, _) =>
+        {
+            _keyCaptureTimer.Stop();
+            vm.ClearRebind();
+        };
     }
     
     protected override void OnDataContextChanged(EventArgs e)
@@ -96,9 +112,13 @@ internal partial class SettingsWindow : Window
     
     private void ApplyBtnOnClick(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is SettingsViewModel svm)
+        if (DataContext is SettingsViewModel vm)
         {
-            svm.ApplySnapshotCommand.Execute(e);
+            if (_keyCaptureTimer.IsEnabled)
+            {
+                KeyCaptureTimeout(null, EventArgs.Empty);
+            }
+            vm.ApplySnapshotCommand.Execute(e);
         }
     }
     

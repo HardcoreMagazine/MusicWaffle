@@ -82,6 +82,19 @@
   "ResetInterfaceMessage": "Are you sure you want to reset user interface settings to default?",
   "ResetAppSettingsMessage": "Are you sure you want to reset application settings to default?",
   
+  "ConfirmHotkeyOverride": "This key combination is already in use. Existing hotkey will be cleared.",
+  
+  "None": "None",
+  "TogglePlay": "Toggle play",
+  "NextTrack": "Next track",
+  "PreviousTrack": "Previous track",
+  "ToggleMute": "Toggle mute",
+  "ToggleShuffle": "Toggle shuffle mode",
+  "ToggleRepeat": "Toggle repeat mode",
+  
+  "ClearHotkey": "Clear Hotkey",
+  "PressKey": "Press any key...",
+  
   "AboutProgram": "About",
   "Version": "Version",
   "AppDescription": "Example description",

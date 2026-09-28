@@ -76,6 +76,12 @@ internal partial class MainWindow : Window
             case HotkeyAction.TogglePlay:
                 vm.Player.Playing = !vm.Player.Playing;
                 break;
+            case HotkeyAction.NextTrack:
+                vm.Player.NextTrackCommand.Execute(null);
+                break;
+            case HotkeyAction.PreviousTrack:
+                vm.Player.PreviousTrackCommand.Execute(null);
+                break;
             case HotkeyAction.None:
             default:
                 break;

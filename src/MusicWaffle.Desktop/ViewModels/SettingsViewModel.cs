@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Models;
@@ -33,7 +34,7 @@ internal partial class SettingsViewModel : ViewModelBase
     public SettingsViewModel(AppSettingsService appSettingsService)
     {
         _appSettingsService = appSettingsService;
-
+        
         // instead of using live values -> capture a snapshot of current
         // and use it inside settings window
         // so when the user doesn't hit 'apply' - no changes are made

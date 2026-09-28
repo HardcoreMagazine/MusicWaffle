@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:models="clr-namespace:MusicWaffle.Desktop.Models"
         Width="500" 
         Height="600" 
         CanResize="False" 
@@ -66,8 +67,43 @@
                 </Grid>
             </TabItem>
             
-            <!--disabled for now-->
-            <TabItem Header="{loc:Localize Hotkeys}" IsEnabled="False"></TabItem>
+            <TabItem Header="{loc:Localize Hotkeys}">
+                <!--TODO: high: proper styling-->
+                <Grid>
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" 
+                                  AllowAutoHide="False">
+                        <ItemsControl ItemsSource="{Binding Snapshot.General.Hotkeys}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="models:HotkeyBinding">
+                                    <Grid ColumnDefinitions="*,Auto" 
+                                          Margin="0,10" 
+                                          Background="{DynamicResource InterBarBackground}"
+                                          DoubleTapped="HotkeyGridOnDoubleClick" 
+                                          Tag="{Binding}">
+                                        <TextBlock Grid.Column="0" 
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding Action, Converter={StaticResource HotkeyActionConverter}}" />
+                                        
+                                        <StackPanel Grid.Column="1"
+                                                    Orientation="Horizontal"
+                                                    Spacing="5">
+                                            <TextBlock HorizontalAlignment="Center" 
+                                                       VerticalAlignment="Center" 
+                                                       Text="{Binding DisplayText}" />
+                                            
+                                            <Button Tag="{Binding}"
+                                                    ToolTip.Tip="{loc:Localize ClearHotkey}"
+                                                    Click="ClearHotkeyOnClick">
+                                                <PathIcon Classes="icon-xxs" Data="{StaticResource CloseIcon}" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
             
             <TabItem Header="{loc:Localize Player}">
                 <Grid RowDefinitions="Auto,Auto">

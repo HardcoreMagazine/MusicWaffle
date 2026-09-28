@@ -92,6 +92,11 @@ internal partial class PlayerViewModel
                     UpdateTrackDurationFromStream();
                     _bassPlayer.Play(ActiveTrack.FullPath);
                 }
+                else
+                {
+                    // user attempted to start playback with no active track -> reset state
+                    Dispatcher.UIThread.Post(() => Playing = false);
+                }
             }
         }
         else // pause|stop

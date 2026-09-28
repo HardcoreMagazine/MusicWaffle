@@ -1,7 +1,6 @@
-﻿namespace MusicWaffle.Desktop.Models;
+﻿using Avalonia.Input;
 
-using Avalonia.Input;
-using System.Collections.Generic;
+namespace MusicWaffle.Desktop.Models;
 
 internal partial class AppSettings
 {
@@ -14,9 +13,11 @@ internal partial class AppSettings
         public bool ConfirmPermanentDelete { get; set; } = true;
         public bool ConfirmAppCloseOnPlaying { get; set; } = false;
         
-        public List<HotkeyBinding> Hotkeys { get; set; } =
+        public HotkeyBinding[] Hotkeys { get; set; } = 
         [
             new HotkeyBinding(HotkeyAction.TogglePlay, [Key.Space]),
+            new HotkeyBinding(HotkeyAction.PreviousTrack, [Key.LeftAlt, Key.A]),
+            new HotkeyBinding(HotkeyAction.NextTrack, [Key.LeftAlt, Key.D]),
         ];
     }
 }

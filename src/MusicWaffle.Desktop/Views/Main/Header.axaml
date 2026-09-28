@@ -32,7 +32,7 @@
         <!-- Empty space (for now) -->
         <Grid Grid.Column="1" />
         <!-- Empty space (for now) -->
-        <!--TODO: low: add settings button shortcut ('gear' icon)-->
+        <!-- TODO: low: SEARCH BAR HERE -->
         <Grid Grid.Column="2" />
     </Grid>
     
