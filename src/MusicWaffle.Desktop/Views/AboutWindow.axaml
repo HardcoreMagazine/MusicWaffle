@@ -1,17 +1,17 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
-        Width="375"
-        Height="500" 
-        CanResize="False"
-        WindowStartupLocation="CenterScreen"
-        Title="{loc:Localize AboutProgram, StringFormat='MusicWaffle - {0}'}"
+﻿<Window xmlns="https://github.com/avaloniaui" 
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization" 
+        Width="350" 
+        Height="350" 
+        CanResize="False" 
+        WindowStartupLocation="CenterScreen" 
+        Title="{loc:Localize AboutProgram, StringFormat='MusicWaffle - {0}'}" 
         x:Class="MusicWaffle.Desktop.Views.AboutWindow">
     
     <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" 
           Classes="about-window-grid">
         
-        <TextBlock Grid.Row="0" Classes="font-b" Text="MusicWaffle" />
+        <TextBlock Grid.Row="0" Classes="font-l" Text="MusicWaffle" />
         
         <!-- 'AppVersion.Text' value is set programmatically, inside c# component -->
         <TextBlock Grid.Row="1" x:Name="AppVersion" />

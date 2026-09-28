@@ -6,6 +6,7 @@
         <Setter Property="RowSpacing" Value="25" />
         
         <Style Selector="^ TextBlock">
+            <Setter Property="LineSpacing" Value="10" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="TextWrapping" Value="Wrap" />
