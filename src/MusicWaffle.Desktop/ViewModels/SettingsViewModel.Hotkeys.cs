@@ -51,6 +51,6 @@ internal partial class SettingsViewModel
     private void ClearBinding(HotkeyAction? targetAction)
     {
         Snapshot.General.Hotkeys
-            .FirstOrDefault(x => x.Action == targetAction)?.Sequence.Clear();
+            .FirstOrDefault(x => x.Action == targetAction)?.Sequence = [];
     }
 }

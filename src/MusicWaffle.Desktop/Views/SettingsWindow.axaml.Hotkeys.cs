@@ -48,15 +48,13 @@ internal partial class SettingsWindow : Window
         }
     }
     
-    private void HotkeyGridOnDoubleClick(object? sender, TappedEventArgs e)
+    private void HotkeyItemOnDoubleClick(object? sender, TappedEventArgs e)
     {
         if (sender is Control control && control.Tag is HotkeyBinding binding)
         {
             if (DataContext is SettingsViewModel vm)
             {
-                vm.ClearRebind();
-                
-                _keyCaptureTimer.Stop();
+                ApplyHotkeyBinding(vm);
                 
                 vm.HotkeyRebind = binding;
                 vm.HotkeyRebind.TransitionText = LocalizationManager.Instance["PressKey"];
@@ -81,9 +79,9 @@ internal partial class SettingsWindow : Window
     {
         _keyCaptureTimer.Stop();
         
-        if (DataContext is SettingsViewModel vm && vm.HotkeyRebind != null)
+        if (DataContext is SettingsViewModel vm)
         {
-            if (vm.KeyBuffer.Count > 0)
+            if (vm.HotkeyRebind != null && vm.KeyBuffer.Count > 0)
             {
                 // captured any keys -> apply
                 ApplyHotkeyBinding(vm);
@@ -98,23 +96,26 @@ internal partial class SettingsWindow : Window
     
     private async void ApplyHotkeyBinding(SettingsViewModel vm)
     {
-        var conflictingBind = vm.FindConflictingBinding();
-        if (conflictingBind != null)
+        if (vm.HotkeyRebind != null)
         {
-            // if conflicting binding exists -> confirm override
-            var dialog = new Confirm("ConfirmActionDialog", "ConfirmHotkeyOverride");
-            if (await dialog.ShowDialog<bool>(this))
+            var conflictingBind = vm.FindConflictingBinding();
+            if (conflictingBind != null)
             {
-                vm.ClearBindingCommand.Execute(conflictingBind.Action);
+                // if conflicting binding exists -> confirm override
+                var dialog = new Confirm("ConfirmActionDialog", "ConfirmHotkeyOverride");
+                if (await dialog.ShowDialog<bool>(this))
+                {
+                    vm.ClearBindingCommand.Execute(conflictingBind.Action);
+                    vm.ApplyBinding();
+                }
+            }
+            else
+            {
+                // otherwise -> apply keybind update
                 vm.ApplyBinding();
             }
+            
+            vm.ClearRebind();
         }
-        else
-        {
-            // otherwise -> apply keybind update
-            vm.ApplyBinding();
-        }
-        
-        vm.ClearRebind();
     }
 }

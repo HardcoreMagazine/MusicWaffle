@@ -18,7 +18,7 @@
                     <Setter Property="RowSpacing" Value="10" />
                     <Setter Property="ColumnSpacing" Value="20" />
                     
-                    <Style Selector="^ > TextBlock">
+                    <Style Selector="^ TextBlock">
                         <Setter Property="VerticalAlignment" Value="Center" />
                         <Setter Property="HorizontalAlignment" Value="Left" />
                     </Style>
@@ -26,6 +26,35 @@
                     <Style Selector="^ > ComboBox">
                         <!-- stretch combobox to use 100% of available grid space -->
                         <Setter Property="HorizontalAlignment" Value="Stretch" />
+                    </Style>
+                    
+                    <Style Selector="^ > ScrollViewer">
+                        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                        
+                        <Style Selector="^ ItemsControl > ContentPresenter">
+                            <Setter Property="CornerRadius" Value="5" />
+                            <Setter Property="Padding" Value="10" />
+                            <Setter Property="Margin" Value="5" />
+                            <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+                            
+                            <Style Selector="^ > Grid > StackPanel">
+                                <Setter Property="Orientation" Value="Horizontal" />
+                                <Setter Property="Spacing" Value="25" />
+                                
+                                <Style Selector="^ > Border">
+                                    <Setter Property="Padding" Value="5" />
+                                    <Setter Property="CornerRadius" Value="5" />
+                                    <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+                                    
+                                    <!-- in case when hotkey is cleared - we want to leave a bigger 'rebind key' hitbox -->
+                                    <Setter Property="MinWidth" Value="50" />
+                                    
+                                    <Style Selector="^ TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center" />
+                                    </Style>
+                                </Style>
+                            </Style>
+                        </Style>
                     </Style>
                 </Style>
             </Style>

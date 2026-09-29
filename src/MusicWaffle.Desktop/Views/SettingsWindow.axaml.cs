@@ -25,7 +25,7 @@ internal partial class SettingsWindow : Window
         
         _keyCaptureTimer = new DispatcherTimer
         {
-            Interval = TimeSpan.FromMilliseconds(3000)
+            Interval = TimeSpan.FromMilliseconds(5000)
         };
         
         _keyCaptureTimer.Tick += KeyCaptureTimeout;
@@ -85,7 +85,7 @@ internal partial class SettingsWindow : Window
         if (DataContext is SettingsViewModel vm)
         {
             var dialog = new Confirm("ConfirmActionDialog", "ResetInterfaceMessage");
-
+            
             if (await dialog.ShowDialog<bool>(ParentWindow))
             {
                 vm.ResetInterfaceToDefaultsCommand.Execute(e);
@@ -118,6 +118,7 @@ internal partial class SettingsWindow : Window
             {
                 KeyCaptureTimeout(null, EventArgs.Empty);
             }
+            
             vm.ApplySnapshotCommand.Execute(e);
         }
     }
@@ -125,5 +126,15 @@ internal partial class SettingsWindow : Window
     private void CancelBtnOnClick(object? sender, RoutedEventArgs e)
     {
         Close();
+    }
+    
+    private void OnTabSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        // if user switches tab while hotkey rebind is ongoing -> stop rebind procedure
+        if (e.Source == sender && DataContext is SettingsViewModel vm)
+        {
+            _keyCaptureTimer.Stop();
+            vm.ClearRebind();
+        }
     }
 }

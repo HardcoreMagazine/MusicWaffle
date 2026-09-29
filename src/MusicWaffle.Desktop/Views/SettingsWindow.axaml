@@ -15,7 +15,8 @@
         <!--Layout: 
             row 1: main content 
             row 2: reset/apply/cancel buttons-->
-        <TabControl Grid.Row="0">
+        <TabControl Grid.Row="0" 
+                    SelectionChanged="OnTabSelectionChanged">
             <!-- General application settings -->
             <TabItem Header="{loc:Localize General}">
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
@@ -68,28 +69,20 @@
             </TabItem>
             
             <TabItem Header="{loc:Localize Hotkeys}">
-                <!--TODO: high: proper styling-->
                 <Grid>
-                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" 
-                                  AllowAutoHide="False">
+                    <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding Snapshot.General.Hotkeys}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="models:HotkeyBinding">
-                                    <Grid ColumnDefinitions="*,Auto" 
-                                          Margin="0,10" 
-                                          Background="{DynamicResource InterBarBackground}"
-                                          DoubleTapped="HotkeyGridOnDoubleClick" 
-                                          Tag="{Binding}">
+                                    <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Grid.Column="0" 
-                                                   VerticalAlignment="Center"
                                                    Text="{Binding Action, Converter={StaticResource HotkeyActionConverter}}" />
                                         
-                                        <StackPanel Grid.Column="1"
-                                                    Orientation="Horizontal"
-                                                    Spacing="5">
-                                            <TextBlock HorizontalAlignment="Center" 
-                                                       VerticalAlignment="Center" 
-                                                       Text="{Binding DisplayText}" />
+                                        <StackPanel Grid.Column="1">
+                                            <Border Tag="{Binding}" 
+                                                    DoubleTapped="HotkeyItemOnDoubleClick" >
+                                                <TextBlock Text="{Binding DisplayText}" />
+                                            </Border>
                                             
                                             <Button Tag="{Binding}"
                                                     ToolTip.Tip="{loc:Localize ClearHotkey}"
