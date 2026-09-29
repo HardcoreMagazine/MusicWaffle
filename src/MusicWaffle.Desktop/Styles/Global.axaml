@@ -3,7 +3,6 @@
     
     <!-- Window -->
     <Style Selector="Window">
-        <!--TODO rework app icon in vector -> raster ++ test on different scales -->
         <Setter Property="Icon" Value="/Assets/MusicWaffle-logo.ico" />
         
         <!-- fallback window title -->
