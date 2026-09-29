@@ -10,7 +10,6 @@
         x:DataType="vm:ColumnCustomizationViewModel" 
         x:Class="MusicWaffle.Desktop.Views.Dialog.ColumnCustomization">
     
-    <!--TODO: crit: refactor styling here-->
     <Grid RowDefinitions="*,Auto" Classes="main-table-column-customization-dialog">
         <!-- Column lists, actions block -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
