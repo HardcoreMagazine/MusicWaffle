@@ -144,7 +144,7 @@ internal partial class FileExplorerViewModel : ObservableObject
             }
             catch (Exception ex)
             {
-                Core.Diagnostics.Log.Write(LogType.ERROR, $"[FileExplorerViewModel] Failed to access path='{folderPath}', ex: '{ex.Message}'");
+                Log.Write(LogType.ERROR, $"[FileExplorerViewModel] Failed to access path='{folderPath}', ex: '{ex.Message}'");
             }
         }
     }
@@ -177,7 +177,7 @@ internal partial class FileExplorerViewModel : ObservableObject
             }
             else
             {
-                Core.Diagnostics.Log.Write(LogType.FATAL, $"[FileExplorerViewModel] Unsupported OS");
+                Log.Write(LogType.FATAL, $"[FileExplorerViewModel] Unsupported OS");
             }
         }
     }
@@ -203,7 +203,7 @@ internal partial class FileExplorerViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Core.Diagnostics.Log.Write(LogType.ERROR, $"[FileExplorerViewModel] Failed to enumerate Windows drives: '{ex.Message}'");
+            Log.Write(LogType.ERROR, $"[FileExplorerViewModel] Failed to enumerate Windows drives: '{ex.Message}'");
         }
     }
     
@@ -258,7 +258,7 @@ internal partial class FileExplorerViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Core.Diagnostics.Log.Write(LogType.ERROR, $"[FileExplorerViewModel] Failed to enumerate Linux drives: '{ex.Message}'");
+            Log.Write(LogType.ERROR, $"[FileExplorerViewModel] Failed to enumerate Linux drives: '{ex.Message}'");
         }
     }
     

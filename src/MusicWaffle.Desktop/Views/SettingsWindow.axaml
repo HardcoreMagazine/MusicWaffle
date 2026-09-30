@@ -119,9 +119,23 @@
             <!--disabled for now-->
             <TabItem Header="{loc:Localize Tools}" IsEnabled="False"></TabItem>
             
-            <!--disabled for now-->
             <!-- Playback device; audio streaming devices -->
-            <TabItem Header="{loc:Localize Devices}" IsEnabled="False"></TabItem>
+            <TabItem Header="{loc:Localize Devices}">
+                <Grid RowDefinitions="Auto">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MaxWidth="150"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <TextBlock Grid.Column="0" 
+                               Text="{loc:Localize PlaybackDevice}" />
+                    
+                    <ComboBox Grid.Column="1" 
+                              ItemsSource="{Binding AvailableDevices}" 
+                              DisplayMemberBinding="{Binding Name}" 
+                              SelectedItem="{Binding SelectedDevice, Mode=TwoWay}" />
+                </Grid>
+            </TabItem>
             
             <!--disabled for now-->
             <TabItem Header="{loc:Localize Plugins}" IsEnabled="False"></TabItem>

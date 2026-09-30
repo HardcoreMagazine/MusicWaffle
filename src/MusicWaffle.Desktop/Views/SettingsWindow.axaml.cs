@@ -76,7 +76,7 @@ internal partial class SettingsWindow : Window
         }
         catch (Exception ex)
         {
-            Core.Diagnostics.Log.Write(LogType.ERROR, $"[Avalonia.SettingsWindow] Reboot dialog error: '{ex.Message}'");
+            Log.Write(LogType.ERROR, $"[Avalonia.SettingsWindow] Reboot dialog error: '{ex.Message}'");
         }
     }
     

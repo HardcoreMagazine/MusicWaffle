@@ -108,6 +108,8 @@
   "MoveDown": "Move Down",
   "MoveUp": "Move Up",
   
+  "PlaybackDevice": "Playback Device",
+  
   "LiveStrings.File": "file",
   "LiveStrings.Files": "files"
 }

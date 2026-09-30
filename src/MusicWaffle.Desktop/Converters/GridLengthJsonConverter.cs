@@ -35,7 +35,7 @@ internal class GridLengthJsonConverter : JsonConverter<GridLength>
             }
             catch (Exception ex)
             {
-                Core.Diagnostics.Log.Write(LogType.ERROR, $"[GridLengthJsonConverter] Failed to do deserialize GridLength: {ex.Message}");
+                Log.Write(LogType.ERROR, $"[GridLengthJsonConverter] Failed to do deserialize GridLength: {ex.Message}");
                 return new GridLength(380d, GridUnitType.Pixel);
             }
         }

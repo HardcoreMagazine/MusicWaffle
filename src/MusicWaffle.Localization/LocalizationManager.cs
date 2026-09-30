@@ -72,7 +72,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
             }
             catch (Exception ex)
             {
-                Core.Diagnostics.Log.Write(LogType.WARNING, $"[LocalizationManager] Failed to get translations: '{ex.Message}'");
+                Log.Write(LogType.WARNING, $"[LocalizationManager] Failed to get translations: '{ex.Message}'");
             }
         }
     }
@@ -106,7 +106,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            Core.Diagnostics.Log.Write(LogType.WARNING, $"[LocalizationManager] Failed to load translation: '{ex.Message}'");
+            Log.Write(LogType.WARNING, $"[LocalizationManager] Failed to load translation: '{ex.Message}'");
         }
     }
 

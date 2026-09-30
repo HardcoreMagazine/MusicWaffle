@@ -60,7 +60,7 @@ internal static class DynamicAssetsManagementService
         }
         catch (Exception ex)
         {
-            Core.Diagnostics.Log.Write(LogType.ERROR, $"[DynamicAssetsManagementService] Failed to copy asset: '{ex.Message}'");
+            Log.Write(LogType.ERROR, $"[DynamicAssetsManagementService] Failed to copy asset: '{ex.Message}'");
         }
     }
 }

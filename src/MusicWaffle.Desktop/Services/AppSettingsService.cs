@@ -25,7 +25,8 @@ internal class AppSettingsService
     {
         // list of settings that require restart to fully take effect
         if (Current.General.ThemeName != value.General.ThemeName 
-            || Current.General.LocaleCode != value.General.LocaleCode)
+            || Current.General.LocaleCode != value.General.LocaleCode
+            || Current.General.PlaybackDeviceIndex != value.General.PlaybackDeviceIndex)
         {
             IsRestartRequired = true;
         }

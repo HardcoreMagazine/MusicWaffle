@@ -82,7 +82,7 @@ internal partial class FileNodeViewModel : ObservableObject
         {
             Children.Clear();
             
-            Core.Diagnostics.Log.Write(LogType.ERROR, $"[FileNodeViewModel] Failed to load children: '{ex.Message}'");
+            Log.Write(LogType.ERROR, $"[FileNodeViewModel] Failed to load children: '{ex.Message}'");
         }
         finally
         {

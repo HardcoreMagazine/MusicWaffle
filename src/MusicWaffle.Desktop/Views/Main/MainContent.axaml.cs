@@ -132,7 +132,7 @@ public partial class MainContent : UserControl
         }
         catch (Exception ex)
         {
-            Core.Diagnostics.Log.Write(LogType.ERROR, $"[Avalonia.MainContent] Exception thrown by 'CustomizeColumnsMenuItemOnClick': '{ex.Message}'");
+            Log.Write(LogType.ERROR, $"[Avalonia.MainContent] Exception thrown by 'CustomizeColumnsMenuItemOnClick': '{ex.Message}'");
         }
     }
     

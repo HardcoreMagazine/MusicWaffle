@@ -104,7 +104,7 @@ internal partial class PlayerViewModel : ObservableObject
     
     private List<Track> _unshuffledQueue = []; // duplicates raw Queue order
     
-    private AppSettings.PlayerSettings _playerSettings;
+    private AppSettings _appSettings;
     
     private BassAudioPlayer _bassPlayer;
     
@@ -114,13 +114,13 @@ internal partial class PlayerViewModel : ObservableObject
 
     private bool _isSeeking = false;
     
-    public PlayerViewModel(PlayerSession session, AppSettings.PlayerSettings playerSettings)
+    public PlayerViewModel(PlayerSession session, AppSettings appSettings)
     {
-        _playerSettings = playerSettings;
+        _appSettings = appSettings;
         
         LoadSession(session);
         
-        _bassPlayer = new BassAudioPlayer();
+        _bassPlayer = new BassAudioPlayer(_appSettings.General.PlaybackDeviceIndex);
         
         _progressTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         
@@ -149,7 +149,7 @@ internal partial class PlayerViewModel : ObservableObject
         _unshuffledQueue.AddRange(session.UnshuffledQueue.Select(x => new Track(x)));
         
         ActiveTrackIndex = session.ActiveTrackIndex;
-        if (_playerSettings.SaveActiveTrackPlaytime)
+        if (_appSettings.Player.SaveActiveTrackPlaytime)
         {
             ActiveTrackPlaytime = session.ActiveTrackPlaytime;
         }
@@ -184,7 +184,7 @@ internal partial class PlayerViewModel : ObservableObject
         {
             ActiveTrackIndex = index;
             
-            if (!Playing && _playerSettings.BeginPlayOnDoubleClick)
+            if (!Playing && _appSettings.Player.BeginPlayOnDoubleClick)
             {
                 Playing = true;
             }

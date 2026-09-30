@@ -6,8 +6,8 @@
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <Company />
         <Product>MusicWaffle</Product>
-        <AssemblyVersion>0.5.1</AssemblyVersion>
-        <FileVersion>0.5.1</FileVersion>
+        <AssemblyVersion>0.6.1</AssemblyVersion>
+        <FileVersion>0.6.1</FileVersion>
     </PropertyGroup>
     
     <ItemGroup>
@@ -21,6 +21,7 @@
         <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.1"/>
         <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.1"/>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2"/>
+        <PackageReference Include="ManagedBass" Version="4.0.2" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
         <PackageReference Include="TreeDataGrid.Avalonia" Version="12.0.0" />
         <PackageReference Include="z440.atl.core" Version="7.16.0" />

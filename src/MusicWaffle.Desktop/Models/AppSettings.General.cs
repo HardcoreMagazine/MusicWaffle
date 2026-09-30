@@ -12,6 +12,7 @@ internal partial class AppSettings
         public bool ConfirmMoveOnDragDrop { get; set; } = true;
         public bool ConfirmPermanentDelete { get; set; } = true;
         public bool ConfirmAppCloseOnPlaying { get; set; } = false;
+        public int PlaybackDeviceIndex { get; set; } = 1;
         
         public HotkeyBinding[] Hotkeys { get; set; } = 
         [

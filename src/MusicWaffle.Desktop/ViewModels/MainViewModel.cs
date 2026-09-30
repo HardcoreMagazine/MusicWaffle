@@ -41,7 +41,7 @@ internal partial class MainViewModel : ViewModelBase
         TrackList = new TrackListViewModel(appSettings);
         
         // initialize with defaults
-        Player = new PlayerViewModel(new PlayerSession(), appSettings.Current.Player);
+        Player = new PlayerViewModel(new PlayerSession(), appSettings.Current);
         
         // try to load last active node
         // on success it will also trigger 'Explorer.FilesLoaded' event
