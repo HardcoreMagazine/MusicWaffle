@@ -84,8 +84,9 @@
                                                 <TextBlock Text="{Binding DisplayText}" />
                                             </Border>
                                             
-                                            <Button Tag="{Binding}"
-                                                    ToolTip.Tip="{loc:Localize ClearHotkey}"
+                                            <Button Focusable="False" 
+                                                    Tag="{Binding}" 
+                                                    ToolTip.Tip="{loc:Localize ClearHotkey}" 
                                                     Click="ClearHotkeyOnClick">
                                                 <PathIcon Classes="icon-xxs" Data="{StaticResource CloseIcon}" />
                                             </Button>
