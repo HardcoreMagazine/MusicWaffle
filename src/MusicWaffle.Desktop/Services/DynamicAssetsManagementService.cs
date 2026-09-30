@@ -19,29 +19,41 @@ internal static class DynamicAssetsManagementService
     {
         try
         {
-            //TODO: med: write current version in Themes & Translations,
-            // when current version is higher than saved inside folder mark -> reset/update
-            
-            var targetDir = Path.Combine(TargetRootDir, folderName);
-            if (Directory.Exists(targetDir)) // if target already exists -> do not copy
-            {
-                return;
-            }
-
+            // lookup source, without it, we can't copy assets
             var sourceDir = Path.Combine(AppContext.BaseDirectory, folderName);
-            if (Directory.Exists(sourceDir)) // user somehow managed to delete source folders
+            if (!Directory.Exists(sourceDir))
             {
-                // create target (it doesn't exist)
+                throw new Exception($"Source directory not found: '{sourceDir}'");
+            }
+            
+            // lookup target, if not found -> create
+            var targetDir = Path.Combine(TargetRootDir, folderName);
+            if (!Directory.Exists(targetDir))
+            {
                 Directory.CreateDirectory(targetDir);
-
-                // copy each file from source to target [if file doesn't exist already]
-                foreach (var sourceFile in Directory.EnumerateFiles(sourceDir, "*.json"))
+            }
+            
+            // copy files from source to the target
+            // - when file was not found
+            // - OR
+            // - when file in target is older
+            foreach (var sourceFile in Directory.EnumerateFiles(sourceDir, "*.json"))
+            {
+                var fileName = Path.GetFileName(sourceFile);
+                var targetFile = Path.Combine(targetDir, fileName);
+                
+                if (!File.Exists(targetFile))
                 {
-                    var targetFile = Path.Combine(targetDir, Path.GetFileName(sourceFile));
-
-                    if (!File.Exists(targetFile))
+                    File.Copy(sourceFile, targetFile);
+                }
+                else
+                {
+                    var sourceInfo = new FileInfo(sourceFile);
+                    var targetInfo = new FileInfo(targetFile);
+                    
+                    if (sourceInfo.LastWriteTime > targetInfo.LastWriteTime)
                     {
-                        File.Copy(sourceFile, targetFile);
+                        File.Copy(sourceFile, targetFile, true);
                     }
                 }
             }
