@@ -7,19 +7,19 @@ public enum LogType
     /// </summary>
     DEBUG,
     /// <summary>
-    /// General Information Messages
+    /// General information messages
     /// </summary>
     INFO,
     /// <summary>
-    /// Warning Messages
+    /// Warning messages
     /// </summary>
     WARNING,
     /// <summary>
-    /// Errors
+    /// General errors
     /// </summary>
     ERROR,
     /// <summary>
-    /// Critical errors that could limit app functionality, e.g. core component initialization failure
+    /// Anything that can cripple/limit app functionality, e.g. core component initialization failure
     /// </summary>
     FATAL,
 }

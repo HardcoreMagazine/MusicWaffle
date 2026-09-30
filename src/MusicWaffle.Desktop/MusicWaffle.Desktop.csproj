@@ -6,8 +6,8 @@
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <Company />
         <Product>MusicWaffle</Product>
-        <AssemblyVersion>0.6.1</AssemblyVersion>
-        <FileVersion>0.6.1</FileVersion>
+        <AssemblyVersion>0.7.1</AssemblyVersion>
+        <FileVersion>0.7.1</FileVersion>
     </PropertyGroup>
     
     <ItemGroup>

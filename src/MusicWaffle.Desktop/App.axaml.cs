@@ -8,6 +8,9 @@ using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views;
 using MusicWaffle.Localization;
+using System;
+using System.Threading.Tasks;
+using MusicWaffle.Core.Diagnostics;
 
 namespace MusicWaffle.Desktop;
 
@@ -52,17 +55,16 @@ public partial class App : Application
                 DataContext = new MainViewModel(previousSession, AppSettings),
             };
             
-            desktop.ShutdownRequested += (_, _) =>
+            desktop.ShutdownRequested += (_, _) => PerformSafeShutdown();
+            
+            // handle all unexpected / unhandled exceptions
+            //TODO: low: collect info on which exceptions should be ignored and which should trigger shutdown
+            //--right now most severe exceptions are handled inside methods/classes that call/use them,
+            //--but in case of unexpected events a proper categorization is needed
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => 
             {
-                if (desktop.MainWindow?.DataContext is MainViewModel mvm)
-                {
-                    mvm.Player.DisposeBassPlayer();
-                    
-                    AppSettings.Save();
-                    
-                    var currentSession = mvm.ExportPlayerSession();
-                    PreferencesManager.Instance.Set("PlayerSession", currentSession);
-                }
+                Log.Write(LogType.FATAL, $"Unhandled Exception: {e.ExceptionObject}");
+                PerformSafeShutdown();
             };
             
 #if DEBUG
@@ -70,7 +72,39 @@ public partial class App : Application
             desktop.MainWindow.AttachDevTools();
 #endif
         }
-
+        
         base.OnFrameworkInitializationCompleted();
+    }
+    
+    private void PerformSafeShutdown()
+    {
+        try
+        {
+            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop 
+                && desktop.MainWindow?.DataContext is MainViewModel vm)
+            {
+                vm.Player.DisposeBassPlayer();
+                
+                AppSettings.Save();
+                
+                var currentSession = vm.ExportPlayerSession();
+                PreferencesManager.Instance.Set("PlayerSession", currentSession);
+            }
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                Log.Write(LogType.ERROR, $"Error during safe shutdown cleanup: {ex.Message}");
+            }
+            catch
+            {
+                // ignored
+            }
+        }
+        finally
+        {
+            Environment.Exit(0);
+        }
     }
 }
