@@ -8,6 +8,7 @@ public sealed class BassAudioPlayer : IDisposable
 {
     public PlaybackState State { get; private set; } = PlaybackState.Stopped;
     
+    //TODO: low: playback speed setting
     public double PlaybackSpeed
     {
         get
@@ -186,14 +187,16 @@ public sealed class BassAudioPlayer : IDisposable
         if (!_isDisposed)
         {
             Stop();
-
+            
             foreach (var plugin in _pluginHandles.Where(plugin => plugin.Value != 0))
             {
                 Bass.PluginFree(plugin.Value);
             }
-
+            
             Bass.Free();
             GC.SuppressFinalize(this);
+            
+            _isDisposed = true;
         }
     }
     
