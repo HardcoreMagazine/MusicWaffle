@@ -23,8 +23,6 @@ internal partial class PlayerViewModel
     [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
     private double _activeTrackPlaytime;
     
-    // private double _activeTrackDurationEpsilon;
-    
     private int _activeLyricIndex = -1;
     
     public event Action<SyncLyricLine>? ActiveLyricChanged;
@@ -55,14 +53,16 @@ internal partial class PlayerViewModel
         {
             // notify change on valid ActiveTrack 
             OnPropertyChanged(nameof(ActiveTrack));
-            
-            // _activeTrackDurationEpsilon = ActiveTrack.Duration - 0.05d; // 50ms bluffer
         }
         
         // after '_bassPlayer' is initialized:
         // if currently paused|playing -> release (stop) playback
         if (_bassPlayer != null && _bassPlayer.State != PlaybackState.Stopped)
         {
+            // despite the fact "Play" already contains a "Stop()" call
+            // calling "Stop()" ahead of "Play()" seem to resolve many playback consistency issues
+            _bassPlayer.Stop();
+            
             // then: if currently playing -> play new track
             if (ActiveTrack != null && Playing)
             {
