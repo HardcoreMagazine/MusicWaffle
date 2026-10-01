@@ -45,6 +45,8 @@ internal partial class MainViewModel : ViewModelBase
         
         // try to load last active node
         // on success it will also trigger 'Explorer.FilesLoaded' event
+        //TODO: med: remember and try to restore ALL expanded nodes
+        // -- but don't change existing logic: return true|false only if last active node was 
         if (!Explorer.TrySetActiveNode(session.ActiveTreeNodeFullPath))
         {
             // on failure: manually dismiss last active

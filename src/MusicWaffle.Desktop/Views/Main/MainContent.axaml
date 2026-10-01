@@ -211,8 +211,9 @@
                             </Setter>
                         </Style>
                     </TreeDataGrid.Styles>
-                    <!--TODO: low: tooltip for column header-->
-                    <!--TODO: low: tooltip for table cells-->
+                    <!--TODO: med: tooltip for column header-->
+                    <!--TODO: med: tooltip for table CELLS-->
+                    <!--TODO: med: right-click context menu for table ROWS -->
                 </TreeDataGrid>
             </Grid>
         </Grid>
@@ -257,6 +258,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <!--TODO: med: context menu for all items-->
                     </ScrollViewer>
                 </Grid>
                 
@@ -291,6 +293,10 @@
                                  Header="{loc:Localize Lyrics}">
                             <Grid>
                                 <Grid>
+                                    <!--TODO: med: right-click menu -> edit lyrics, turns TextBlock into TextBox; 
+                                                   on edit: cycle context menus, new menu: save, cancel;
+                                                   clicking anywhere other than TextBox cancels;
+                                                   on save: write into file, re-read file with new metadata -->
                                     <!-- No lyrics / Unsynced lyrics -->
                                     <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
                                         <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics}" />

@@ -19,6 +19,9 @@ internal partial class AppSettings
             new HotkeyBinding(HotkeyAction.TogglePlay, [Key.Space]),
             new HotkeyBinding(HotkeyAction.PreviousTrack, [Key.LeftAlt, Key.A]),
             new HotkeyBinding(HotkeyAction.NextTrack, [Key.LeftAlt, Key.D]),
+            new HotkeyBinding(HotkeyAction.ToggleMute, [Key.LeftAlt, Key.M]),
+            new HotkeyBinding(HotkeyAction.ToggleShuffle, [Key.LeftAlt, Key.S]),
+            new HotkeyBinding(HotkeyAction.ToggleRepeat, [Key.LeftAlt, Key.R]),
         ];
     }
 }

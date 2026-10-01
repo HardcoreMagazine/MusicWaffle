@@ -92,7 +92,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
                 <!--Mute/Unmute btn-->
-                <ToggleButton IsChecked="{Binding Player.Muted}">
+                <ToggleButton IsChecked="{Binding Player.Muted, Mode=TwoWay}">
                     <!-- grid allows to stack PathIcon-s "on top of each other" -->
                     <Grid>
                         <!-- unmute (normal) icon -->
@@ -123,7 +123,7 @@
                 </Button>
                 <!--Repeat btn-->
                 <ToggleButton Classes="toggle-btn-triple" 
-                              IsChecked="{Binding Player.RepeatMode, Converter={StaticResource RepeatModeConverter}}">
+                              IsChecked="{Binding Player.RepeatMode, Converter={StaticResource RepeatModeConverter}, Mode=TwoWay}">
                     <Grid>
                         <!-- repeat off icon -->
                         <PathIcon Classes="icon-m off-icon" Data="{StaticResource RepeatOffIcon}" />
@@ -134,7 +134,7 @@
                     </Grid>
                 </ToggleButton>
                 <!--Shuffle btn-->
-                <ToggleButton IsChecked="{Binding Player.ShuffleEnabled}">
+                <ToggleButton IsChecked="{Binding Player.ShuffleEnabled, Mode=TwoWay}">
                     <Grid>
                         <!-- shuffle off -->
                         <PathIcon Classes="icon-m off-icon" Data="{StaticResource ShuffleOffIcon}" />

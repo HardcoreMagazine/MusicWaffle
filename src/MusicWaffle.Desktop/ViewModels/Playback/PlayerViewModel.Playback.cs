@@ -23,6 +23,8 @@ internal partial class PlayerViewModel
     [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
     private double _activeTrackPlaytime;
     
+    // private double _activeTrackDurationEpsilon;
+    
     private int _activeLyricIndex = -1;
     
     public event Action<SyncLyricLine>? ActiveLyricChanged;
@@ -53,18 +55,20 @@ internal partial class PlayerViewModel
         {
             // notify change on valid ActiveTrack 
             OnPropertyChanged(nameof(ActiveTrack));
+            
+            // _activeTrackDurationEpsilon = ActiveTrack.Duration - 0.05d; // 50ms bluffer
         }
         
         // after '_bassPlayer' is initialized:
         // if currently paused|playing -> release (stop) playback
         if (_bassPlayer != null && _bassPlayer.State != PlaybackState.Stopped)
         {
-            _bassPlayer.Stop();
-            
             // then: if currently playing -> play new track
             if (ActiveTrack != null && Playing)
             {
                 _bassPlayer.Play(ActiveTrack.FullPath);
+                
+                UpdateTrackDurationFromStream();
             }
         }
     }
@@ -89,12 +93,13 @@ internal partial class PlayerViewModel
             {
                 if (ActiveTrack != null)
                 {
-                    UpdateTrackDurationFromStream();
                     _bassPlayer.Play(ActiveTrack.FullPath);
+                    
+                    UpdateTrackDurationFromStream(); 
                 }
                 else
                 {
-                    // user attempted to start playback with no active track -> reset state
+                    // user attempted to start playback with no active track -> force-uncheck
                     Dispatcher.UIThread.Post(() => Playing = false);
                 }
             }
@@ -207,6 +212,7 @@ internal partial class PlayerViewModel
             switch (RepeatMode)
             {
                 case Repeat.ONE:
+                    //TODO: high: theres seems to be some problem with "Repeat.ONE" mode, the time resets but the playback doesnt restart
                     ActiveTrackPlaytime = 0d;
                     break;
                 case Repeat.ALL:
@@ -237,11 +243,6 @@ internal partial class PlayerViewModel
                     }
                     break;
             }
-            
-            if (Playing && ActiveTrack != null)
-            {
-                UpdateTrackDurationFromStream();
-            }
         }
     }
 
@@ -271,14 +272,14 @@ internal partial class PlayerViewModel
                     }
                 }
             }
-            
-            if (Playing && ActiveTrack != null)
-            {
-                UpdateTrackDurationFromStream();
-            }
         }
     }
-
+    
+    /// <summary>
+    /// Provides a more accurate track duration than 'ATL', but requires file to be open by player (costly operation).
+    /// <br />
+    /// DO NOT CALL BEFORE THE FILE IS READ BY THE PLAYER.
+    /// </summary>
     private void UpdateTrackDurationFromStream()
     {
         // ATL.net uses ESTIMATE duration, which includes additional length (e.g. LAME tags)

@@ -82,6 +82,15 @@ internal partial class MainWindow : Window
             case HotkeyAction.PreviousTrack:
                 vm.Player.PreviousTrackCommand.Execute(null);
                 break;
+            case HotkeyAction.ToggleMute:
+                vm.Player.Muted = !vm.Player.Muted;
+                break;
+            case HotkeyAction.ToggleShuffle:
+                vm.Player.ShuffleEnabled = !vm.Player.ShuffleEnabled;
+                break;
+            case HotkeyAction.ToggleRepeat:
+                vm.Player.ToggleRepeatModeCommand.Execute(null);
+                break;
             case HotkeyAction.None:
             default:
                 break;

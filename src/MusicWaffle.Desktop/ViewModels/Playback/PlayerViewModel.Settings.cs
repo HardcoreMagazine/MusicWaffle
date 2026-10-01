@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Core.Audio;
 using MusicWaffle.Desktop.Models;
 
@@ -117,5 +118,24 @@ internal partial class PlayerViewModel
                 Volume = 0d;
             }
         });
+    }
+
+    [RelayCommand]
+    private void ToggleRepeatMode()
+    {
+        // OFF [0] -> ONE [1] -> ALL [2] -> OFF [0] ...
+        switch (RepeatMode)
+        {
+            case Repeat.OFF:
+                RepeatMode =  Repeat.ONE;
+                break;
+            case Repeat.ONE:
+                RepeatMode = Repeat.ALL;
+                break;
+            case Repeat.ALL:
+            default:
+                RepeatMode = Repeat.OFF;
+                break;
+        }
     }
 }
