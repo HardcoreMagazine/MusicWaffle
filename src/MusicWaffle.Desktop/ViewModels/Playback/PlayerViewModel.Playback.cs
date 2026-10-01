@@ -212,8 +212,8 @@ internal partial class PlayerViewModel
             switch (RepeatMode)
             {
                 case Repeat.ONE:
-                    //TODO: high: theres seems to be some problem with "Repeat.ONE" mode, the time resets but the playback doesnt restart
                     ActiveTrackPlaytime = 0d;
+                    _bassPlayer.Restart();
                     break;
                 case Repeat.ALL:
                     if (ActiveTrackIndex < Queue.Count - 1)
@@ -251,8 +251,8 @@ internal partial class PlayerViewModel
     {
         if (Queue.Count > 0 && ActiveTrackIndex >= 0)
         {
-            // if playback has begun && 20s has passed -> reset time to 0s instead
-            if (ActiveTrackPlaytime > 20d)
+            // if playback has begun && 20s has passed || RepeatMode.ONE -> reset time to 0s instead
+            if (ActiveTrackPlaytime > 20d || RepeatMode ==  Repeat.ONE)
             {
                 ActiveTrackPlaytime = 0d;
             }

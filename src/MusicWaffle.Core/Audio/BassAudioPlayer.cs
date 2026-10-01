@@ -152,7 +152,7 @@ public sealed class BassAudioPlayer : IDisposable
             State = PlaybackState.Paused;
         }
     }
-
+    
     public void Resume()
     {
         if (State == PlaybackState.Paused && _playbackStream != 0)
@@ -162,7 +162,15 @@ public sealed class BassAudioPlayer : IDisposable
             State = PlaybackState.Playing;
         }
     }
-
+    
+    public void Restart()
+    {
+        if (_playbackStream != 0 && State != PlaybackState.Stopped)
+        {
+            Bass.ChannelPlay(_playbackStream, Restart: true);
+        }
+    }
+    
     public void Stop()
     {
         if (_playbackStream != 0)
@@ -172,7 +180,7 @@ public sealed class BassAudioPlayer : IDisposable
             _playbackStream = 0;
             _decodeStream = 0;
         }
-
+        
         if (State == PlaybackState.Playing)
         {
             _lastPosition = 0d;
