@@ -42,7 +42,7 @@ string welcomeMessage = LocalizationManager.Instance["ConfirmActionDialog"];
 ## Configuration
 
 Translations are loaded from the following directory by default:
-- **Windows**: `%AppData%\MusicWaffle\Translations`
+- **Windows**: `%AppData%/MusicWaffle/Translations`
 - **Linux**: `~/.config/MusicWaffle/Translations` (or local machine's config path)
 
 To add a new language, place a `.json` file in this folder naming it after the full culture code (e.g., `de-DE.json`)
