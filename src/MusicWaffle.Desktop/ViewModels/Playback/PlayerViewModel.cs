@@ -229,12 +229,37 @@ internal partial class PlayerViewModel : ObservableObject
         }
     }
     
-    //TODO right-click menu on table item: btn 'play now' [similar to double-click, but with no queue override - just replaces current track]
-    //TODO right-click menu on table item: btn 'add next' [of current 'active' item in queue]
-    //TODO right-click menu on table item: : btn 'add last' [append to queue]
+    //TODO: high: right-click menu on table item: btn 'play now':
+    // similar to double-clicking on table row, but with NO full queue override:
+    // when queue is empty: add item to queue, begin playback
+    // otherwise (queue is not empty):
+    // push "current" item forward (making it NEXT item in queue),
+    // set "target" item as "current", set Playing state to "true" (if not already), reset playback time index
     
-    //TODO right-click menu on queue item: btn 'play now' [identical to double-click in this (queue) case]
-    //TODO right-click menu on queue item: btn 'skip item' [does nothing if target == 'active' item]
+    //TODO: high: right-click menu on table item: btn 'add next':
+    // when queue is empty: add item to queue (do NOT begin playback)
+    // otherwise:
+    // push "target" to be the NEXT item in queue (duplicates allowed)
+    
+    //TODO: high: right-click menu on table item: btn 'add last':
+    // when queue is empty: add item to queue (do NOT begin playback)
+    // otherwise:
+    // append "target" to queue (duplicates allowed)
+    
+    
+    //TODO: high: right-click menu on queue item: btn 'play now':
+    // <here we must use both "target" track and queue index for precision>
+    // identical action to queue item double-click (`QueueOnDoubleClick`)
+    
+    //TODO: high: right-click menu on queue item: btn 'skip item':
+    // <here we must use both "target" track and queue index for precision>
+    // when "target" is LAST item on queue -> interrupt playback, then remove "target" from queue, then set active index to -1
+    // otherwise -> shift index forward (`NextTrack()`), remove "target" from queue
+    
+    //TODO: high: right-click menu on queue item: btn 'stop after this item':
+    // when "target" is AHEAD or EQUALS to "current": removes all items from queue that come after "target"
+    // otherwise ("target" is BEHIND "current") - do nothing
+    // [ideally this context menu option is not shown in such cases at all]
     
     public PlayerSession ExportPartialSession()
     {

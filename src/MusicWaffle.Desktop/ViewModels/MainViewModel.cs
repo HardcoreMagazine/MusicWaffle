@@ -47,7 +47,7 @@ internal partial class MainViewModel : ViewModelBase
         // on success it will also trigger 'Explorer.FilesLoaded' event
         if (!Explorer.TryRestoreActiveNodes(session.ActiveNodes))
         {
-            // on failure: manually dismiss last active
+            // on failure: manually dismiss last selected - that also includes all queue items and ActiveTrack
             SessionRestored = true;
             session.DismissActive();
             Player.LoadSession(session);
