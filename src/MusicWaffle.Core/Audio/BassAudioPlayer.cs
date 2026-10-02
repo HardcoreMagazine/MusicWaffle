@@ -8,7 +8,7 @@ public sealed class BassAudioPlayer : IDisposable
 {
     public PlaybackState State { get; private set; } = PlaybackState.Stopped;
     
-    //TODO: low: playback speed setting
+    //TODO: low: playback speed setting -- part of the equalizer implementation
     public double PlaybackSpeed
     {
         get

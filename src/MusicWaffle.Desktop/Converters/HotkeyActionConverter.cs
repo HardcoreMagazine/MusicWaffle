@@ -7,7 +7,6 @@ using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Converters;
 
-//TODO: med: 'shadow' property instead of converter
 public class HotkeyActionConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)

@@ -6,7 +6,7 @@ namespace MusicWaffle.Desktop.Models;
 
 internal class PlayerSession
 {
-    public string ActiveTreeNodeFullPath = string.Empty; 
+    public DynamicTreeNode[] ActiveNodes = [];
     
     public List<string> Queue = [];
     public List<string> UnshuffledQueue = [];

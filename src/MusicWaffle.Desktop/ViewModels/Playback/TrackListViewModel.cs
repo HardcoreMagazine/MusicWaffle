@@ -137,11 +137,7 @@ internal partial class TrackListViewModel : ObservableObject
         var totalWidth = 0d;
         foreach (var col in MainTableData.Columns)
         {
-            //TODO: low|long: online info is contradictory, extensive testing is needed: use or not to use width validation
-            //if (!double.IsNaN(col.ActualWidth) && col.ActualWidth > 0d)
-            //{
-                totalWidth += col.ActualWidth;
-            //}
+            totalWidth += col.ActualWidth;
         }
 
         if (totalWidth > 0)

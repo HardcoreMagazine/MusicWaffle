@@ -43,19 +43,16 @@ internal partial class MainViewModel : ViewModelBase
         // initialize with defaults
         Player = new PlayerViewModel(new PlayerSession(), appSettings.Current);
         
-        // try to load last active node
+        // try to load last active nodes
         // on success it will also trigger 'Explorer.FilesLoaded' event
-        //TODO: med: remember and try to restore ALL expanded nodes
-        // -- but don't change existing logic: return true|false only if last active node was 
-        if (!Explorer.TrySetActiveNode(session.ActiveTreeNodeFullPath))
+        if (!Explorer.TryRestoreActiveNodes(session.ActiveNodes))
         {
             // on failure: manually dismiss last active
             SessionRestored = true;
-            session.ActiveTreeNodeFullPath = string.Empty;
             session.DismissActive();
             Player.LoadSession(session);
         }
-
+        
         Player.PropertyChanged += (sender, args) =>
         {
             if (args.PropertyName == nameof(Player.ActiveTrack))
@@ -98,7 +95,7 @@ internal partial class MainViewModel : ViewModelBase
     public PlayerSession ExportPlayerSession()
     {
         var currentSession = Player.ExportPartialSession();
-        currentSession.ActiveTreeNodeFullPath = Explorer.SelectedNode?.FullPath ?? string.Empty;
+        currentSession.ActiveNodes = Explorer.ExportActiveNodes().ToArray();
         return currentSession;
     }
     

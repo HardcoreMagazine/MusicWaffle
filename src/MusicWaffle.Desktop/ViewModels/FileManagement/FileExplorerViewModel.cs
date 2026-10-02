@@ -30,81 +30,118 @@ internal partial class FileExplorerViewModel : ObservableObject
         LoadNavigationTree();
     }
     
-    public bool TrySetActiveNode(string fullPath)
+    public List<DynamicTreeNode> ExportActiveNodes()
     {
-        if (Directory.Exists(fullPath))
+        var expandedNodes = new List<DynamicTreeNode>();
+        
+        var scm = OperatingSystem.IsWindows() 
+            ? StringComparison.OrdinalIgnoreCase 
+            : StringComparison.Ordinal;
+        
+        var selectedPath = SelectedNode != null 
+            ? Path.TrimEndingDirectorySeparator(SelectedNode.FullPath) 
+            : null;
+        
+        SaveScan(DirectoryTree);
+        
+        return expandedNodes;
+        
+        void SaveScan(IEnumerable<FileNodeViewModel> nodes)
         {
-            var scm = OperatingSystem.IsWindows() 
-                ? StringComparison.OrdinalIgnoreCase 
-                : StringComparison.Ordinal;
-            
-            // get root ("Music"/"Downloads" take priority over drives)
-            var rootNode = DirectoryTree.FirstOrDefault(r => 
-                string.Equals(fullPath, r.FullPath, scm) 
-                || fullPath.StartsWith(r.FullPath.TrimEnd('\\', '/') + Path.DirectorySeparatorChar, scm));
-            
-            var dir = new DirectoryInfo(fullPath);
-            
-            var breadcrumbs = new List<string>();
-            while (dir != null)
+            foreach (var node in nodes)
             {
-                breadcrumbs.Add(Path.TrimEndingDirectorySeparator(dir.FullName));
+                var currentPath = Path.TrimEndingDirectorySeparator(node.FullPath);
                 
-                // stop collecting breadcrumbs once top-level (root) node is reached ("Music"/"Downloads")
-                if (rootNode != null && string.Equals(dir.FullName, rootNode.FullPath, scm))
-                {
-                    break;
-                }
+                var isSelected = selectedPath != null 
+                                 && string.Equals(currentPath, selectedPath, scm);
                 
-                dir = dir.Parent;
-            }
-            
-            breadcrumbs.Reverse();
-            
-            var level = DirectoryTree.ToList();
-            foreach (var targetSegment in breadcrumbs)
-            {
-                var matchedNode = level.FirstOrDefault(n => 
-                    string.Equals(Path.TrimEndingDirectorySeparator(n.FullPath), targetSegment, scm));
-
-                // no match -> node was moved/removed/renamed
-                if (matchedNode == null)
+                var isAncestor = selectedPath != null 
+                                 && selectedPath.StartsWith($"{currentPath}{Path.DirectorySeparatorChar}", scm);
+                
+                if (node.IsExpanded || isSelected || isAncestor)
                 {
-                    return false;
-                }
-                else
-                {
-                    // node found -> select and exit
-                    if (string.Equals(targetSegment, breadcrumbs.Last(), scm))
+                    expandedNodes.Add(new DynamicTreeNode(node.FullPath, isSelected));
+                    
+                    if (node.Children != null && node.Children.Count > 0 && node.Children is not [null])
                     {
-                        SelectedNode = matchedNode;
-                        return true;
-                    }
-                    else // node not found
-                    {
-                        // trigger LoadChildrenAsync via property setter
-                        matchedNode.IsExpanded = true;
-                        
-                        // wait for LoadChildrenAsync
-                        while (matchedNode.Children is [null])
-                        {
-                            Dispatcher.UIThread.RunJobs();
-                        }
-                        
-                        // directory has no subfolders -> exit
-                        if (matchedNode.Children.Count == 0)
-                        {
-                            return false;
-                        }
-                        
-                        // go 1 level down
-                        level = matchedNode.Children.ToList();
+                        SaveScan(node.Children);
                     }
                 }
             }
         }
-        // general return value on failure
-        return false;
+    }
+    
+    public bool TryRestoreActiveNodes(DynamicTreeNode[] nodes)
+    {
+        var restoredLastActive = false;
+        
+        var scm = OperatingSystem.IsWindows() 
+            ? StringComparison.OrdinalIgnoreCase 
+            : StringComparison.Ordinal;
+        
+        foreach (var node in nodes)
+        {
+            if (RestoreNode(node))
+            {
+                if (node.IsSelected)
+                {
+                    restoredLastActive = true;
+                }
+            }
+            else
+            {
+                // we can log an error here, but I think we wont
+            }
+        }
+        
+        return restoredLastActive;
+        
+        bool RestoreNode(DynamicTreeNode node)
+        {
+            var targetPath = Path.TrimEndingDirectorySeparator(node.FullPath);
+            var match = FindNode(DirectoryTree, targetPath);
+            
+            if (match == null)
+            {
+                return false;
+            }
+            
+            if (node.IsSelected)
+            {
+                SelectedNode = match;
+            }
+            
+            match.IsExpanded = true;
+            
+            while (match.Children is [null])
+            {
+                Dispatcher.UIThread.RunJobs();
+            }
+            
+            return true;
+        }
+        
+        FileNodeViewModel? FindNode(IEnumerable<FileNodeViewModel> levelNodes, string targetPath)
+        {
+            foreach (var current in levelNodes)
+            {
+                if (string.Equals(Path.TrimEndingDirectorySeparator(current.FullPath), targetPath, scm))
+                {
+                    return current;
+                }
+                
+                if (current.Children != null && current.Children.Count > 0 && current.Children is not [null])
+                {
+                    var match = FindNode(current.Children, targetPath);
+                    if (match != null)
+                    {
+                        return match;
+                    }
+                }
+            }
+            
+            return null;
+        }
     }
     
     partial void OnSelectedNodeChanged(FileNodeViewModel? value)

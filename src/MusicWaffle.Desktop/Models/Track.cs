@@ -75,7 +75,7 @@ internal partial class Track : ObservableObject
         
         _lyrics = GetLyricsData(track);
         
-        _playCount = 0; //TODO: low: local DB-linked property 
+        _playCount = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
         
         _dateCreated = file.CreationTime.ToString("dd/MM/yyyy HH:mm");
         _size = file.Length;
