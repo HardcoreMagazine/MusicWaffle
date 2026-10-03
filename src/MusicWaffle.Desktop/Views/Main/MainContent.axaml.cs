@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -47,7 +48,7 @@ public partial class MainContent : UserControl
         if (sender is TreeView activeTree && e.AddedItems.Count > 0 && e.AddedItems[0] != null)
         {
             var selectedObject = e.AddedItems[0];
-
+            
             Dispatcher.UIThread.Post(() =>
             {
                 // get visual TreeViewItem container
@@ -58,7 +59,7 @@ public partial class MainContent : UserControl
                         .OfType<TreeViewItem>()
                         .FirstOrDefault(tvi => tvi.DataContext == selectedObject)
                 };
-
+                
                 if (container != null)
                 {
                     // skip tree roots (with no parent TreeViewItem)
@@ -74,15 +75,15 @@ public partial class MainContent : UserControl
                                 tree.SelectedItem = null;
                             }
                         }
-
+                        
                         // update styling
                         SelectedTreeViewItem?.Classes.Remove("active-tree-item");
                         container.Classes.Add("active-tree-item");
                         SelectedTreeViewItem = container;
-
+                        
                         // scroll into view 
                         container.BringIntoView();
-
+                        
                         // change title
                         if (DataContext is MainViewModel vm)
                         {
@@ -116,9 +117,9 @@ public partial class MainContent : UserControl
             if (DataContext is MainViewModel vm)
             {
                 var snapshot = vm.AppSettingsService.GetSnapshot();
-            
+                
                 var ccvm = new ColumnCustomizationViewModel(snapshot.GUI.AvailableColumns, snapshot.GUI.ActiveColumns);
-            
+                
                 if (await new ColumnCustomization(ccvm).ShowDialog<bool>(ParentWindow))
                 {
                     var activeNew = ccvm.GetActive();
@@ -156,6 +157,58 @@ public partial class MainContent : UserControl
         {
             vm.Player.SeekToLyric(line);
             LyricsListBox.SelectedItem = null;
+        }
+    }
+    
+    private void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is MenuItem menuItem && menuItem.DataContext is Track track)
+        {
+            switch (menuItem.Name)
+            {
+                case nameof(TablePlayNow):
+                    vm.Player.PlayNowCommand.Execute(track);
+                    break;
+                case nameof(TableAddNext):
+                    vm.Player.AddNextCommand.Execute(track);
+                    break;
+                case nameof(TableAddLast):
+                    vm.Player.AddLastCommand.Execute(track);
+                    break;
+            }
+        }
+    }
+    
+    private void QueueContextMenuOnOpened(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is ContextMenu menu && menu.DataContext is Track track)
+        {
+            if (menu.Items.OfType<MenuItem>().FirstOrDefault(i => i.Name == "QueueItemStopAfter") is MenuItem stopAfterItem)
+            {
+                // hides option if target is behind current active track
+                var targetIdx = vm.Player.Queue.IndexOf(track);
+                stopAfterItem.IsVisible = targetIdx >= vm.Player.ActiveTrackIndex;
+            }
+        }
+    }
+    
+    private void QueueMenuItemOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is MenuItem menuItem && menuItem.DataContext is Track track)
+        {
+            switch (menuItem.Name)
+            {
+                // because queue item is a part of DataTemplate we cannot use `nameof(<x:Name_value>)` directly
+                case "QueueItemPlayNow":
+                    vm.Player.QueuePlayNowCommand.Execute(track);
+                    break;
+                case "QueueItemSkip":
+                    vm.Player.QueueSkipItemCommand.Execute(track);
+                    break;
+                case "QueueItemStopAfter":
+                    vm.Player.QueueStopAfterThisTrackCommand.Execute(track);
+                    break;
+            }
         }
     }
 }

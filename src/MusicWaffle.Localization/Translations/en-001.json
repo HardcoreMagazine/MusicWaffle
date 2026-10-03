@@ -110,6 +110,12 @@
   
   "PlaybackDevice": "Playback Device",
   
+  "PlayNow": "Play Now",
+  "AddNext": "Add Next",
+  "AddLast": "Add Last",
+  "SkipItem": "Skip Track",
+  "StopAfterThisItem": "Stop After This Track",
+  
   "LiveStrings.File": "file",
   "LiveStrings.Files": "files"
 }

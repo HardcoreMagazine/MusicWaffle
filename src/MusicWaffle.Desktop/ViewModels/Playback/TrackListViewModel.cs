@@ -60,7 +60,7 @@ internal partial class TrackListViewModel : ObservableObject
         _resizeDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         _resizeDebounceTimer.Tick += OnResizeDebounceTimerTick;
     }
-
+    
     public void SyncActiveTrack(Track track)
     {
         Dispatcher.UIThread.Post(() =>

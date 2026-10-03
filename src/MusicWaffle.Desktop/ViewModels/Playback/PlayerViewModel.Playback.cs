@@ -18,12 +18,18 @@ internal partial class PlayerViewModel
     [NotifyPropertyChangedFor(nameof(ActiveTrackFileInfo))]
     [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
     private int _activeTrackIndex;
-        
+    
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QueuePlaytimeRemaining))]
     private double _activeTrackPlaytime;
     
     private int _activeLyricIndex = -1;
+    
+    /// <summary>
+    /// Special Index Change events (affects `OnActiveTrackIndexChanged`).
+    /// Has to be armed / disarmed by caller.
+    /// </summary>
+    private bool _sicFuseArmed = false;
     
     public event Action<SyncLyricLine>? ActiveLyricChanged;
     
@@ -47,28 +53,31 @@ internal partial class PlayerViewModel
             Queue[newValue].IsActive = true;
         }
         
-        ActiveTrackPlaytime = 0d;
-        
-        if (ActiveTrack != null)
+        if (!_sicFuseArmed)
         {
-            // notify change on valid ActiveTrack 
-            OnPropertyChanged(nameof(ActiveTrack));
-        }
-        
-        // after '_bassPlayer' is initialized:
-        // if currently paused|playing -> release (stop) playback
-        if (_bassPlayer != null && _bassPlayer.State != PlaybackState.Stopped)
-        {
-            // despite the fact "Play" already contains a "Stop()" call
-            // calling "Stop()" ahead of "Play()" seem to resolve many playback consistency issues
-            _bassPlayer.Stop();
+            ActiveTrackPlaytime = 0d;
             
-            // then: if currently playing -> play new track
-            if (ActiveTrack != null && Playing)
+            if (ActiveTrack != null)
             {
-                _bassPlayer.Play(ActiveTrack.FullPath);
+                // notify change on valid ActiveTrack 
+                OnPropertyChanged(nameof(ActiveTrack));
+            }
+            
+            // after '_bassPlayer' is initialized:
+            // if currently paused|playing -> release (stop) playback
+            if (_bassPlayer != null && _bassPlayer.State != PlaybackState.Stopped)
+            {
+                // despite the fact "Play" already contains a "Stop()" call
+                // calling "Stop()" ahead of "Play()" seem to resolve many playback consistency issues
+                _bassPlayer.Stop();
                 
-                UpdateTrackDurationFromStream();
+                // then: if currently playing -> play new track
+                if (ActiveTrack != null && Playing)
+                {
+                    _bassPlayer.Play(ActiveTrack.FullPath);
+                    
+                    UpdateTrackDurationFromStream();
+                }
             }
         }
     }

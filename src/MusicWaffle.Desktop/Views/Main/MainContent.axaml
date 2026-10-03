@@ -209,11 +209,28 @@
                                               Click="CustomizeColumnsMenuItemOnClick" />
                                 </ContextMenu>
                             </Setter>
+                            <!-- tooltip for the header -->
+                            <Setter Property="ToolTip.Tip" Value="{Binding $self.Header}" />
+                        </Style>
+                        <Style Selector="TreeDataGridRow">
+                            <Setter Property="ContextMenu">
+                                <ContextMenu>
+                                    <MenuItem x:Name="TablePlayNow" 
+                                              Header="{loc:Localize PlayNow}" 
+                                              Click="TableMenuItemOnClick" />
+                                    <MenuItem x:Name="TableAddNext" 
+                                              Header="{loc:Localize AddNext}" 
+                                              Click="TableMenuItemOnClick" />
+                                    <MenuItem x:Name="TableAddLast" 
+                                              Header="{loc:Localize AddLast}" 
+                                              Click="TableMenuItemOnClick" />
+                                </ContextMenu>
+                            </Setter>
+                        </Style>
+                        <Style Selector="TreeDataGridTextCell">
+                            <Setter Property="ToolTip.Tip" Value="{Binding $self.Value}" />
                         </Style>
                     </TreeDataGrid.Styles>
-                    <!--TODO: med: tooltip for column header-->
-                    <!--TODO: med: tooltip for table CELLS-->
-                    <!--TODO: med: right-click context menu for table ROWS -->
                 </TreeDataGrid>
             </Grid>
         </Grid>
@@ -243,6 +260,19 @@
                                     <Grid RowDefinitions="Auto,Auto" 
                                           ColumnDefinitions="*,Auto" 
                                           DoubleTapped="QueueItemOnDoubleClick">
+                                        <Grid.ContextMenu>
+                                            <ContextMenu Opened="QueueContextMenuOnOpened">
+                                                <MenuItem x:Name="QueueItemPlayNow" 
+                                                          Header="{loc:Localize PlayNow}" 
+                                                          Click="QueueMenuItemOnClick" />
+                                                <MenuItem x:Name="QueueItemSkip" 
+                                                          Header="{loc:Localize SkipItem}" 
+                                                          Click="QueueMenuItemOnClick" />
+                                                <MenuItem x:Name="QueueItemStopAfter" 
+                                                          Header="{loc:Localize StopAfterThisItem}" 
+                                                          Click="QueueMenuItemOnClick" />
+                                            </ContextMenu>
+                                        </Grid.ContextMenu>
                                         <TextBlock Grid.Column="0" Grid.Row="0" 
                                                    Classes="queue-item-title font-m-s" 
                                                    ToolTip.Tip="{Binding Title}" 
@@ -258,7 +288,6 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <!--TODO: med: context menu for all items-->
                     </ScrollViewer>
                 </Grid>
                 

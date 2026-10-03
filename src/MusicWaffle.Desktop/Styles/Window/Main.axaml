@@ -324,6 +324,21 @@
                             <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
                         </Style>
                     </Style>
+                    
+                    <!-- row context menu -->
+                    <Style Selector="^ ContextMenu">
+                        <Style Selector="^ Border">
+                            <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+                        </Style>
+                        
+                        <Style Selector="^ MenuItem">
+                            <Setter Property="FontWeight" Value="Light" />
+                            
+                            <Style Selector="^:pointerover > Panel > Border">
+                                <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
+                            </Style>
+                        </Style>
+                    </Style>
                 </Style>
                 
                 <!-- completely hide horizontal scrollbar -->

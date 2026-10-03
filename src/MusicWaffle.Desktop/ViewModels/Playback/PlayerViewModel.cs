@@ -109,9 +109,9 @@ internal partial class PlayerViewModel : ObservableObject
     private BassAudioPlayer _bassPlayer;
     
     private readonly DispatcherTimer _progressTimer; // used to track player progress
-
+    
     private bool _isTimerTick;
-
+    
     private bool _isSeeking = false;
     
     public PlayerViewModel(PlayerSession session, AppSettings appSettings)
@@ -179,11 +179,8 @@ internal partial class PlayerViewModel : ObservableObject
     /// </summary>
     public void SetActiveTrack(Track track)
     {
-        var index = Queue.IndexOf(track);
-        if (index >= 0)
+        if (TrySetActiveTrack(track))
         {
-            ActiveTrackIndex = index;
-            
             if (!Playing && _appSettings.Player.BeginPlayOnDoubleClick)
             {
                 Playing = true;
@@ -207,7 +204,7 @@ internal partial class PlayerViewModel : ObservableObject
         
         _unshuffledQueue.Clear();
         _unshuffledQueue.AddRange(tracks);
-
+        
         Queue.Clear();
         if (ShuffleEnabled)
         {
@@ -228,38 +225,6 @@ internal partial class PlayerViewModel : ObservableObject
             }
         }
     }
-    
-    //TODO: high: right-click menu on table item: btn 'play now':
-    // similar to double-clicking on table row, but with NO full queue override:
-    // when queue is empty: add item to queue, begin playback
-    // otherwise (queue is not empty):
-    // push "current" item forward (making it NEXT item in queue),
-    // set "target" item as "current", set Playing state to "true" (if not already), reset playback time index
-    
-    //TODO: high: right-click menu on table item: btn 'add next':
-    // when queue is empty: add item to queue (do NOT begin playback)
-    // otherwise:
-    // push "target" to be the NEXT item in queue (duplicates allowed)
-    
-    //TODO: high: right-click menu on table item: btn 'add last':
-    // when queue is empty: add item to queue (do NOT begin playback)
-    // otherwise:
-    // append "target" to queue (duplicates allowed)
-    
-    
-    //TODO: high: right-click menu on queue item: btn 'play now':
-    // <here we must use both "target" track and queue index for precision>
-    // identical action to queue item double-click (`QueueOnDoubleClick`)
-    
-    //TODO: high: right-click menu on queue item: btn 'skip item':
-    // <here we must use both "target" track and queue index for precision>
-    // when "target" is LAST item on queue -> interrupt playback, then remove "target" from queue, then set active index to -1
-    // otherwise -> shift index forward (`NextTrack()`), remove "target" from queue
-    
-    //TODO: high: right-click menu on queue item: btn 'stop after this item':
-    // when "target" is AHEAD or EQUALS to "current": removes all items from queue that come after "target"
-    // otherwise ("target" is BEHIND "current") - do nothing
-    // [ideally this context menu option is not shown in such cases at all]
     
     public PlayerSession ExportPartialSession()
     {
@@ -284,11 +249,264 @@ internal partial class PlayerViewModel : ObservableObject
     }
     
     [RelayCommand]
+    private void PlayNow(Track? track)
+    {
+        if (track != null)
+        {
+            if (ActiveTrack == track)
+            {
+                // target matches current -> restart/start playback
+                ActiveTrackPlaytime = 0d;
+                if (!Playing)
+                {
+                    Playing = true;
+                }
+            }
+            else
+            {
+                // because duplicates are allowed - we need to keep track by both object reference and "FullPath"
+                var targetTrack = track;
+                
+                if (Queue.Count == 0)
+                {
+                    // when queue is empty -> append (directly)
+                    Queue.Add(track);
+                }
+                else
+                {
+                    // try to find exact reference match
+                    var targetIdx = Queue.IndexOf(track);
+                    if (targetIdx >= 0)
+                    {
+                        targetTrack = track;
+                    }
+                    else
+                    {
+                        // try to find [first] relative match
+                        var relativeMatch = FindInQueue(track);
+                        if (relativeMatch != null)
+                        {
+                            targetTrack = relativeMatch;
+                        }
+                        else
+                        {
+                            // nothing was found -> put into queue
+                            if (ActiveTrack != null)
+                            {
+                                // push ActiveTrack forward, insert in its place
+                                Queue.Insert(ActiveTrackIndex, track);
+                                
+                                // then interrupt playback [when playing]
+                                if (Playing)
+                                {
+                                    Playing = !Playing;
+                                }
+                                
+                                // then increment index - because old "active" item is now ahead
+                                ActiveTrackIndex++;
+                            }
+                            else
+                            {
+                                // append to queue when no ActiveTrack is present
+                                Queue.Add(track);
+                            }
+                        }
+                    }
+                }
+                
+                if (TrySetActiveTrack(targetTrack) && !Playing)
+                {
+                    Playing = true;
+                }
+            }
+        }
+    }
+    
+    [RelayCommand]
+    private void AddNext(Track? track)
+    {
+        if (track != null)
+        {
+            var match = FindInQueue(track);
+            if (ActiveTrack != null)
+            {
+                // active track is not null, thus queue cannot be empty -> insert as next item
+                if (match != null)
+                {
+                    // insert clone to avoid duplicating IsActive state
+                    Queue.Insert(ActiveTrackIndex + 1, new Track(track.FullPath));
+                }
+                else
+                {
+                    // otherwise - insert object directly
+                    Queue.Insert(ActiveTrackIndex + 1, track);
+                }
+            }
+            else
+            {
+                if (Queue.Count == 0)
+                {
+                    // when empty -> append item (directly)
+                    Queue.Add(track);
+                }
+                else
+                {
+                    // when NOT empty -> insert as first
+                    if (match != null)
+                    {
+                        // insert clone to avoid duplicating IsActive state
+                        Queue.Insert(0, new Track(track.FullPath));
+                    }
+                    else
+                    {
+                        // otherwise - insert object directly
+                        Queue.Insert(0, track);
+                    }
+                }
+            }
+        }
+    }
+    
+    [RelayCommand]
+    private void AddLast(Track? track)
+    {
+        if (track != null)
+        {
+            var match = FindInQueue(track);
+            if (match != null)
+            {
+                // append clone to avoid duplicating IsActive state
+                Queue.Add(new Track(track.FullPath));
+            }
+            else
+            {
+                // otherwise -> append object directly
+                Queue.Add(track);
+            }
+        }
+    }
+    
+    [RelayCommand]
+    private void QueuePlayNow(Track? track)
+    {
+        if (track != null)
+        {
+            if (track == ActiveTrack)
+            {
+                ActiveTrackPlaytime = 0d;
+                if (!Playing)
+                {
+                    Playing = true;
+                }
+            }
+            else
+            {
+                if (TrySetActiveTrack(track) && !Playing)
+                {
+                    Playing = true;
+                }
+            }
+        }
+    }
+    
+    [RelayCommand]
+    private void QueueSkipItem(Track? track)
+    {
+        if (track != null)
+        {
+            var targetIdx = Queue.IndexOf(track);
+            if (targetIdx == ActiveTrackIndex)
+            {
+                if (Queue.Count == 1 
+                    || RepeatMode == Repeat.ONE 
+                    || (RepeatMode == Repeat.OFF && Queue.Last() == track))
+                {
+                    Playing = false;
+                    Queue.RemoveAt(targetIdx);
+                    ActiveTrackIndex = -1;
+                }
+                else
+                {
+                    var lastActiveTrackIndex = ActiveTrackIndex;
+                    
+                    NextTrack();
+                    
+                    // new active track is ahead (target is behind)
+                    if (ActiveTrackIndex > lastActiveTrackIndex)
+                    {
+                        _sicFuseArmed = true;
+                        Queue.RemoveAt(targetIdx);
+                        ActiveTrackIndex -= 1;
+                        _sicFuseArmed = false;
+                    }
+                    else
+                    {
+                        // new active track is behind (target is ahead)
+                        // simply remove target item from queue
+                        Queue.RemoveAt(targetIdx);
+                    }
+                }
+            }
+            else
+            {
+                // when target is behind active -> simply remove item
+                if (targetIdx > ActiveTrackIndex)
+                {
+                    Queue.RemoveAt(targetIdx);
+                }
+                else
+                {
+                    _sicFuseArmed = true;
+                    Queue.RemoveAt(targetIdx);
+                    ActiveTrackIndex -= 1;
+                    _sicFuseArmed = false;
+                }
+            }
+        }
+    }
+    
+    [RelayCommand]
+    private void QueueStopAfterThisTrack(Track? track)
+    {
+        if (track != null)
+        {
+            var targetIdx = Queue.IndexOf(track);
+            // when "target" is within Queue bounds
+            // AND "target" is <ahead> or <equal> of current active track
+            if (targetIdx >= 0 && targetIdx < Queue.Count - 1
+                && targetIdx >= ActiveTrackIndex)
+            {
+                // then remove all items past "target"
+                for (var i = Queue.Count - 1; i > targetIdx; i--)
+                {
+                    Queue.RemoveAt(i);
+                }
+            }
+        }
+    }
+    
+    [RelayCommand]
     private void QueueOnDoubleClick(Track? track)
     {
         if (track != null)
         {
             SetActiveTrack(track);
         }
+    }
+    
+    private Track? FindInQueue(Track track)
+    {
+        return Queue.FirstOrDefault(t => t.FullPath == track.FullPath);
+    }
+    
+    private bool TrySetActiveTrack(Track track)
+    {
+        var index = Queue.IndexOf(track);
+        if (index >= 0)
+        {
+            ActiveTrackIndex = index;
+            return true;
+        }
+        return false;
     }
 }

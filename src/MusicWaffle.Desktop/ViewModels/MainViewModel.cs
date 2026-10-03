@@ -53,11 +53,11 @@ internal partial class MainViewModel : ViewModelBase
             Player.LoadSession(session);
         }
         
-        Player.PropertyChanged += (sender, args) =>
+        Player.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(Player.ActiveTrack))
+            if (args.PropertyName == nameof(Player.ActiveTrack) && Player.ActiveTrack != null)
             {
-                TrackList.SyncActiveTrack(Player.ActiveTrack!);
+                TrackList.SyncActiveTrack(Player.ActiveTrack);
             }
         };
         
@@ -84,7 +84,7 @@ internal partial class MainViewModel : ViewModelBase
             
             // populate main table
             TrackList.PopulateMainTable(list);
-
+            
             if (Player.ActiveTrack != null)
             {
                 TrackList.SyncActiveTrack(Player.ActiveTrack);
