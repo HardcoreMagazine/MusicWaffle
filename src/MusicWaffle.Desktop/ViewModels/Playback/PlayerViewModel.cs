@@ -193,9 +193,8 @@ internal partial class PlayerViewModel : ObservableObject
     /// </summary>
     /// <param name="tracks">Selected Album/Playlist</param>
     /// <param name="first">First element inside Album/Playlist, the one user double-clicked on</param>
-    public void BuildQueue(IEnumerable<Track> tracks, Track first)
+    public void BuildQueue(List<Track> tracks, Track first)
     {
-        tracks = tracks.ToList(); // flatten to avoid multiple numerations (not critical, but very annoying)
         foreach (var track in tracks)
         {
             // upon switching sorting and rebuilding the queue - selector breaks, unless values are fixed
@@ -253,7 +252,7 @@ internal partial class PlayerViewModel : ObservableObject
     {
         if (track != null)
         {
-            if (ActiveTrack == track)
+            if (ActiveTrack != null && ActiveTrack.FullPath == track.FullPath)
             {
                 // target matches current -> restart/start playback
                 ActiveTrackPlaytime = 0d;
@@ -264,52 +263,43 @@ internal partial class PlayerViewModel : ObservableObject
             }
             else
             {
-                // because duplicates are allowed - we need to keep track by both object reference and "FullPath"
-                var targetTrack = track;
+                // use clone as a baseline to avoid duplicating IsActive state
+                var targetTrack = new Track(track.FullPath);
                 
                 if (Queue.Count == 0)
                 {
-                    // when queue is empty -> append (directly)
-                    Queue.Add(track);
+                    Queue.Add(targetTrack);
                 }
                 else
                 {
-                    // try to find exact reference match
-                    var targetIdx = Queue.IndexOf(track);
-                    if (targetIdx >= 0)
+                    // try to find [first] relative match
+                    var relativeMatch = Queue.FirstOrDefault(t => t.FullPath == track.FullPath);
+                    if (relativeMatch != null)
                     {
-                        targetTrack = track;
+                        // override clone because item is in queue
+                        targetTrack = relativeMatch;
                     }
                     else
                     {
-                        // try to find [first] relative match
-                        var relativeMatch = FindInQueue(track);
-                        if (relativeMatch != null)
+                        // not found -> put into queue
+                        if (ActiveTrack != null)
                         {
-                            targetTrack = relativeMatch;
+                            // push ActiveTrack forward, insert in its place
+                            Queue.Insert(ActiveTrackIndex, targetTrack);
+                            
+                            // then interrupt playback [when playing]
+                            if (Playing)
+                            {
+                                Playing = false;
+                            }
+                            
+                            // then increment index - because old "active" item is now ahead
+                            ActiveTrackIndex++;
                         }
                         else
                         {
-                            // nothing was found -> put into queue
-                            if (ActiveTrack != null)
-                            {
-                                // push ActiveTrack forward, insert in its place
-                                Queue.Insert(ActiveTrackIndex, track);
-                                
-                                // then interrupt playback [when playing]
-                                if (Playing)
-                                {
-                                    Playing = !Playing;
-                                }
-                                
-                                // then increment index - because old "active" item is now ahead
-                                ActiveTrackIndex++;
-                            }
-                            else
-                            {
-                                // append to queue when no ActiveTrack is present
-                                Queue.Add(track);
-                            }
+                            // append to queue when no ActiveTrack is present
+                            Queue.Add(targetTrack);
                         }
                     }
                 }
@@ -327,41 +317,21 @@ internal partial class PlayerViewModel : ObservableObject
     {
         if (track != null)
         {
-            var match = FindInQueue(track);
-            if (ActiveTrack != null)
+            // clone to avoid duplicating IsActive state
+            var clone = new Track(track.FullPath);
+            if (Queue.Count == 0)
             {
-                // active track is not null, thus queue cannot be empty -> insert as next item
-                if (match != null)
-                {
-                    // insert clone to avoid duplicating IsActive state
-                    Queue.Insert(ActiveTrackIndex + 1, new Track(track.FullPath));
-                }
-                else
-                {
-                    // otherwise - insert object directly
-                    Queue.Insert(ActiveTrackIndex + 1, track);
-                }
+                Queue.Add(clone);
             }
             else
             {
-                if (Queue.Count == 0)
+                if (ActiveTrack != null)
                 {
-                    // when empty -> append item (directly)
-                    Queue.Add(track);
+                    Queue.Insert(ActiveTrackIndex + 1, clone);
                 }
                 else
                 {
-                    // when NOT empty -> insert as first
-                    if (match != null)
-                    {
-                        // insert clone to avoid duplicating IsActive state
-                        Queue.Insert(0, new Track(track.FullPath));
-                    }
-                    else
-                    {
-                        // otherwise - insert object directly
-                        Queue.Insert(0, track);
-                    }
+                    Queue.Insert(0, clone);
                 }
             }
         }
@@ -372,17 +342,8 @@ internal partial class PlayerViewModel : ObservableObject
     {
         if (track != null)
         {
-            var match = FindInQueue(track);
-            if (match != null)
-            {
-                // append clone to avoid duplicating IsActive state
-                Queue.Add(new Track(track.FullPath));
-            }
-            else
-            {
-                // otherwise -> append object directly
-                Queue.Add(track);
-            }
+            // clone to avoid duplicating IsActive state
+            Queue.Add(new Track(track.FullPath));
         }
     }
     
@@ -492,11 +453,6 @@ internal partial class PlayerViewModel : ObservableObject
         {
             SetActiveTrack(track);
         }
-    }
-    
-    private Track? FindInQueue(Track track)
-    {
-        return Queue.FirstOrDefault(t => t.FullPath == track.FullPath);
     }
     
     private bool TrySetActiveTrack(Track track)

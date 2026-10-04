@@ -112,9 +112,13 @@ internal partial class MainViewModel : ViewModelBase
     {
         if (track != null)
         {
-            Player.BuildQueue(TrackList.SortedActiveAlbum, track);
+            // clone to avoid duplicating states in the future
+            var clones = TrackList.SortedActiveAlbum;
+            var targetTrack = clones.First(x => x.FullPath == track.FullPath);
             
-            Player.SetActiveTrack(track);
+            Player.BuildQueue(clones, targetTrack);
+            
+            Player.SetActiveTrack(targetTrack);
         }
     }
 }

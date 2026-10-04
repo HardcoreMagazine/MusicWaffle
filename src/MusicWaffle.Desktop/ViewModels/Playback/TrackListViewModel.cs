@@ -22,8 +22,8 @@ internal partial class TrackListViewModel : ObservableObject
     public FlatTreeDataGridSource<Track> MainTableData { get; private set; }
     public ObservableCollection<Track> ActiveAlbum { get; private set; } = [];
     
-    public IEnumerable<Track> SortedActiveAlbum => MainTableData.Rows.Select(x => (Track)x.Model);
-
+    public List<Track> SortedActiveAlbum => MainTableData.Rows.Select(x => new Track(((Track)x.Model).FullPath)).ToList();
+    
     public string AlbumFileString => ActiveAlbum.Count == 1 
         ? LocalizationManager.Instance["LiveStrings.File"] 
         : LocalizationManager.Instance["LiveStrings.Files"];
