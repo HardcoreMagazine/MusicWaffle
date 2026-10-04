@@ -224,6 +224,12 @@
                                     <MenuItem x:Name="TableAddLast" 
                                               Header="{loc:Localize AddLast}" 
                                               Click="TableMenuItemOnClick" />
+                                    <!-- <Separator /> -->
+                                    <!--
+                                    TODO: low: add options:
+                                    add all items to the queue ???
+                                    add all items after this item to the queue ???
+                                    -->
                                 </ContextMenu>
                             </Setter>
                         </Style>

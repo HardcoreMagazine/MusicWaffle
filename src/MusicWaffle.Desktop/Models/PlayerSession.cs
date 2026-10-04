@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 namespace MusicWaffle.Desktop.Models;
@@ -38,11 +39,12 @@ internal class PlayerSession
     /// Validates and reconciles the saved queue and active track state against the freshly loaded directory tracks.
     /// Resets active track and queue properties to defaults if no matching tracks exist.
     /// </summary>
-    public void ReconcileState(List<Track> current)
+    public void ReconcileState()
     {
         // if current has no items -> dismiss last active & queue
-        if (current.Count == 0)
+        if (Queue.Count == 0)
         {
+            // how did we get here?!
             DismissActive();
         }
         else
@@ -51,29 +53,37 @@ internal class PlayerSession
                 ? StringComparison.OrdinalIgnoreCase 
                 : StringComparison.Ordinal;
             
-            // filter queues down to files that actually exist in current
-            var validPaths = current
-                .Select(x => x.FullPath)
-                .ToHashSet(scm == StringComparison.OrdinalIgnoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
-
+            var comparer = scm == StringComparison.OrdinalIgnoreCase 
+                ? StringComparer.OrdinalIgnoreCase 
+                : StringComparer.Ordinal;
+            
+            var validPaths = Queue
+                .Distinct(comparer)
+                .Where(File.Exists)
+                .ToHashSet(comparer);
+            
             Queue.RemoveAll(path => !validPaths.Contains(path));
             UnshuffledQueue.RemoveAll(path => !validPaths.Contains(path));
-
-            if (!validPaths.Contains(ActiveTrackFilePath))
+            
+            if (Queue.Count == 0)
             {
-                // reset active track if missing by PATH from the filtered queue
-                ActiveTrackFilePath = string.Empty;
-                ActiveTrackIndex = -1;
+                DismissActive();
             }
             else
             {
-                // otherwise (last active track is still present) -> validate ActiveTrackIndex
-                if (!(ActiveTrackIndex >= 0 
-                      && ActiveTrackIndex < Queue.Count
-                      && string.Equals(Queue[ActiveTrackIndex], ActiveTrackFilePath, scm)))
+                if (string.IsNullOrWhiteSpace(ActiveTrackFilePath) || !validPaths.Contains(ActiveTrackFilePath))
                 {
-                    // index is invalid -> pick FIRST MATCH as a new index 
-                    ActiveTrackIndex = Queue.FindIndex(p => string.Equals(p, ActiveTrackFilePath, scm));
+                    ActiveTrackFilePath = string.Empty;
+                    ActiveTrackIndex = -1;
+                }
+                else
+                {
+                    if (!(ActiveTrackIndex >= 0 
+                          && ActiveTrackIndex < Queue.Count 
+                          && string.Equals(Queue[ActiveTrackIndex], ActiveTrackFilePath, scm)))
+                    {
+                        ActiveTrackIndex = Queue.FindIndex(p => string.Equals(p, ActiveTrackFilePath, scm));
+                    }
                 }
             }
         }

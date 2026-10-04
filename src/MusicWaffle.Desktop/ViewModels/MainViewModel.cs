@@ -70,7 +70,9 @@ internal partial class MainViewModel : ViewModelBase
             if (!SessionRestored)
             {
                 SessionRestored = true;
-                session.ReconcileState(list);
+                
+                session.ReconcileState();
+                
                 if (!string.IsNullOrWhiteSpace(session.ActiveTrackFilePath))
                 {
                     var idx = list.FindIndex(x => x.FullPath == session.ActiveTrackFilePath);
@@ -79,6 +81,7 @@ internal partial class MainViewModel : ViewModelBase
                         list[idx].IsActive = true;
                     }
                 }
+                
                 Player.LoadSession(session);
                 SetMainWindowTitle(Explorer.SelectedNode?.Name);
             }
