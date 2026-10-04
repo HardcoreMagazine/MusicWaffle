@@ -96,6 +96,18 @@ internal partial class TrackListViewModel : ObservableObject
         // no need to manually update the table, it's subscribed to ActiveAlbum
     }
     
+    public void VisualSelectTrack(Track track)
+    {
+        for (var i = 0; i < ActiveAlbum.Count; i++)
+        {
+            if (ActiveAlbum[i].FullPath == track.FullPath)
+            {
+                MainTableData.RowSelection?.Select(new IndexPath(i));
+                return;
+            }
+        }
+    }
+    
     private void OnColumnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (!_isNormalizing) // do not attempt to change columns while user is dragging column resize bar 

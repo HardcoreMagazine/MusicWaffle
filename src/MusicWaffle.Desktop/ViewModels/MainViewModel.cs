@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Models;
@@ -119,6 +120,18 @@ internal partial class MainViewModel : ViewModelBase
             Player.BuildQueue(clones, targetTrack);
             
             Player.SetActiveTrack(targetTrack);
+        }
+    }
+    
+    [RelayCommand]
+    private async Task LocateOnLocalDisk(Track? track)
+    {
+        if (track != null && !string.IsNullOrWhiteSpace(track.FullPath))
+        {
+            if (await Explorer.TryLocateAsync(track))
+            {
+                TrackList.VisualSelectTrack(track);
+            }
         }
     }
 }

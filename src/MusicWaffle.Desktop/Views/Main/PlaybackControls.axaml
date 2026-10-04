@@ -1,6 +1,7 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
+             xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
              xmlns:services="clr-namespace:MusicWaffle.Desktop.Services"
              xmlns:behaviors="clr-namespace:MusicWaffle.Desktop.Behaviors"
              x:Class="MusicWaffle.Desktop.Views.Main.PlaybackControls"
@@ -37,7 +38,18 @@
         </Grid>
         
         <!-- Progress bar & 'currently playing' information -->
-        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="10">
+        <Grid Grid.Column="1" 
+              RowDefinitions="Auto,Auto,*" 
+              Margin="10" 
+              Background="Transparent">
+            <Grid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem x:Name="ActiveItemLocateOnDisk" 
+                              Header="{loc:Localize LocateOnDisk}" 
+                              Click="ProgressMenuItemOnClick" />
+                </ContextMenu>
+            </Grid.ContextMenu>
+            
             <!-- Active track: full name -->
             <TextBlock Grid.Row="0" 
                        TextAlignment="Left" 

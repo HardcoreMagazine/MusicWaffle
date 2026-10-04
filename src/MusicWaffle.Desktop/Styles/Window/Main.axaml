@@ -327,8 +327,15 @@
                     
                     <!-- row context menu -->
                     <Style Selector="^ ContextMenu">
+                        <!-- all borders -->
                         <Style Selector="^ Border">
                             <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+                        </Style>
+                        
+                        <!-- first border (the 'outside' box) -->
+                        <Style Selector="^ > Border">
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource ActiveItemBackground}" />
                         </Style>
                         
                         <Style Selector="^ MenuItem">

@@ -21,10 +21,12 @@ internal partial class FileExplorerViewModel : ObservableObject
     
     public ObservableCollection<FileNodeViewModel> DirectoryTree { get; } = [];
     public ObservableCollection<Track> CurrentNodeFiles { get; } = [];
-
+    
     [ObservableProperty]
     private FileNodeViewModel? _selectedNode;
-
+    
+    private Task _activeLoadTask = Task.CompletedTask;
+    
     public FileExplorerViewModel()
     {
         LoadNavigationTree();
@@ -144,9 +146,79 @@ internal partial class FileExplorerViewModel : ObservableObject
         }
     }
     
+    public async Task<bool> TryLocateAsync(Track track)
+    {
+        var targetDirectory = Path.GetDirectoryName(track.FullPath);
+        
+        var scm = OperatingSystem.IsWindows() 
+            ? StringComparison.OrdinalIgnoreCase 
+            : StringComparison.Ordinal;
+        
+        if (SelectedNode != null && string.Equals(SelectedNode.FullPath, targetDirectory, scm))
+        {
+            // current node contains the item we seek
+            return true;
+        }
+        else
+        {
+            var chain = await ResolveNodeChainAsync(DirectoryTree, targetDirectory, scm);
+            if (chain != null && chain.Count > 0)
+            {
+                for (var i = 0; i < chain.Count - 1; i++)
+                {
+                    chain[i].IsExpanded = true;
+                }
+                
+                SelectedNode = chain[^1];
+                
+                // wait for disk I/O to complete before returning value
+                await _activeLoadTask; 
+                
+                return true;
+            }
+            
+            Log.Write(LogType.INFO, $"[FileExplorerViewModel] Failed to locate folder: '{targetDirectory}'");
+            return false;
+        }
+    }
+    
+    private async Task<List<FileNodeViewModel>?> ResolveNodeChainAsync(IEnumerable<FileNodeViewModel> nodes, string dir, StringComparison scm)
+    {
+        foreach (var node in nodes)
+        {
+            if (node != null)
+            {
+                if (string.Equals(node.FullPath, dir, scm))
+                {
+                    return new List<FileNodeViewModel> { node };
+                }
+                else
+                {
+                    var prefix = node.FullPath.EndsWith(Path.DirectorySeparatorChar) || node.FullPath.EndsWith(Path.AltDirectorySeparatorChar) 
+                        ? node.FullPath 
+                        : node.FullPath + Path.DirectorySeparatorChar;
+                    
+                    if (dir.StartsWith(prefix, scm))
+                    {
+                        await node.EnsureChildrenLoadedAsync();
+                        
+                        var subChain = await ResolveNodeChainAsync(node.Children, dir, scm);
+                        if (subChain != null)
+                        {
+                            subChain.Insert(0, node);
+                            return subChain;
+                        }
+                    }
+                }
+            }
+        }
+        
+        return null;
+    }
+    
     partial void OnSelectedNodeChanged(FileNodeViewModel? value)
     {
-        _ = LoadFilesForFolderAsync(value?.FullPath);
+        _activeLoadTask = LoadFilesForFolderAsync(value?.FullPath);
     }
     
     private async Task LoadFilesForFolderAsync(string? folderPath)
@@ -185,7 +257,7 @@ internal partial class FileExplorerViewModel : ObservableObject
             }
         }
     }
-
+    
     private void LoadNavigationTree()
     {
         var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -311,7 +383,7 @@ internal partial class FileExplorerViewModel : ObservableObject
             ? folderName 
             : drive.Name;
     }
-
+    
     private static bool IsSystemOrSnapDrive(DriveInfo drive)
     {
         var path = drive.Name;
@@ -328,7 +400,7 @@ internal partial class FileExplorerViewModel : ObservableObject
                    || path.StartsWith("/dev");
         }
     }
-
+    
     private static bool IsNetworkDrive(DriveInfo drive)
     {
         var format = drive.DriveFormat.ToLowerInvariant();
@@ -337,7 +409,7 @@ internal partial class FileExplorerViewModel : ObservableObject
                || drive.Name.StartsWith("//") 
                || drive.Name.StartsWith("\\\\");
     }
-
+    
     private static bool IsRemovableDrive(DriveInfo drive)
     {
         return drive.DriveType == DriveType.Removable 

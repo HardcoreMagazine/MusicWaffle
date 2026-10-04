@@ -14,7 +14,7 @@ namespace MusicWaffle.Desktop.ViewModels.FileManagement;
 internal partial class FileNodeViewModel : ObservableObject
 {
     private bool _isLoaded;
-
+    
     public string Name { get; }
     public string FullPath { get; }
     
@@ -22,15 +22,16 @@ internal partial class FileNodeViewModel : ObservableObject
     public bool IsMusic { get; }
     public bool IsDownloads { get; }
     public bool HasIcon => IsDrive || IsMusic || IsDownloads;
-
+    
     public ObservableCollection<FileNodeViewModel> Children { get; } = [];
-
-    [ObservableProperty] private bool _isExpanded;
+    
+    [ObservableProperty]
+    private bool _isExpanded;
     
     public FileNodeViewModel(string path, string? displayName = null, bool isDrive = false, bool isMusic = false, bool isDownloads = false)
     {
         FullPath = path;
-
+        
         if (!string.IsNullOrEmpty(displayName))
         {
             Name = displayName;
@@ -47,10 +48,18 @@ internal partial class FileNodeViewModel : ObservableObject
         IsDrive = isDrive;
         IsMusic = isMusic;
         IsDownloads = isDownloads;
-
+        
         Children.Add(null!);
     }
-
+    
+    public async Task EnsureChildrenLoadedAsync()
+    {
+        if (!_isLoaded)
+        {
+            await LoadChildrenAsync();
+        }
+    }
+    
     partial void OnIsExpandedChanged(bool value)
     {
         if (value && !_isLoaded)
@@ -58,7 +67,7 @@ internal partial class FileNodeViewModel : ObservableObject
             _ = LoadChildrenAsync();
         }
     }
-
+    
     private async Task LoadChildrenAsync()
     {
         try
@@ -71,7 +80,7 @@ internal partial class FileNodeViewModel : ObservableObject
                     .Select(d => new FileNodeViewModel(d.Path))
                     .ToList()
             );
-
+            
             Children.Clear();
             foreach (var dir in directories)
             {

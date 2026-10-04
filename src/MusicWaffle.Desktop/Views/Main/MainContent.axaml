@@ -197,7 +197,7 @@
         <!-- Main table, displays tracks in currently selected folder -->
         <Grid Grid.Column="2" Grid.Row="1">
             <Grid Classes="main-content-table">
-                <!--custom TableDataGrid: https://github.com/fidarit/TreeDataGrid.Avalonia -->
+                <!-- custom TableDataGrid: https://github.com/fidarit/TreeDataGrid.Avalonia -->
                 <TreeDataGrid Source="{Binding TrackList.MainTableData}"
                               DoubleTapped="MainTableOnDoubleClick"
                               ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -262,6 +262,10 @@
                                           DoubleTapped="QueueItemOnDoubleClick">
                                         <Grid.ContextMenu>
                                             <ContextMenu Opened="QueueContextMenuOnOpened">
+                                                <MenuItem x:Name="QueueItemLocateOnDisk" 
+                                                          Header="{loc:Localize LocateOnDisk}" 
+                                                          Click="QueueMenuItemOnClick" />
+                                                <Separator />
                                                 <MenuItem x:Name="QueueItemPlayNow" 
                                                           Header="{loc:Localize PlayNow}" 
                                                           Click="QueueMenuItemOnClick" />

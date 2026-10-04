@@ -63,4 +63,20 @@ public partial class PlaybackControls : UserControl
             vm.Player.SliderReleaseCommand.Execute(slider.Value);
         }
     }
+    
+    private void ProgressMenuItemOnClick(object? sender, RoutedEventArgs e)
+    {
+        //TODO: low: more options will be added later
+        if (DataContext is MainViewModel vm && sender is MenuItem menuItem)
+        {
+            switch (menuItem.Name)
+            {
+                case nameof(ActiveItemLocateOnDisk):
+                    vm.LocateOnLocalDiskCommand.Execute(vm.Player.ActiveTrack);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
 }

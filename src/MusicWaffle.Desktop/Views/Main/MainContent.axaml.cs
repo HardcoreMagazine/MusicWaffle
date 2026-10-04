@@ -175,6 +175,8 @@ public partial class MainContent : UserControl
                 case nameof(TableAddLast):
                     vm.Player.AddLastCommand.Execute(track);
                     break;
+                default:
+                    break;
             }
         }
     }
@@ -199,6 +201,9 @@ public partial class MainContent : UserControl
             switch (menuItem.Name)
             {
                 // because queue item is a part of DataTemplate we cannot use `nameof(<x:Name_value>)` directly
+                case "QueueItemLocateOnDisk":
+                    vm.LocateOnLocalDiskCommand.Execute(track);
+                    break;
                 case "QueueItemPlayNow":
                     vm.Player.QueuePlayNowCommand.Execute(track);
                     break;
@@ -207,6 +212,8 @@ public partial class MainContent : UserControl
                     break;
                 case "QueueItemStopAfter":
                     vm.Player.QueueStopAfterThisTrackCommand.Execute(track);
+                    break;
+                default:
                     break;
             }
         }
