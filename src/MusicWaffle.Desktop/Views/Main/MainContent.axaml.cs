@@ -144,11 +144,8 @@ public partial class MainContent : UserControl
             vm.Player.ActiveLyricChanged -= OnActiveLyricChanged;
             vm.Player.ActiveLyricChanged += OnActiveLyricChanged;
             
-            if (vm.TrackList.MainTableData.RowSelection != null)
-            {
-                vm.TrackList.MainTableData.RowSelection.SelectionChanged -= MainTableRowOnSelectionChanged;
-                vm.TrackList.MainTableData.RowSelection.SelectionChanged += MainTableRowOnSelectionChanged;
-            }
+            vm.TrackList.MainTableData.RowSelection?.SelectionChanged -= MainTableRowOnSelectionChanged;
+            vm.TrackList.MainTableData.RowSelection?.SelectionChanged += MainTableRowOnSelectionChanged;
         }
     }
     
