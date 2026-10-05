@@ -154,18 +154,57 @@ public partial class MainContent : UserControl
         if (e.SelectedIndexes.Count > 0)
         {
             var indexPath = e.SelectedIndexes[0];
-            var rowIndex = MainTable.Rows?.ModelIndexToRowIndex(indexPath) ?? -1;
-            if (rowIndex >= 0)
+            
+            if (MainTable.Rows != null && MainTable.RowsPresenter != null)
             {
-                MainTable.RowsPresenter?.BringIntoView(rowIndex);
+                var rowIndex = MainTable.Rows.ModelIndexToRowIndex(indexPath);
+                if (rowIndex >= 0)
+                {
+                    // at least 26 rows are visible at all times
+                    // based off minimum window height
+                    const int visibleRows = 26;
+                    const int halfViewport = visibleRows / 2;
+                    
+                    var topIndex = Math.Max(0, rowIndex - halfViewport);
+                    var bottomIndex = Math.Min(MainTable.Rows.Count - 1, rowIndex + halfViewport);
+                    
+                    MainTable.RowsPresenter.BringIntoView(bottomIndex);
+                    MainTable.RowsPresenter.BringIntoView(topIndex);
+                }
             }
         }
     }
     
     private void OnActiveLyricChanged(SyncLyricLine activeLine)
     {
-        //TODO: med: this is working, but we need to do it better 
-        LyricsListBox.ScrollIntoView(activeLine);
+        var index = LyricsListBox.Items.IndexOf(activeLine);
+        if (index >= 0)
+        {
+            const double lineHeightPx = 23d;
+            var containerHeight = LyricsListBox.Bounds.Height;
+            
+            var visibleLines = containerHeight > 0 
+                ? Math.Max(5, (int)(containerHeight / lineHeightPx)) 
+                : 5;
+            
+            var halfViewport = visibleLines / 2;
+            
+            var topIndex = Math.Max(0, index - halfViewport);
+            var bottomIndex = Math.Min(LyricsListBox.Items.Count - 1, index + halfViewport);
+            
+            var bottomItem = LyricsListBox.Items[bottomIndex];
+            var topItem = LyricsListBox.Items[topIndex];
+            
+            if (bottomItem != null)
+            {
+                LyricsListBox.ScrollIntoView(bottomItem);
+            }
+            
+            if (topItem != null)
+            {
+                LyricsListBox.ScrollIntoView(topItem);
+            }
+        }
     }
     
     private void OnLyricsSelectionChanged(object? sender, SelectionChangedEventArgs e)
