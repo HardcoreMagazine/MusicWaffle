@@ -110,6 +110,14 @@ public partial class MainContent : UserControl
         }
     }
     
+    private void NavPanelRightOnSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        var row0 = NavPanelRight.RowDefinitions[0]; // queue
+        var row2 = NavPanelRight.RowDefinitions[2]; // tab control
+        
+        row0.MaxHeight = Math.Max(row0.MinHeight, e.NewSize.Height - NavPanelRightGridSplitter.Bounds.Height - row2.MinHeight);
+    }
+    
     private async void CustomizeColumnsMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
         try

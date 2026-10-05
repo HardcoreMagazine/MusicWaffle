@@ -249,10 +249,11 @@
         
         <!-- PLAYBACK INFO PANEL -->
         <Grid Grid.Column="4" Grid.Row="1" >
-            <Grid Classes="navigation-panel">
+            <Grid x:Name="NavPanelRight" 
+                  Classes="navigation-panel" 
+                  SizeChanged="NavPanelRightOnSizeChanged">
                 <Grid.RowDefinitions>
-                    <RowDefinition MinHeight="58" 
-                                   Height="{Binding GraphicSettings.UpcomingTracksRowHeight, Mode=TwoWay}" />
+                    <RowDefinition MinHeight="58" Height="{Binding GraphicSettings.UpcomingTracksRowHeight, Mode=TwoWay}" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition MinHeight="160" Height="0.674*" />
                 </Grid.RowDefinitions>
@@ -302,7 +303,9 @@
                     </ScrollViewer>
                 </Grid>
                 
-                <GridSplitter Grid.Row="1" Classes="grid-splitter-horizontal" />
+                <GridSplitter Grid.Row="1" 
+                              x:Name="NavPanelRightGridSplitter"
+                              Classes="grid-splitter-horizontal" />
                 
                 <!--Tabbed window (2 tabs): Track Information & Lyrics-->
                 <Grid Grid.Row="2">
