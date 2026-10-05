@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Models;
@@ -133,8 +134,10 @@ internal partial class MainViewModel : ViewModelBase
         {
             if (await Explorer.TryLocateAsync(track))
             {
-                await Task.Delay(50); // not ideal, but it will have to do for now
-                TrackList.VisualSelectTrack(track);
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    TrackList.VisualSelectTrack(track);
+                }, DispatcherPriority.Background);
             }
         }
     }
