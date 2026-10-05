@@ -156,7 +156,7 @@ internal partial class FileExplorerViewModel : ObservableObject
         
         if (SelectedNode != null && string.Equals(SelectedNode.FullPath, targetDirectory, scm))
         {
-            // current node contains the item we seek
+            // current node contains the item user seeks
             return true;
         }
         else
@@ -239,8 +239,8 @@ internal partial class FileExplorerViewModel : ObservableObject
                         .ToList();
                 });
                 
-                Dispatcher.UIThread.Post(() =>
-                {
+                // await Dispatcher.UIThread.InvokeAsync(() =>
+                // {
                     CurrentNodeFiles.Clear();
                     
                     foreach (var t in tracks)
@@ -249,7 +249,7 @@ internal partial class FileExplorerViewModel : ObservableObject
                     }
                     
                     FilesLoaded?.Invoke(CurrentNodeFiles);
-                });
+                // });
             }
             catch (Exception ex)
             {

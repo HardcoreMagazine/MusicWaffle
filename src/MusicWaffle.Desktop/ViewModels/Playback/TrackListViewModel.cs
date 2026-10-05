@@ -98,9 +98,13 @@ internal partial class TrackListViewModel : ObservableObject
     
     public void VisualSelectTrack(Track track)
     {
+        var scm = OperatingSystem.IsWindows() 
+            ? StringComparison.OrdinalIgnoreCase 
+            : StringComparison.Ordinal;
+        
         for (var i = 0; i < ActiveAlbum.Count; i++)
         {
-            if (ActiveAlbum[i].FullPath == track.FullPath)
+            if (string.Equals(ActiveAlbum[i].FullPath, track.FullPath, scm))
             {
                 MainTableData.RowSelection?.Select(new IndexPath(i));
                 return;

@@ -55,7 +55,11 @@ public partial class App : Application
                 DataContext = new MainViewModel(previousSession, AppSettings),
             };
             
-            desktop.ShutdownRequested += (_, _) => PerformSafeShutdown();
+            desktop.ShutdownRequested += (_, _) =>
+            {
+                //TODO: low: add popup here giving instructions on how to report the issue
+                PerformSafeShutdown();
+            };
             
             // handle all unexpected / unhandled exceptions
             //TODO: low: collect info on which exceptions should be ignored and which should trigger shutdown

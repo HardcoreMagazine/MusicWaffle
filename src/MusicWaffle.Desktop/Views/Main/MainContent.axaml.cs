@@ -1,7 +1,7 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Controls.Selection;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -26,7 +26,7 @@ public partial class MainContent : UserControl
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
     }
-
+    
     private void MainTableOnDoubleClick(object? sender, TappedEventArgs e)
     {
         if ((e.Source as Control)?.DataContext is Models.Track track && DataContext is MainViewModel vm)
@@ -143,12 +143,32 @@ public partial class MainContent : UserControl
         {
             vm.Player.ActiveLyricChanged -= OnActiveLyricChanged;
             vm.Player.ActiveLyricChanged += OnActiveLyricChanged;
+            
+            if (vm.TrackList.MainTableData.RowSelection != null)
+            {
+                vm.TrackList.MainTableData.RowSelection.SelectionChanged -= MainTableRowOnSelectionChanged;
+                vm.TrackList.MainTableData.RowSelection.SelectionChanged += MainTableRowOnSelectionChanged;
+            }
         }
     }
-
+    
+    private void MainTableRowOnSelectionChanged(object? sender, TreeSelectionModelSelectionChangedEventArgs<Track> e)
+    {
+        if (e.SelectedIndexes.Count > 0)
+        {
+            var indexPath = e.SelectedIndexes[0];
+            var rowIndex = MainTable.Rows?.ModelIndexToRowIndex(indexPath) ?? -1;
+            if (rowIndex >= 0)
+            {
+                MainTable.RowsPresenter?.BringIntoView(rowIndex);
+            }
+        }
+    }
+    
     private void OnActiveLyricChanged(SyncLyricLine activeLine)
     {
-        LyricsListBox.ScrollIntoView(activeLine); //TODO: med: this is working, but we need to do it better 
+        //TODO: med: this is working, but we need to do it better 
+        LyricsListBox.ScrollIntoView(activeLine);
     }
     
     private void OnLyricsSelectionChanged(object? sender, SelectionChangedEventArgs e)
