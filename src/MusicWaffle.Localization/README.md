@@ -25,7 +25,7 @@ A lightweight localization system for MusicWaffle using JSON files
 
 ```xml
 <!-- Simple binding -->
-<TextBlock Text="{loc:Localize Library}" />
+<TextBlock Text="{loc:Localize Common_Library}" />
 
 <!-- Binding with string format -->
 <TextBlock Text="{loc:Localize About, StringFormat='MusicWaffle - {0}'}" />
@@ -35,7 +35,7 @@ A lightweight localization system for MusicWaffle using JSON files
 ### Code-behind / C#
 
 ```csharp
-string welcomeMessage = LocalizationManager.Instance["ConfirmActionDialog"];
+string welcomeMessage = LocalizationManager.Instance["Dialog_ConfirmAction"];
 ```
 
 

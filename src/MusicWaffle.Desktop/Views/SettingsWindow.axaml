@@ -7,7 +7,7 @@
         Height="600" 
         CanResize="False" 
         WindowStartupLocation="CenterScreen"
-        Title="{loc:Localize Settings, StringFormat='MusicWaffle - {0}'}"
+        Title="{loc:Localize Common_Settings, StringFormat='MusicWaffle - {0}'}"
         x:DataType="vm:SettingsViewModel"
         x:Class="MusicWaffle.Desktop.Views.SettingsWindow">
     
@@ -18,7 +18,7 @@
         <TabControl Grid.Row="0" 
                     SelectionChanged="OnTabSelectionChanged">
             <!-- General application settings -->
-            <TabItem Header="{loc:Localize General}">
+            <TabItem Header="{loc:Localize Settings_General}">
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <!--Layout: setting name - setting field-->
                     <Grid.ColumnDefinitions>
@@ -27,7 +27,7 @@
                     </Grid.ColumnDefinitions>
                     
                     <TextBlock Grid.Row="0" Grid.Column="0" 
-                               Text="{loc:Localize Language}" />
+                               Text="{loc:Localize Settings_Language}" />
                     
                     <ComboBox Grid.Row="0" Grid.Column="1" 
                               ItemsSource="{Binding Languages}"
@@ -35,7 +35,7 @@
                               SelectedItem="{Binding Language, Mode=TwoWay}" />
                     
                     <TextBlock Grid.Row="1" Grid.Column="0"
-                               Text="{loc:Localize Theme}" />
+                               Text="{loc:Localize Settings_Theme}" />
                     
                     <ComboBox Grid.Row="1" Grid.Column="1" 
                               ItemsSource="{Binding Themes}"
@@ -46,29 +46,29 @@
                     <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" 
                               IsEnabled="False"
                               IsChecked="{Binding Snapshot.General.CheckForUpdatesOnStartup, Mode=TwoWay}" 
-                              Content="{loc:Localize CheckForUpdatesOnStartup}" />
+                              Content="{loc:Localize Settings_CheckForUpdatesOnStartup}" />
                     
                     <!--TEMP DISABLED-->
                     <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" 
                               IsEnabled="False"
                               IsChecked="{Binding Snapshot.General.ConfirmMoveOnDragDrop, Mode=TwoWay}" 
-                              Content="{loc:Localize ConfirmMoveOnDragAndDrop}" />
+                              Content="{loc:Localize Settings_ConfirmMoveOnDragAndDrop}" />
                     
                     <!--TEMP DISABLED-->
                     <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
                               IsEnabled="False"
                               IsChecked="{Binding Snapshot.General.ConfirmPermanentDelete, Mode=TwoWay}" 
-                              Content="{loc:Localize ConfirmPermanentFileDeletions}" />
+                              Content="{loc:Localize Settings_ConfirmPermanentFileDeletions}" />
                     
                     <!--TEMP DISABLED-->
                     <CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" 
                               IsEnabled="False"
                               IsChecked="{Binding Snapshot.General.ConfirmAppCloseOnPlaying, Mode=TwoWay}" 
-                              Content="{loc:Localize ConfirmCloseWhenPlaying}" />
+                              Content="{loc:Localize Settings_ConfirmCloseWhenPlaying}" />
                 </Grid>
             </TabItem>
             
-            <TabItem Header="{loc:Localize Hotkeys}">
+            <TabItem Header="{loc:Localize Settings_Hotkeys}">
                 <Grid>
                     <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding Snapshot.General.Hotkeys}">
@@ -86,7 +86,7 @@
                                             
                                             <Button Focusable="False" 
                                                     Tag="{Binding}" 
-                                                    ToolTip.Tip="{loc:Localize ClearHotkey}" 
+                                                    ToolTip.Tip="{loc:Localize Message_ClearHotkey}" 
                                                     Click="ClearHotkeyOnClick">
                                                 <PathIcon Classes="icon-xxs" Data="{StaticResource CloseIcon}" />
                                             </Button>
@@ -99,29 +99,29 @@
                 </Grid>
             </TabItem>
             
-            <TabItem Header="{loc:Localize Player}">
+            <TabItem Header="{loc:Localize Settings_Player}">
                 <Grid RowDefinitions="Auto,Auto">
                     <CheckBox Grid.Row="0" 
-                              Content="{loc:Localize SaveTimeOnShutdown}"
+                              Content="{loc:Localize Settings_SaveTimeOnShutdown}"
                               IsChecked="{Binding Snapshot.Player.SaveActiveTrackPlaytime, Mode=TwoWay}" />
                     
                     <CheckBox Grid.Row="1" 
-                              Content="{loc:Localize BeginPlaybackOnDPC}" 
+                              Content="{loc:Localize Settings_BeginPlaybackOnDPC}" 
                               IsChecked="{Binding Snapshot.Player.BeginPlayOnDoubleClick, Mode=TwoWay}" />
                 </Grid>
             </TabItem>
             
-            <TabItem Header="{loc:Localize Interface}">
+            <TabItem Header="{loc:Localize Settings_Interface}">
                 <Grid RowDefinitions="Auto">
-                    <Button Content="{loc:Localize ResetGUIPreferences}" Click="ResetInterfaceBtnOnClick" />
+                    <Button Content="{loc:Localize Settings_ResetGUIPreferences}" Click="ResetInterfaceBtnOnClick" />
                 </Grid>
             </TabItem>
             
             <!--disabled for now-->
-            <TabItem Header="{loc:Localize Tools}" IsEnabled="False"></TabItem>
+            <TabItem Header="{loc:Localize Settings_Tools}" IsEnabled="False"></TabItem>
             
             <!-- Playback device; audio streaming devices -->
-            <TabItem Header="{loc:Localize Devices}">
+            <TabItem Header="{loc:Localize Settings_Devices}">
                 <Grid RowDefinitions="Auto">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" MaxWidth="150"/>
@@ -129,7 +129,7 @@
                     </Grid.ColumnDefinitions>
                     
                     <TextBlock Grid.Column="0" 
-                               Text="{loc:Localize PlaybackDevice}" />
+                               Text="{loc:Localize Settings_PlaybackDevice}" />
                     
                     <ComboBox Grid.Column="1" 
                               ItemsSource="{Binding AvailableDevices}" 
@@ -139,13 +139,13 @@
             </TabItem>
             
             <!--disabled for now-->
-            <TabItem Header="{loc:Localize Plugins}" IsEnabled="False"></TabItem>
+            <TabItem Header="{loc:Localize Settings_Plugins}" IsEnabled="False"></TabItem>
         </TabControl>
         
         <StackPanel Grid.Row="1">
-            <Button Content="{loc:Localize Reset}" Click="ResetBtnOnClick" />
-            <Button Content="{loc:Localize Apply}" Click="ApplyBtnOnClick" />
-            <Button Content="{loc:Localize Cancel}" Click="CancelBtnOnClick" IsDefault="True" />
+            <Button Content="{loc:Localize Action_Reset}" Click="ResetBtnOnClick" />
+            <Button Content="{loc:Localize Action_Apply}" Click="ApplyBtnOnClick" />
+            <Button Content="{loc:Localize Action_Cancel}" Click="CancelBtnOnClick" IsDefault="True" />
         </StackPanel>
     </Grid>
     

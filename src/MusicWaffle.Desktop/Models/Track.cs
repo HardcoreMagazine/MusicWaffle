@@ -31,7 +31,7 @@ internal partial class Track : ObservableObject
     private double _duration = 0d;
 
     [ObservableProperty]
-    private TrackLyrics _lyrics = new TrackLyrics(LyricsInfo.LyricsFormat.OTHER, LocalizationManager.Instance["NoLyricsFound"]);
+    private TrackLyrics _lyrics = new TrackLyrics(LyricsInfo.LyricsFormat.OTHER, LocalizationManager.Instance["Data_NoLyricsFound"]);
 
     [ObservableProperty]
     private int _playCount = 0;
@@ -116,7 +116,7 @@ internal partial class Track : ObservableObject
         }
         
         // default (unknown state / no lyrics)
-        return new TrackLyrics(LyricsInfo.LyricsFormat.OTHER, LocalizationManager.Instance["NoLyricsFound"]);
+        return new TrackLyrics(LyricsInfo.LyricsFormat.OTHER, LocalizationManager.Instance["Data_NoLyricsFound"]);
     }
     
     private static bool IsMetadataTag(string? value)

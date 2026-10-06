@@ -57,7 +57,7 @@ internal partial class SettingsWindow : Window
                 ApplyHotkeyBinding(vm);
                 
                 vm.HotkeyRebind = binding;
-                vm.HotkeyRebind.TransitionText = LocalizationManager.Instance["PressKey"];
+                vm.HotkeyRebind.TransitionText = LocalizationManager.Instance["Message_PressKey"];
                 
                 _keyCaptureTimer.Start();
             }
@@ -102,7 +102,7 @@ internal partial class SettingsWindow : Window
             if (conflictingBind != null)
             {
                 // if conflicting binding exists -> confirm override
-                var dialog = new Confirm("ConfirmActionDialog", "ConfirmHotkeyOverride");
+                var dialog = new Confirm("Dialog_ConfirmAction", "Message_ConfirmHotkeyOverride");
                 if (await dialog.ShowDialog<bool>(this))
                 {
                     vm.ClearBindingCommand.Execute(conflictingBind.Action);

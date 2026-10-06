@@ -11,7 +11,7 @@ public partial class Confirm : Window
         InitializeComponent();
     }
     
-    public Confirm(string titleKey, string messageKey, string optionYesKey = "Confirm", string optionNoKey = "Cancel") : this()
+    public Confirm(string titleKey, string messageKey, string optionYesKey = "Action_Confirm", string optionNoKey = "Action_Cancel") : this()
     {
         Title = LocalizationManager.Instance[titleKey];
         Message.Text = LocalizationManager.Instance[messageKey];

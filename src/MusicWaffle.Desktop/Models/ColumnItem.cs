@@ -13,15 +13,15 @@ internal class ColumnItem
     public GridLength Width { get; set; } = new GridLength(1, GridUnitType.Star);
     
     [JsonIgnore]
-    public string Header => LocalizationManager.Instance[Key];
-
+    public string Header => LocalizationManager.Instance[$"Common_{Key}"];
+    
     [JsonConstructor]
     public ColumnItem(string key, GridLength width)
     {
         Key = key;
         Width = width;
     }
-
+    
     public ColumnItem(string key)
     {
         Key = key;

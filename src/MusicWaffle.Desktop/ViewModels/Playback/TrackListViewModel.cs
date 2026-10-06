@@ -25,8 +25,8 @@ internal partial class TrackListViewModel : ObservableObject
     public List<Track> SortedActiveAlbum => MainTableData.Rows.Select(x => new Track(((Track)x.Model).FullPath)).ToList();
     
     public string AlbumFileString => ActiveAlbum.Count == 1 
-        ? LocalizationManager.Instance["LiveStrings.File"] 
-        : LocalizationManager.Instance["LiveStrings.Files"];
+        ? LocalizationManager.Instance["Data_File"] 
+        : LocalizationManager.Instance["Data_Files"];
     
     public string AlbumSizeTotal => BytesConverterService.BytesToNamedString(ActiveAlbum.Sum(x => x.Size));
     

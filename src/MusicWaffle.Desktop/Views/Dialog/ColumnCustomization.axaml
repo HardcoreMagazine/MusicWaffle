@@ -6,7 +6,7 @@
         Height="450"
         CanResize="False"
         WindowStartupLocation="CenterOwner" 
-        Title="{loc:Localize ChooseColumnsDialog}"
+        Title="{loc:Localize Dialog_ChangeActiveColumns}"
         x:DataType="vm:ColumnCustomizationViewModel" 
         x:Class="MusicWaffle.Desktop.Views.Dialog.ColumnCustomization">
     
@@ -17,7 +17,7 @@
             <Grid Grid.Column="0" RowDefinitions="Auto,*">
                 <TextBlock Grid.Row="0" 
                            Classes="font-b"
-                           Text="{loc:Localize AvailableColumns}" />
+                           Text="{loc:Localize Settings_AvailableColumns}" />
                 <ListBox Grid.Row="1"
                          ItemsSource="{Binding AvailableColumns}"
                          SelectedItem="{Binding SelectedAvailableItem}"
@@ -33,7 +33,7 @@
             <!-- Buttons block -->
             <StackPanel Grid.Column="1">
                 <!-- active items: order: up -->
-                <Button ToolTip.Tip="{loc:Localize MoveUp}" 
+                <Button ToolTip.Tip="{loc:Localize Message_MoveUp}" 
                         Command="{Binding MoveUpCommand}">
                     <PathIcon Classes="icon-s" Data="{StaticResource PlayIcon}">
                         <PathIcon.RenderTransform>  
@@ -42,7 +42,7 @@
                     </PathIcon>
                 </Button>
                 <!-- active items: order: down -->
-                <Button ToolTip.Tip="{loc:Localize MoveDown}" 
+                <Button ToolTip.Tip="{loc:Localize Message_MoveDown}" 
                         Command="{Binding MoveDownCommand}">
                     <PathIcon Classes="icon-s" Data="{StaticResource PlayIcon}">
                         <PathIcon.RenderTransform>  
@@ -51,7 +51,7 @@
                     </PathIcon>
                 </Button>
                 <!-- available to active -->
-                <Button ToolTip.Tip="{loc:Localize ToActive}" 
+                <Button ToolTip.Tip="{loc:Localize Message_ToActive}" 
                         Command="{Binding MoveToActiveCommand}">
                     <PathIcon Classes="icon-s" Data="{StaticResource PlayIcon}">
                         <PathIcon.RenderTransform>  
@@ -60,7 +60,7 @@
                     </PathIcon>
                 </Button>
                 <!-- active to available -->
-                <Button ToolTip.Tip="{loc:Localize ToAvailable}" 
+                <Button ToolTip.Tip="{loc:Localize Message_ToAvailable}" 
                         Command="{Binding MoveToAvailableCommand}">
                     <PathIcon Classes="icon-s" Data="{StaticResource PlayIcon}">
                         <PathIcon.RenderTransform>  
@@ -74,7 +74,7 @@
             <Grid Grid.Column="2" RowDefinitions="Auto,*">
                 <TextBlock Grid.Row="0" 
                            Classes="font-b"
-                           Text="{loc:Localize ActiveColumns}" />
+                           Text="{loc:Localize Settings_ActiveColumns}" />
                 <ListBox Grid.Row="1"
                          ItemsSource="{Binding ActiveColumns}"
                          SelectedItem="{Binding SelectedActiveItem}"
@@ -90,9 +90,9 @@
 
         <!-- Apply|Cancel buttons -->
         <StackPanel Grid.Row="1">
-            <Button Content="{loc:Localize Apply}" 
+            <Button Content="{loc:Localize Action_Apply}" 
                     Click="OnApplyClick" />
-            <Button Content="{loc:Localize Cancel}" 
+            <Button Content="{loc:Localize Action_Cancel}" 
                     Click="OnCancelClick" 
                     IsDefault="True" 
                     IsCancel="True" />

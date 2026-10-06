@@ -12,9 +12,9 @@ internal class TrackLyrics
     [JsonIgnore]
     public string HasLyrics => LyricsType switch
     {
-        LyricsInfo.LyricsFormat.SYNCHRONIZED => LocalizationManager.Instance["LyricsSynced"],
-        LyricsInfo.LyricsFormat.UNSYNCHRONIZED => LocalizationManager.Instance["LyricsUnsynced"],
-        _ => LocalizationManager.Instance["LyricsNone"]
+        LyricsInfo.LyricsFormat.SYNCHRONIZED => LocalizationManager.Instance["Data_LyricsSynced"],
+        LyricsInfo.LyricsFormat.UNSYNCHRONIZED => LocalizationManager.Instance["Data_LyricsUnsynced"],
+        _ => LocalizationManager.Instance["Data_LyricsNone"]
     };
     
     public string? UnsyncedLyrics { get; set; }

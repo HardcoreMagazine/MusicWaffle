@@ -21,13 +21,13 @@
         
         <!--TOP INTER-BAR-->
         <Grid Grid.Column="0" Grid.Row="0">
-            <TextBlock Classes="inter-bar-text" Text="{loc:Localize Library}" />
+            <TextBlock Classes="inter-bar-text" Text="{loc:Localize Common_Library}" />
         </Grid>
         <Grid Grid.Column="2" Grid.Row="0">
-            <TextBlock Classes="inter-bar-text" Text="{loc:Localize Tracks}" />
+            <TextBlock Classes="inter-bar-text" Text="{loc:Localize Navigation_Tracks}" />
         </Grid>
         <Grid Grid.Column="4" Grid.Row="0">
-            <TextBlock Classes="inter-bar-text" Text="{loc:Localize UpcomingTracks}" />
+            <TextBlock Classes="inter-bar-text" Text="{loc:Localize Navigation_UpcomingTracks}" />
         </Grid>
         <!--END TOP INTER-BAR-->
 
@@ -40,14 +40,14 @@
                     <TreeView Grid.Row="0" 
                               x:Name="LibraryTree" 
                               SelectionChanged="OnTreeViewSelectionChanged">
-                        <TreeViewItem Header="{loc:Localize All}" 
+                        <TreeViewItem Header="{loc:Localize Navigation_All}" 
                                       IsExpanded="{Binding GraphicSettings.LibrarySectionExpanded, Mode=TwoWay}">
                             <TreeViewItem IsEnabled="False">
                                 <TreeViewItem.Header>
                                     <!--Music-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource MusicIcon}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Music}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Common_Music}" />
                                     </Grid>
                                     <!-- not the same as 'Music' folder in 'Computer' group-->
                                 </TreeViewItem.Header>
@@ -57,7 +57,7 @@
                                     <!--Podcasts-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource ChromeCast}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Podcasts}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_Podcasts}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -66,7 +66,7 @@
                                     <!--Audiobooks-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource ChaptersIcon}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Audiobooks}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_Audiobooks}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -75,7 +75,7 @@
                                     <!--Online Radio-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource OnlineRadioIcon}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize OnlineRadio}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_OnlineRadio}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -84,7 +84,7 @@
                                     <!--Playback History-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource ReplayIcon}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize PlaybackHistory}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_PlaybackHistory}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -94,14 +94,14 @@
                     <TreeView Grid.Row="1" 
                               x:Name="PlaylistsTree" 
                               SelectionChanged="OnTreeViewSelectionChanged">
-                        <TreeViewItem Header="{loc:Localize Playlists}" 
+                        <TreeViewItem Header="{loc:Localize Navigation_Playlists}" 
                                       IsExpanded="{Binding GraphicSettings.PlaylistsSectionExpanded, Mode=TwoWay}">
                             <TreeViewItem IsEnabled="False">
                                 <TreeViewItem.Header>
                                     <!--Playlist Explorer-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource PlaylistIcon}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize PlaylistExplorer}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_PlaylistExplorer}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -110,7 +110,7 @@
                                     <!--Recently Added-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource PlaylistRecentIcon}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize RecentlyAdded}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_RecentlyAdded}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -119,7 +119,7 @@
                                     <!--Top 25 Most Played-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource PlaylistRecentIcon}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize MostPlayed}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_MostPlayed}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -129,14 +129,14 @@
                     <TreeView Grid.Row="2" 
                               x:Name="ServicesTree" 
                               SelectionChanged="OnTreeViewSelectionChanged">
-                        <TreeViewItem Header="{loc:Localize Services}" 
+                        <TreeViewItem Header="{loc:Localize Navigation_Services }" 
                                       IsExpanded="{Binding GraphicSettings.ServicesSectionExpanded, Mode=TwoWay}">
                             <TreeViewItem IsEnabled="False">
                                 <TreeViewItem.Header>
                                     <!--SoundCloud Search-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource CloudIcon}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize SoundCloudSearch}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_SoundCloudSearch}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -145,7 +145,7 @@
                                     <!--Spotify Search-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource RssFeedIcon}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize SpotifySearch}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_SpotifySearch}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -154,7 +154,7 @@
                                     <!--Upcoming Releases-->
                                     <Grid ColumnDefinitions="Auto,*">
                                         <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource CalendarIcon}" />
-                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize UpcomingReleases}" />
+                                        <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_UpcomingReleases}" />
                                     </Grid>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -184,7 +184,7 @@
                         <!-- root -->
                         <TreeViewItem IsExpanded="{Binding GraphicSettings.ComputerSectionExpanded, Mode=TwoWay}" 
                                       ItemsSource="{Binding Explorer.DirectoryTree}"
-                                      Header="{loc:Localize Computer}" />
+                                      Header="{loc:Localize Navigation_Computer}" />
                     </TreeView>
                 </Grid>
             </Grid>
@@ -206,7 +206,7 @@
                         <Style Selector="TreeDataGridColumnHeader">
                             <Setter Property="ContextMenu">
                                 <ContextMenu>
-                                    <MenuItem Header="{loc:Localize ChangeDisplayedColumns}" 
+                                    <MenuItem Header="{loc:Localize Action_ChangeDisplayedColumns}" 
                                               Click="CustomizeColumnsMenuItemOnClick" />
                                 </ContextMenu>
                             </Setter>
@@ -217,13 +217,13 @@
                             <Setter Property="ContextMenu">
                                 <ContextMenu>
                                     <MenuItem x:Name="TablePlayNow" 
-                                              Header="{loc:Localize PlayNow}" 
+                                              Header="{loc:Localize Action_PlayNow}" 
                                               Click="TableMenuItemOnClick" />
                                     <MenuItem x:Name="TableAddNext" 
-                                              Header="{loc:Localize AddNext}" 
+                                              Header="{loc:Localize Action_AddNext}" 
                                               Click="TableMenuItemOnClick" />
                                     <MenuItem x:Name="TableAddLast" 
-                                              Header="{loc:Localize AddLast}" 
+                                              Header="{loc:Localize Action_AddLast}" 
                                               Click="TableMenuItemOnClick" />
                                     <!-- <Separator /> -->
                                     <!--
@@ -271,17 +271,17 @@
                                         <Grid.ContextMenu>
                                             <ContextMenu Opened="QueueContextMenuOnOpened">
                                                 <MenuItem x:Name="QueueItemLocateOnDisk" 
-                                                          Header="{loc:Localize LocateOnDisk}" 
+                                                          Header="{loc:Localize Action_LocateOnDisk}" 
                                                           Click="QueueMenuItemOnClick" />
                                                 <Separator />
                                                 <MenuItem x:Name="QueueItemPlayNow" 
-                                                          Header="{loc:Localize PlayNow}" 
+                                                          Header="{loc:Localize Action_PlayNow}" 
                                                           Click="QueueMenuItemOnClick" />
                                                 <MenuItem x:Name="QueueItemSkip" 
-                                                          Header="{loc:Localize SkipItem}" 
+                                                          Header="{loc:Localize Action_SkipItem}" 
                                                           Click="QueueMenuItemOnClick" />
                                                 <MenuItem x:Name="QueueItemStopAfter" 
-                                                          Header="{loc:Localize StopAfterThisItem}" 
+                                                          Header="{loc:Localize Action_StopAfterThisItem}" 
                                                           Click="QueueMenuItemOnClick" />
                                             </ContextMenu>
                                         </Grid.ContextMenu>
@@ -312,7 +312,7 @@
                     <TabControl Classes="nav-tabbed-info" 
                                 SelectedIndex="{Binding GraphicSettings.SelectedInfoTabIndex, Mode=TwoWay}">
                         <TabItem Classes="tab-item-info-general" 
-                                 Header="{loc:Localize TrackInformation}">
+                                 Header="{loc:Localize Navigation_TrackInformation}">
                             <Grid>
                                 <Grid  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="12">
                                 <TextBlock Grid.Row="0" 
@@ -333,7 +333,7 @@
                             </Grid>
                         </TabItem>
                         <TabItem Classes="tab-item-info-lyrics" 
-                                 Header="{loc:Localize Lyrics}">
+                                 Header="{loc:Localize Navigation_Lyrics}">
                             <Grid>
                                 <Grid>
                                     <!--TODO: med: right-click menu -> edit lyrics, turns TextBlock into TextBox; 

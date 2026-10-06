@@ -13,10 +13,13 @@ public class HotkeyActionConverter : IValueConverter
     {
         if (value is HotkeyAction action)
         {
-            return LocalizationManager.Instance[action.ToString()];
+            return LocalizationManager.Instance[$"Settings_{action}"];
         }
-        // default / fallback
-        return string.Empty;
+        else
+        {
+            // default / fallback
+            return string.Empty;
+        }
     }
     
     [Obsolete("Backward conversion not supported")]

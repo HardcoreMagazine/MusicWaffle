@@ -53,7 +53,8 @@ internal partial class SettingsWindow : Window
     {
         try
         {
-            var restartNow = await new Confirm("RestartDialog", "RestartRequiredMessage", "RestartNow", "RestartLater")
+            var restartNow = await new Confirm("Dialog_RestartRequired", 
+                    "Message_RestartRequired", "Action_RestartNow", "Action_RestartLater")
                 .ShowDialog<bool>(ParentWindow!);
             
             if (restartNow)
@@ -84,7 +85,7 @@ internal partial class SettingsWindow : Window
     {
         if (DataContext is SettingsViewModel vm)
         {
-            var dialog = new Confirm("ConfirmActionDialog", "ResetInterfaceMessage");
+            var dialog = new Confirm("Dialog_ConfirmAction", "Message_ResetInterface");
             
             if (await dialog.ShowDialog<bool>(ParentWindow))
             {
@@ -99,7 +100,7 @@ internal partial class SettingsWindow : Window
     {
         if (DataContext is SettingsViewModel vm)
         {
-            var dialog = new Confirm("ConfirmActionDialog", "ResetAppSettingsMessage");
+            var dialog = new Confirm("Dialog_ConfirmAction", "Message_ResetAppSettings");
             
             if (await dialog.ShowDialog<bool>(ParentWindow))
             {

@@ -11,6 +11,6 @@ internal partial class AboutWindow : Window
         
         var appVersion = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) 
                          ?? "DEV_FAIL_BAD_VER_STRING";
-        AppVersion.Text = $"{LocalizationManager.Instance["Version"]} {appVersion}";
+        AppVersion.Text = $"{LocalizationManager.Instance["Message_Version"]} {appVersion}";
     }
 }

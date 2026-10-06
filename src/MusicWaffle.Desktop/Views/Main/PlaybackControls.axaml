@@ -45,7 +45,7 @@
             <Grid.ContextMenu>
                 <ContextMenu>
                     <MenuItem x:Name="ActiveItemLocateOnDisk" 
-                              Header="{loc:Localize LocateOnDisk}" 
+                              Header="{loc:Localize Action_LocateOnDisk}" 
                               Click="ProgressMenuItemOnClick" />
                 </ContextMenu>
             </Grid.ContextMenu>

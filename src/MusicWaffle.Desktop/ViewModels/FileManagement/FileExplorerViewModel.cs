@@ -267,13 +267,13 @@ internal partial class FileExplorerViewModel : ObservableObject
         var musicFolder = Path.Combine(userProfile, "Music");
         if (Directory.Exists(musicFolder))
         {
-            DirectoryTree.Add(new FileNodeViewModel(musicFolder, LocalizationManager.Instance["Music"], isMusic: true));
+            DirectoryTree.Add(new FileNodeViewModel(musicFolder, LocalizationManager.Instance["Common_Music"], isMusic: true));
         }
         
         var downloadsFolder = Path.Combine(userProfile, "Downloads");
         if (Directory.Exists(downloadsFolder))
         {
-            DirectoryTree.Add(new FileNodeViewModel(downloadsFolder, LocalizationManager.Instance["Downloads"], isDownloads: true));
+            DirectoryTree.Add(new FileNodeViewModel(downloadsFolder, LocalizationManager.Instance["Common_Downloads"], isDownloads: true));
         }
         
         if (OperatingSystem.IsWindows())
