@@ -225,7 +225,6 @@
                                     <MenuItem x:Name="TableAddLast" 
                                               Header="{loc:Localize Action_AddLast}" 
                                               Click="TableMenuItemOnClick" />
-                                    <!-- TODO: high: something messing with styling, this Separator element is not visible-->
                                     <Separator />
                                     <MenuItem x:Name="TableTrackProperties"
                                               Header="{loc:Localize Action_Properties}"

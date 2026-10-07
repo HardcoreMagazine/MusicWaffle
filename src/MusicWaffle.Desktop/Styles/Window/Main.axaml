@@ -338,6 +338,11 @@
                             <Setter Property="BorderBrush" Value="{DynamicResource ActiveItemBackground}" />
                         </Style>
                         
+                        <!-- separator color (duplicates Global; required because of local overrides) -->
+                        <Style Selector="^ Separator Border">
+                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        </Style>
+                        
                         <Style Selector="^ MenuItem">
                             <Setter Property="FontWeight" Value="Light" />
                             
