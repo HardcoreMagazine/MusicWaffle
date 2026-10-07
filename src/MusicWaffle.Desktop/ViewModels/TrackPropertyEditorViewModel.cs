@@ -59,6 +59,7 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     [RelayCommand]
     private async Task UpdateTrack()
     {
+        //TODO: low: ideally, this logic needs to be moved into local "Track" model, but for now it will live here
         if (File.Exists(Track.FullPath))
         {
             var atlTrack = new ATL.Track(Track.FullPath);
@@ -102,7 +103,5 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
             
             await atlTrack.SaveAsync();
         }
-        // ideally, this logic needs to be moved into local "Track" model,
-        // but for now it will live here
     }
 }

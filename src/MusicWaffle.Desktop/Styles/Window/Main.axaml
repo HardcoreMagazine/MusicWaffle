@@ -229,8 +229,8 @@
                 
                 <Style Selector="^ > Image">
                     <Setter Property="Margin" Value="25" />
-                    <Setter Property="MaxHeight" Value="325" />
-                    <Setter Property="MaxWidth" Value="325" />
+                    <Setter Property="MaxHeight" Value="250" />
+                    <Setter Property="MaxWidth" Value="250" />
                 </Style>
             </Style>
             
