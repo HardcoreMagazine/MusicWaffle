@@ -113,15 +113,15 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
                     : null
                 : null;
             
-            if (Track.CoverArt != null && Track.CoverArt.Length > 0)
-            {
-                atlTrack.EmbeddedPictures.Clear();
-                
-                var picture = PictureInfo.fromBinaryData(Track.CoverArt, PictureInfo.PIC_TYPE.Front);
-                
-                atlTrack.EmbeddedPictures.Add(picture);
-            }
-
+            // if (Track.CoverArt != null && Track.CoverArt.Length > 0)
+            // {
+            //     atlTrack.EmbeddedPictures.Clear();
+            //     
+            //     var picture = PictureInfo.fromBinaryData(Track.CoverArt, PictureInfo.PIC_TYPE.Front);
+            //     
+            //     atlTrack.EmbeddedPictures.Add(picture);
+            // }
+            
             if (Lyrics != string.Empty && Lyrics != Track.Lyrics.PrintRaw())
             {
                 Track.Lyrics.Update(Lyrics);

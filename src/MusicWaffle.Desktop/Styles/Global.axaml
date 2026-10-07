@@ -38,6 +38,22 @@
         </Style>
     </Style>
     
+    <!-- TextBox -->
+    <Style Selector="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextForeground}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource SelectedItemBackground}"/>
+        
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TextForeground}"/>
+        </Style>
+        
+        <Style Selector="^:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource ActiveItemBackground}"/>
+        </Style>
+    </Style>
+    
     <!-- PathIcon -->
     <Style Selector="PathIcon">
         <Setter Property="Foreground" Value="{DynamicResource TextForeground}"/>

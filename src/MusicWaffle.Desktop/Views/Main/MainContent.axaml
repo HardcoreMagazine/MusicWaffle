@@ -339,10 +339,20 @@
                                  Header="{loc:Localize Common_Lyrics}">
                             <Grid>
                                 <Grid>
-                                    <!--TODO: med: right-click menu -> edit lyrics, turns TextBlock into TextBox; 
-                                                   on edit: cycle context menus, new menu: save, cancel;
-                                                   clicking anywhere other than TextBox cancels;
-                                                   on save: write into file, re-read file with new metadata -->
+                                    <!--
+                                    TODO: high: BETTER LYRIC PARSING: 
+                                    after metadata tags, 
+                                    newline begins at [timestamp], not on newline character
+                                    - this should allow placement of "double-lined" sync lines, e.g. <original> + <translation>
+                                    -->
+                                    
+                                    <!--
+                                    TODO: med: right-click menu -> edit lyrics:
+                                    turns TextBlock into TextBox; 
+                                    on edit: cycle context menus, new menu: save, cancel; 
+                                    clicking anywhere other than TextBox cancels; 
+                                    on save: write into file, re-read file with new metadata
+                                    -->
                                     <!-- No lyrics / Unsynced lyrics -->
                                     <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
                                         <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics}" />

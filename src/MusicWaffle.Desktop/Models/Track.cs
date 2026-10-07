@@ -133,9 +133,18 @@ internal partial class Track : ObservableObject
         Conductor = atlTrack.Conductor;
         Genre = atlTrack.Genre;
         Comment = atlTrack.Comment;
-        Number = atlTrack.TrackNumber.ToString() ?? string.Empty;
-        NumberOfTotal = atlTrack.TrackTotal.ToString() ?? string.Empty;
-        Year = atlTrack.Year.ToString() ?? string.Empty;
+        
+        Number = atlTrack.TrackNumber > 0 
+            ? atlTrack.TrackNumber.ToString() ?? string.Empty 
+            : string.Empty;
+        
+        NumberOfTotal = atlTrack.TrackTotal > 0 
+            ? atlTrack.TrackTotal.ToString() ?? string.Empty 
+            : string.Empty;
+        
+        Year = atlTrack.Year > 0 
+            ? atlTrack.Year.ToString() ?? string.Empty
+            : string.Empty;
     }
     
     private static TrackLyrics GetLyricsData(ATL.Track track)

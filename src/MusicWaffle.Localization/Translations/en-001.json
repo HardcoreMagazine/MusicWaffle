@@ -51,10 +51,11 @@
   "Common_TrackRating": "Track rating",
   "Common_AlbumRating": "Album rating",
   "Common_Number": "Number",
-  "Common_NumberOfTotal": "Number/Total",
+  "Common_NumberOfTotal": "Of Total",
   "Common_Year": "Year",
   "Common_Comment": "Comment",
   "Common_General": "General",
+  "Common_CoverArt": "Cover art",
   
   "Data_LyricsSynced": "Y (S)",
   "Data_LyricsUnsynced": "Y (U)",

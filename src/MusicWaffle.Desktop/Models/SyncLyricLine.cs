@@ -30,6 +30,6 @@ internal partial class SyncLyricLine : ObservableObject
     /// </summary>
     public override string ToString()
     {
-        return $"[{Timestamp}] {Text}";
+        return $"[{Timestamp:mm\\:ss\\.fff}] {Text}";
     }
 }
