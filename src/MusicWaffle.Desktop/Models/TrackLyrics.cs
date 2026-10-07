@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using ATL;
 using MusicWaffle.Localization;
 using Newtonsoft.Json;
@@ -26,5 +28,34 @@ internal class TrackLyrics
         LyricsType = type;
         UnsyncedLyrics = unsyncedLyrics;
         SyncedLyrics = syncedLyrics;
+    }
+    
+    public string PrintRaw()
+    {
+        if (SyncedLyrics != null)
+        {
+            return string.Join(Environment.NewLine, SyncedLyrics.Select(x => x.ToString()));
+        }
+        
+        //TODO: low: better options are needed for checking Unsynced lyrics
+        if (!string.IsNullOrWhiteSpace(UnsyncedLyrics) 
+            && UnsyncedLyrics != LocalizationManager.Instance["Data_NoLyricsFound"])
+        {
+            return UnsyncedLyrics;
+        }
+        
+        return string.Empty;
+    }
+    
+    public void Update(string value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            var lines = value.Split(Environment.NewLine);
+            if (lines.Length > 0)
+            {
+                //TODO determine type, update object properties...
+            }
+        }
     }
 }

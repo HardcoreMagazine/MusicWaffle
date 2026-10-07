@@ -219,7 +219,7 @@
             </Style>
             
             <Style Selector="^ > Grid > Grid TextBlock">
-                    <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
             
             <!-- active track general info -->

@@ -38,6 +38,7 @@
         
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/Dialog.axaml" />
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/CustomizeTableColumnsDialog.axaml" />
+        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/TrackPropertyEditor.axaml" />
         
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/Main.axaml" />
         <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/About.axaml" />

@@ -336,7 +336,7 @@
                             </Grid>
                         </TabItem>
                         <TabItem Classes="tab-item-info-lyrics" 
-                                 Header="{loc:Localize Navigation_Lyrics}">
+                                 Header="{loc:Localize Common_Lyrics}">
                             <Grid>
                                 <Grid>
                                     <!--TODO: med: right-click menu -> edit lyrics, turns TextBlock into TextBox; 

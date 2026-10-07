@@ -23,11 +23,31 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         }
     }
     
+    public string Lyrics
+    {
+        set
+        {
+            Lyrics = value;
+        }
+        get
+        {
+            if (Track != null)
+            {
+                return Track.Lyrics.PrintRaw();
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+    }
+    
     [ObservableProperty]
     private Track[] _albumTracks = [];
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Title))]
+    [NotifyPropertyChangedFor(nameof(Lyrics))]
     private Track _track = null;
     
     public TrackPropertyEditorViewModel(Track[] albumTracks, Track targetTrack)
@@ -93,12 +113,18 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
                     : null
                 : null;
             
-            atlTrack.EmbeddedPictures.Clear();
-            
             if (Track.CoverArt != null && Track.CoverArt.Length > 0)
             {
+                atlTrack.EmbeddedPictures.Clear();
+                
                 var picture = PictureInfo.fromBinaryData(Track.CoverArt, PictureInfo.PIC_TYPE.Front);
+                
                 atlTrack.EmbeddedPictures.Add(picture);
+            }
+
+            if (Lyrics != string.Empty && Lyrics != Track.Lyrics.PrintRaw())
+            {
+                Track.Lyrics.Update(Lyrics);
             }
             
             await atlTrack.SaveAsync();

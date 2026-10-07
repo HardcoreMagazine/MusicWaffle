@@ -18,10 +18,18 @@ internal partial class SyncLyricLine : ObservableObject
             ? text 
             : string.Empty;
     }
-
+    
     public SyncLyricLine(TimeSpan timestamp, string text)
     {
         Timestamp = timestamp;
         Text = text;
+    }
+    
+    /// <summary>
+    /// Prints lyric line in format: '[timestamp] text'
+    /// </summary>
+    public override string ToString()
+    {
+        return $"[{Timestamp}] {Text}";
     }
 }

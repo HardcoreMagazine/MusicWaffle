@@ -25,8 +25,8 @@
   "Navigation_Tracks": "Tracks",
   "Navigation_UpcomingTracks": "Upcoming Tracks",
   "Navigation_TrackInformation": "Track Information",
-  "Navigation_Lyrics": "Lyrics",
   
+  "Common_Lyrics": "Lyrics",
   "Common_Music": "Music",
   "Common_Downloads": "Downloads",
   "Common_Library": "Library",
@@ -54,6 +54,7 @@
   "Common_NumberOfTotal": "Number/Total",
   "Common_Year": "Year",
   "Common_Comment": "Comment",
+  "Common_General": "General",
   
   "Data_LyricsSynced": "Y (S)",
   "Data_LyricsUnsynced": "Y (U)",
@@ -62,7 +63,6 @@
   "Data_File": "file",
   "Data_Files": "files",
   
-  "Settings_General": "General",
   "Settings_Hotkeys": "Hotkeys",
   "Settings_Player": "Player",
   "Settings_Interface": "Interface",

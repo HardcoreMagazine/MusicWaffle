@@ -1,0 +1,50 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <Style Selector="Grid.track-property-editor-window-grid">
+        <Setter Property="RowSpacing" Value="15" />
+        <Setter Property="Margin" Value="0" />
+        
+        <!-- content -->
+        <Style Selector="^ > TabControl">
+            <!-- override default spacing -->
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            
+            <!-- center & stretch tabs within parent container -->
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1"/>
+                </ItemsPanelTemplate>
+            </Setter>
+            
+            <!-- removes one tiny gap introduced by 'UniformGrid' -->
+            <Style Selector="^ /template/ ItemsPresenter">
+                <Setter Property="Margin" Value="0" />
+            </Style>
+            
+            <!-- tab items -->
+            <Style Selector="^ TabItem">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                
+                <!-- <Setter Property="Background" Value="{DynamicResource InterBarBackground}" /> -->
+                
+                <Setter Property="MaxHeight" Value="40" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="MinHeight" Value="40" />
+            </Style>
+        </Style>
+        
+        <!-- control buttons -->
+        <Style Selector="^ > Grid">
+            <Setter Property="Margin" Value="15" />
+            
+            <Style Selector="^ > StackPanel">
+                <Setter Property="Orientation" Value="Horizontal" />
+                <Setter Property="Spacing" Value="15" />
+            </Style>
+        </Style>
+    </Style>
+    
+</Styles>
