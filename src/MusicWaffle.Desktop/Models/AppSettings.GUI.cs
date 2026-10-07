@@ -47,6 +47,16 @@ internal partial class AppSettings
             new ColumnItem(nameof(Track.FullPath)),
             new ColumnItem(nameof(Track.Size)),
             new ColumnItem(nameof(Track.DateCreated)),
+            new ColumnItem(nameof(Track.AlbumArtist)),
+            new ColumnItem(nameof(Track.Publisher)),
+            new ColumnItem(nameof(Track.Composer)),
+            new ColumnItem(nameof(Track.Conductor)),
+            new ColumnItem(nameof(Track.Genre)),
+            new ColumnItem(nameof(Track.TrackRating)),
+            new ColumnItem(nameof(Track.AlbumRating)),
+            new ColumnItem(nameof(Track.Number)),
+            new ColumnItem(nameof(Track.NumberOfTotal)),
+            new ColumnItem(nameof(Track.Year)),
         ];
         
         [ObservableProperty]

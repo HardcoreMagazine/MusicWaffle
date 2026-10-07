@@ -1,0 +1,147 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        Width="800" 
+        Height="600"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Title="{Binding Title}"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.TrackPropertyEditor"
+        x:DataType="vm:TrackPropertyEditorViewModel">
+    
+    <!--TODO: low: localizations [new]-->
+    <Grid RowDefinitions="*,Auto" RowSpacing="20">
+        <!-- content -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto" ColumnSpacing="30">
+            <!-- cover & ratings -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,Auto" RowSpacing="10">
+                <!-- image & edit btn -->
+                <StackPanel Grid.Row="0" Orientation="Vertical" Spacing="20">
+                    <Image Source="{Binding Track.CoverArt, Converter={StaticResource CoverArtConverter}, Mode=TwoWay}" 
+                           MaxWidth="100"
+                           MaxHeight="100" />
+                    
+                    <Button Content="{loc:Localize Action_Edit}" 
+                            Click="ModifyCoverOnClick" />
+                </StackPanel>
+                <!-- ratings -->
+                <StackPanel Grid.Row="1" Orientation="Vertical" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_TrackRating}" />
+                    <!--TODO: low: figure out a way to store rating; 1-5 stars, defaults to null (0 stars)-->
+                    <Slider Value="{Binding Track.TrackRating}" />
+                    
+                    <TextBlock Text="{loc:Localize Common_AlbumRating}" />
+                    <!--TODO: low: figure out a way to store rating; 1-5 stars, defaults to null (0 stars)-->
+                    <Slider Value="{Binding Track.AlbumRating}" />
+                </StackPanel>
+            </Grid>
+            
+            <!-- meta-tags -->
+            <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="10">
+                <!-- <Grid.ColumnDefinitions> -->
+                <!--     <ColumnDefinition Width="Auto" MaxWidth="150" /> -->
+                <!--     <ColumnDefinition Width="*" /> -->
+                <!-- </Grid.ColumnDefinitions> -->
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_Title}" />
+                    <TextBox Text="{Binding Track.Title, Mode=TwoWay}" />
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_Artist}"/>
+                    <TextBox Text="{Binding Track.Artist, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_AlbumArtist}"/>
+                    <TextBox Text="{Binding Track.AlbumArtist, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_Album}"/>
+                    <TextBox Text="{Binding Track.Album, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_Publisher}"/>
+                    <TextBox Text="{Binding Track.Publisher, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_Composer}"/>
+                    <TextBox Text="{Binding Track.Composer, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_Conductor}"/>
+                    <TextBox Text="{Binding Track.Conductor, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_Genre}"/>
+                    <TextBox Text="{Binding Track.Genre, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_Number}"/>
+                    <TextBox Text="{Binding Track.Number, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_NumberOfTotal}"/>
+                    <TextBox Text="{Binding Track.NumberOfTotal, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_Year}"/>
+                    <TextBox Text="{Binding Track.Year, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{loc:Localize Common_Comment}"/>
+                    <TextBox Text="{Binding Track.Comment, Mode=TwoWay}"/>
+                </StackPanel>
+                
+                <!--TODO: lyrics panel somewhere??-->
+            </StackPanel>
+        </Grid>
+        
+        <!-- control buttons -->
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal">
+            <!-- left -->
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
+                <!-- previous track -->
+                <Button ToolTip.Tip="{loc:Localize Common_PreviousItem}"
+                        Click="PreviousTrackBtnOnClick">
+                    <PathIcon Classes="icon-s" Data="{StaticResource PlayIcon}">
+                        <PathIcon.RenderTransform>  
+                            <RotateTransform Angle="-180"/>
+                        </PathIcon.RenderTransform>
+                    </PathIcon>
+                </Button>
+                <!-- next track -->
+                <Button ToolTip.Tip="{loc:Localize Common_NextItem}"
+                        Click="NextTrackBtnOnClick">
+                    <PathIcon Classes="icon-s" Data="{StaticResource PlayIcon}">
+                        <PathIcon.RenderTransform>  
+                            <RotateTransform Angle="0"/>
+                        </PathIcon.RenderTransform>
+                    </PathIcon>
+                </Button>
+            </StackPanel>
+            
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Content="{loc:Localize Action_Apply}" 
+                        Click="ApplyBtnOnClick" />
+                <Button Content="{loc:Localize Action_Cancel}" 
+                        Click="CancelBtnOnClick" 
+                        IsDefault="True" 
+                        IsCancel="True" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+    
+</Window>

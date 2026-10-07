@@ -147,7 +147,7 @@ internal partial class TrackListViewModel : ObservableObject
     
     private void OnResizeDebounceTimerTick(object? sender, EventArgs e)
     {
-        //TODO: low: this resize logic works, but its clanky and flawed; needs to be replaced long-term
+        //TODO: low, critical: this resize logic works, but its clanky and flawed; needs to be replaced long-term
         _resizeDebounceTimer.Stop();
         
         var totalWidth = 0d;
@@ -166,14 +166,12 @@ internal partial class TrackListViewModel : ObservableObject
                     if (i < _guiSettings.ActiveColumns.Length)
                     {
                         var col = MainTableData.Columns[i];
-                        //if (!double.IsNaN(col.ActualWidth) && col.ActualWidth > 0d)
-                        //{
-                            var starRatio = Math.Round(col.ActualWidth / totalWidth, 4);
-                            var newStarWidth = new GridLength(starRatio, GridUnitType.Star);
-
-                            MainTableData.Columns.SetColumnWidth(i, newStarWidth);
-                            _appSettingsService.Current.GUI.ActiveColumns[i].Width = newStarWidth;
-                        //}
+                            
+                        var starRatio = Math.Round(col.ActualWidth / totalWidth, 4);
+                        var newStarWidth = new GridLength(starRatio, GridUnitType.Star);
+                        
+                        MainTableData.Columns.SetColumnWidth(i, newStarWidth);
+                        _appSettingsService.Current.GUI.ActiveColumns[i].Width = newStarWidth;
                     }
                 }
             }
@@ -277,6 +275,37 @@ internal partial class TrackListViewModel : ObservableObject
             
             nameof(Track.DateCreated) => new TextColumn<Track,string>(ci.Header, 
                 t => t.DateCreated, ci.Width),
+            
+            nameof(Track.AlbumArtist) => new TextColumn<Track,string>(ci.Header, 
+                t => t.AlbumArtist, ci.Width),
+            
+            nameof(Track.Publisher) => new TextColumn<Track,string>(ci.Header, 
+                t => t.Publisher, ci.Width),
+            
+            nameof(Track.Composer) => new TextColumn<Track,string>(ci.Header, 
+                t => t.Composer, ci.Width),
+            
+            nameof(Track.Conductor) => new TextColumn<Track,string>(ci.Header, 
+                t => t.Conductor, ci.Width),
+            
+            nameof(Track.Genre) => new TextColumn<Track,string>(ci.Header, 
+                t => t.Genre, ci.Width),
+            
+            nameof(Track.Number) => new TextColumn<Track,string>(ci.Header, 
+                t => t.Number, ci.Width),
+            
+            nameof(Track.NumberOfTotal) => new TextColumn<Track,string>(ci.Header, 
+                t => t.NumberOfTotal, ci.Width),
+            
+            nameof(Track.Year) => new TextColumn<Track,string>(ci.Header, 
+                t => t.Year, ci.Width),
+            
+            //TODO: low: display rating in stars?
+            nameof(Track.TrackRating) => new TextColumn<Track,string>(ci.Header, 
+                t => t.TrackRating.ToString(), ci.Width),
+            
+            nameof(Track.AlbumRating) => new TextColumn<Track,string>(ci.Header, 
+                t => t.AlbumRating.ToString(), ci.Width),
             
             _ => null
         };

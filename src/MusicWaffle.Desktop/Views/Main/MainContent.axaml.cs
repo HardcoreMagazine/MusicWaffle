@@ -21,6 +21,8 @@ public partial class MainContent : UserControl
     
     private TreeViewItem? SelectedTreeViewItem;
     
+    private Window? _trackPropertyEditorWindow;
+    
     public MainContent()
     {
         InitializeComponent();
@@ -238,6 +240,24 @@ public partial class MainContent : UserControl
                     break;
                 case nameof(TableAddLast):
                     vm.Player.AddLastCommand.Execute(track);
+                    break;
+                case nameof(TableTrackProperties):
+                    var currentAlbumData = vm.TrackList.SortedActiveAlbum.ToArray();
+                    // only 1 property editor window can exist at the time
+                    if (_trackPropertyEditorWindow == null)
+                    {
+                        _trackPropertyEditorWindow = new TrackPropertyEditor(currentAlbumData, track);
+                        _trackPropertyEditorWindow.Closing += (_,_) => _trackPropertyEditorWindow = null;
+                        _trackPropertyEditorWindow.Show(ParentWindow);
+                    }
+                    else
+                    {
+                        // window exists -> override context
+                        _trackPropertyEditorWindow.DataContext = new TrackPropertyEditorViewModel(currentAlbumData, track);
+                        
+                        // then bring window into view:
+                        _trackPropertyEditorWindow.Activate();
+                    }
                     break;
                 default:
                     break;

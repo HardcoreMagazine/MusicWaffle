@@ -11,37 +11,43 @@ internal partial class Track : ObservableObject
 {
     [ObservableProperty]
     private bool _isActive = false;
-
+    
     [ObservableProperty]
     private string _fullPath = string.Empty;
-
+    
     [ObservableProperty]
     private string _filename = string.Empty;
-
+    
     [ObservableProperty]
     private string _title = string.Empty;
-
+    
     [ObservableProperty]
     private string _artist = string.Empty;
-
+    
     [ObservableProperty]
     private string _album = string.Empty;
-
+    
     [ObservableProperty]
     private double _duration = 0d;
-
+    
     [ObservableProperty]
     private TrackLyrics _lyrics = new TrackLyrics(LyricsInfo.LyricsFormat.OTHER, LocalizationManager.Instance["Data_NoLyricsFound"]);
-
+    
     [ObservableProperty]
     private int _playCount = 0;
-
+    
+    [ObservableProperty]
+    private int _trackRating = 0;
+    
+    [ObservableProperty]
+    private int _albumRating = 0;
+    
     [ObservableProperty]
     private string _dateCreated = string.Empty;
     
     [ObservableProperty]
     private long _size = 0L;
-
+    
     [ObservableProperty]
     private string _codec = string.Empty;
     
@@ -50,46 +56,88 @@ internal partial class Track : ObservableObject
     
     [ObservableProperty]
     private string _bitrateMode = string.Empty;
-
+    
     [ObservableProperty]
     private string _channelMode =  string.Empty;
     
     [ObservableProperty]
     private byte[]? _coverArt = null;
     
+    [ObservableProperty]
+    private string _albumArtist = string.Empty;
+    
+    [ObservableProperty]
+    private string _publisher = string.Empty;
+    
+    [ObservableProperty]
+    private string _composer = string.Empty;
+    
+    [ObservableProperty]
+    private string _conductor = string.Empty;
+    
+    [ObservableProperty]
+    private string _genre = string.Empty;
+    
+    [ObservableProperty]
+    private string _comment = string.Empty;
+    
+    [ObservableProperty]
+    private string _number = string.Empty;
+    
+    [ObservableProperty]
+    private string _numberOfTotal = string.Empty;
+    
+    [ObservableProperty]
+    private string _year = string.Empty;
+    
     public Track(string fullFilePath) : this(new FileInfo(fullFilePath))
     {
         // this "mock" constructor is used when restoring items from the last session
+        // or when deep clone is required
     }
     
     public Track(FileInfo file)
     {
-        var track = new ATL.Track(file.FullName);
+        var atlTrack = new ATL.Track(file.FullName);
         
-        _fullPath = file.FullName;
-        _filename = file.Name;
-        _title = track.Title;
-        _artist = track.Artist;
-        _album = track.Album;
-        _duration = track.DurationMs / 1000d;
+        FullPath = file.FullName;
+        Filename = file.Name;
+        Title = atlTrack.Title;
+        Artist = atlTrack.Artist;
+        Album = atlTrack.Album;
+        Duration = atlTrack.DurationMs / 1000d;
         
-        _lyrics = GetLyricsData(track);
+        Lyrics = GetLyricsData(atlTrack);
         
-        _playCount = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
+        PlayCount = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
         
-        _dateCreated = file.CreationTime.ToString("dd/MM/yyyy HH:mm");
-        _size = file.Length;
+        // both settings: 0 - no stars/no highlight; otherwise must range (min=1, max=5)
+        TrackRating = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
+        AlbumRating = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
         
-        _codec = track.AudioFormat.ShortName;
-        _sampleRate = $"{track.SampleRate/1000d:0.##} kHz";
-        _bitrateMode = track.IsVBR ? "VBR" : "CBR";
-        _channelMode = track.ChannelsArrangement.Description ?? "Unknown";
+        DateCreated = file.CreationTime.ToString("dd/MM/yyyy HH:mm");
+        Size = file.Length;
         
-        var trackCover = track.EmbeddedPictures.FirstOrDefault(p => p.PicType == PictureInfo.PIC_TYPE.Front)?.PictureData;
-        var anyCover = track.EmbeddedPictures.FirstOrDefault()?.PictureData;
-        _coverArt = trackCover ?? anyCover ?? null;
+        Codec = atlTrack.AudioFormat.ShortName;
+        SampleRate = $"{atlTrack.SampleRate/1000d:0.##} kHz";
+        BitrateMode = atlTrack.IsVBR ? "VBR" : "CBR";
+        ChannelMode = atlTrack.ChannelsArrangement.Description ?? "Unknown";
+        
+        var frontCover = atlTrack.EmbeddedPictures.FirstOrDefault(p => p.PicType == PictureInfo.PIC_TYPE.Front)?.PictureData;
+        var anyCover = atlTrack.EmbeddedPictures.FirstOrDefault()?.PictureData;
+        CoverArt = frontCover ?? anyCover ?? null;
+        
+        AlbumArtist = atlTrack.AlbumArtist;
+        Publisher = atlTrack.Publisher;
+        Composer = atlTrack.Composer;
+        Conductor = atlTrack.Conductor;
+        Genre = atlTrack.Genre;
+        Comment = atlTrack.Comment;
+        Number = atlTrack.TrackNumber.ToString() ?? string.Empty;
+        NumberOfTotal = atlTrack.TrackTotal.ToString() ?? string.Empty;
+        Year = atlTrack.Year.ToString() ?? string.Empty;
     }
-
+    
     private static TrackLyrics GetLyricsData(ATL.Track track)
     {
         if (track.Lyrics != null && track.Lyrics.Count > 0)
