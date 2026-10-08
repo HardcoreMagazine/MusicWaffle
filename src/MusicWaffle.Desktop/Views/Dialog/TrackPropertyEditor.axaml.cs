@@ -1,7 +1,9 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Localization;
@@ -38,10 +40,17 @@ internal partial class TrackPropertyEditor : Window
             var files = await StorageProvider.OpenFilePickerAsync(options);
             if (files.Count > 0)
             {
-                await using var stream = await files[0].OpenReadAsync();
-                using var memoryStream = new MemoryStream();
-                await stream.CopyToAsync(memoryStream);
-                vm.Track.CoverArt = memoryStream.ToArray();
+                try
+                {
+                    await using var stream = await files[0].OpenReadAsync();
+                    using var memoryStream = new MemoryStream();
+                    await stream.CopyToAsync(memoryStream);
+                    vm.Track.CoverArt = memoryStream.ToArray();
+                }
+                catch (Exception ex)
+                {
+                    Log.Write(LogType.ERROR, $"[TrackPropertyEditor] Failed to access cover image, exception: '{ex.Message}'");
+                }
             }
         }
     }

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MusicWaffle.Core.Diagnostics;
 using Track = MusicWaffle.Desktop.Models.Track;
 
 namespace MusicWaffle.Desktop.ViewModels;
@@ -82,52 +83,59 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         //TODO: low: ideally, this logic needs to be moved into local "Track" model, but for now it will live here
         if (File.Exists(Track.FullPath))
         {
-            var atlTrack = new ATL.Track(Track.FullPath);
-            
-            atlTrack.Title = Track.Title;
-            atlTrack.Artist = Track.Artist;
-            atlTrack.Album = Track.Album;
-            atlTrack.AlbumArtist = Track.AlbumArtist;
-            atlTrack.Genre = Track.Genre;
-            atlTrack.Publisher = Track.Publisher;
-            atlTrack.Composer = Track.Composer;
-            atlTrack.Conductor = Track.Conductor;
-            atlTrack.Genre = Track.Genre;
-            atlTrack.Comment = Track.Comment;
-            
-            atlTrack.TrackNumber = !string.IsNullOrWhiteSpace(Track.Number)
-                ? int.TryParse(Track.Number, CultureInfo.CurrentCulture, out var number) 
-                    ? number 
-                    : null
-                : null;
-            
-            atlTrack.TrackTotal = !string.IsNullOrWhiteSpace(Track.Number)
-                ? int.TryParse(Track.NumberOfTotal, CultureInfo.CurrentCulture, out var numberOfTotal) 
-                    ? numberOfTotal 
-                    : null
-                : null;
-            
-            atlTrack.Year = !string.IsNullOrWhiteSpace(Track.Number)
-                ? int.TryParse(Track.Year, CultureInfo.CurrentCulture, out var year) 
-                    ? year 
-                    : null
-                : null;
-            
-            // if (Track.CoverArt != null && Track.CoverArt.Length > 0)
-            // {
-            //     atlTrack.EmbeddedPictures.Clear();
-            //     
-            //     var picture = PictureInfo.fromBinaryData(Track.CoverArt, PictureInfo.PIC_TYPE.Front);
-            //     
-            //     atlTrack.EmbeddedPictures.Add(picture);
-            // }
-            
-            if (Lyrics != string.Empty && Lyrics != Track.Lyrics.PrintRaw())
+            try
             {
-                Track.Lyrics.Update(Lyrics);
+                var atlTrack = new ATL.Track(Track.FullPath);
+                
+                atlTrack.Title = Track.Title;
+                atlTrack.Artist = Track.Artist;
+                atlTrack.Album = Track.Album;
+                atlTrack.AlbumArtist = Track.AlbumArtist;
+                atlTrack.Genre = Track.Genre;
+                atlTrack.Publisher = Track.Publisher;
+                atlTrack.Composer = Track.Composer;
+                atlTrack.Conductor = Track.Conductor;
+                atlTrack.Genre = Track.Genre;
+                atlTrack.Comment = Track.Comment;
+                
+                atlTrack.TrackNumber = !string.IsNullOrWhiteSpace(Track.Number)
+                    ? int.TryParse(Track.Number, CultureInfo.CurrentCulture, out var number)
+                        ? number
+                        : null
+                    : null;
+                
+                atlTrack.TrackTotal = !string.IsNullOrWhiteSpace(Track.Number)
+                    ? int.TryParse(Track.NumberOfTotal, CultureInfo.CurrentCulture, out var numberOfTotal)
+                        ? numberOfTotal
+                        : null
+                    : null;
+                
+                atlTrack.Year = !string.IsNullOrWhiteSpace(Track.Number)
+                    ? int.TryParse(Track.Year, CultureInfo.CurrentCulture, out var year)
+                        ? year
+                        : null
+                    : null;
+                
+                if (Track.CoverArt != null && Track.CoverArt.Length > 0)
+                {
+                    atlTrack.EmbeddedPictures.Clear();
+                    
+                    var picture = PictureInfo.fromBinaryData(Track.CoverArt, PictureInfo.PIC_TYPE.Front);
+                    
+                    atlTrack.EmbeddedPictures.Add(picture);
+                }
+                
+                if (Lyrics != string.Empty && Lyrics != Track.Lyrics.PrintRaw())
+                {
+                    Track.Lyrics.Update(Lyrics);
+                }
+                
+                await atlTrack.SaveAsync();
             }
-            
-            await atlTrack.SaveAsync();
+            catch (Exception ex)
+            {
+                Log.Write(LogType.ERROR, $"[TrackPropertyEditorViewModel] Failed to write into file '{Track.FullPath}', exception: '{ex.Message}'");
+            }
         }
     }
 }

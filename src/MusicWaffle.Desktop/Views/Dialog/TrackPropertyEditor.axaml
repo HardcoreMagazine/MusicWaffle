@@ -126,10 +126,18 @@
                              Text="{Binding Lyrics, Mode=TwoWay}" />
                 </Grid>
             </TabItem>
-            <!-- cover art editing, settings -->
+            <!-- cover art editing -->
             <TabItem Header="{loc:Localize Common_CoverArt}">
                 <Grid>
-                    <!--TODO-->
+                    <Grid Classes="cover-art-editor" RowDefinitions="*,Auto">
+                        <!--TODO: low: full-scale cover art editor (image type; comment, maybe; flag: is main [display] image or not) -->
+                        <Image Grid.Row="0" 
+                               Source="{Binding Track.CoverArt, Converter={StaticResource CoverArtConverter}, Mode=TwoWay}" />
+                        
+                        <Button Grid.Row="1" 
+                                Content="{loc:Localize Action_Edit}" 
+                                Click="ModifyCoverOnClick" />
+                    </Grid>
                 </Grid>
             </TabItem>
         </TabControl>
