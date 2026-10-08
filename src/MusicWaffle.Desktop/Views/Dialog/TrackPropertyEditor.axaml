@@ -14,8 +14,71 @@
     <Grid Classes="track-property-editor-window-grid" RowDefinitions="*,Auto">
         <!-- row=0, content -->
         <TabControl Grid.Row="0">
-            <!-- general properties, e.g. title, artist, year... -->
-            <TabItem Header="{loc:Localize Common_General}">
+            <!-- general properties (read-only) -->
+            <TabItem Header="{loc:Localize Common_Properties}">
+                <Grid>
+                    <Grid Classes="properties-grid">
+                        <Grid.RowDefinitions>
+                            Auto,Auto,Auto,Auto,Auto,Auto
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MaxWidth="150" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" MaxWidth="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        
+                        <TextBlock Grid.Row="0" Grid.Column="0" 
+                                   Text="{loc:Localize Common_Codec}" /> 
+                        <TextBox Grid.Row="0" Grid.Column="1" 
+                                 Text="{Binding Track.Codec, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" 
+                                   Text="{loc:Localize Common_Encoder}" /> 
+                        <TextBox Grid.Row="0" Grid.Column="3" 
+                                 Text="{Binding Track.Encoder, Mode=TwoWay}" />
+                        
+                        <TextBlock Grid.Row="1" Grid.Column="0" 
+                                   Text="{loc:Localize Common_Duration}" /> 
+                        <TextBox Grid.Row="1" Grid.Column="1" 
+                                 Text="{Binding Track.Duration, Converter={StaticResource TimeFormatConverter}, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" 
+                                   Text="{loc:Localize Common_Size}" /> 
+                        <TextBox Grid.Row="1" Grid.Column="3" 
+                                 Text="{Binding SizeNamed, Mode=TwoWay}" />
+                        
+                        <TextBlock Grid.Row="2" Grid.Column="0" 
+                                   Text="{loc:Localize Common_SampleRate}" /> 
+                        <TextBox Grid.Row="2" Grid.Column="1" 
+                                 Text="{Binding Track.SampleRate, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" 
+                                   Text="{loc:Localize Common_ChannelMode}" /> 
+                        <TextBox Grid.Row="2" Grid.Column="3" 
+                                 Text="{Binding Track.ChannelMode, Mode=TwoWay}" />
+                        
+                        <TextBlock Grid.Row="3" Grid.Column="0" 
+                                   Text="{loc:Localize Common_Bitrate}" /> 
+                        <TextBox Grid.Row="3" Grid.Column="1" 
+                                 Text="{Binding Track.Bitrate, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" 
+                                   Text="{loc:Localize Common_BitrateMode}" /> 
+                        <TextBox Grid.Row="3" Grid.Column="3" 
+                                 Text="{Binding Track.BitrateMode, Mode=TwoWay}" />
+                        
+                        <TextBlock Grid.Row="4" Grid.Column="0" 
+                                   Text="{loc:Localize Common_DateCreated}" /> 
+                        <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" 
+                                 Text="{Binding Track.DateCreated, Mode=TwoWay}" />
+                        
+                        <TextBlock Grid.Row="5" Grid.Column="0" 
+                                   Text="{loc:Localize Common_FullPath}" /> 
+                        <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3" 
+                                 ToolTip.Tip="{Binding Track.FullPath}" 
+                                 Text="{Binding Track.FullPath, Mode=TwoWay}" />
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <!-- tags -->
+            <TabItem IsSelected="True" Header="{loc:Localize Common_Tags}">
                 <Grid ColumnDefinitions="Auto,*">
                     <!-- Cover & Ratings -->
                     <Grid Grid.Column="0" Classes="cover-ratings-grid">
@@ -120,10 +183,10 @@
             <!-- lyric editing -->
             <TabItem Header="{loc:Localize Common_Lyrics}">
                 <Grid>
-                    <!--TODO-->
                     <TextBox Classes="font-m-s" 
                              TextWrapping="Wrap" 
                              Text="{Binding Lyrics, Mode=TwoWay}" />
+                    <!--TODO: low: more options? -->
                 </Grid>
             </TabItem>
             <!-- cover art editing -->

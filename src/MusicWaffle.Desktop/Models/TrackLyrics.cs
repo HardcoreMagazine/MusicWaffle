@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using ATL;
 using MusicWaffle.Localization;
 using Newtonsoft.Json;
@@ -9,8 +10,6 @@ namespace MusicWaffle.Desktop.Models;
 
 internal class TrackLyrics
 {
-    private LyricsInfo.LyricsFormat LyricsType { get; set; }
-    
     [JsonIgnore]
     public string HasLyrics => LyricsType switch
     {
@@ -23,11 +22,22 @@ internal class TrackLyrics
     
     public List<SyncLyricLine>? SyncedLyrics { get; set; }
     
+    private LyricsInfo.LyricsFormat LyricsType { get; set; }
+    
+    [JsonIgnore]
+    private static readonly Regex LrcTimestampRegex = new Regex(@"\[\d{2}:\d{2}\.\d{2,3}\]", RegexOptions.Compiled);
+    [JsonIgnore]
+    private static readonly Regex LrcMetadataRegex = new Regex(@"^\[(ti|ar|al|au|by|offset):.*\]$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    [JsonIgnore]
+    private static readonly Regex LrcLineRegex = new Regex(@"^\[(?<min>\d{2}):(?<sec>\d{2})\.(?<ms>\d{2,3})\](?<text>.*)$", RegexOptions.Compiled);
+    
     public TrackLyrics(LyricsInfo.LyricsFormat type, string? unsyncedLyrics = null, List<SyncLyricLine>? syncedLyrics = null)
     {
         LyricsType = type;
-        UnsyncedLyrics = unsyncedLyrics;
         SyncedLyrics = syncedLyrics;
+        UnsyncedLyrics = unsyncedLyrics != null 
+            ? unsyncedLyrics.ReplaceLineEndings() 
+            : unsyncedLyrics;
     }
     
     public string PrintRaw()
@@ -37,24 +47,62 @@ internal class TrackLyrics
             return string.Join(Environment.NewLine, SyncedLyrics.Select(x => x.ToString()));
         }
         
-        //TODO: low: better options are needed for checking Unsynced lyrics
-        if (!string.IsNullOrWhiteSpace(UnsyncedLyrics) 
-            && UnsyncedLyrics != LocalizationManager.Instance["Data_NoLyricsFound"])
+        if (UnsyncedLyrics != null)
         {
-            return UnsyncedLyrics;
+            return UnsyncedLyrics.ReplaceLineEndings();
         }
         
         return string.Empty;
     }
     
-    public void Update(string value)
+    public void Update(string rawText)
     {
-        if (!string.IsNullOrWhiteSpace(value))
+        if (string.IsNullOrWhiteSpace(rawText))
         {
-            var lines = value.Split(Environment.NewLine);
-            if (lines.Length > 0)
+            // user decided to delete lyrics...
+            LyricsType = LyricsInfo.LyricsFormat.OTHER;
+            SyncedLyrics = null;
+            UnsyncedLyrics = null;
+        }
+        else
+        {
+            var normalized = rawText.ReplaceLineEndings();
+            if (LrcTimestampRegex.IsMatch(normalized) || LrcMetadataRegex.IsMatch(normalized))
             {
-                //TODO determine type, update object properties...
+                var syncLines = new List<SyncLyricLine>();
+                
+                // var lines = normalized.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+                var lines = normalized.Split(Environment.NewLine);
+                foreach (var line in lines)
+                {
+                    var match = LrcLineRegex.Match(line.Trim());
+                    if (match.Success)
+                    {
+                        var min = int.Parse(match.Groups["min"].Value);
+                        var sec = int.Parse(match.Groups["sec"].Value);
+                        var ms = int.Parse(match.Groups["ms"].Value);
+                        
+                        if (match.Groups["ms"].Value.Length == 2)
+                        {
+                            ms *= 10;
+                        }
+                        
+                        var time = new TimeSpan(0, 0, min, sec, ms);
+                        var text = match.Groups["text"].Value;
+                        
+                        syncLines.Add(new SyncLyricLine(time, text));
+                    }
+                }
+                
+                LyricsType = LyricsInfo.LyricsFormat.SYNCHRONIZED;
+                SyncedLyrics = syncLines;
+                UnsyncedLyrics = null;
+            }
+            else
+            {
+                LyricsType = LyricsInfo.LyricsFormat.UNSYNCHRONIZED;
+                SyncedLyrics = null;
+                UnsyncedLyrics = normalized;
             }
         }
     }

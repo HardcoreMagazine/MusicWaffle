@@ -18,7 +18,7 @@
         <TabControl Grid.Row="0" 
                     SelectionChanged="OnTabSelectionChanged">
             <!-- General application settings -->
-            <TabItem Header="{loc:Localize Common_General}">
+            <TabItem Header="{loc:Localize Settings_General}">
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <!--Layout: setting name - setting field-->
                     <Grid.ColumnDefinitions>

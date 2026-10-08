@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Models;
 
@@ -31,7 +30,7 @@ internal partial class Track : ObservableObject
     private double _duration = 0d;
     
     [ObservableProperty]
-    private TrackLyrics _lyrics = new TrackLyrics(LyricsInfo.LyricsFormat.OTHER, LocalizationManager.Instance["Data_NoLyricsFound"]);
+    private TrackLyrics _lyrics = new TrackLyrics(LyricsInfo.LyricsFormat.OTHER);
     
     [ObservableProperty]
     private int _playCount = 0;
@@ -55,7 +54,13 @@ internal partial class Track : ObservableObject
     private string _sampleRate = string.Empty;
     
     [ObservableProperty]
+    private string _bitrate = string.Empty;
+    
+    [ObservableProperty]
     private string _bitrateMode = string.Empty;
+    
+    [ObservableProperty]
+    private string _encoder = string.Empty;
     
     [ObservableProperty]
     private string _channelMode =  string.Empty;
@@ -120,8 +125,10 @@ internal partial class Track : ObservableObject
         
         Codec = atlTrack.AudioFormat.ShortName;
         SampleRate = $"{atlTrack.SampleRate/1000d:0.##} kHz";
+        Bitrate = $"{atlTrack.Bitrate} kbps";
         BitrateMode = atlTrack.IsVBR ? "VBR" : "CBR";
         ChannelMode = atlTrack.ChannelsArrangement.Description ?? "Unknown";
+        Encoder = atlTrack.Encoder;
         
         var frontCover = atlTrack.EmbeddedPictures.FirstOrDefault(p => p.PicType == PictureInfo.PIC_TYPE.Front)?.PictureData;
         var anyCover = atlTrack.EmbeddedPictures.FirstOrDefault()?.PictureData;
@@ -173,7 +180,7 @@ internal partial class Track : ObservableObject
         }
         
         // default (unknown state / no lyrics)
-        return new TrackLyrics(LyricsInfo.LyricsFormat.OTHER, LocalizationManager.Instance["Data_NoLyricsFound"]);
+        return new TrackLyrics(LyricsInfo.LyricsFormat.OTHER);
     }
     
     private static bool IsMetadataTag(string? value)

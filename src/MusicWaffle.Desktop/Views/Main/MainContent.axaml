@@ -227,7 +227,7 @@
                                               Click="TableMenuItemOnClick" />
                                     <Separator />
                                     <MenuItem x:Name="TableTrackProperties"
-                                              Header="{loc:Localize Action_Properties}"
+                                              Header="{loc:Localize Common_Properties}"
                                               Click="TableMenuItemOnClick" />
                                     <!--
                                     TODO: low: add options:
@@ -355,7 +355,7 @@
                                     -->
                                     <!-- No lyrics / Unsynced lyrics -->
                                     <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
-                                        <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics}" />
+                                        <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics, TargetNullValue={loc:Localize Data_NoLyricsFound}}" />
                                     </ScrollViewer>
                                     <!-- Synced lyrics -->
                                     <ListBox x:Name="LyricsListBox"

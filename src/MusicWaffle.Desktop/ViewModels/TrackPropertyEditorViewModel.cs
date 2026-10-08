@@ -12,44 +12,20 @@ namespace MusicWaffle.Desktop.ViewModels;
 
 internal partial class TrackPropertyEditorViewModel : ViewModelBase
 {
-    public string Title
-    {
-        get
-        {
-            return Track != null 
-                ? string.IsNullOrWhiteSpace(Track.Title) 
-                    ? Track.Title 
-                    : Track.Filename 
-                : string.Empty;
-        }
-    }
+    [ObservableProperty]
+    private string _title = string.Empty;
     
-    public string Lyrics
-    {
-        set
-        {
-            Lyrics = value;
-        }
-        get
-        {
-            if (Track != null)
-            {
-                return Track.Lyrics.PrintRaw();
-            }
-            else
-            {
-                return string.Empty;
-            }
-        }
-    }
+    [ObservableProperty]
+    private string _lyrics = string.Empty;
+    
+    [ObservableProperty]
+    private string _sizeNamed = string.Empty;
     
     [ObservableProperty]
     private Track[] _albumTracks = [];
     
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Title))]
-    [NotifyPropertyChangedFor(nameof(Lyrics))]
-    private Track _track = null;
+    private Track _track;
     
     public TrackPropertyEditorViewModel(Track[] albumTracks, Track targetTrack)
     {
@@ -57,7 +33,18 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         AlbumTracks = albumTracks;
     }
     
-    [RelayCommand]
+    partial void OnTrackChanged(Track value)
+    {
+        Title = !string.IsNullOrWhiteSpace(value.Title) 
+            ? value.Title 
+            : value.Filename;
+        
+        Lyrics = value.Lyrics.PrintRaw();
+        
+        SizeNamed = Services.BytesConverterService.BytesToNamedString(value.Size);
+    }
+    
+     [RelayCommand]
     private void PreviousTrack()
     {
         var indexCurrent = AlbumTracks.IndexOf(Track);
@@ -125,9 +112,11 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
                     atlTrack.EmbeddedPictures.Add(picture);
                 }
                 
-                if (Lyrics != string.Empty && Lyrics != Track.Lyrics.PrintRaw())
+                if (Lyrics != Track.Lyrics.PrintRaw())
                 {
-                    Track.Lyrics.Update(Lyrics);
+                    var a = Track.Lyrics.PrintRaw();
+                    bool __;
+                    // Track.Lyrics.Update(Lyrics);
                 }
                 
                 await atlTrack.SaveAsync();
