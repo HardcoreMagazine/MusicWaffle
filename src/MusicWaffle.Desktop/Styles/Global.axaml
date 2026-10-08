@@ -43,6 +43,7 @@
         <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource TextForeground}"/>
         <Setter Property="SelectionBrush" Value="{DynamicResource SelectedItemBackground}"/>
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource TextHighlightForeground}"/>
         
         <Style Selector="^:pointerover">
             <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}"/>

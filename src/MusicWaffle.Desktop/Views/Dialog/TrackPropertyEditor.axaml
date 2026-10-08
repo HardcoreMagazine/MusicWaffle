@@ -28,7 +28,9 @@
                                     Maximum="5" 
                                     TickFrequency="1" 
                                     IsSnapToTickEnabled="True" 
-                                    TickPlacement="Outside" />
+                                    TickPlacement="Outside" 
+                                    IsEnabled="False" />
+                            <!--TODO: low: figure out way to manage ratings-->
                             
                             <TextBlock Text="{loc:Localize Common_AlbumRating}" />
                             <Slider Value="{Binding Track.AlbumRating, Mode=TwoWay}" 
@@ -36,7 +38,9 @@
                                     Maximum="5" 
                                     TickFrequency="1" 
                                     IsSnapToTickEnabled="True" 
-                                    TickPlacement="Outside" />
+                                    TickPlacement="Outside"
+                                    IsEnabled="False" />
+                            <!--TODO: low: figure out way to manage ratings-->
                         </StackPanel>
                     </Grid>
                     
