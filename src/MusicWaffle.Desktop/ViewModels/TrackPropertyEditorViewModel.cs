@@ -91,13 +91,13 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
                         : null
                     : null;
                 
-                atlTrack.TrackTotal = !string.IsNullOrWhiteSpace(Track.Number)
+                atlTrack.TrackTotal = !string.IsNullOrWhiteSpace(Track.NumberOfTotal)
                     ? int.TryParse(Track.NumberOfTotal, CultureInfo.CurrentCulture, out var numberOfTotal)
                         ? numberOfTotal
                         : null
                     : null;
                 
-                atlTrack.Year = !string.IsNullOrWhiteSpace(Track.Number)
+                atlTrack.Year = !string.IsNullOrWhiteSpace(Track.Year)
                     ? int.TryParse(Track.Year, CultureInfo.CurrentCulture, out var year)
                         ? year
                         : null
@@ -112,11 +112,14 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
                     atlTrack.EmbeddedPictures.Add(picture);
                 }
                 
-                if (Lyrics != Track.Lyrics.PrintRaw())
+                var temp = Track.Lyrics.PrintRaw();
+                if (Lyrics != temp)
                 {
-                    var a = Track.Lyrics.PrintRaw();
-                    bool __;
-                    // Track.Lyrics.Update(Lyrics);
+                    var lyricsInfo = Track.Lyrics.TwoWayUpdate(Lyrics);
+                    
+                    atlTrack.Lyrics.Clear();
+                    
+                    atlTrack.Lyrics = [lyricsInfo];
                 }
                 
                 await atlTrack.SaveAsync();

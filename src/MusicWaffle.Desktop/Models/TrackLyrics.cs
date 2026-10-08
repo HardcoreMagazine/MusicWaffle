@@ -55,14 +55,19 @@ internal class TrackLyrics
         return string.Empty;
     }
     
-    public void Update(string rawText)
+    public LyricsInfo TwoWayUpdate(string rawText)
     {
+        var atlLyrics = new LyricsInfo();
+        
         if (string.IsNullOrWhiteSpace(rawText))
         {
             // user decided to delete lyrics...
             LyricsType = LyricsInfo.LyricsFormat.OTHER;
             SyncedLyrics = null;
             UnsyncedLyrics = null;
+            
+            atlLyrics.SynchronizedLyrics.Clear();
+            atlLyrics.UnsynchronizedLyrics = string.Empty;
         }
         else
         {
@@ -70,6 +75,7 @@ internal class TrackLyrics
             if (LrcTimestampRegex.IsMatch(normalized) || LrcMetadataRegex.IsMatch(normalized))
             {
                 var syncLines = new List<SyncLyricLine>();
+                var atlPhrases = new List<LyricsInfo.LyricsPhrase>();
                 
                 // var lines = normalized.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
                 var lines = normalized.Split(Environment.NewLine);
@@ -91,19 +97,30 @@ internal class TrackLyrics
                         var text = match.Groups["text"].Value;
                         
                         syncLines.Add(new SyncLyricLine(time, text));
+                        atlPhrases.Add(new LyricsInfo.LyricsPhrase((int)time.TotalMilliseconds, text));
                     }
                 }
                 
                 LyricsType = LyricsInfo.LyricsFormat.SYNCHRONIZED;
                 SyncedLyrics = syncLines;
                 UnsyncedLyrics = null;
+                
+                atlLyrics.SynchronizedLyrics = atlPhrases;
+                atlLyrics.UnsynchronizedLyrics = string.Empty;
             }
             else
             {
                 LyricsType = LyricsInfo.LyricsFormat.UNSYNCHRONIZED;
                 SyncedLyrics = null;
                 UnsyncedLyrics = normalized;
+                
+                atlLyrics.SynchronizedLyrics.Clear();
+                atlLyrics.UnsynchronizedLyrics = UnsyncedLyrics;
             }
         }
+        
+        atlLyrics.Format = LyricsType;
+        
+        return atlLyrics;
     }
 }
