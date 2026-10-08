@@ -36,7 +36,7 @@
                     
                     <Style Selector="^ > Grid.properties-grid">
                         <Setter Property="ColumnSpacing" Value="10" />
-                        <Setter Property="RowSpacing" Value="15" />
+                        <Setter Property="RowSpacing" Value="10" />
                         
                         <Style Selector="^ TextBlock">
                             <Setter Property="VerticalAlignment" Value="Center" />
