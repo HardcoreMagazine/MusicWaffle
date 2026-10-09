@@ -7,29 +7,30 @@ internal partial class SyncLyricLine : ObservableObject
 {
     public TimeSpan Timestamp { get; init; }
     public string Text { get; init; }
+    public bool IsMetadataTag { get; init; }
     
     [ObservableProperty]
     private bool _isActive;
     
-    public SyncLyricLine(int milliseconds, string text)
+    public SyncLyricLine(TimeSpan ts, string text, bool isMetadataTag = false)
     {
-        Timestamp = TimeSpan.FromMilliseconds(milliseconds);
-        Text = !string.IsNullOrWhiteSpace(text) 
-            ? text 
-            : string.Empty;
-    }
-    
-    public SyncLyricLine(TimeSpan timestamp, string text)
-    {
-        Timestamp = timestamp;
+        Timestamp = ts;
         Text = text;
+        IsMetadataTag = isMetadataTag;
     }
     
-    /// <summary>
-    /// Prints lyric line in format: '[timestamp] text'
-    /// </summary>
+    public SyncLyricLine(int ms, string text, bool isMetadataTag = false) 
+        : this(TimeSpan.FromMilliseconds(ms), text, isMetadataTag) {}
+    
     public override string ToString()
     {
-        return $"[{Timestamp:mm\\:ss\\.fff}] {Text}";
+        if (IsMetadataTag)
+        {
+            return Text;
+        }
+        else
+        {
+            return $@"[{Timestamp:mm\:ss\.fff}] {Text}";
+        }
     }
 }

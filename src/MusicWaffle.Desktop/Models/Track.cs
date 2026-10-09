@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -30,7 +31,7 @@ internal partial class Track : ObservableObject
     private double _duration = 0d;
     
     [ObservableProperty]
-    private TrackLyrics _lyrics = new TrackLyrics(LyricsInfo.LyricsFormat.OTHER);
+    private TrackLyrics _lyrics = new TrackLyrics();
     
     [ObservableProperty]
     private int _playCount = 0;
@@ -95,6 +96,8 @@ internal partial class Track : ObservableObject
     [ObservableProperty]
     private string _year = string.Empty;
     
+    private static readonly Regex LrcMetadataRegex = new Regex(@"^\[[a-z]{2,10}:.*\]$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    
     public Track(string fullFilePath) : this(new FileInfo(fullFilePath))
     {
         // this "mock" constructor is used when restoring items from the last session
@@ -154,54 +157,44 @@ internal partial class Track : ObservableObject
             : string.Empty;
     }
     
-    private static TrackLyrics GetLyricsData(ATL.Track track)
+    private static TrackLyrics GetLyricsData(ATL.Track atlTrack)
     {
-        if (track.Lyrics != null && track.Lyrics.Count > 0)
+        var trackLyrics = new TrackLyrics();
+        
+        if (atlTrack.Lyrics != null && atlTrack.Lyrics.Count > 0)
         {
             // try to pull synced lyrics first
-            var syncedLyrics = track.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.SYNCHRONIZED);
-            if (syncedLyrics != null)
+            var sync = atlTrack.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.SYNCHRONIZED);
+            if (sync != null)
             {
-                var lyricsFormatted = syncedLyrics.SynchronizedLyrics
-                    .Where(x => !IsMetadataTag(x.Text))
-                    .Select(x => new SyncLyricLine(x.TimestampStart, x.Text))
+                var lyricsFormatted = sync.SynchronizedLyrics
+                    .Select(x => new SyncLyricLine(x.TimestampStart, x.Text, IsMetadataTag(x.Text)))
                     .ToList();
                 
-                return new TrackLyrics(LyricsInfo.LyricsFormat.SYNCHRONIZED, null, lyricsFormatted);
+                trackLyrics.Merge(LyricsInfo.LyricsFormat.SYNCHRONIZED, lyricsFormatted);
             }
-            
-            // no synced lyrics found -> try to pull unsynced
-            var lyrics = track.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
-            if (lyrics != null)
+            // then try to pull unsynced
+            var unSync = atlTrack.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
+            if (unSync != null)
             {
-                return new TrackLyrics(LyricsInfo.LyricsFormat.UNSYNCHRONIZED, lyrics.UnsynchronizedLyrics);
+                trackLyrics.Merge(LyricsInfo.LyricsFormat.UNSYNCHRONIZED, unSync.UnsynchronizedLyrics);
             }
-            // else return default
         }
-        
-        // default (unknown state / no lyrics)
-        return new TrackLyrics(LyricsInfo.LyricsFormat.OTHER);
+        return trackLyrics;
     }
     
-    private static bool IsMetadataTag(string? value)
+    private static bool IsMetadataTag(string line)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (string.IsNullOrWhiteSpace(line))
         {
-            return true;
+            return false;
         }
         else
         {
-            //TODO: low: this filter needs slight adjustment in the future
-            var txt = value.Trim();
-            return txt.StartsWith("[") 
-                   && txt.Contains(":") 
-                   && (txt.StartsWith("[id:", StringComparison.OrdinalIgnoreCase) 
-                       || txt.StartsWith("[ar:", StringComparison.OrdinalIgnoreCase) 
-                       || txt.StartsWith("[al:", StringComparison.OrdinalIgnoreCase) 
-                       || txt.StartsWith("[ti:", StringComparison.OrdinalIgnoreCase) 
-                       || txt.StartsWith("[length:", StringComparison.OrdinalIgnoreCase) 
-                       || txt.StartsWith("[by:", StringComparison.OrdinalIgnoreCase) 
-                       || txt.StartsWith("[offset:", StringComparison.OrdinalIgnoreCase));
+            return line
+                .ReplaceLineEndings("\n")
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Any(l => LrcMetadataRegex.IsMatch(l));
         }
     }
 }

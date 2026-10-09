@@ -340,13 +340,6 @@
                             <Grid>
                                 <Grid>
                                     <!--
-                                    TODO: high: BETTER LYRIC PARSING: 
-                                    after metadata tags, 
-                                    newline begins at [timestamp], not on newline character
-                                    - this should allow placement of "double-lined" sync lines, e.g. <original> + <translation>
-                                    -->
-                                    
-                                    <!--
                                     TODO: med: right-click menu -> edit lyrics:
                                     turns TextBlock into TextBox; 
                                     on edit: cycle context menus, new menu: save, cancel; 
@@ -360,7 +353,7 @@
                                     <!-- Synced lyrics -->
                                     <ListBox x:Name="LyricsListBox"
                                              IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                             ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
+                                             ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyricsNoMetadata}"
                                              SelectionChanged="OnLyricsSelectionChanged">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate DataType="models:SyncLyricLine">

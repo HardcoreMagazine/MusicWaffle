@@ -16,7 +16,13 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     private string _title = string.Empty;
     
     [ObservableProperty]
-    private string _lyrics = string.Empty;
+    private string _lyricsSynced = string.Empty;
+    
+    [ObservableProperty]
+    private string _lyricsUnsynced = string.Empty;
+    
+    [ObservableProperty]
+    private bool _lyricDisplayModeSync = false;
     
     [ObservableProperty]
     private string _sizeNamed = string.Empty;
@@ -39,9 +45,23 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
             ? value.Title 
             : value.Filename;
         
-        Lyrics = value.Lyrics.PrintRaw();
-        
         SizeNamed = Services.BytesConverterService.BytesToNamedString(value.Size);
+        
+        if (value.Lyrics.SyncedLyrics != null && value.Lyrics.SyncedLyrics.Count > 0)
+        {
+            LyricDisplayModeSync = true;
+            LyricsSynced = value.Lyrics.GetRawText(true);
+        }
+        else
+        {
+            // clear state set by previous|next track
+            LyricDisplayModeSync = false;
+        }
+        
+        if (value.Lyrics.UnsyncedLyrics != null)
+        {
+            LyricsUnsynced = value.Lyrics.GetRawText(false);
+        }
     }
     
      [RelayCommand]
@@ -67,6 +87,9 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     [RelayCommand]
     private async Task UpdateTrack()
     {
+        Track.Lyrics.Merge(LyricsInfo.LyricsFormat.SYNCHRONIZED, LyricsSynced);
+        Track.Lyrics.Merge(LyricsInfo.LyricsFormat.UNSYNCHRONIZED, LyricsUnsynced);
+        
         //TODO: low: ideally, this logic needs to be moved into local "Track" model, but for now it will live here
         if (File.Exists(Track.FullPath))
         {
@@ -112,14 +135,10 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
                     atlTrack.EmbeddedPictures.Add(picture);
                 }
                 
-                var temp = Track.Lyrics.PrintRaw();
-                if (Lyrics != temp)
+                atlTrack.Lyrics.Clear();
+                foreach (var info in Track.Lyrics.GetAtlLyricsInfo())
                 {
-                    var lyricsInfo = Track.Lyrics.TwoWayUpdate(Lyrics);
-                    
-                    atlTrack.Lyrics.Clear();
-                    
-                    atlTrack.Lyrics = [lyricsInfo];
+                    atlTrack.Lyrics.Add(info);
                 }
                 
                 await atlTrack.SaveAsync();

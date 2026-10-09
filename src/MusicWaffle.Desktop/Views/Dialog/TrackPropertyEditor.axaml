@@ -183,10 +183,34 @@
             <!-- lyric editing -->
             <TabItem Header="{loc:Localize Common_Lyrics}">
                 <Grid>
-                    <TextBox Classes="font-m-s" 
-                             TextWrapping="Wrap" 
-                             Text="{Binding Lyrics, Mode=TwoWay}" />
-                    <!--TODO: low: more options? -->
+                    <Grid RowDefinitions="*,Auto">
+                        <!-- Synced Text Editor -->
+                        <TextBox Grid.Row="0" 
+                                 Classes="font-m-s" 
+                                 TextWrapping="Wrap" 
+                                 AcceptsReturn="True"
+                                 IsVisible="{Binding LyricDisplayModeSync, Mode=TwoWay}"
+                                 Text="{Binding LyricsSynced, Mode=TwoWay}" />
+
+                        <!-- Unsynced Text Editor -->
+                        <TextBox Grid.Row="0" 
+                                 Classes="font-m-s" 
+                                 TextWrapping="Wrap" 
+                                 AcceptsReturn="True"
+                                 IsVisible="{Binding !LyricDisplayModeSync, Mode=TwoWay}"
+                                 Text="{Binding LyricsUnsynced, Mode=TwoWay}" />
+                        
+                        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="15">
+                            <RadioButton Grid.Column="0" 
+                                         GroupName="LyricsMode" 
+                                         IsChecked="{Binding !LyricDisplayModeSync, Mode=TwoWay}" 
+                                         Content="{loc:Localize Common_LyricsUnsynchronised}" />
+                            <RadioButton Grid.Column="1" 
+                                         GroupName="LyricsMode" 
+                                         IsChecked="{Binding LyricDisplayModeSync, Mode=TwoWay}" 
+                                         Content="{loc:Localize Common_LyricsSynchronised}" />
+                        </Grid>
+                    </Grid>
                 </Grid>
             </TabItem>
             <!-- cover art editing -->
