@@ -348,7 +348,7 @@
                                     -->
                                     <!-- No lyrics / Unsynced lyrics -->
                                     <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
-                                        <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyrics, TargetNullValue={loc:Localize Data_NoLyricsFound}}" />
+                                        <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyricsOrPlaceholder}" />
                                     </ScrollViewer>
                                     <!-- Synced lyrics -->
                                     <ListBox x:Name="LyricsListBox"

@@ -41,6 +41,9 @@ internal class TrackLyrics
     public List<SyncLyricLine>? SyncedLyrics { get; private set; } = null;
     
     [JsonIgnore]
+    public string UnsyncedLyricsOrPlaceholder => UnsyncedLyrics ?? LocalizationManager.Instance["Data_NoLyricsFound"];
+    
+    [JsonIgnore]
     private static readonly Regex LrcLineRegex = new Regex(@"^\[(?<min>\d{1,2}):(?<sec>\d{2})\.(?<ms>\d{2,3})\](?<text>.*)$", RegexOptions.Compiled);
     
     public void Merge(LyricsInfo.LyricsFormat format, object? value)
