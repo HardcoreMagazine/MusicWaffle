@@ -66,6 +66,7 @@
   "Common_LyricsUnsynchronised": "Unsynchronised",
   "Common_LyricsSynchronised": "Synchronised",
   
+  "Data_LyricsAll": "Y (S/U)",
   "Data_LyricsSynced": "Y (S)",
   "Data_LyricsUnsynced": "Y (U)",
   "Data_LyricsNone": "N",

@@ -353,7 +353,7 @@
                                     <!-- Synced lyrics -->
                                     <ListBox x:Name="LyricsListBox"
                                              IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                             ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyricsNoMetadata}"
+                                             ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
                                              SelectionChanged="OnLyricsSelectionChanged">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate DataType="models:SyncLyricLine">

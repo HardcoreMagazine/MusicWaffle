@@ -87,7 +87,7 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     [RelayCommand]
     private async Task UpdateTrack()
     {
-        Track.Lyrics.Merge(LyricsInfo.LyricsFormat.SYNCHRONIZED, LyricsSynced);
+        Track.Lyrics.Merge(LyricsInfo.LyricsFormat.LRC, LyricsSynced);
         Track.Lyrics.Merge(LyricsInfo.LyricsFormat.UNSYNCHRONIZED, LyricsUnsynced);
         
         //TODO: low: ideally, this logic needs to be moved into local "Track" model, but for now it will live here
@@ -128,6 +128,7 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
                 
                 if (Track.CoverArt != null && Track.CoverArt.Length > 0)
                 {
+                    //TODO: crit: this absolutely must be noted in the final README
                     atlTrack.EmbeddedPictures.Clear();
                     
                     var picture = PictureInfo.fromBinaryData(Track.CoverArt, PictureInfo.PIC_TYPE.Front);

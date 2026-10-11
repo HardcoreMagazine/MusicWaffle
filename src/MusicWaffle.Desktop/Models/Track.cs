@@ -160,18 +160,19 @@ internal partial class Track : ObservableObject
     private static TrackLyrics GetLyricsData(ATL.Track atlTrack)
     {
         var trackLyrics = new TrackLyrics();
-        
         if (atlTrack.Lyrics != null && atlTrack.Lyrics.Count > 0)
         {
             // try to pull synced lyrics first
-            var sync = atlTrack.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.SYNCHRONIZED);
+            var sync = atlTrack.Lyrics
+                .FirstOrDefault(x => x.Format is LyricsInfo.LyricsFormat.LRC or LyricsInfo.LyricsFormat.SYNCHRONIZED);
             if (sync != null)
             {
                 var lyricsFormatted = sync.SynchronizedLyrics
-                    .Select(x => new SyncLyricLine(x.TimestampStart, x.Text, IsMetadataTag(x.Text)))
+                    .Select(x => new SyncLyricLine(x.TimestampStart, Sanitize(x.Text)))
+                    .Where(y => !IsMetadataTag(y.Text)) // remove metadata tags
                     .ToList();
                 
-                trackLyrics.Merge(LyricsInfo.LyricsFormat.SYNCHRONIZED, lyricsFormatted);
+                trackLyrics.Merge(LyricsInfo.LyricsFormat.LRC, lyricsFormatted);
             }
             // then try to pull unsynced
             var unSync = atlTrack.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
@@ -195,6 +196,23 @@ internal partial class Track : ObservableObject
                 .ReplaceLineEndings("\n")
                 .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Any(l => LrcMetadataRegex.IsMatch(l));
+        }
+    }
+    
+    private static string Sanitize(string line)
+    {
+        if (string.IsNullOrEmpty(line))
+        {
+            return string.Empty;
+        }
+        else
+        {
+            return line
+                .Replace("\\n", "\n")
+                // .Replace("\u2028", "\n") // see comment inside `TrackLyrics` (use code search for "u2028")
+                .Replace("\uFEFF", string.Empty) // ZWNBSP (Zero-Width No-Break Space)
+                .Replace("\u200B", string.Empty) // Zero-Width Space (ZWSP)
+                .Replace("\u00A0", " "); // No-Break Space (NBSP)
         }
     }
 }

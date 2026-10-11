@@ -19,7 +19,11 @@ internal class TrackLyrics
     {
         get
         {
-            // SYNC -> UNSYNC -> NONE
+            // BOTH -> SYNC -> UNSYNC -> NONE
+            if (SyncedLyrics != null && UnsyncedLyrics != null)
+            {
+                return LocalizationManager.Instance["Data_LyricsAll"];
+            }
             if (SyncedLyrics != null)
             {
                 return LocalizationManager.Instance["Data_LyricsSynced"];
@@ -35,26 +39,15 @@ internal class TrackLyrics
     public string? UnsyncedLyrics { get; private set; } = null;
     
     public List<SyncLyricLine>? SyncedLyrics { get; private set; } = null;
-
-    [JsonIgnore]
-    public List<SyncLyricLine> SyncedLyricsNoMetadata 
-        => SyncedLyrics?.Where(x => !x.IsMetadataTag).ToList() ?? [];
-
-    [JsonIgnore]
-    private static readonly Regex LrcTimestampRegex = new Regex(@"\[\d{2}:\d{2}\.\d{2,3}\]", RegexOptions.Compiled);
     
     [JsonIgnore]
-    // private static readonly Regex LrcMetadataRegex = new Regex(@"^\[(ti|ar|al|au|by|offset|id|length|re|ve|la):.*\]$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    private static readonly Regex LrcMetadataRegex = new Regex(@"^\[[a-z]{2,10}:.*\]$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    
-    [JsonIgnore]
-    private static readonly Regex LrcLineRegex = new Regex(@"^\[(?<min>\d{2}):(?<sec>\d{2})\.(?<ms>\d{2,3})\](?<text>.*)$", RegexOptions.Compiled);
+    private static readonly Regex LrcLineRegex = new Regex(@"^\[(?<min>\d{1,2}):(?<sec>\d{2})\.(?<ms>\d{2,3})\](?<text>.*)$", RegexOptions.Compiled);
     
     public void Merge(LyricsInfo.LyricsFormat format, object? value)
     {
         switch (format)
         {
-            case LyricsInfo.LyricsFormat.SYNCHRONIZED:
+            case LyricsInfo.LyricsFormat.LRC:
                 SyncedLyrics = value switch
                 {
                     List<SyncLyricLine> sync => sync,
@@ -105,25 +98,32 @@ internal class TrackLyrics
     public List<LyricsInfo> GetAtlLyricsInfo()
     {
         var result = new List<LyricsInfo>();
-        //append
+        // try to process SYNCED lyrics
         if (SyncedLyrics != null && SyncedLyrics.Count > 0)
         {
             var syncInfo = new LyricsInfo
             {
-                Format = LyricsInfo.LyricsFormat.SYNCHRONIZED
+                Format = LyricsInfo.LyricsFormat.LRC
             };
-            
             foreach (var line in SyncedLyrics)
             {
-                syncInfo.SynchronizedLyrics.Add(new LyricsInfo.LyricsPhrase((int)line.Timestamp.TotalMilliseconds, line.Text));
+                var timestampMs = (int)line.Timestamp.TotalMilliseconds;
+                
+                // it's dirty, it shouldn't work, but it does (tested writes with 3rd party reader)
+                var normalizedText = line.Text.ReplaceLineEndings("\\n");
+                // var normalizedText = line.Text.ReplaceLineEndings("\u2028");
+                // ^^ this option also works, but this character is invisible, thus might confuse end user
+                
+                syncInfo.SynchronizedLyrics.Add(new LyricsInfo.LyricsPhrase(timestampMs, normalizedText));
             }
             result.Add(syncInfo);
         }
-        if (!string.IsNullOrEmpty(UnsyncedLyrics))
+        // try to process UNSYNCED lyrics
+        if (!string.IsNullOrWhiteSpace(UnsyncedLyrics))
         {
             var unSyncInfo = new LyricsInfo
             {
-                Format = LyricsInfo.LyricsFormat.UNSYNCHRONIZED,
+                Format = LyricsInfo.LyricsFormat.LRC,
                 UnsynchronizedLyrics = UnsyncedLyrics.ReplaceLineEndings("\n")
             };
             result.Add(unSyncInfo);
@@ -136,22 +136,20 @@ internal class TrackLyrics
         var result = new List<SyncLyricLine>();
         if (!string.IsNullOrWhiteSpace(rawText))
         {
-            var normalized = rawText.ReplaceLineEndings("\n");
-            
             TimeSpan? activeTimestamp = null;
             var textBuffer = new StringBuilder();
-            foreach (var line in normalized.Split('\n'))
+            
+            var rawNormalized = rawText.ReplaceLineEndings(Environment.NewLine);
+            foreach (var line in rawNormalized.Split(Environment.NewLine))
             {
-                var trimmed = line.Trim();
-                var match = LrcLineRegex.Match(trimmed);
+                var match = LrcLineRegex.Match(line);
                 if (match.Success)
                 {
                     if (activeTimestamp.HasValue)
                     {
-                        result.Add(new SyncLyricLine(activeTimestamp.Value, textBuffer.ToString().TrimEnd()));
+                        result.Add(new SyncLyricLine(activeTimestamp.Value, textBuffer.ToString()));
                         textBuffer.Clear();
                     }
-                    
                     var min = int.Parse(match.Groups["min"].Value);
                     var sec = int.Parse(match.Groups["sec"].Value);
                     var ms = int.Parse(match.Groups["ms"].Value);
@@ -159,27 +157,25 @@ internal class TrackLyrics
                     {
                         ms *= 10;
                     }
-                    
                     activeTimestamp = new TimeSpan(0, 0, min, sec, ms);
+                    // textBuffer.Append(match.Groups["text"].Value.TrimStart(' '));
                     textBuffer.Append(match.Groups["text"].Value);
                 }
-                else if (activeTimestamp.HasValue && !IsMetadataTag(trimmed))
+                else
                 {
-                    textBuffer.AppendLine();
-                    textBuffer.Append(line);
+                    if (activeTimestamp.HasValue)
+                    {
+                        textBuffer.AppendLine();
+                        // textBuffer.Append(line.TrimStart(' '));
+                        textBuffer.Append(line);
+                    }
                 }
             }
-            
             if (activeTimestamp.HasValue)
             {
-                result.Add(new SyncLyricLine(activeTimestamp.Value, textBuffer.ToString().TrimEnd()));
+                result.Add(new SyncLyricLine(activeTimestamp.Value, textBuffer.ToString()));
             }
         }
         return result.Count > 0 ? result : null;
-    }
-    
-    private static bool IsMetadataTag(string line)
-    {
-        return !string.IsNullOrWhiteSpace(line) && LrcMetadataRegex.IsMatch(line);
     }
 }

@@ -201,6 +201,7 @@
                                  Text="{Binding LyricsUnsynced, Mode=TwoWay}" />
                         
                         <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="15">
+                            <!--TODO: high: styling for RadioButton!-->
                             <RadioButton Grid.Column="0" 
                                          GroupName="LyricsMode" 
                                          IsChecked="{Binding !LyricDisplayModeSync, Mode=TwoWay}" 
