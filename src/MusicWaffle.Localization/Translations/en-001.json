@@ -63,6 +63,8 @@
   "Common_BitrateMode": "Bitrate Mode",
   "Common_ChannelMode": "Channel Mode",
   "Common_Encoder": "Encoder",
+  "Common_LyricsUnsynchronised": "Unsynchronised",
+  "Common_LyricsSynchronised": "Synchronised",
   
   "Data_LyricsSynced": "Y (S)",
   "Data_LyricsUnsynced": "Y (U)",
@@ -70,7 +72,7 @@
   "Data_NoLyricsFound": "No lyrics found",
   "Data_File": "file",
   "Data_Files": "files",
-
+  
   "Settings_General": "General",
   "Settings_Hotkeys": "Hotkeys",
   "Settings_Player": "Player",
