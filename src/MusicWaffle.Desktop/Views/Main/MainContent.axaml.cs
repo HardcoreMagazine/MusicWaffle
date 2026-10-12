@@ -343,17 +343,12 @@ public partial class MainContent : UserControl
     {
         if (DataContext is MainViewModel vm)
         {
-            var topLevel = TopLevel.GetTopLevel(sender as Control);
-            var focusedElement = topLevel?.FocusManager?.GetFocusedElement();
-            
-            if (focusedElement == LyricsEditModeContextMenu ||
-                focusedElement == LyricsGridSaveChange ||
-                focusedElement == LyricsGridCancelChange)
+            // ignore context menu & its items
+            if (!Equals(e.NewFocusedElement, LyricsEditModeContextMenu) 
+                && (e.NewFocusedElement is not MenuItem menuItem || menuItem.Name is not (nameof(LyricsGridSaveChange) or nameof(LyricsGridCancelChange))))
             {
-                return;
+                vm.LyricEditMode = false;
             }
-            
-            vm.LyricEditMode = false;
         }
     }
     
