@@ -125,6 +125,25 @@
         </Style>
     </Style>
     
+    <!-- RadioButton -->
+    <Style Selector="RadioButton">
+        <!-- outer circle -->
+        <Style Selector="^:unchecked /template/ Ellipse#OuterEllipse">
+            <Setter Property="Stroke" Value="{DynamicResource TextForeground}" />
+        </Style>
+        
+        <!-- inner-outer circle when selected -->
+        <Style Selector="^:checked /template/ Ellipse#CheckOuterEllipse">
+            <Setter Property="Stroke" Value="Transparent" />
+            <Setter Property="Fill" Value="{DynamicResource ActiveItemBackground}" />
+        </Style>
+        
+        <!-- inner-inner circle when selected (located on top of /over the inner-outer) -->
+        <Style Selector="^:checked /template/ Ellipse#CheckGlyph">
+            <Setter Property="Fill" Value="Transparent" />
+        </Style>
+    </Style>
+    
     <!-- ToggleButton -->
     <!-- NOTE: ToggleButton is mostly used in playback controls & settings -->
     <Style Selector="ToggleButton">
