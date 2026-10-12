@@ -53,6 +53,12 @@
       <Compile Update="Models\Settings\AppSettings.Player.cs">
         <DependentUpon>AppSettings.cs</DependentUpon>
       </Compile>
+      <Compile Update="ViewModels\Playback\PlayerViewModel.Playback.cs">
+        <DependentUpon>PlayerViewModel.cs</DependentUpon>
+      </Compile>
+      <Compile Update="ViewModels\Playback\PlayerViewModel.Settings.cs">
+        <DependentUpon>PlayerViewModel.cs</DependentUpon>
+      </Compile>
     </ItemGroup>
     
 </Project>

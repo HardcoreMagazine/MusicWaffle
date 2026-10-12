@@ -6,7 +6,6 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Core.Audio;
-using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Models.Player;
 using AppSettings = MusicWaffle.Desktop.Models.Settings.AppSettings;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
@@ -70,6 +69,7 @@ internal partial class PlayerViewModel : ObservableObject
                 [
                     ActiveTrack.Codec, 
                     ActiveTrack.SampleRate,
+                    ActiveTrack.Bitrate,
                     ActiveTrack.BitrateMode,
                     ActiveTrack.ChannelMode,
                     Services.TimeConverterService.DoubleToTimeString(ActiveTrack.Duration)
