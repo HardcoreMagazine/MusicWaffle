@@ -7,7 +7,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
-using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Models.Messaging;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
 

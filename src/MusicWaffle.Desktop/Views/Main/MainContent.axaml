@@ -37,6 +37,7 @@
         <Grid Grid.Column="0" Grid.Row="1">
             <Grid Classes="navigation-panel tree-navigation-grid">
                 <Grid RowDefinitions="Auto,Auto,Auto,*">
+                    <!-- TODO: low: on key press navigation (A-Z) -->
                     <!--Library-->
                     <TreeView Grid.Row="0" 
                               x:Name="LibraryTree" 
@@ -347,11 +348,13 @@
                             <Grid>
                                 <Grid>
                                     <!--
-                                    TODO: med: right-click menu -> edit lyrics:
+                                    TODO: grid right-click menu -> Edit Lyrics":
                                     turns TextBlock into TextBox; 
-                                    on edit: cycle context menus, new menu: save, cancel; 
+                                    on edit: cycle grid's context menu, new menu: save, cancel; 
                                     clicking anywhere other than TextBox cancels; 
-                                    on save: write into file, re-read file with new metadata
+                                    on save: write into file, send message with update
+                                    
+                                    TODO: additionally: double clicking on grid enables EDIT mode; CTRL+S saves changes; ESC cancels changes
                                     -->
                                     <!-- No lyrics / Unsynced lyrics -->
                                     <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
