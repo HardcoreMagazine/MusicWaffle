@@ -230,6 +230,12 @@
                                     <MenuItem x:Name="TableTrackProperties"
                                               Header="{loc:Localize Common_Properties}"
                                               Click="TableMenuItemOnClick" />
+                                    <!--TODO: low: drag & drop (move file)-->
+                                    <!--TODO: low: move to...-->
+                                    <!--TODO: low: delete file-->
+                                    <!--TODO: low: multi-select: move-->
+                                    <!--TODO: low: multi-select: delete-->
+                                    <!--TODO: low: batch update album (current node) (e.g. common artist/album)-->
                                     <!--
                                     TODO: low: add options:
                                     add all items to the queue ???
