@@ -33,6 +33,48 @@ internal partial class PlayerViewModel
     
     public event Action<SyncLyricLine>? ActiveLyricChanged;
     
+    private PlaybackState? _lastState;
+    
+    public void Interrupt()
+    {
+        if (ActiveTrack != null)
+        {
+            // notify active changed
+            OnPropertyChanged(nameof(ActiveTrack));
+            
+            // preserve state
+            _lastState = _bassPlayer.State;
+            if (_lastState != PlaybackState.Stopped)
+            {
+                if (Playing)
+                {
+                    Playing = false;
+                }
+                // else -> Paused; no need to toggle
+                
+                // "stop" releases the file lock
+                _bassPlayer.Stop();
+            }
+        }
+    }
+    
+    public void Restore()
+    {
+        // restore internal state after `Interrupt()`
+        if (_lastState != null)
+        {
+            // restore last position
+            _bassPlayer.Position = ActiveTrackPlaytime;
+            
+            if (_lastState == PlaybackState.Playing)
+            {
+                Playing = true;
+            }
+            
+            _lastState = null;
+        }
+    }
+    
     public void SeekToLyric(SyncLyricLine? line)
     {
         if (line != null)

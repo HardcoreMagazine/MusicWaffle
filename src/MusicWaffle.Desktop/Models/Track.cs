@@ -157,6 +157,27 @@ internal partial class Track : ObservableObject
             : string.Empty;
     }
     
+    public void CopyFrom(Track incoming)
+    {
+        Title = incoming.Title;
+        Artist = incoming.Artist;
+        Album = incoming.Album;
+        Lyrics = incoming.Lyrics;
+        // PlayCount = incoming.PlayCount;
+        TrackRating = incoming.TrackRating;
+        AlbumRating = incoming.AlbumRating;
+        CoverArt = incoming.CoverArt;
+        AlbumArtist = incoming.AlbumArtist;
+        Publisher = incoming.Publisher;
+        Composer = incoming.Composer;
+        Conductor = incoming.Conductor;
+        Genre = incoming.Genre;
+        Comment = incoming.Comment;
+        Number = incoming.Number;
+        NumberOfTotal = incoming.NumberOfTotal;
+        Year = incoming.Year;
+    }
+    
     private static TrackLyrics GetLyricsData(ATL.Track atlTrack)
     {
         var trackLyrics = new TrackLyrics();

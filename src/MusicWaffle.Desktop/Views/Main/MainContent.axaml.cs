@@ -151,6 +151,7 @@ public partial class MainContent : UserControl
     {
         if (DataContext is MainViewModel vm)
         {
+            //TODO: low: refactor using WeakReferenceMessenger 
             vm.Player.ActiveLyricChanged -= OnActiveLyricChanged;
             vm.Player.ActiveLyricChanged += OnActiveLyricChanged;
             

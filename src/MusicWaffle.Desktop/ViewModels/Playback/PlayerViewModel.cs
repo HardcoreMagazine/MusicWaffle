@@ -64,13 +64,13 @@ internal partial class PlayerViewModel : ObservableObject
             if (ActiveTrack != null)
             {
                 return string.Join(", ", 
-                    [
-                        ActiveTrack.Codec, 
-                        ActiveTrack.SampleRate,
-                        ActiveTrack.BitrateMode,
-                        ActiveTrack.ChannelMode,
-                        Services.TimeConverterService.DoubleToTimeString(ActiveTrack.Duration)
-                    ]);
+                [
+                    ActiveTrack.Codec, 
+                    ActiveTrack.SampleRate,
+                    ActiveTrack.BitrateMode,
+                    ActiveTrack.ChannelMode,
+                    Services.TimeConverterService.DoubleToTimeString(ActiveTrack.Duration)
+                ]);
             }
             else
             {

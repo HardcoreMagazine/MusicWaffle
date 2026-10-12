@@ -3,6 +3,7 @@ using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.ViewModels;
@@ -83,6 +84,7 @@ internal partial class TrackPropertyEditor : Window
         {
             vm.UpdateTrackCommand.Execute(null);
         }
+        Close();
     }
     
     private void CancelBtnOnClick(object? sender, RoutedEventArgs e)

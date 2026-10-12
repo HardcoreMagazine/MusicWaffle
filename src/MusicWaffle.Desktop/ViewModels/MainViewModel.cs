@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
@@ -95,6 +96,37 @@ internal partial class MainViewModel : ViewModelBase
                 TrackList.SyncActiveTrack(Player.ActiveTrack);
             }
         };
+        
+        WeakReferenceMessenger.Default.Register<TrackNotificationMessage>(this, (r, m) =>
+        {
+            switch (m.Action)
+            {
+                case TrackAction.TwoStageUpdateBegin:
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        Explorer.CurrentNodeFiles.FirstOrDefault(x => x.FullPath == m.Value.FullPath)?.CopyFrom(m.Value);
+                        TrackList.ActiveAlbum.FirstOrDefault(x => x.FullPath == m.Value.FullPath)?.CopyFrom(m.Value);
+                        
+                        // queue allows duplicates, update all matching items
+                        foreach (var track in Player.Queue.Where(x => x.FullPath == m.Value.FullPath))
+                        {
+                            track.CopyFrom(m.Value);
+                        }
+                    });
+                    // special update for current in Player:
+                    Player.Interrupt();
+                    break;
+                }
+                case TrackAction.TwoStageUpdateEnd:
+                    // special update for current in Player:
+                    Player.Restore();
+                    break;
+                default:
+                    // ignore
+                    break;
+            }
+        });
     }
     
     public PlayerSession ExportPlayerSession()

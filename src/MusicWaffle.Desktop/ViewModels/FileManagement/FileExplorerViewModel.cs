@@ -239,10 +239,6 @@ internal partial class FileExplorerViewModel : ObservableObject
                         .ToList();
                 });
                 
-                //TODO: low: remove commented out lines if they prove to be redundant
-                
-                // await Dispatcher.UIThread.InvokeAsync(() =>
-                // {
                 CurrentNodeFiles.Clear();
                 
                 foreach (var t in tracks)
@@ -251,7 +247,6 @@ internal partial class FileExplorerViewModel : ObservableObject
                 }
                 
                 FilesLoaded?.Invoke(CurrentNodeFiles);
-                // });
             }
             catch (Exception ex)
             {

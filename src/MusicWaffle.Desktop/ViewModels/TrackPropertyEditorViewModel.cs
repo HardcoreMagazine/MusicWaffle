@@ -5,7 +5,9 @@ using System.Threading.Tasks;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models;
 using Track = MusicWaffle.Desktop.Models.Track;
 
 namespace MusicWaffle.Desktop.ViewModels;
@@ -142,11 +144,19 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
                     atlTrack.Lyrics.Add(info);
                 }
                 
+                // pass changes upstream before attempting file write (file could be busy by Player)
+                WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateBegin, Track));
+                
                 await atlTrack.SaveAsync();
             }
             catch (Exception ex)
             {
-                Log.Write(LogType.ERROR, $"[TrackPropertyEditorViewModel] Failed to write into file '{Track.FullPath}', exception: '{ex.Message}'");
+                Log.Write(LogType.ERROR,
+                    $"[TrackPropertyEditorViewModel] Failed to write into file '{Track.FullPath}', exception: '{ex.Message}'");
+            }
+            finally
+            {
+                WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateEnd, Track));
             }
         }
     }
