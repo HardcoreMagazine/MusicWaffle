@@ -75,6 +75,10 @@ internal partial class TrackLyrics : ObservableObject
                     _ => UnsyncedLyrics
                 };
                 break;
+            // case LyricsInfo.LyricsFormat.OTHER:
+            //     SyncedLyrics = null;
+            //     UnsyncedLyrics = null;
+            //     break;
             default:
                 break;
         }
@@ -142,9 +146,31 @@ internal partial class TrackLyrics : ObservableObject
         return result;
     }
     
-    private static List<Player.Lyrics.SyncLyricLine>? ParseRawSyncedText(string rawText)
+    public static LyricsInfo.LyricsFormat DetectFormat(string rawText)
     {
-        var result = new List<Player.Lyrics.SyncLyricLine>();
+        if (!string.IsNullOrWhiteSpace(rawText))
+        {
+            var sanitized = rawText
+                .Replace("\\n", Environment.NewLine)
+                .ReplaceLineEndings();
+            foreach (var line in sanitized.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (LrcLineRegex.IsMatch(line.Trim()))
+                {
+                    return LyricsInfo.LyricsFormat.LRC;
+                }
+            }
+            return LyricsInfo.LyricsFormat.UNSYNCHRONIZED;
+        }
+        else
+        {
+            return LyricsInfo.LyricsFormat.OTHER;
+        }
+    }
+    
+    private static List<SyncLyricLine>? ParseRawSyncedText(string rawText)
+    {
+        var result = new List<SyncLyricLine>();
         if (!string.IsNullOrWhiteSpace(rawText))
         {
             TimeSpan? activeTimestamp = null;
@@ -158,7 +184,7 @@ internal partial class TrackLyrics : ObservableObject
                 {
                     if (activeTimestamp.HasValue)
                     {
-                        result.Add(new Player.Lyrics.SyncLyricLine(activeTimestamp.Value, textBuffer.ToString()));
+                        result.Add(new SyncLyricLine(activeTimestamp.Value, textBuffer.ToString()));
                         textBuffer.Clear();
                     }
                     var min = int.Parse(match.Groups["min"].Value);
@@ -184,7 +210,7 @@ internal partial class TrackLyrics : ObservableObject
             }
             if (activeTimestamp.HasValue)
             {
-                result.Add(new Player.Lyrics.SyncLyricLine(activeTimestamp.Value, textBuffer.ToString()));
+                result.Add(new SyncLyricLine(activeTimestamp.Value, textBuffer.ToString()));
             }
         }
         return result.Count > 0 ? result : null;

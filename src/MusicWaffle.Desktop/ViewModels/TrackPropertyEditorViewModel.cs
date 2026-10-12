@@ -92,7 +92,6 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         Track.Lyrics.Merge(LyricsInfo.LyricsFormat.LRC, LyricsSynced);
         Track.Lyrics.Merge(LyricsInfo.LyricsFormat.UNSYNCHRONIZED, LyricsUnsynced);
         
-        //TODO: low: ideally, this logic needs to be moved into local "Track" model, but for now it will live here
         if (File.Exists(Track.FullPath))
         {
             try

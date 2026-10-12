@@ -1,12 +1,18 @@
+using System;
+using System.ComponentModel;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using ATL;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using MusicWaffle.Desktop.Models;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messaging;
 using MusicWaffle.Desktop.Models.Player;
+using MusicWaffle.Desktop.Models.Player.Lyrics;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
 using MusicWaffle.Desktop.ViewModels.Playback;
@@ -28,15 +34,21 @@ internal partial class MainViewModel : ViewModelBase
     public FileExplorerViewModel Explorer { get; } = new();
     public TrackListViewModel TrackList { get; }
     public PlayerViewModel Player { get; }
-    
+
     public readonly AppSettingsService AppSettingsService;
     public AppSettings.GUISettings GraphicSettings => AppSettingsService.Current.GUI;
-
+    
     [ObservableProperty]
     private string _windowTitle = DefaultTitle;
     
     private const string DefaultTitle = "MusicWaffle";
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EditableLyricsText))]
+    private bool _lyricEditMode = false;
+    
+    public string EditableLyricsText { get; set; } = string.Empty;
+    
     /// <summary>
     /// Flag: if last session was successfully loaded; once set to 'TRUE' must not be modified within current session.
     /// </summary>
@@ -140,6 +152,30 @@ internal partial class MainViewModel : ViewModelBase
         return currentSession;
     }
     
+    partial void OnLyricEditModeChanged(bool value)
+    {
+        if (value)
+        {
+            if (Player.ActiveTrack != null)
+            {
+                // try to pull SYNC lyrics first
+                var sync = Player.ActiveTrack.Lyrics.GetRawText(true);
+                if (!string.IsNullOrEmpty(sync))
+                {
+                    EditableLyricsText = sync;
+                }
+                else
+                {
+                    EditableLyricsText = Player.ActiveTrack.Lyrics.GetRawText(false);
+                }
+            }
+        }
+        else
+        {
+            EditableLyricsText = string.Empty;
+        }
+    }
+    
     [RelayCommand]
     private void SetMainWindowTitle(string? selectedNode)
     {
@@ -174,6 +210,60 @@ internal partial class MainViewModel : ViewModelBase
                 {
                     TrackList.VisualSelectTrack(track);
                 }, DispatcherPriority.Background);
+            }
+        }
+    }
+    
+    [RelayCommand]
+    private async Task UpdateActiveTrackLyrics()
+    {
+        if (Player.ActiveTrack != null)
+        {
+            var format = TrackLyrics.DetectFormat(Player.ActiveTrack.FullPath);
+            
+            // special case: user wiped lyrics clean
+            if (format == LyricsInfo.LyricsFormat.OTHER)
+            {
+                // determine what was actually deleted (what kind of lyrics)
+                if (Player.ActiveTrack.Lyrics.SyncedLyrics != null)
+                {
+                    format = LyricsInfo.LyricsFormat.LRC;
+                }
+                else
+                {
+                    // CASE: Player.ActiveTrack.Lyrics.UnsyncedLyrics != null
+                    format = LyricsInfo.LyricsFormat.UNSYNCHRONIZED;
+                }
+            }
+            
+            Player.ActiveTrack.Lyrics.Merge(format, EditableLyricsText);
+            
+            if (File.Exists(Player.ActiveTrack.FullPath))
+            {
+                try
+                {
+                    var atlTrack = new ATL.Track(Player.ActiveTrack.FullPath);
+                    
+                    atlTrack.Lyrics.Clear();
+                    foreach (var info in Player.ActiveTrack.Lyrics.GetAtlLyricsInfo())
+                    {
+                        atlTrack.Lyrics.Add(info);
+                    }
+                    
+                    // pass changes upstream before attempting file write (file could be busy by Player)
+                    WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateBegin, Player.ActiveTrack));
+                    
+                    await atlTrack.SaveAsync();
+                }
+                catch (Exception ex)
+                {
+                    Log.Write(LogType.ERROR,
+                        $"[MainViewModel] Failed to write into file '{Player.ActiveTrack}', exception: '{ex.Message}'");
+                }
+                finally
+                {
+                    WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateEnd, Player.ActiveTrack));
+                }
             }
         }
     }

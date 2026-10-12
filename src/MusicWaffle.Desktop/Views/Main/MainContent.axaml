@@ -281,10 +281,6 @@
                                           DoubleTapped="QueueItemOnDoubleClick">
                                         <Grid.ContextMenu>
                                             <ContextMenu Opened="QueueContextMenuOnOpened">
-                                                <MenuItem x:Name="QueueItemLocateOnDisk" 
-                                                          Header="{loc:Localize Action_LocateOnDisk}" 
-                                                          Click="QueueMenuItemOnClick" />
-                                                <Separator />
                                                 <MenuItem x:Name="QueueItemPlayNow" 
                                                           Header="{loc:Localize Action_PlayNow}" 
                                                           Click="QueueMenuItemOnClick" />
@@ -293,6 +289,10 @@
                                                           Click="QueueMenuItemOnClick" />
                                                 <MenuItem x:Name="QueueItemStopAfter" 
                                                           Header="{loc:Localize Action_StopAfterThisItem}" 
+                                                          Click="QueueMenuItemOnClick" />
+                                                <Separator />
+                                                <MenuItem x:Name="QueueItemLocateOnDisk" 
+                                                          Header="{loc:Localize Action_LocateOnDisk}" 
                                                           Click="QueueMenuItemOnClick" />
                                             </ContextMenu>
                                         </Grid.ContextMenu>
@@ -346,32 +346,59 @@
                         <TabItem Classes="tab-item-info-lyrics" 
                                  Header="{loc:Localize Common_Lyrics}">
                             <Grid>
-                                <Grid>
-                                    <!--
-                                    TODO: grid right-click menu -> Edit Lyrics":
-                                    turns TextBlock into TextBox; 
-                                    on edit: cycle grid's context menu, new menu: save, cancel; 
-                                    clicking anywhere other than TextBox cancels; 
-                                    on save: write into file, send message with update
+                                <Grid DoubleTapped="LyricGridOnDoubleClick">
+                                    <Grid.ContextMenu>
+                                        <ContextMenu>
+                                            <!-- Read Mode Menu -->
+                                            <MenuItem x:Name="LyricGridEnableEdit" 
+                                                      Header="{loc:Localize Action_Edit}" 
+                                                      Click="LyricGridMenuItemOnClick" 
+                                                      IsVisible="{Binding !LyricEditMode, Mode=TwoWay}" />
+                                        </ContextMenu>
+                                    </Grid.ContextMenu>
                                     
-                                    TODO: additionally: double clicking on grid enables EDIT mode; CTRL+S saves changes; ESC cancels changes
-                                    -->
-                                    <!-- No lyrics / Unsynced lyrics -->
-                                    <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
-                                        <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyricsOrPlaceholder}" />
-                                    </ScrollViewer>
-                                    <!-- Synced lyrics -->
-                                    <ListBox x:Name="LyricsListBox"
-                                             IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                             ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
-                                             SelectionChanged="OnLyricsSelectionChanged">
-                                        <ListBox.ItemTemplate>
-                                            <DataTemplate DataType="lyrics:SyncLyricLine">
-                                                <TextBlock Classes.activeLyric="{Binding IsActive}"
-                                                           Text="{Binding Text}" />
-                                            </DataTemplate>
-                                        </ListBox.ItemTemplate>
-                                    </ListBox>
+                                    <!-- Read Mode Text -->
+                                    <Grid IsVisible="{Binding !LyricEditMode, Mode=TwoWay}">
+                                        <!-- No lyrics / Unsynced lyrics -->
+                                        <ScrollViewer IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
+                                            <TextBlock Text="{Binding Player.ActiveTrack?.Lyrics.UnsyncedLyricsOrPlaceholder}" />
+                                        </ScrollViewer>
+                                        <!-- Synced lyrics -->
+                                        <ListBox x:Name="LyricsListBox"
+                                                 IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                 ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
+                                                 SelectionChanged="OnLyricsSelectionChanged">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate DataType="lyrics:SyncLyricLine">
+                                                    <TextBlock Classes.activeLyric="{Binding IsActive}"
+                                                               Text="{Binding Text}" />
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </Grid>
+                                    
+                                    <!-- Edit Mode Text Box -->
+                                    <Grid IsVisible="{Binding LyricEditMode, Mode=TwoWay}">
+                                        <TextBox AcceptsReturn="True" 
+                                                 TextWrapping="Wrap" 
+                                                 KeyDown="LyricsEditBoxOnKeyDown"
+                                                 LostFocus="LyricsEditBoxOnLostFocus"
+                                                 Text="{Binding EditableLyricsText, Mode=TwoWay}">
+                                            <TextBox.ContextMenu>
+                                                <ContextMenu x:Name="LyricsEditModeContextMenu">
+                                                    <!-- Edit Mode Menu -->
+                                                    <MenuItem x:Name="LyricsGridSaveChange" 
+                                                              Header="{loc:Localize Action_Apply}" 
+                                                              Click="LyricGridMenuItemOnClick" 
+                                                              IsVisible="{Binding LyricEditMode, Mode=TwoWay}" />
+                                                    <MenuItem x:Name="LyricsGridCancelChange" 
+                                                              Header="{loc:Localize Action_Cancel}" 
+                                                              Click="LyricGridMenuItemOnClick" 
+                                                              IsVisible="{Binding LyricEditMode, Mode=TwoWay}" />
+                                                </ContextMenu>
+                                            </TextBox.ContextMenu>
+                                        </TextBox>
+                                    </Grid>
                                 </Grid>
                             </Grid>
                         </TabItem>

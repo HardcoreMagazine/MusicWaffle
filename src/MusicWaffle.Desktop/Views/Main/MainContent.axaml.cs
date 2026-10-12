@@ -305,4 +305,78 @@ public partial class MainContent : UserControl
             }
         }
     }
+    
+    private void LyricGridOnDoubleClick(object? sender, TappedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            if (!vm.LyricEditMode)
+            {
+                vm.LyricEditMode = true;
+            }
+        }
+    }
+    
+    private async void LyricGridMenuItemOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is MenuItem menuItem)
+        {
+            switch (menuItem.Name)
+            {
+                case nameof(LyricGridEnableEdit):
+                    vm.LyricEditMode = true;
+                    break;
+                case nameof(LyricsGridSaveChange):
+                    await vm.UpdateActiveTrackLyricsCommand.ExecuteAsync(null);
+                    vm.LyricEditMode = false;
+                    break;
+                case nameof(LyricsGridCancelChange):
+                    vm.LyricEditMode = false;
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+    
+    private void LyricsEditBoxOnLostFocus(object? sender, FocusChangedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            var topLevel = TopLevel.GetTopLevel(sender as Control);
+            var focusedElement = topLevel?.FocusManager?.GetFocusedElement();
+            
+            if (focusedElement == LyricsEditModeContextMenu ||
+                focusedElement == LyricsGridSaveChange ||
+                focusedElement == LyricsGridCancelChange)
+            {
+                return;
+            }
+            
+            vm.LyricEditMode = false;
+        }
+    }
+    
+    private async void LyricsEditBoxOnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            // Save on CTRL+S press
+            if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.S)
+            {
+                await vm.UpdateActiveTrackLyricsCommand.ExecuteAsync(null);
+                vm.LyricEditMode = false;
+                e.Handled = true;
+            }
+            else
+            {
+                // Cancel changes on ESC press
+                if (e.Key == Key.Escape)
+                {
+                    vm.LyricEditMode = false;
+                    e.Handled = true;
+                }
+            }
+        }
+    }
 }

@@ -1,7 +1,6 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels.FileManagement"
-        xmlns:models="clr-namespace:MusicWaffle.Desktop.Models"
         xmlns:player="clr-namespace:MusicWaffle.Desktop.Models.Player">
     
     <!-- Special sliders -->
@@ -291,7 +290,7 @@
             <Style Selector="^ DockPanel ScrollViewer#PART_HeaderScrollViewer TreeDataGridColumnHeader">
                 <Setter Property="Padding" Value="10,0"/>
             </Style>
-
+            
             <!-- table body -->
             <Style Selector="^ DockPanel ScrollViewer#PART_ScrollViewer">
                 <Setter Property="AllowAutoHide" Value="False" />
