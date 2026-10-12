@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace MusicWaffle.Desktop.Models;
+namespace MusicWaffle.Desktop.Models.Player;
 
 internal partial class Track : ObservableObject
 {
@@ -31,7 +31,7 @@ internal partial class Track : ObservableObject
     private double _duration = 0d;
     
     [ObservableProperty]
-    private TrackLyrics _lyrics = new TrackLyrics();
+    private Player.Lyrics.TrackLyrics _lyrics = new Player.Lyrics.TrackLyrics();
     
     [ObservableProperty]
     private int _playCount = 0;
@@ -188,9 +188,9 @@ internal partial class Track : ObservableObject
         Year = incoming.Year;
     }
     
-    private static TrackLyrics GetLyricsData(ATL.Track atlTrack)
+    private static Player.Lyrics.TrackLyrics GetLyricsData(ATL.Track atlTrack)
     {
-        var trackLyrics = new TrackLyrics();
+        var trackLyrics = new Player.Lyrics.TrackLyrics();
         if (atlTrack.Lyrics != null && atlTrack.Lyrics.Count > 0)
         {
             // try to pull synced lyrics first
@@ -199,7 +199,7 @@ internal partial class Track : ObservableObject
             if (sync != null)
             {
                 var lyricsFormatted = sync.SynchronizedLyrics
-                    .Select(x => new SyncLyricLine(x.TimestampStart, Sanitize(x.Text)))
+                    .Select(x => new Player.Lyrics.SyncLyricLine(x.TimestampStart, Sanitize(x.Text)))
                     .Where(y => !IsMetadataTag(y.Text)) // remove metadata tags
                     .ToList();
                 

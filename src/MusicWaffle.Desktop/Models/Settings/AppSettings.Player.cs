@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace MusicWaffle.Desktop.Models;
+namespace MusicWaffle.Desktop.Models.Settings;
 
 internal partial class AppSettings
 {

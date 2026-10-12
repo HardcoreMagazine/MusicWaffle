@@ -1,7 +1,8 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels.FileManagement"
-        xmlns:models="clr-namespace:MusicWaffle.Desktop.Models">
+        xmlns:models="clr-namespace:MusicWaffle.Desktop.Models"
+        xmlns:player="clr-namespace:MusicWaffle.Desktop.Models.Player">
     
     <!-- Special sliders -->
     <Style Selector="Slider">
@@ -147,7 +148,7 @@
             <Setter Property="Focusable" Value="True" />
             
             <!-- grid: functional binding: active item: set color -->
-            <Style Selector="^" x:DataType="models:Track">
+            <Style Selector="^" x:DataType="player:Track">
                 <Setter Property="Background" 
                         Value="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}}" />
             </Style>
@@ -296,7 +297,7 @@
                 <Setter Property="AllowAutoHide" Value="False" />
                 
                 <!-- table row: functional binding -->
-                <Style Selector="^ TreeDataGridRow" x:DataType="models:Track">
+                <Style Selector="^ TreeDataGridRow" x:DataType="player:Track">
                     <Setter Property="Background" 
                             Value="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}}" />
                 </Style>

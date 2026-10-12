@@ -4,6 +4,8 @@ using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.Settings;
+using HotkeyBinding = MusicWaffle.Desktop.Models.Settings.HotkeyBinding;
 
 namespace MusicWaffle.Desktop.ViewModels;
 

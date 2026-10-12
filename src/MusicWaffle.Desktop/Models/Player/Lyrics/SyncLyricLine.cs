@@ -1,7 +1,7 @@
 ﻿using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace MusicWaffle.Desktop.Models;
+namespace MusicWaffle.Desktop.Models.Player.Lyrics;
 
 internal partial class SyncLyricLine : ObservableObject
 {

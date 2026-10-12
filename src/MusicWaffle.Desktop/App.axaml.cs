@@ -11,6 +11,7 @@ using MusicWaffle.Localization;
 using System;
 using System.Threading.Tasks;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Player;
 
 namespace MusicWaffle.Desktop;
 

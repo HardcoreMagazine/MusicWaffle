@@ -4,6 +4,7 @@ using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.ViewModels;
 
 namespace MusicWaffle.Desktop.Views;

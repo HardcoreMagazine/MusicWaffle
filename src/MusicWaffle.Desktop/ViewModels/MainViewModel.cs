@@ -5,9 +5,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.Messaging;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
 using MusicWaffle.Desktop.ViewModels.Playback;
+using AppSettings = MusicWaffle.Desktop.Models.Settings.AppSettings;
+using Track = MusicWaffle.Desktop.Models.Player.Track;
 
 namespace MusicWaffle.Desktop.ViewModels;
 

@@ -1,6 +1,6 @@
 ﻿using Avalonia.Input;
 
-namespace MusicWaffle.Desktop.Models;
+namespace MusicWaffle.Desktop.Models.Settings;
 
 internal partial class AppSettings
 {

@@ -7,6 +7,7 @@ using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views.Dialog;
 using MusicWaffle.Localization;
+using HotkeyBinding = MusicWaffle.Desktop.Models.Settings.HotkeyBinding;
 
 namespace MusicWaffle.Desktop.Views;
 

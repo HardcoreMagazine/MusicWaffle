@@ -1,4 +1,4 @@
-﻿namespace MusicWaffle.Desktop.Models;
+﻿namespace MusicWaffle.Desktop.Models.UI;
 
 internal class DynamicTreeNode
 {

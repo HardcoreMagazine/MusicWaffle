@@ -2,6 +2,7 @@
 using MusicWaffle.Core.Database;
 using MusicWaffle.Desktop.Models;
 using Newtonsoft.Json;
+using AppSettings = MusicWaffle.Desktop.Models.Settings.AppSettings;
 
 namespace MusicWaffle.Desktop.Services;
 

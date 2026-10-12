@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Converters;

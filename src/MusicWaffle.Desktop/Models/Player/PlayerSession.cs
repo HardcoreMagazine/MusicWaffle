@@ -2,8 +2,9 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using MusicWaffle.Desktop.Models.UI;
 
-namespace MusicWaffle.Desktop.Models;
+namespace MusicWaffle.Desktop.Models.Player;
 
 internal class PlayerSession
 {

@@ -1,4 +1,4 @@
-﻿namespace MusicWaffle.Desktop.Models;
+﻿namespace MusicWaffle.Desktop.Models.Player;
 
 internal enum Repeat
 {

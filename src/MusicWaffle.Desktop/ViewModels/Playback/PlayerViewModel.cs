@@ -7,6 +7,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Core.Audio;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.Player;
+using AppSettings = MusicWaffle.Desktop.Models.Settings.AppSettings;
+using Track = MusicWaffle.Desktop.Models.Player.Track;
 
 namespace MusicWaffle.Desktop.ViewModels.Playback;
 

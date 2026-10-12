@@ -8,7 +8,9 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Localization;
+using Track = MusicWaffle.Desktop.Models.Player.Track;
 
 namespace MusicWaffle.Desktop.ViewModels.FileManagement;
 

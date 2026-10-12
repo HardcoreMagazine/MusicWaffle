@@ -3,6 +3,7 @@
         xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
         xmlns:models="clr-namespace:MusicWaffle.Desktop.Models"
+        xmlns:settings="clr-namespace:MusicWaffle.Desktop.Models.Settings"
         Width="500" 
         Height="600" 
         CanResize="False" 
@@ -73,7 +74,7 @@
                     <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding Snapshot.General.Hotkeys}">
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="models:HotkeyBinding">
+                                <DataTemplate DataType="settings:HotkeyBinding">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Grid.Column="0" 
                                                    Text="{Binding Action, Converter={StaticResource HotkeyActionConverter}}" />

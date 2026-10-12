@@ -4,6 +4,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.UI;
 
 namespace MusicWaffle.Desktop.ViewModels.Popup;
 

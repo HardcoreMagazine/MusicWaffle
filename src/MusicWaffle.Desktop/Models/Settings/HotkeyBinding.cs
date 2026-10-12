@@ -3,7 +3,7 @@ using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Newtonsoft.Json;
 
-namespace MusicWaffle.Desktop.Models;
+namespace MusicWaffle.Desktop.Models.Settings;
 
 internal partial class HotkeyBinding : ObservableObject
 {
@@ -22,7 +22,7 @@ internal partial class HotkeyBinding : ObservableObject
     public string DisplayText 
         => !string.IsNullOrEmpty(TransitionText) 
             ? TransitionText 
-            : Sequence.Count > 0 ? string.Join(" + ", Sequence) : string.Empty;
+            : Sequence.Count > 0 ? string.Join<Key>(" + ", Sequence) : string.Empty;
     
     public HotkeyBinding(HotkeyAction action, List<Key> sequence)
     {

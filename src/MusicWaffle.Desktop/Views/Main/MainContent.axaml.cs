@@ -12,6 +12,8 @@ using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
 using MusicWaffle.Desktop.ViewModels.Popup;
 using MusicWaffle.Desktop.Views.Dialog;
+using SyncLyricLine = MusicWaffle.Desktop.Models.Player.Lyrics.SyncLyricLine;
+using Track = MusicWaffle.Desktop.Models.Player.Track;
 
 namespace MusicWaffle.Desktop.Views.Main;
 
@@ -31,7 +33,7 @@ public partial class MainContent : UserControl
     
     private void MainTableOnDoubleClick(object? sender, TappedEventArgs e)
     {
-        if ((e.Source as Control)?.DataContext is Models.Track track && DataContext is MainViewModel vm)
+        if ((e.Source as Control)?.DataContext is Track track && DataContext is MainViewModel vm)
         {
             vm.TableRowOnDoubleClickCommand.Execute(track);
         }
@@ -39,7 +41,7 @@ public partial class MainContent : UserControl
     
     private void QueueItemOnDoubleClick(object? sender, TappedEventArgs e)
     {
-        if ((e.Source as Grid)?.DataContext is Models.Track track && DataContext is MainViewModel vm)
+        if ((e.Source as Grid)?.DataContext is Track track && DataContext is MainViewModel vm)
         {
             vm.Player.QueueOnDoubleClickCommand.Execute(track);
         }

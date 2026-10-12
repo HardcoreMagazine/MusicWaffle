@@ -5,6 +5,7 @@
              xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
              xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
              xmlns:models="clr-namespace:MusicWaffle.Desktop.Models"
+             xmlns:lyrics="clr-namespace:MusicWaffle.Desktop.Models.Player.Lyrics"
              x:Class="MusicWaffle.Desktop.Views.Main.MainContent"
              x:DataType="vm:MainViewModel">
     
@@ -356,7 +357,7 @@
                                              ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
                                              SelectionChanged="OnLyricsSelectionChanged">
                                         <ListBox.ItemTemplate>
-                                            <DataTemplate DataType="models:SyncLyricLine">
+                                            <DataTemplate DataType="lyrics:SyncLyricLine">
                                                 <TextBlock Classes.activeLyric="{Binding IsActive}"
                                                            Text="{Binding Text}" />
                                             </DataTemplate>

@@ -7,7 +7,7 @@ using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Localization;
 
-namespace MusicWaffle.Desktop.Models;
+namespace MusicWaffle.Desktop.Models.Player.Lyrics;
 
 internal partial class TrackLyrics : ObservableObject
 {
@@ -50,7 +50,7 @@ internal partial class TrackLyrics : ObservableObject
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLyrics))]
-    private List<SyncLyricLine>? _syncedLyrics = null;
+    private List<Player.Lyrics.SyncLyricLine>? _syncedLyrics = null;
     
     private static readonly Regex LrcLineRegex = new Regex(@"^\[(?<min>\d{1,2}):(?<sec>\d{2})\.(?<ms>\d{2,3})\](?<text>.*)$", RegexOptions.Compiled);
     
@@ -61,7 +61,7 @@ internal partial class TrackLyrics : ObservableObject
             case LyricsInfo.LyricsFormat.LRC:
                 SyncedLyrics = value switch
                 {
-                    List<SyncLyricLine> sync => sync,
+                    List<Player.Lyrics.SyncLyricLine> sync => sync,
                     string syncRaw => ParseRawSyncedText(syncRaw),
                     null => null,
                     _ => SyncedLyrics
@@ -86,7 +86,7 @@ internal partial class TrackLyrics : ObservableObject
         {
             if (SyncedLyrics != null && SyncedLyrics.Count > 0)
             {
-                return string.Join(Environment.NewLine, SyncedLyrics.Select(x => x.ToString()));
+                return string.Join(Environment.NewLine, Enumerable.Select<SyncLyricLine, string>(SyncedLyrics, x => x.ToString()));
             }
             else
             {
@@ -142,9 +142,9 @@ internal partial class TrackLyrics : ObservableObject
         return result;
     }
     
-    private static List<SyncLyricLine>? ParseRawSyncedText(string rawText)
+    private static List<Player.Lyrics.SyncLyricLine>? ParseRawSyncedText(string rawText)
     {
-        var result = new List<SyncLyricLine>();
+        var result = new List<Player.Lyrics.SyncLyricLine>();
         if (!string.IsNullOrWhiteSpace(rawText))
         {
             TimeSpan? activeTimestamp = null;
@@ -158,7 +158,7 @@ internal partial class TrackLyrics : ObservableObject
                 {
                     if (activeTimestamp.HasValue)
                     {
-                        result.Add(new SyncLyricLine(activeTimestamp.Value, textBuffer.ToString()));
+                        result.Add(new Player.Lyrics.SyncLyricLine(activeTimestamp.Value, textBuffer.ToString()));
                         textBuffer.Clear();
                     }
                     var min = int.Parse(match.Groups["min"].Value);
@@ -184,7 +184,7 @@ internal partial class TrackLyrics : ObservableObject
             }
             if (activeTimestamp.HasValue)
             {
-                result.Add(new SyncLyricLine(activeTimestamp.Value, textBuffer.ToString()));
+                result.Add(new Player.Lyrics.SyncLyricLine(activeTimestamp.Value, textBuffer.ToString()));
             }
         }
         return result.Count > 0 ? result : null;

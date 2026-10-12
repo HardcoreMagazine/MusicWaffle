@@ -4,6 +4,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Core.Audio;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.Player;
+using SyncLyricLine = MusicWaffle.Desktop.Models.Player.Lyrics.SyncLyricLine;
 
 namespace MusicWaffle.Desktop.ViewModels.Playback;
 

@@ -44,6 +44,15 @@
       <Compile Update="Views\SettingsWindow.axaml.Hotkeys.cs">
         <DependentUpon>SettingsWindow.axaml</DependentUpon>
       </Compile>
+      <Compile Update="Models\Settings\AppSettings.General.cs">
+        <DependentUpon>AppSettings.cs</DependentUpon>
+      </Compile>
+      <Compile Update="Models\Settings\AppSettings.GUI.cs">
+        <DependentUpon>AppSettings.cs</DependentUpon>
+      </Compile>
+      <Compile Update="Models\Settings\AppSettings.Player.cs">
+        <DependentUpon>AppSettings.cs</DependentUpon>
+      </Compile>
     </ItemGroup>
     
 </Project>

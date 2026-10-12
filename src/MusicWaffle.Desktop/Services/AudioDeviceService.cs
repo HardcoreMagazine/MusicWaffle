@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ManagedBass;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.Settings;
 
 namespace MusicWaffle.Desktop.Services;
 

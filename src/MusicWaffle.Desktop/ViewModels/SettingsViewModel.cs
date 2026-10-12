@@ -5,10 +5,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 using MusicWaffle.Localization;
+using AppSettings = MusicWaffle.Desktop.Models.Settings.AppSettings;
 
 namespace MusicWaffle.Desktop.ViewModels;
 

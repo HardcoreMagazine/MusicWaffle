@@ -3,7 +3,7 @@ using MusicWaffle.Desktop.Converters;
 using MusicWaffle.Localization;
 using Newtonsoft.Json;
 
-namespace MusicWaffle.Desktop.Models;
+namespace MusicWaffle.Desktop.Models.UI;
 
 internal class ColumnItem
 {
