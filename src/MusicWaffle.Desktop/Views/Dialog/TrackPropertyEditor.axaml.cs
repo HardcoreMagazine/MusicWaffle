@@ -3,7 +3,6 @@ using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.ViewModels;

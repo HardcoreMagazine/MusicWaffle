@@ -4,17 +4,16 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using ATL;
+using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Localization;
-using Newtonsoft.Json;
 
 namespace MusicWaffle.Desktop.Models;
 
-internal class TrackLyrics
+internal partial class TrackLyrics : ObservableObject
 {
     /// <summary>
     /// Used purely for visual display, not for state tracking
     /// </summary>
-    [JsonIgnore]
     public string HasLyrics
     {
         get
@@ -36,14 +35,23 @@ internal class TrackLyrics
         }
     }
     
-    public string? UnsyncedLyrics { get; private set; } = null;
+    public string UnsyncedLyricsOrPlaceholder
+    {
+        get
+        {
+            return UnsyncedLyrics ?? LocalizationManager.Instance["Data_NoLyricsFound"];
+        }
+    }
     
-    public List<SyncLyricLine>? SyncedLyrics { get; private set; } = null;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLyrics))]
+    [NotifyPropertyChangedFor(nameof(UnsyncedLyricsOrPlaceholder))]
+    private string? _unsyncedLyrics = null;
     
-    [JsonIgnore]
-    public string UnsyncedLyricsOrPlaceholder => UnsyncedLyrics ?? LocalizationManager.Instance["Data_NoLyricsFound"];
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLyrics))]
+    private List<SyncLyricLine>? _syncedLyrics = null;
     
-    [JsonIgnore]
     private static readonly Regex LrcLineRegex = new Regex(@"^\[(?<min>\d{1,2}):(?<sec>\d{2})\.(?<ms>\d{2,3})\](?<text>.*)$", RegexOptions.Compiled);
     
     public void Merge(LyricsInfo.LyricsFormat format, object? value)

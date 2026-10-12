@@ -162,7 +162,17 @@ internal partial class Track : ObservableObject
         Title = incoming.Title;
         Artist = incoming.Artist;
         Album = incoming.Album;
-        Lyrics = incoming.Lyrics;
+        
+        // force null when empty:
+        Lyrics.SyncedLyrics = incoming.Lyrics.SyncedLyrics?.Count > 0
+            ? incoming.Lyrics.SyncedLyrics 
+            : null;
+        
+        // force null when empty:
+        Lyrics.UnsyncedLyrics = !string.IsNullOrWhiteSpace(incoming.Lyrics.UnsyncedLyrics) 
+            ? incoming.Lyrics.UnsyncedLyrics 
+            : null;
+        
         // PlayCount = incoming.PlayCount;
         TrackRating = incoming.TrackRating;
         AlbumRating = incoming.AlbumRating;
