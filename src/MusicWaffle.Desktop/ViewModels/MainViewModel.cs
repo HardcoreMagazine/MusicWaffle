@@ -1,6 +1,4 @@
 using System;
-using System.ComponentModel;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -264,8 +262,7 @@ internal partial class MainViewModel : ViewModelBase
                 }
                 catch (Exception ex)
                 {
-                    Log.Write(LogType.ERROR,
-                        $"[MainViewModel] Failed to write into file '{Player.ActiveTrack}', exception: '{ex.Message}'");
+                    Log.Write(LogType.ERROR, $"[MainViewModel] Failed to write into file '{Player.ActiveTrack}', exception: '{ex.Message}'");
                 }
                 finally
                 {

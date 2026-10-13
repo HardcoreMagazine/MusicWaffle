@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Controls.Models.TreeDataGrid;
 using Avalonia.Controls.Selection;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -370,6 +372,70 @@ public partial class MainContent : UserControl
                 {
                     vm.LyricEditMode = false;
                     e.Handled = true;
+                }
+            }
+        }
+    }
+    
+    private void ComputerTreeOnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            //TODO
+        }
+    }
+    
+    private void MainTableOnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is TreeDataGrid table && DataContext is MainViewModel vm)
+        {
+            var keyChar = !string.IsNullOrEmpty(e.KeySymbol) ? e.KeySymbol[0] : '\0';
+            if (!char.IsControl(keyChar) && keyChar != '\0' && vm.TrackList.ActiveAlbum.Count > 0)
+            {
+                keyChar = char.ToUpperInvariant(keyChar);
+                
+                // get all matches
+                var matches = new List<int>();
+                for (var i = 0; i < vm.TrackList.SortedActiveAlbum.Count; i++)
+                {
+                    if (Match(vm.TrackList.SortedActiveAlbum[i]))
+                    {
+                        matches.Add(i);
+                    }
+                }
+                
+                // don't bother if no matches
+                if (matches.Count > 0)
+                {
+                    var currentIndex = -1;
+                    var currentItem = vm.TrackList.MainTableData.RowSelection?.SelectedItem;
+                    if (currentItem != null)
+                    {
+                        currentIndex = vm.TrackList.SortedActiveAlbum.IndexOf(currentItem);
+                        if (!matches.Contains(currentIndex))
+                        {
+                            // when current not in matches -> not relevant
+                            currentIndex = -1;
+                        }
+                    }
+                    
+                    // find & set next index with wrapping (next or first)
+                    var matchPos = matches.IndexOf(currentIndex);
+                    var targetIndex = matchPos >= 0 && matchPos < matches.Count - 1 
+                        ? matches[matchPos + 1]
+                        : matches[0];
+                    
+                    vm.TrackList.MainTableData.RowSelection?.SelectedIndex = new IndexPath(targetIndex);
+                    
+                    table.RowsPresenter?.BringIntoView(targetIndex);
+                    
+                    e.Handled = true;
+                }
+                
+                bool Match(Track value)
+                {
+                    var match = vm.TrackList.GetValueByCurrentSortingColumn(value);
+                    return !string.IsNullOrEmpty(match) && char.ToUpperInvariant(match[0]) == keyChar;
                 }
             }
         }

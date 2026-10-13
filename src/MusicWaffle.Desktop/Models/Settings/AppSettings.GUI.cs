@@ -3,6 +3,7 @@ using System.Linq;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Converters;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 using Newtonsoft.Json;
 
@@ -45,38 +46,39 @@ internal partial class AppSettings
         [ObservableProperty]
         private ColumnItem[] _availableColumns = 
         [
-            new ColumnItem(nameof(Models.Player.Track.FullPath)),
-            new ColumnItem(nameof(Models.Player.Track.Size)),
-            new ColumnItem(nameof(Models.Player.Track.DateCreated)),
-            new ColumnItem(nameof(Models.Player.Track.AlbumArtist)),
-            new ColumnItem(nameof(Models.Player.Track.Publisher)),
-            new ColumnItem(nameof(Models.Player.Track.Composer)),
-            new ColumnItem(nameof(Models.Player.Track.Conductor)),
-            new ColumnItem(nameof(Models.Player.Track.Genre)),
-            new ColumnItem(nameof(Models.Player.Track.TrackRating)),
-            new ColumnItem(nameof(Models.Player.Track.AlbumRating)),
-            new ColumnItem(nameof(Models.Player.Track.Number)),
-            new ColumnItem(nameof(Models.Player.Track.NumberOfTotal)),
-            new ColumnItem(nameof(Models.Player.Track.Year)),
+            new ColumnItem(nameof(Track.FullPath)),
+            new ColumnItem(nameof(Track.Size)),
+            new ColumnItem(nameof(Track.DateCreated)),
+            new ColumnItem(nameof(Track.DateModified)),
+            new ColumnItem(nameof(Track.AlbumArtist)),
+            new ColumnItem(nameof(Track.Publisher)),
+            new ColumnItem(nameof(Track.Composer)),
+            new ColumnItem(nameof(Track.Conductor)),
+            new ColumnItem(nameof(Track.Genre)),
+            // new ColumnItem(nameof(Track.TrackRating)),
+            // new ColumnItem(nameof(Track.AlbumRating)),
+            new ColumnItem(nameof(Track.Number)),
+            new ColumnItem(nameof(Track.NumberOfTotal)),
+            new ColumnItem(nameof(Track.Year)),
+            new ColumnItem(nameof(Track.PlayCount)),
         ];
         
         [ObservableProperty]
         private ColumnItem[] _activeColumns = 
         [
-            new ColumnItem(nameof(Models.Player.Track.Filename)),
-            new ColumnItem(nameof(Models.Player.Track.Title)),
-            new ColumnItem(nameof(Models.Player.Track.Artist)),
-            new ColumnItem(nameof(Models.Player.Track.Album)),
-            new ColumnItem(nameof(Models.Player.Track.Duration)),
-            new ColumnItem(nameof(Models.Player.Track.PlayCount)),
-            new ColumnItem(nameof(Models.Player.Track.Lyrics.HasLyrics)),
+            new ColumnItem(nameof(Track.Filename)),
+            new ColumnItem(nameof(Track.Title)),
+            new ColumnItem(nameof(Track.Artist)),
+            new ColumnItem(nameof(Track.Album)),
+            new ColumnItem(nameof(Track.Duration)),
+            new ColumnItem(nameof(Track.Lyrics.HasLyrics)),
         ];
         
         [ObservableProperty]
         private ListSortDirection _tableSortDirection = ListSortDirection.Ascending;
         
         [ObservableProperty]
-        private ColumnItem _tableSortColumn = new ColumnItem(nameof(Models.Player.Track.Filename));
+        private ColumnItem _tableSortColumn = new ColumnItem(nameof(Track.Filename));
         
         [JsonIgnore]
         public int TableSortColumnIndex => Enumerable.ToList<ColumnItem>(ActiveColumns).FindIndex(x => x.Key == TableSortColumn?.Key);

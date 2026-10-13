@@ -8,7 +8,6 @@ using Avalonia.Controls.Models.TreeDataGrid;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Localization;
@@ -34,6 +33,8 @@ internal partial class TrackListViewModel : ObservableObject
     public string AlbumSizeTotal => BytesConverterService.BytesToNamedString(ActiveAlbum.Sum(x => x.Size));
     
     public string AlbumPlaytimeTotal => TimeConverterService.DoubleToTimeString(ActiveAlbum.Sum(track => track.Duration));
+    
+    private string _sortingColumnKey = string.Empty;
     
     private readonly AppSettingsService _appSettingsService;
     private AppSettings.GUISettings _guiSettings => _appSettingsService.Current.GUI;
@@ -62,6 +63,35 @@ internal partial class TrackListViewModel : ObservableObject
         
         _resizeDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         _resizeDebounceTimer.Tick += OnResizeDebounceTimerTick;
+    }
+    
+    public string GetValueByCurrentSortingColumn(Track value)
+    {
+        return _sortingColumnKey switch
+        {
+            nameof(Track.FullPath) => value.FullPath,
+            nameof(Track.Size) => BytesConverterService.BytesToNamedString(value.Size),
+            nameof(Track.DateCreated) => value.DateCreated,
+            nameof(Track.DateModified) => value.DateModified,
+            nameof(Track.AlbumArtist) => value.AlbumArtist,
+            nameof(Track.Publisher) => value.Publisher,
+            nameof(Track.Composer) => value.Composer,
+            nameof(Track.Conductor) => value.Conductor,
+            nameof(Track.Genre) => value.Genre,
+            // nameof(Track.TrackRating) => value.TrackRating.ToString(),
+            // nameof(Track.AlbumRating) => value.AlbumRating.ToString(),
+            nameof(Track.Number) => value.Number,
+            nameof(Track.NumberOfTotal) => value.NumberOfTotal,
+            nameof(Track.Year) => value.Year,
+            nameof(Track.Filename) => value.Filename,
+            nameof(Track.Title) => value.Title,
+            nameof(Track.Artist) => value.Artist,
+            nameof(Track.Album) => value.Album,
+            nameof(Track.Duration) => TimeConverterService.DoubleToTimeString(value.Duration),
+            nameof(Track.PlayCount) => value.PlayCount.ToString(),
+            nameof(Track.Lyrics.HasLyrics) => value.Lyrics.HasLyrics,
+            _ => string.Empty,
+        };
     }
     
     public void SyncActiveTrack(Track track)
@@ -124,6 +154,8 @@ internal partial class TrackListViewModel : ObservableObject
                 var index = MainTableData.Columns.IndexOf(column);
                 if (index >= 0 && index < _guiSettings.ActiveColumns.Length)
                 {
+                    _sortingColumnKey = _guiSettings.ActiveColumns[index].Key;
+                    
                     switch (e.PropertyName)
                     {
                         case nameof(IColumn.SortDirection):
@@ -279,6 +311,9 @@ internal partial class TrackListViewModel : ObservableObject
             nameof(Track.DateCreated) => new TextColumn<Track,string>(ci.Header, 
                 t => t.DateCreated, ci.Width),
             
+            nameof(Track.DateModified) => new TextColumn<Track,string>(ci.Header, 
+                t => t.DateCreated, ci.Width),
+            
             nameof(Track.AlbumArtist) => new TextColumn<Track,string>(ci.Header, 
                 t => t.AlbumArtist, ci.Width),
             
@@ -303,12 +338,11 @@ internal partial class TrackListViewModel : ObservableObject
             nameof(Track.Year) => new TextColumn<Track,string>(ci.Header, 
                 t => t.Year, ci.Width),
             
-            //TODO: low: display rating in stars?
-            nameof(Track.TrackRating) => new TextColumn<Track,string>(ci.Header, 
-                t => t.TrackRating.ToString(), ci.Width),
+            // nameof(Track.TrackRating) => new TextColumn<Track,string>(ci.Header, 
+            //     t => t.TrackRating.ToString(), ci.Width),
             
-            nameof(Track.AlbumRating) => new TextColumn<Track,string>(ci.Header, 
-                t => t.AlbumRating.ToString(), ci.Width),
+            // nameof(Track.AlbumRating) => new TextColumn<Track,string>(ci.Header, 
+            //     t => t.AlbumRating.ToString(), ci.Width),
             
             _ => null
         };

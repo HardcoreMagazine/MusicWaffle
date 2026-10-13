@@ -164,8 +164,9 @@
                     </TreeView>
                     <!--Computer-->
                     <TreeView Grid.Row="3" 
-                              x:Name="ComputerTree"
-                              SelectedItem="{Binding  Explorer.SelectedNode, Mode=TwoWay}"
+                              x:Name="ComputerTree" 
+                              SelectedItem="{Binding  Explorer.SelectedNode, Mode=TwoWay}" 
+                              KeyDown="ComputerTreeOnKeyDown"
                               SelectionChanged="OnTreeViewSelectionChanged">
                         <!-- Custom Template for FileNodeViewModel items -->
                         <TreeView.DataTemplates>
@@ -203,6 +204,7 @@
                 <TreeDataGrid x:Name="MainTable" 
                               Source="{Binding TrackList.MainTableData}"
                               DoubleTapped="MainTableOnDoubleClick"
+                              KeyDown="MainTableOnKeyDown"
                               ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <TreeDataGrid.Styles>
                         <Style Selector="TreeDataGridColumnHeader">

@@ -65,6 +65,8 @@ internal partial class MainWindow : Window
             {
                 ExecuteHotkeyAction(match.Action, vm);
                 _keyBuffer.Clear();
+                // mark event handled
+                // only placed here because marking in every other case will break interaction (search, navigation) [unverified]
                 e.Handled = true;
             }
         }

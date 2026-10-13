@@ -31,7 +31,7 @@ internal partial class Track : ObservableObject
     private double _duration = 0d;
     
     [ObservableProperty]
-    private Player.Lyrics.TrackLyrics _lyrics = new Player.Lyrics.TrackLyrics();
+    private Lyrics.TrackLyrics _lyrics = new Lyrics.TrackLyrics();
     
     [ObservableProperty]
     private int _playCount = 0;
@@ -44,6 +44,9 @@ internal partial class Track : ObservableObject
     
     [ObservableProperty]
     private string _dateCreated = string.Empty;
+    
+    [ObservableProperty]
+    private string _dateModified = string.Empty;
     
     [ObservableProperty]
     private long _size = 0L;
@@ -124,6 +127,8 @@ internal partial class Track : ObservableObject
         AlbumRating = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
         
         DateCreated = file.CreationTime.ToString("dd/MM/yyyy HH:mm");
+        DateModified = file.LastWriteTime.ToString("dd/MM/yyyy HH:mm");
+        
         Size = file.Length;
         
         Codec = atlTrack.AudioFormat.ShortName;
