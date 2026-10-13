@@ -130,13 +130,20 @@ internal partial class MainViewModel : ViewModelBase
                             track.CopyFrom(m.Value);
                         }
                     });
-                    // special update for current in Player:
-                    Player.Interrupt();
+                    
+                    // interrupt-update only when target matches active track in player
+                    if (Player?.ActiveTrack?.FullPath == m.Value.FullPath)
+                    {
+                        Player.Interrupt();
+                    }
                     break;
                 }
                 case TrackAction.TwoStageUpdateEnd:
-                    // special update for current in Player:
-                    Player.Restore();
+                    // restore-update only when target matches active track in player
+                    if (Player?.ActiveTrack?.FullPath == m.Value.FullPath)
+                    {
+                        Player.Restore();
+                    }
                     break;
                 default:
                     // ignore
