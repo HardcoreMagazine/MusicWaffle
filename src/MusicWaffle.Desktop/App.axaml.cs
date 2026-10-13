@@ -28,7 +28,7 @@ public partial class App : Application
     {
         // initialize logger service
         var appVersion = System.Reflection.Assembly.GetEntryAssembly()!.GetName().Version!.ToString(3);
-        Core.Diagnostics.Log.Init(appVersion);
+        Log.Init(appVersion);
         
         // then copy app assets to special %appdata% folder (if asset folder exists it won't be copied)
         DynamicAssetsManagementService.SeedDefaultAssets();
@@ -43,6 +43,8 @@ public partial class App : Application
         // initialize theme engine
         // ThemeEngine must be initialized BEFORE the app renders, and AFTER the app itself is initialized
         ThemeEngine.Initialize(AppSettings.Current.General.ThemeName);
+        
+        //TODO: low: first launch welcome screen popup
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

@@ -10,7 +10,6 @@
         x:Class="MusicWaffle.Desktop.Views.Dialog.TrackPropertyEditor"
         x:DataType="vm:TrackPropertyEditorViewModel">
     
-    <!--TODO: low: localizations [new]-->
     <Grid Classes="track-property-editor-window-grid" RowDefinitions="*,Auto">
         <!-- row=0, content -->
         <TabControl Grid.Row="0">
@@ -93,7 +92,7 @@
                                     IsSnapToTickEnabled="True" 
                                     TickPlacement="Outside" 
                                     IsEnabled="False" />
-                            <!--TODO: low: figure out way to manage ratings-->
+                            <!--TODO: low: figure out way to display ratings, using stars for example-->
                             
                             <TextBlock Text="{loc:Localize Common_AlbumRating}" />
                             <Slider Value="{Binding Track.AlbumRating, Mode=TwoWay}" 
@@ -103,7 +102,7 @@
                                     IsSnapToTickEnabled="True" 
                                     TickPlacement="Outside"
                                     IsEnabled="False" />
-                            <!--TODO: low: figure out way to manage ratings-->
+                            <!--TO_DO: figure out way to display ratings, using stars for example-->
                         </StackPanel>
                     </Grid>
                     
@@ -217,7 +216,7 @@
             <TabItem Header="{loc:Localize Common_CoverArt}">
                 <Grid>
                     <Grid Classes="cover-art-editor" RowDefinitions="*,Auto">
-                        <!--TODO: low: full-scale cover art editor (image type; comment, maybe; flag: is main [display] image or not) -->
+                        <!--TODO: low: full-scale cover art editor: edit and display all embedded images; change embedded image type -->
                         <Image Grid.Row="0" 
                                Source="{Binding Track.CoverArt, Converter={StaticResource CoverArtConverter}, Mode=TwoWay}" />
                         
