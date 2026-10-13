@@ -379,9 +379,7 @@
                                     
                                     <!-- Edit Mode Text Box -->
                                     <Grid IsVisible="{Binding LyricEditMode, Mode=TwoWay}">
-                                        <!--TODO: special styling - transparent background, no frame border when either focused/unfocused-->
                                         <TextBox AcceptsReturn="True" 
-                                                 TextWrapping="Wrap" 
                                                  KeyDown="LyricsEditBoxOnKeyDown"
                                                  LostFocus="LyricsEditBoxOnLostFocus"
                                                  Text="{Binding EditableLyricsText, Mode=TwoWay}">

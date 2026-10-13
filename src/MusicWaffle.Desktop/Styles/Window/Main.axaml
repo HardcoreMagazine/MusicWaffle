@@ -203,14 +203,8 @@
             
             <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
             
-            <Setter Property="MaxHeight" Value="20" />
-            <Setter Property="Height" Value="20" />
-            <Setter Property="MinHeight" Value="20" />
-            
-            <Style Selector="^ AccessText">
-                <!-- makes text a bit more readable, at least for default 'en' locale -->
-                <Setter Property="Padding" Value="0,0,0,2" />
-            </Style>
+            <Setter Property="MaxHeight" Value="25" />
+            <Setter Property="MinHeight" Value="25" />
             
             <!-- current active tab: highlight (underline) -->
             <Style Selector="^:selected /template/ Border#PART_SelectedPipe">
@@ -237,7 +231,7 @@
             <!-- active track lyrics -->
             <Style Selector="^.tab-item-info-lyrics">
                 <Style Selector="^ > Grid > Grid">
-                     <!-- no margin on the right, allows scrollbar to live peacefully/non-indented -->
+                    <!-- no margin on the right, allows scrollbar to live peacefully/non-indented -->
                     <Setter Property="Margin" Value="12,12,0,12" />
                     <Setter Property="RowSpacing" Value="6" />
                 </Style>
@@ -256,8 +250,7 @@
                     </Style>
                     
                     <Style Selector="^ ListBoxItem">
-                        <Setter Property="Padding" Value="0,3" />
-                        
+                        <Setter Property="Padding" Value="0,4" />
                         
                         <Style Selector="^:pointerover /template/ ContentPresenter">
                             <Setter Property="Background" Value="Transparent" />
@@ -275,6 +268,15 @@
                                 <Setter Property="Opacity" Value="1" />
                             </Style>
                         </Style>
+                    </Style>
+                </Style>
+                
+                <!-- edit mode text box -->
+                <Style Selector="^ TextBox">
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                    
+                    <Style Selector="^ /template/ Border#PART_BorderElement">
+                        <Setter Property="BorderBrush" Value="Transparent" />
                     </Style>
                 </Style>
             </Style>
