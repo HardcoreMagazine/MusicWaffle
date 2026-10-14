@@ -2,14 +2,12 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using MusicWaffle.Core.Database;
-using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views;
 using MusicWaffle.Localization;
 using System;
-using System.Threading.Tasks;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
 
@@ -27,7 +25,11 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         // initialize logger service
-        var appVersion = System.Reflection.Assembly.GetEntryAssembly()!.GetName().Version!.ToString(3);
+        
+        //TODO: low: this option seem to give inconsistent results: one time I get correct Ver., others - version of Avalonia (12.1.1)
+        // var appVersion = System.Reflection.Assembly.GetEntryAssembly()!.GetName().Version!.ToString(3);
+        // so maybe this can fix it [further testing is required]
+        var appVersion = typeof(App).Assembly.GetName().Version!.ToString(3);
         Log.Init(appVersion);
         
         // then copy app assets to special %appdata% folder (if asset folder exists it won't be copied)
