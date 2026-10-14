@@ -442,7 +442,6 @@ public partial class MainContent : UserControl
                 bool Match(Track value)
                 {
                     var match = vm.TrackList.GetValueByCurrentSortingColumn(value);
-                    var t = char.ToUpperInvariant(match[0]);
                     return !string.IsNullOrEmpty(match) && char.ToUpperInvariant(match[0]) == keyChar;
                 }
             }
