@@ -4,7 +4,6 @@
              xmlns:behaviors="clr-namespace:MusicWaffle.Desktop.Behaviors"
              xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
              xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
-             xmlns:models="clr-namespace:MusicWaffle.Desktop.Models"
              xmlns:lyrics="clr-namespace:MusicWaffle.Desktop.Models.Player.Lyrics"
              x:Class="MusicWaffle.Desktop.Views.Main.MainContent"
              x:DataType="vm:MainViewModel">
