@@ -2,14 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
-using Avalonia.Controls.Models.TreeDataGrid;
 using Avalonia.Controls.Selection;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Core.Diagnostics;
-using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
 using MusicWaffle.Desktop.ViewModels.Popup;
@@ -379,9 +377,47 @@ public partial class MainContent : UserControl
     
     private void ComputerTreeOnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (DataContext is MainViewModel vm)
+        if (sender is TreeView tv && tv.Name == nameof(ComputerTree) && DataContext is MainViewModel vm)
         {
-            //TODO
+            var keyChar = !string.IsNullOrEmpty(e.KeySymbol) ? e.KeySymbol[0] : '\0';
+            if (!char.IsControl(keyChar) && keyChar != '\0' && vm.TrackList.ActiveAlbum.Count > 0)
+            {
+                keyChar = char.ToUpperInvariant(keyChar);
+                
+                var visibleNodes = vm.Explorer.GetVisibleNodes(vm.Explorer.DirectoryTree).ToList();
+                if (visibleNodes.Count > 0)
+                {
+                    var matches = new List<int>();
+                    for (var i = 0; i < visibleNodes.Count; i++)
+                    {
+                        if (Match(visibleNodes[i]))
+                        {
+                            matches.Add(i);
+                        }
+                    }
+                    
+                    if (matches.Count > 0)
+                    {
+                        var currentIdx = vm.Explorer.SelectedNode != null
+                            ? visibleNodes.FindIndex(x => x.FullPath == vm.Explorer.SelectedNode.FullPath)
+                            : -1;
+                        
+                        var matchPos = matches.FindIndex(i => i > currentIdx);
+                        
+                        var targetIndex = matchPos >= 0 ? matches[matchPos] : matches[0];
+                        
+                        vm.Explorer.SelectedNode = visibleNodes[targetIndex];
+                        tv.Focus();
+                        e.Handled = true;
+                    }
+                }
+                
+                bool Match(FileNodeViewModel node)
+                {
+                    var name = node.Name;
+                    return !string.IsNullOrEmpty(name) && char.ToUpperInvariant(name[0]) == keyChar;
+                }
+            }
         }
     }
     

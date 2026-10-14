@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Core.Diagnostics;
-using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Localization;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
@@ -69,6 +68,24 @@ internal partial class FileExplorerViewModel : ObservableObject
                     if (node.Children != null && node.Children.Count > 0 && node.Children is not [null])
                     {
                         SaveScan(node.Children);
+                    }
+                }
+            }
+        }
+    }
+    
+    public IEnumerable<FileNodeViewModel> GetVisibleNodes(IEnumerable<FileNodeViewModel> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            if (node != null)
+            {
+                yield return node;
+                if (node.IsExpanded)
+                {
+                    foreach (var child in GetVisibleNodes(node.Children))
+                    {
+                        yield return child;
                     }
                 }
             }
