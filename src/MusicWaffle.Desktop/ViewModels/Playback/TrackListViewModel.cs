@@ -154,13 +154,14 @@ internal partial class TrackListViewModel : ObservableObject
                 var index = MainTableData.Columns.IndexOf(column);
                 if (index >= 0 && index < _guiSettings.ActiveColumns.Length)
                 {
-                    _sortingColumnKey = _guiSettings.ActiveColumns[index].Key;
-                    
                     switch (e.PropertyName)
                     {
                         case nameof(IColumn.SortDirection):
                             if (column.SortDirection.HasValue)
                             {
+                                // event: sorting column changed (restored/user clicked)
+                                _sortingColumnKey = _guiSettings.ActiveColumns[index].Key;
+                                
                                 _appSettingsService.Current.GUI.TableSortColumn = _guiSettings.ActiveColumns[index];
                                 _appSettingsService.Current.GUI.TableSortDirection = column.SortDirection.Value;
                             }
@@ -168,6 +169,7 @@ internal partial class TrackListViewModel : ObservableObject
                         case nameof(IColumn.ActualWidth):
                             if (column.Width.IsAbsolute)
                             {
+                                // event: column width changed
                                 _resizeDebounceTimer.Stop();
                                 _resizeDebounceTimer.Start();
                             }

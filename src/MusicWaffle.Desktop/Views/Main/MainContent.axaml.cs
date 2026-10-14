@@ -394,11 +394,13 @@ public partial class MainContent : UserControl
             {
                 keyChar = char.ToUpperInvariant(keyChar);
                 
+                var sortedAlbum = vm.TrackList.SortedActiveAlbum;
+                
                 // get all matches
                 var matches = new List<int>();
-                for (var i = 0; i < vm.TrackList.SortedActiveAlbum.Count; i++)
+                for (var i = 0; i < sortedAlbum.Count; i++)
                 {
-                    if (Match(vm.TrackList.SortedActiveAlbum[i]))
+                    if (Match(sortedAlbum[i]))
                     {
                         matches.Add(i);
                     }
@@ -407,34 +409,40 @@ public partial class MainContent : UserControl
                 // don't bother if no matches
                 if (matches.Count > 0)
                 {
-                    var currentIndex = -1;
-                    var currentItem = vm.TrackList.MainTableData.RowSelection?.SelectedItem;
-                    if (currentItem != null)
+                    int relativeIdx;
+                    // if any item is selected AND selection is relevant
+                    if (vm.TrackList.MainTableData.RowSelection?.SelectedItem != null
+                        && Match(vm.TrackList.MainTableData.RowSelection.SelectedItem))
                     {
-                        currentIndex = vm.TrackList.SortedActiveAlbum.IndexOf(currentItem);
-                        if (!matches.Contains(currentIndex))
-                        {
-                            // when current not in matches -> not relevant
-                            currentIndex = -1;
-                        }
+                        // user had something selected prior, find selected item index
+                        var currentSelectedIdx = vm.TrackList.SortedActiveAlbum
+                            .FindIndex(x => x.FullPath == vm.TrackList.MainTableData.RowSelection.SelectedItem.FullPath);
+                        // now find index of that index (to calculate next item)
+                        var matchPos = matches.IndexOf(currentSelectedIdx);
+                        // when current item is last -> take first
+                        // else [has item ahead of current] -> take next
+                        relativeIdx = matchPos >= 0 && matchPos < matches.Count - 1 
+                            ? matches[matchPos + 1] 
+                            : matches[0];
+                    }
+                    else
+                    {
+                        // nothing selected or selection is irrelevant, pick first match
+                        relativeIdx = matches[0];
                     }
                     
-                    // find & set next index with wrapping (next or first)
-                    var matchPos = matches.IndexOf(currentIndex);
-                    var targetIndex = matchPos >= 0 && matchPos < matches.Count - 1 
-                        ? matches[matchPos + 1]
-                        : matches[0];
+                    var targetTrack = vm.TrackList.SortedActiveAlbum[relativeIdx];
+                    var targetIdx = vm.TrackList.ActiveAlbum.ToList().FindIndex(x => x.FullPath == targetTrack.FullPath);
                     
-                    vm.TrackList.MainTableData.RowSelection?.SelectedIndex = new IndexPath(targetIndex);
-                    
-                    table.RowsPresenter?.BringIntoView(targetIndex);
-                    
+                    vm.TrackList.MainTableData.RowSelection?.SelectedIndex = new IndexPath(targetIdx);
+                    table.RowsPresenter?.BringIntoView(targetIdx);
                     e.Handled = true;
                 }
                 
                 bool Match(Track value)
                 {
                     var match = vm.TrackList.GetValueByCurrentSortingColumn(value);
+                    var t = char.ToUpperInvariant(match[0]);
                     return !string.IsNullOrEmpty(match) && char.ToUpperInvariant(match[0]) == keyChar;
                 }
             }
