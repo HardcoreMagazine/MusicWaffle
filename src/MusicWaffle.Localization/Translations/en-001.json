@@ -88,7 +88,7 @@
   "Settings_ConfirmMoveOnDragAndDrop": "Confirm file move operation when using drag and drop",
   "Settings_ConfirmPermanentFileDeletions": "Confirm permanent file deletions",
   "Settings_ConfirmCloseWhenPlaying": "Confirm closing when a track is still playing",
-  "Settings_SaveTimeOnShutdown": "Save current playtime on shutdown",
+  "Settings_SaveTimeOnShutdown": "Save & restore playtime of current active item on shutdown",
   "Settings_BeginPlaybackOnDPC": "Begin playback on double-click",
   "Settings_ResetGUIPreferences": "Reset GUI preferences",
   "Settings_None": "None",

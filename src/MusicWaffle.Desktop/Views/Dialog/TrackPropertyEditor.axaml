@@ -2,13 +2,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:popup="clr-namespace:MusicWaffle.Desktop.ViewModels.Popup"
         Width="600" 
         Height="550"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
         Title="{Binding Title}"
         x:Class="MusicWaffle.Desktop.Views.Dialog.TrackPropertyEditor"
-        x:DataType="vm:TrackPropertyEditorViewModel">
+        x:DataType="popup:TrackPropertyEditorViewModel">
     
     <Grid Classes="track-property-editor-window-grid" RowDefinitions="*,Auto">
         <!-- row=0, content -->
@@ -200,14 +201,14 @@
                                  Text="{Binding LyricsUnsynced, Mode=TwoWay}" />
                         
                         <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="15">
-                            <RadioButton Grid.Column="0" 
-                                         GroupName="LyricsMode" 
-                                         IsChecked="{Binding !LyricDisplayModeSync, Mode=TwoWay}" 
-                                         Content="{loc:Localize Common_LyricsUnsynchronised}" />
                             <RadioButton Grid.Column="1" 
                                          GroupName="LyricsMode" 
                                          IsChecked="{Binding LyricDisplayModeSync, Mode=TwoWay}" 
                                          Content="{loc:Localize Common_LyricsSynchronised}" />
+                            <RadioButton Grid.Column="0" 
+                                         GroupName="LyricsMode" 
+                                         IsChecked="{Binding !LyricDisplayModeSync, Mode=TwoWay}" 
+                                         Content="{loc:Localize Common_LyricsUnsynchronised}" />
                         </Grid>
                     </Grid>
                 </Grid>

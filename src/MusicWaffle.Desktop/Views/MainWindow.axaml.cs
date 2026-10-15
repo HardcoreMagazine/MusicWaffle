@@ -40,10 +40,10 @@ internal partial class MainWindow : Window
     {
         base.OnKeyDown(e);
         
-        if (DataContext is MainViewModel vm)
+        // if currently editing lyrics -> ignore hotkey inputs
+        if (DataContext is MainViewModel vm && !vm.LyricEditMode)
         {
             var hotkeys = vm.AppSettingsService.Current.General.Hotkeys;
-            
             // when time difference exceeds timeout -> reset buffer, save current timestamp
             if (DateTime.Now is var now && (now - _lastKeyPressTime).TotalMilliseconds > KeyPressTimeout && _keyBuffer.Count > 0)
             {
@@ -65,8 +65,6 @@ internal partial class MainWindow : Window
             {
                 ExecuteHotkeyAction(match.Action, vm);
                 _keyBuffer.Clear();
-                // mark event handled
-                // only placed here because marking in every other case will break interaction (search, navigation) [unverified]
                 e.Handled = true;
             }
         }

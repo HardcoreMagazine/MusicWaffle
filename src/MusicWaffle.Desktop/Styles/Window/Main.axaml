@@ -274,6 +274,7 @@
                 <!-- edit mode text box -->
                 <Style Selector="^ TextBox">
                     <Setter Property="TextWrapping" Value="Wrap" />
+                    <Setter Property="AcceptsReturn" Value="True" />
                     
                     <Style Selector="^ /template/ Border#PART_BorderElement">
                         <Setter Property="BorderBrush" Value="Transparent" />

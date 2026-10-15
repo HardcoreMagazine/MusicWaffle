@@ -381,8 +381,7 @@
                                     
                                     <!-- Edit Mode Text Box -->
                                     <Grid IsVisible="{Binding LyricEditMode, Mode=TwoWay}">
-                                        <TextBox AcceptsReturn="True" 
-                                                 KeyDown="LyricsEditBoxOnKeyDown"
+                                        <TextBox KeyDown="LyricsEditBoxOnKeyDown"
                                                  LostFocus="LyricsEditBoxOnLostFocus"
                                                  Text="{Binding EditableLyricsText, Mode=TwoWay}">
                                             <TextBox.ContextMenu>

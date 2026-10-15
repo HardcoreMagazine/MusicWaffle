@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Selection;
 using Avalonia.Input;
@@ -15,6 +14,7 @@ using MusicWaffle.Desktop.ViewModels.Popup;
 using MusicWaffle.Desktop.Views.Dialog;
 using SyncLyricLine = MusicWaffle.Desktop.Models.Player.Lyrics.SyncLyricLine;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
+using TrackPropertyEditorViewModel = MusicWaffle.Desktop.ViewModels.Popup.TrackPropertyEditorViewModel;
 
 namespace MusicWaffle.Desktop.Views.Main;
 
@@ -271,7 +271,6 @@ public partial class MainContent : UserControl
                     {
                         // window exists -> override context
                         _trackPropertyEditorWindow.DataContext = new TrackPropertyEditorViewModel(currentAlbumData, track);
-                        
                         // then bring window into view:
                         _trackPropertyEditorWindow.Activate();
                     }
@@ -460,13 +459,14 @@ public partial class MainContent : UserControl
                 if (matches.Count > 0)
                 {
                     int relativeIdx;
+                    
+                    var selectedItem = vm.TrackList.MainTableData.RowSelection?.SelectedItem;
                     // if any item is selected AND selection is relevant
-                    if (vm.TrackList.MainTableData.RowSelection?.SelectedItem != null
-                        && Match(vm.TrackList.MainTableData.RowSelection.SelectedItem))
+                    if (selectedItem != null && Match(selectedItem))
                     {
                         // user had something selected prior, find selected item index
                         var currentSelectedIdx = vm.TrackList.SortedActiveAlbum
-                            .FindIndex(x => x.FullPath == vm.TrackList.MainTableData.RowSelection.SelectedItem.FullPath);
+                            .FindIndex(x => x.FullPath == selectedItem.FullPath);
                         // now find index of that index (to calculate next item)
                         var matchPos = matches.IndexOf(currentSelectedIdx);
                         // when current item is last -> take first
@@ -486,6 +486,7 @@ public partial class MainContent : UserControl
                     
                     vm.TrackList.MainTableData.RowSelection?.SelectedIndex = new IndexPath(targetIdx);
                     table.RowsPresenter?.BringIntoView(targetIdx);
+                    // table.Focus(); //TODO: low: test both options
                     e.Handled = true;
                 }
                 

@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Globalization;
-using System.IO;
 using System.Threading.Tasks;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,7 +8,7 @@ using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messaging;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
 
-namespace MusicWaffle.Desktop.ViewModels;
+namespace MusicWaffle.Desktop.ViewModels.Popup;
 
 internal partial class TrackPropertyEditorViewModel : ViewModelBase
 {
@@ -66,7 +64,7 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         }
     }
     
-     [RelayCommand]
+    [RelayCommand]
     private void PreviousTrack()
     {
         var indexCurrent = AlbumTracks.IndexOf(Track);
@@ -89,74 +87,24 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     [RelayCommand]
     private async Task UpdateTrack()
     {
-        Track.Lyrics.Merge(LyricsInfo.LyricsFormat.LRC, LyricsSynced);
-        Track.Lyrics.Merge(LyricsInfo.LyricsFormat.UNSYNCHRONIZED, LyricsUnsynced);
-        
-        if (File.Exists(Track.FullPath))
+        // push changes from TextBox-es into model
+        Track.Lyrics.Update(LyricsSynced, LyricsInfo.LyricsFormat.LRC);
+        Track.Lyrics.Update(LyricsUnsynced, LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
+        // then try to push into file
+        try
         {
-            try
-            {
-                var atlTrack = new ATL.Track(Track.FullPath);
-                
-                atlTrack.Title = Track.Title;
-                atlTrack.Artist = Track.Artist;
-                atlTrack.Album = Track.Album;
-                atlTrack.AlbumArtist = Track.AlbumArtist;
-                atlTrack.Genre = Track.Genre;
-                atlTrack.Publisher = Track.Publisher;
-                atlTrack.Composer = Track.Composer;
-                atlTrack.Conductor = Track.Conductor;
-                atlTrack.Genre = Track.Genre;
-                atlTrack.Comment = Track.Comment;
-                
-                atlTrack.TrackNumber = !string.IsNullOrWhiteSpace(Track.Number)
-                    ? int.TryParse(Track.Number, CultureInfo.CurrentCulture, out var number)
-                        ? number
-                        : null
-                    : null;
-                
-                atlTrack.TrackTotal = !string.IsNullOrWhiteSpace(Track.NumberOfTotal)
-                    ? int.TryParse(Track.NumberOfTotal, CultureInfo.CurrentCulture, out var numberOfTotal)
-                        ? numberOfTotal
-                        : null
-                    : null;
-                
-                atlTrack.Year = !string.IsNullOrWhiteSpace(Track.Year)
-                    ? int.TryParse(Track.Year, CultureInfo.CurrentCulture, out var year)
-                        ? year
-                        : null
-                    : null;
-                
-                if (Track.CoverArt != null && Track.CoverArt.Length > 0)
-                {
-                    //TODO: crit: this absolutely must be noted in the final README
-                    atlTrack.EmbeddedPictures.Clear();
-                    
-                    var picture = PictureInfo.fromBinaryData(Track.CoverArt, PictureInfo.PIC_TYPE.Front);
-                    
-                    atlTrack.EmbeddedPictures.Add(picture);
-                }
-                
-                atlTrack.Lyrics.Clear();
-                foreach (var info in Track.Lyrics.GetAtlLyricsInfo())
-                {
-                    atlTrack.Lyrics.Add(info);
-                }
-                
-                // pass changes upstream before attempting file write (file could be busy by Player)
-                WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateBegin, Track));
-                
-                await atlTrack.SaveAsync();
-            }
-            catch (Exception ex)
-            {
-                Log.Write(LogType.ERROR,
-                    $"[TrackPropertyEditorViewModel] Failed to write into file '{Track.FullPath}', exception: '{ex.Message}'");
-            }
-            finally
-            {
-                WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateEnd, Track));
-            }
+            // pass changes upstream before attempting file write (file could be busy by Player)
+            WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateBegin, Track));
+            // write into file
+            await Track.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[TrackPropertyEditorViewModel] Failed to write into file '{Track.FullPath}', exception: '{ex.Message}'");
+        }
+        finally
+        {
+            WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateEnd, Track));
         }
     }
 }

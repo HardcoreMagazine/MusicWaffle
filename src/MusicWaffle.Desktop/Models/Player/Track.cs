@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -35,6 +38,9 @@ internal partial class Track : ObservableObject
     
     [ObservableProperty]
     private int _playCount = 0;
+    
+    [ObservableProperty]
+    private bool _isFavorite = false;
     
     [ObservableProperty]
     private int _trackRating = 0;
@@ -118,19 +124,17 @@ internal partial class Track : ObservableObject
         Album = atlTrack.Album;
         Duration = atlTrack.DurationMs / 1000d;
         
-        Lyrics = GetLyricsData(atlTrack);
+        Lyrics = GetFileLyrics(atlTrack);
         
         PlayCount = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
-        
-        // both settings: 0 - no stars/no highlight; otherwise must range (min=1, max=5)
+        IsFavorite = false; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
         TrackRating = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
         AlbumRating = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
+        // both settings: 0 - no stars/no highlight; otherwise must range (min=1, max=5)
         
         DateCreated = file.CreationTime.ToString("dd/MM/yyyy HH:mm");
         DateModified = file.LastWriteTime.ToString("dd/MM/yyyy HH:mm");
-        
         Size = file.Length;
-        
         Codec = atlTrack.AudioFormat.ShortName;
         SampleRate = $"{atlTrack.SampleRate/1000d:0.##} kHz";
         Bitrate = $"{atlTrack.Bitrate} kbps";
@@ -178,9 +182,10 @@ internal partial class Track : ObservableObject
             ? incoming.Lyrics.UnsyncedLyrics 
             : null;
         
+        // IsFavorite = incoming.IsFavorite;
         // PlayCount = incoming.PlayCount;
-        TrackRating = incoming.TrackRating;
-        AlbumRating = incoming.AlbumRating;
+        // TrackRating = incoming.TrackRating;
+        // AlbumRating = incoming.AlbumRating;
         CoverArt = incoming.CoverArt;
         AlbumArtist = incoming.AlbumArtist;
         Publisher = incoming.Publisher;
@@ -193,9 +198,66 @@ internal partial class Track : ObservableObject
         Year = incoming.Year;
     }
     
-    private static Player.Lyrics.TrackLyrics GetLyricsData(ATL.Track atlTrack)
+    /// <summary>
+    /// Writes properties, lyrics, cover art into file.
+    /// Could throw an exception, handle with care.
+    /// </summary>
+    public async Task SaveChangesAsync()
     {
-        var trackLyrics = new Player.Lyrics.TrackLyrics();
+        // safety net: if file was deleted, but object still exists in memory -> do nothing
+        if (File.Exists(FullPath))
+        {
+            var atlTrack = new ATL.Track(FullPath);
+            
+            atlTrack.Title = Title;
+            atlTrack.Artist = Artist;
+            atlTrack.Album = Album;
+            atlTrack.AlbumArtist = AlbumArtist;
+            atlTrack.Publisher = Publisher;
+            atlTrack.Composer = Composer;
+            atlTrack.Conductor = Conductor;
+            atlTrack.Genre = Genre;
+            atlTrack.Comment = Comment;
+            
+            atlTrack.TrackNumber = !string.IsNullOrWhiteSpace(Number)
+                ? int.TryParse(Number, CultureInfo.CurrentCulture, out var number)
+                    ? number
+                    : null
+                : null;
+            
+            atlTrack.TrackTotal = !string.IsNullOrWhiteSpace(NumberOfTotal)
+                ? int.TryParse(NumberOfTotal, CultureInfo.CurrentCulture, out var numberOfTotal)
+                    ? numberOfTotal
+                    : null
+                : null;
+            
+            atlTrack.Year = !string.IsNullOrWhiteSpace(Year)
+                ? int.TryParse(Year, CultureInfo.CurrentCulture, out var year)
+                    ? year
+                    : null
+                : null;
+            
+            if (CoverArt != null && CoverArt.Length > 0)
+            {
+                atlTrack.EmbeddedPictures.Clear();
+                
+                var picture = PictureInfo.fromBinaryData(CoverArt, PictureInfo.PIC_TYPE.Front);
+                atlTrack.EmbeddedPictures.Add(picture);
+            }
+            
+            atlTrack.Lyrics.Clear();
+            foreach (var lyricsInfo in GetObjectLyrics())
+            {
+                atlTrack.Lyrics.Add(lyricsInfo);
+            }
+            
+            await atlTrack.SaveAsync();
+        }
+    }
+    
+    private static Lyrics.TrackLyrics GetFileLyrics(ATL.Track atlTrack)
+    {
+        var trackLyrics = new Lyrics.TrackLyrics();
         if (atlTrack.Lyrics != null && atlTrack.Lyrics.Count > 0)
         {
             // try to pull synced lyrics first
@@ -204,20 +266,60 @@ internal partial class Track : ObservableObject
             if (sync != null)
             {
                 var lyricsFormatted = sync.SynchronizedLyrics
-                    .Select(x => new Player.Lyrics.SyncLyricLine(x.TimestampStart, Sanitize(x.Text)))
+                    .Select(x => new Lyrics.SyncLyricLine(x.TimestampStart, Sanitize(x.Text)))
                     .Where(y => !IsMetadataTag(y.Text)) // remove metadata tags
                     .ToList();
-                
-                trackLyrics.Merge(LyricsInfo.LyricsFormat.LRC, lyricsFormatted);
+                trackLyrics.SyncedLyrics = lyricsFormatted.Count > 0 
+                    ? lyricsFormatted 
+                    : null;
             }
             // then try to pull unsynced
             var unSync = atlTrack.Lyrics.FirstOrDefault(x => x.Format == LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
             if (unSync != null)
             {
-                trackLyrics.Merge(LyricsInfo.LyricsFormat.UNSYNCHRONIZED, unSync.UnsynchronizedLyrics);
+                var sanitized = Sanitize(unSync.UnsynchronizedLyrics);
+                trackLyrics.UnsyncedLyrics = !string.IsNullOrWhiteSpace(sanitized) 
+                    ? sanitized 
+                    : null;
             }
         }
         return trackLyrics;
+    }
+    
+    private List<LyricsInfo> GetObjectLyrics()
+    {
+        var result = new List<LyricsInfo>();
+        // try to process SYNCED lyrics
+        if (Lyrics.SyncedLyrics != null && Lyrics.SyncedLyrics.Count > 0)
+        {
+            var syncInfo = new LyricsInfo
+            {
+                Format = LyricsInfo.LyricsFormat.LRC
+            };
+            foreach (var line in Lyrics.SyncedLyrics)
+            {
+                var timestampMs = (int)line.Timestamp.TotalMilliseconds;
+                
+                // it's dirty, it shouldn't work, but it does (tested writes with 3rd party reader)
+                var normalizedText = line.Text.ReplaceLineEndings("\\n");
+                // var normalizedText = line.Text.ReplaceLineEndings("\u2028");
+                // ^^ this option also works, but this character is invisible, thus might confuse end user
+                
+                syncInfo.SynchronizedLyrics.Add(new LyricsInfo.LyricsPhrase(timestampMs, normalizedText));
+            }
+            result.Add(syncInfo);
+        }
+        // try to process UNSYNCED lyrics
+        if (!string.IsNullOrWhiteSpace(Lyrics.UnsyncedLyrics))
+        {
+            var unSyncInfo = new LyricsInfo
+            {
+                Format = LyricsInfo.LyricsFormat.LRC,
+                UnsynchronizedLyrics = Lyrics.UnsyncedLyrics.ReplaceLineEndings("\n")
+            };
+            result.Add(unSyncInfo);
+        }
+        return result;
     }
     
     private static bool IsMetadataTag(string line)
@@ -248,7 +350,8 @@ internal partial class Track : ObservableObject
                 // .Replace("\u2028", "\n") // see comment inside `TrackLyrics` (use code search for "u2028")
                 .Replace("\uFEFF", string.Empty) // ZWNBSP (Zero-Width No-Break Space)
                 .Replace("\u200B", string.Empty) // Zero-Width Space (ZWSP)
-                .Replace("\u00A0", " "); // No-Break Space (NBSP)
+                .Replace("\u00A0", " ") // No-Break Space (NBSP)
+                .ReplaceLineEndings();
         }
     }
 }

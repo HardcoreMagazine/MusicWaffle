@@ -50,134 +50,98 @@ internal partial class TrackLyrics : ObservableObject
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLyrics))]
-    private List<Player.Lyrics.SyncLyricLine>? _syncedLyrics = null;
+    private List<SyncLyricLine>? _syncedLyrics = null;
     
     private static readonly Regex LrcLineRegex = new Regex(@"^\[(?<min>\d{1,2}):(?<sec>\d{2})\.(?<ms>\d{2,3})\](?<text>.*)$", RegexOptions.Compiled);
-    
-    public void Merge(LyricsInfo.LyricsFormat format, object? value)
-    {
-        switch (format)
-        {
-            case LyricsInfo.LyricsFormat.LRC:
-                SyncedLyrics = value switch
-                {
-                    List<Player.Lyrics.SyncLyricLine> sync => sync,
-                    string syncRaw => ParseRawSyncedText(syncRaw),
-                    null => null,
-                    _ => SyncedLyrics
-                };
-                break;
-            case LyricsInfo.LyricsFormat.UNSYNCHRONIZED:
-                UnsyncedLyrics = value switch
-                {
-                    string unSync => unSync.ReplaceLineEndings(),
-                    null => null,
-                    _ => UnsyncedLyrics
-                };
-                break;
-            // case LyricsInfo.LyricsFormat.OTHER:
-            //     SyncedLyrics = null;
-            //     UnsyncedLyrics = null;
-            //     break;
-            default:
-                break;
-        }
-    }
     
     public string GetRawText(bool getSync)
     {
         if (getSync)
         {
-            if (SyncedLyrics != null && SyncedLyrics.Count > 0)
-            {
-                return string.Join(Environment.NewLine, Enumerable.Select<SyncLyricLine, string>(SyncedLyrics, x => x.ToString()));
-            }
-            else
-            {
-                return string.Empty;
-            }
+            return SyncedLyrics != null && SyncedLyrics.Count > 0
+                ? string.Join(Environment.NewLine, SyncedLyrics.Select(x => x.ToString()))
+                : string.Empty;
         }
         else
         {
-            if (UnsyncedLyrics != null)
+            return UnsyncedLyrics ?? string.Empty;
+        }
+    }
+    
+    public void Update(string? text, LyricsInfo.LyricsFormat? format = null)
+    {
+        var sanitized = Sanitize(text);
+        
+        // format was not sent by the caller, try to detect from text
+        if (format == null)
+        {
+            if (!string.IsNullOrWhiteSpace(sanitized))
             {
-                return UnsyncedLyrics.ReplaceLineEndings();
+                // user typed something -> figure out the type from the text
+                format = DetectFormat(sanitized);
             }
             else
             {
-                return string.Empty;
-            }
-        }
-    }
-    
-    public List<LyricsInfo> GetAtlLyricsInfo()
-    {
-        var result = new List<LyricsInfo>();
-        // try to process SYNCED lyrics
-        if (SyncedLyrics != null && SyncedLyrics.Count > 0)
-        {
-            var syncInfo = new LyricsInfo
-            {
-                Format = LyricsInfo.LyricsFormat.LRC
-            };
-            foreach (var line in SyncedLyrics)
-            {
-                var timestampMs = (int)line.Timestamp.TotalMilliseconds;
-                
-                // it's dirty, it shouldn't work, but it does (tested writes with 3rd party reader)
-                var normalizedText = line.Text.ReplaceLineEndings("\\n");
-                // var normalizedText = line.Text.ReplaceLineEndings("\u2028");
-                // ^^ this option also works, but this character is invisible, thus might confuse end user
-                
-                syncInfo.SynchronizedLyrics.Add(new LyricsInfo.LyricsPhrase(timestampMs, normalizedText));
-            }
-            result.Add(syncInfo);
-        }
-        // try to process UNSYNCED lyrics
-        if (!string.IsNullOrWhiteSpace(UnsyncedLyrics))
-        {
-            var unSyncInfo = new LyricsInfo
-            {
-                Format = LyricsInfo.LyricsFormat.LRC,
-                UnsynchronizedLyrics = UnsyncedLyrics.ReplaceLineEndings("\n")
-            };
-            result.Add(unSyncInfo);
-        }
-        return result;
-    }
-    
-    public static LyricsInfo.LyricsFormat DetectFormat(string rawText)
-    {
-        if (!string.IsNullOrWhiteSpace(rawText))
-        {
-            var sanitized = rawText
-                .Replace("\\n", Environment.NewLine)
-                .ReplaceLineEndings();
-            foreach (var line in sanitized.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries))
-            {
-                if (LrcLineRegex.IsMatch(line.Trim()))
+                // user cleared the box -> clear whatever the box was showing
+                if (SyncedLyrics != null)
                 {
-                    return LyricsInfo.LyricsFormat.LRC;
+                    // box was showing synced lyrics (synced has priority)
+                    format = LyricsInfo.LyricsFormat.LRC;
+                }
+                else
+                {
+                    if (UnsyncedLyrics != null)
+                    {
+                        // box was showing unsynced lyrics
+                        format = LyricsInfo.LyricsFormat.UNSYNCHRONIZED;
+                    }
+                    else
+                    {
+                        // nothing in the model, nothing to clear
+                    }
                 }
             }
-            return LyricsInfo.LyricsFormat.UNSYNCHRONIZED;
         }
-        else
+        
+        switch (format)
         {
-            return LyricsInfo.LyricsFormat.OTHER;
+            case LyricsInfo.LyricsFormat.LRC:
+                SyncedLyrics = !string.IsNullOrWhiteSpace(sanitized)
+                    ? ParseSyncedLyrics(sanitized) 
+                    : null;
+                break;
+            case LyricsInfo.LyricsFormat.UNSYNCHRONIZED:
+                UnsyncedLyrics = !string.IsNullOrWhiteSpace(sanitized)
+                    ? sanitized
+                    : null;
+                break;
+            default:
+                // do nothing
+                break;
         }
     }
     
-    private static List<SyncLyricLine>? ParseRawSyncedText(string rawText)
+    private static LyricsInfo.LyricsFormat DetectFormat(string text)
+    {
+        foreach (var line in text.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (LrcLineRegex.IsMatch(line.Trim()))
+            {
+                return LyricsInfo.LyricsFormat.LRC;
+            }
+        }
+        // default:
+        return LyricsInfo.LyricsFormat.UNSYNCHRONIZED;
+    }
+    
+    private static List<SyncLyricLine>? ParseSyncedLyrics(string text)
     {
         var result = new List<SyncLyricLine>();
-        if (!string.IsNullOrWhiteSpace(rawText))
+        if (!string.IsNullOrWhiteSpace(text))
         {
             TimeSpan? activeTimestamp = null;
             var textBuffer = new StringBuilder();
-            
-            var rawNormalized = rawText.ReplaceLineEndings(Environment.NewLine);
-            foreach (var line in rawNormalized.Split(Environment.NewLine))
+            foreach (var line in text.Split(Environment.NewLine))
             {
                 var match = LrcLineRegex.Match(line);
                 if (match.Success)
@@ -195,15 +159,20 @@ internal partial class TrackLyrics : ObservableObject
                         ms *= 10;
                     }
                     activeTimestamp = new TimeSpan(0, 0, min, sec, ms);
-                    // textBuffer.Append(match.Groups["text"].Value.TrimStart(' '));
-                    textBuffer.Append(match.Groups["text"].Value);
+                    
+                    var lineText = match.Groups["text"].Value;
+                    if (lineText.StartsWith(' '))
+                    {
+                        // keep exactly 1 whitespace between "]" and "LyricText"
+                        lineText = lineText.Substring(1);
+                    }
+                    textBuffer.Append(lineText);
                 }
                 else
                 {
                     if (activeTimestamp.HasValue)
                     {
                         textBuffer.AppendLine();
-                        // textBuffer.Append(line.TrimStart(' '));
                         textBuffer.Append(line);
                     }
                 }
@@ -214,5 +183,23 @@ internal partial class TrackLyrics : ObservableObject
             }
         }
         return result.Count > 0 ? result : null;
+    }
+    
+    private static string Sanitize(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return string.Empty;
+        }
+        else
+        {
+            return value
+                .Replace("\\n", "\n")
+                // .Replace("\u2028", "\n") // see comment inside `TrackLyrics` (use code search for "u2028")
+                .Replace("\uFEFF", string.Empty) // ZWNBSP (Zero-Width No-Break Space)
+                .Replace("\u200B", string.Empty) // Zero-Width Space (ZWSP)
+                .Replace("\u00A0", " ") // No-Break Space (NBSP)
+                .ReplaceLineEndings();
+        }
     }
 }

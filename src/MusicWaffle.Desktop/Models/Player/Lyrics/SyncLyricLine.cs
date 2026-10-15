@@ -19,7 +19,7 @@ internal partial class SyncLyricLine : ObservableObject
 
     public SyncLyricLine(int ms, string text) : this(TimeSpan.FromMilliseconds(ms), text)
     {
-        // uses base
+        // nothing
     }
     
     public override string ToString()

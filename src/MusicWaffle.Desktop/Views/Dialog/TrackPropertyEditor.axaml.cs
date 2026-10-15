@@ -8,6 +8,7 @@ using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Localization;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
+using TrackPropertyEditorViewModel = MusicWaffle.Desktop.ViewModels.Popup.TrackPropertyEditorViewModel;
 
 namespace MusicWaffle.Desktop.Views.Dialog;
 

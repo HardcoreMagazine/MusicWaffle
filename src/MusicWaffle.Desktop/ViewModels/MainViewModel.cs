@@ -1,8 +1,6 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using ATL;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +8,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messaging;
 using MusicWaffle.Desktop.Models.Player;
-using MusicWaffle.Desktop.Models.Player.Lyrics;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels.FileManagement;
 using MusicWaffle.Desktop.ViewModels.Playback;
@@ -117,6 +114,7 @@ internal partial class MainViewModel : ViewModelBase
             {
                 case TrackAction.TwoStageUpdateBegin:
                 {
+                    //TODO: low: unclear if we really need dispatcher here
                     Dispatcher.UIThread.Post(() =>
                     {
                         Explorer.CurrentNodeFiles.FirstOrDefault(x => x.FullPath == m.Value.FullPath)?.CopyFrom(m.Value);
@@ -224,50 +222,23 @@ internal partial class MainViewModel : ViewModelBase
     {
         if (Player.ActiveTrack != null)
         {
-            var format = TrackLyrics.DetectFormat(Player.ActiveTrack.FullPath);
-            
-            // special case: user wiped lyrics clean
-            if (format == LyricsInfo.LyricsFormat.OTHER)
+            // push changes from TextBox into model:
+            Player.ActiveTrack.Lyrics.Update(EditableLyricsText);
+            // then try to push into file
+            try
             {
-                // determine what was actually deleted (what kind of lyrics)
-                if (Player.ActiveTrack.Lyrics.SyncedLyrics != null)
-                {
-                    format = LyricsInfo.LyricsFormat.LRC;
-                }
-                else
-                {
-                    // CASE: Player.ActiveTrack.Lyrics.UnsyncedLyrics != null
-                    format = LyricsInfo.LyricsFormat.UNSYNCHRONIZED;
-                }
+                // pass changes upstream before attempting file write (file could be busy by Player)
+                WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateBegin, Player.ActiveTrack));
+                // write into file
+                await Player.ActiveTrack.SaveChangesAsync();
             }
-            
-            Player.ActiveTrack.Lyrics.Merge(format, EditableLyricsText);
-            
-            if (File.Exists(Player.ActiveTrack.FullPath))
+            catch (Exception ex)
             {
-                try
-                {
-                    var atlTrack = new ATL.Track(Player.ActiveTrack.FullPath);
-                    
-                    atlTrack.Lyrics.Clear();
-                    foreach (var info in Player.ActiveTrack.Lyrics.GetAtlLyricsInfo())
-                    {
-                        atlTrack.Lyrics.Add(info);
-                    }
-                    
-                    // pass changes upstream before attempting file write (file could be busy by Player)
-                    WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateBegin, Player.ActiveTrack));
-                    
-                    await atlTrack.SaveAsync();
-                }
-                catch (Exception ex)
-                {
-                    Log.Write(LogType.ERROR, $"[MainViewModel] Failed to write into file '{Player.ActiveTrack}', exception: '{ex.Message}'");
-                }
-                finally
-                {
-                    WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateEnd, Player.ActiveTrack));
-                }
+                Log.Write(LogType.ERROR, $"[MainViewModel] Failed to write into file '{Player.ActiveTrack}', exception: '{ex.Message}'");
+            }
+            finally
+            {
+                WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateEnd, Player.ActiveTrack));
             }
         }
     }
