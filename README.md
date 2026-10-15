@@ -1,6 +1,8 @@
 # MusicWaffle
 
-An all-in-one digital music player designed to stream & manage positive vibes.
+A free and open-source, all-in-one music player and library manager for Linux and Windows.
+Play local audio files, edit tags and cover art, and follow synced lyrics.
+No personal data is collected.
 
 
 ## DOWNLOAD

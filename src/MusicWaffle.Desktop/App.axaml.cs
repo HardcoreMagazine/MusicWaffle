@@ -46,6 +46,8 @@ public partial class App : Application
         // ThemeEngine must be initialized BEFORE the app renders, and AFTER the app itself is initialized
         ThemeEngine.Initialize(AppSettings.Current.General.ThemeName);
         
+        //TODO: med: 'no image found' cover art placeholder instead of just plain app logo 
+        
         //TODO: low: first launch welcome screen popup
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
