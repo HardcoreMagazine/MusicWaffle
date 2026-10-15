@@ -38,7 +38,7 @@ internal partial class AppSettings
         
         [ObservableProperty]
         [property: JsonConverter(typeof(GridLengthJsonConverter))]
-        private GridLength _upcomingTracksRowHeight = new GridLength(275d, GridUnitType.Pixel); // 0.326* -> ~275px
+        private GridLength _upcomingTracksRowHeight = new GridLength(325d, GridUnitType.Pixel); // 0.385* -> ~325px
         
         [ObservableProperty]
         private int _selectedInfoTabIndex = 0;

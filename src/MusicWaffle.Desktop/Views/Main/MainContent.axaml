@@ -267,7 +267,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition MinHeight="58" Height="{Binding GraphicSettings.UpcomingTracksRowHeight, Mode=TwoWay}" />
                     <RowDefinition Height="Auto" />
-                    <RowDefinition MinHeight="160" Height="0.674*" />
+                    <RowDefinition MinHeight="160" Height="0.624*" />
                 </Grid.RowDefinitions>
                 
                 <!--Upcoming tracks-->
@@ -368,6 +368,7 @@
                                         <ListBox x:Name="LyricsListBox"
                                                  IsVisible="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
                                                  ItemsSource="{Binding Player.ActiveTrack?.Lyrics.SyncedLyrics}"
+                                                 PointerPressed="LyricsListBoxOnPointerClick"
                                                  SelectionChanged="OnLyricsSelectionChanged">
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate DataType="lyrics:SyncLyricLine">

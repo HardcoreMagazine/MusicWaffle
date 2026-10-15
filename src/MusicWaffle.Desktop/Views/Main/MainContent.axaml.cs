@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Selection;
 using Avalonia.Input;
@@ -29,6 +30,7 @@ public partial class MainContent : UserControl
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+        LyricsListBox.AddHandler(PointerPressedEvent, LyricsListBoxOnPointerClick, RoutingStrategies.Tunnel, true);
     }
     
     private void MainTableOnDoubleClick(object? sender, TappedEventArgs e)
@@ -226,6 +228,18 @@ public partial class MainContent : UserControl
         {
             vm.Player.SeekToLyric(line);
             LyricsListBox.SelectedItem = null;
+            
+            e.Handled = true;
+        }
+    }
+    
+    private void LyricsListBoxOnPointerClick(object? sender, PointerPressedEventArgs e)
+    {
+        // ignore right-click interactions
+        // right-click only should trigger ContextMenu, not "seek to lyric" function
+        if (e.Properties.IsRightButtonPressed)
+        {
+            e.Handled = true;
         }
     }
     
