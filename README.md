@@ -70,6 +70,10 @@ Themes and translations are loaded from standard application data folders:
 | Windows | `%AppData%/MusicWaffle/` |
 | Linux   | `~/.config/MusicWaffle/` |
 
+#### [GUIDE: Adding & modifying existing new theme](TODO)
+
+#### [GUIDE: Adding your language](TODO)
+
 ### Tech Stack
 
 - .NET 10 (C#).
