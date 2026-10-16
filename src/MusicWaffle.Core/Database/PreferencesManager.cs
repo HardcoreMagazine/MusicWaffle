@@ -6,7 +6,7 @@ namespace MusicWaffle.Core.Database;
 public class PreferencesManager
 {
     public static PreferencesManager Instance { get; } = new();
-
+    
     private PreferencesManager()
     {
         using (var db = new CoreDbContext())
@@ -53,7 +53,6 @@ public class PreferencesManager
         using (var db = new CoreDbContext())
         {
             var serialized = JsonConvert.SerializeObject(value);
-
             var pref = db.Preferences.Find(key);
             if (pref == null)
             {
@@ -70,7 +69,6 @@ public class PreferencesManager
                 pref.UpdatedAt = DateTime.UtcNow;
                 db.Preferences.Update(pref);
             }
-
             db.SaveChanges();
         }
     }
