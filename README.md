@@ -7,34 +7,34 @@ No personal data is collected.
 ![AppScreenshotMain](TODO)
 
 
-## DOWNLOAD
+## 📥 DOWNLOAD
 - [Linux 64-bit](TODO) (tested with Ubuntu Desktop 26.04)
 - [Windows 64-bit](TODO) (tested with Windows 10)
 
 
-## System Requirements
+## 🖥️ System Requirements
 - [.NET 10 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) installed locally (.NET 10 SDK will do too).
 - Screen with resolution of at least 1280 by 720 pixels.
 
 
-## Features
+## ✨ Features
 
-### Audio Playback
+### 🔊 Audio Playback
 - Plays local audio files.
 - Supported audio formats: MP3, OGG, WAV, AIFF, FLAC.
 - Displays file info (default) or lyrics during playback - switch between displays in one click.
 - Supports plain text and line-by-line synchronized (LRC) lyrics.
 
-### Library Management
+### 📚 Library Management
 - Audio file scanner.
 - Metadata editing tools (tags, cover art, lyrics).
 
-### Personalization
+### 🎨 Personalization
 - **Themes**: change the look of the app, or create your own with simple JSON theme format.
 - **Translations**: JSON-based, any language can be added.
 - Configurable interface, hotkeys, and playback behavior.
 
-### Planned & In Development
+### 🚧 Planned & In Development
 - Advanced library scanner.
 - Search bar with its own query language.
 - File format conversion with presets.
@@ -44,7 +44,7 @@ No personal data is collected.
 - Plugin system.
 - In-app theme generator.
 
-### Privacy
+### 🔒 Privacy
 - Works offline\*.
 - No personal data is collected or sent anywhere.
 - For diagnostics, the app logs its version, your OS name, and OS version.
@@ -53,14 +53,14 @@ No personal data is collected.
 
 \* - limited functionality (no online features).
 
-## AI (LLMs) Disclaimer
+## ❗ AI (LLMs) Disclaimer
 AI was used to generate parts of the code, but most of the work was done by hand.
 AI-generated code should never be blindly trusted\*\*.
 
 \*\* - author's own opinion.
 
 
-## Contributions
+## 🛠️ Contributions
 
 ### Configuration
 Themes and translations are loaded from standard application data folders:
@@ -105,7 +105,7 @@ dotnet run --project MusicWaffle.Desktop
 ```
 
 
-## License
+## ⚖️ License
 Licensed under [AGPL-3](LICENSE.md). 
 
 Third-party dependencies may have their own licensing requirements.
