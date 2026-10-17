@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
-using MusicWaffle.Desktop.Models;
+using Avalonia.Interactivity;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.Settings;
+using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels;
+using MusicWaffle.Desktop.Views.Dialog;
 
 namespace MusicWaffle.Desktop.Views;
 
@@ -31,9 +34,22 @@ internal partial class MainWindow : Window
     /// </summary>
     private const int KeyPressTimeout = 1000; // in milliseconds
     
-    public MainWindow()
+    public MainWindow(PlayerSession playerSession, AppSettingsService settingsService)
     {
         InitializeComponent();
+        DataContext = new MainViewModel(playerSession, settingsService);
+    }
+    
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        if (DataContext is MainViewModel vm && !vm.AppSettingsService.Current.General.Initialized)
+        {
+            new InitialSetup
+            {
+                DataContext = new InitialSetupViewModel(vm.AppSettingsService.Current)
+            }.ShowDialog(this);
+        }
     }
     
     protected override void OnKeyDown(KeyEventArgs e)

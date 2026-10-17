@@ -43,31 +43,60 @@ public class LibraryManager
         }
     }
     
+    public List<LibraryTrack> GetAll()
+    {
+        using (var db = new CoreDbContext())
+        {
+            return db.TracksLibrary.ToList();
+        }
+    }
+    
+    public LibraryTrack? GetByFingerprint(string fingerprint)
+    {
+        using (var db = new CoreDbContext())
+        {
+            return db.TracksLibrary.FirstOrDefault(t => t.FileFingerprint == fingerprint);
+        }
+    }
+    
+    public List<LibraryTrack> GetByFingerprints(IEnumerable<string> fingerprints)
+    {
+        var result = new List<LibraryTrack>();
+        using (var db = new CoreDbContext())
+        {
+            foreach (var chunk in fingerprints.Distinct().Chunk(500))
+            {
+                var batch = chunk.ToList();
+                result.AddRange(db.TracksLibrary.Where(t => batch.Contains(t.FileFingerprint)));
+            }
+        }
+        return result;
+    }
+    
     public LibraryTrack? GetByPath(string fullPath)
     {
         using (var db = new CoreDbContext())
         {
-            return db.TracksLibrary
-                .AsNoTracking()
-                .FirstOrDefault(t => t.FullPath == fullPath);
+            return db.TracksLibrary.FirstOrDefault(t => t.FullPath == fullPath);
         }
     }
     
-    // public Dictionary<string, LibraryTrack> GetByPaths(IEnumerable<string> fullPaths)
-    // {
-    //     var result = new Dictionary<string, LibraryTrack>(Comparer);
-    //     using (var db = new CoreDbContext())
-    //     {
-    //         foreach (var chunk in fullPaths.Chunk(1000))
-    //         {
-    //             foreach (var row in db.TracksLibrary.AsNoTracking().Where(t => chunk.Contains(t.FullPath, Comparer)))
-    //             {
-    //                 result[row.FullPath] = row;
-    //             }
-    //         }
-    //     }
-    //     return result;
-    // }
+    public Dictionary<string, LibraryTrack> GetByPaths(IEnumerable<string> fullPaths)
+    {
+        var result = new Dictionary<string, LibraryTrack>(Comparer);
+        using (var db = new CoreDbContext())
+        {
+            foreach (var chunk in fullPaths.Chunk(500))
+            {
+                var batch = chunk.ToList();
+                foreach (var row in db.TracksLibrary.Where(t => batch.Contains(t.FullPath)))
+                {
+                    result[row.FullPath] = row;
+                }
+            }
+        }
+        return result;
+    }
     
     public void IncrementPlayCount(string fullPath)
     {
@@ -123,7 +152,7 @@ public class LibraryManager
     {
         using (var db = new CoreDbContext())
         {
-            foreach (var chunk in tracks.Chunk(1000))
+            foreach (var chunk in tracks.Chunk(500))
             {
                 var paths = chunk.Select(t => t.FullPath).ToList();
                 var existing = db.TracksLibrary
@@ -139,7 +168,7 @@ public class LibraryManager
                     else
                     {
                         db.TracksLibrary.Add(track);
-                        existing[track.FullPath] = track; // [UNVERIFIED] guards against duplicates within the same chunk
+                        existing[track.FullPath] = track; // guards against duplicates within the same chunk
                     }
                 }
                 db.SaveChanges();
@@ -157,7 +186,7 @@ public class LibraryManager
     {
         using (var db = new CoreDbContext())
         {
-            foreach (var chunk in fullPaths.Chunk(1000))
+            foreach (var chunk in fullPaths.Chunk(500))
             {
                 var batch = chunk.ToList();
                 db.TracksLibrary

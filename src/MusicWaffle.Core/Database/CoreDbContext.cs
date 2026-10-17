@@ -22,7 +22,9 @@ public class CoreDbContext : DbContext
             Directory.CreateDirectory(mwAppData);
             
             var dbPath = Path.Combine(mwAppData, "data.sqlite");
-            optionsBuilder.UseSqlite($"Data Source={dbPath}");
+            optionsBuilder
+                .UseSqlite($"Data Source={dbPath}")
+                .AddInterceptors(new PathCollationInterceptor());
         }
     }
     
@@ -35,7 +37,7 @@ public class CoreDbContext : DbContext
         //TODO: crit: bump version when feature is ready
         var tracksLib = modelBuilder.Entity<LibraryTrack>();
         tracksLib.ToTable("TracksLibrary");
-        tracksLib.Property(x => x.FullPath).UseCollation(OperatingSystem.IsLinux() ? "BINARY" : "NOCASE");
+        tracksLib.Property(x => x.FullPath).UseCollation(OperatingSystem.IsLinux() ? "BINARY" : PathCollationInterceptor.Name);
         
         // --- Indexes --- //
         

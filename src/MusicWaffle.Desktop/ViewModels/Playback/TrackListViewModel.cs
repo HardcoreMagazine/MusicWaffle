@@ -131,9 +131,9 @@ internal partial class TrackListViewModel : ObservableObject
     
     public void VisualSelectTrack(Track track)
     {
-        var scm = OperatingSystem.IsWindows() 
-            ? StringComparison.OrdinalIgnoreCase 
-            : StringComparison.Ordinal;
+        var scm = OperatingSystem.IsLinux() 
+            ? StringComparison.Ordinal 
+            : StringComparison.OrdinalIgnoreCase;
         
         for (var i = 0; i < ActiveAlbum.Count; i++)
         {

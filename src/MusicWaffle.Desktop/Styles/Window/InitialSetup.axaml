@@ -1,0 +1,31 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <Style Selector="Grid.initial-setup-grid">
+        <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
+
+        <Style Selector="^ > Grid">
+            <Setter Property="Margin" Value="15" />
+            <Setter Property="RowSpacing" Value="15" />
+            
+            <!-- pages -->
+            <Style Selector="^ > Grid StackPanel">
+                <Setter Property="Orientation" Value="Horizontal" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Spacing" Value="15" />
+                
+                <Style Selector="^ TextBlock">
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
+            </Style>
+            
+            <!-- buttons -->
+            <Style Selector="^ > StackPanel">
+                <Setter Property="Orientation" Value="Horizontal" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="Spacing" Value="15" />
+            </Style>
+        </Style>
+    </Style>
+    
+</Styles>

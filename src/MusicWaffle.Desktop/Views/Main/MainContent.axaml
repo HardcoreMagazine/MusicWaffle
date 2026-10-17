@@ -43,7 +43,7 @@
                               SelectionChanged="OnTreeViewSelectionChanged">
                         <TreeViewItem Header="{loc:Localize Navigation_All}" 
                                       IsExpanded="{Binding GraphicSettings.LibrarySectionExpanded, Mode=TwoWay}">
-                            <TreeViewItem IsEnabled="False">
+                            <TreeViewItem>
                                 <TreeViewItem.Header>
                                     <!--Music-->
                                     <Grid ColumnDefinitions="Auto,*">

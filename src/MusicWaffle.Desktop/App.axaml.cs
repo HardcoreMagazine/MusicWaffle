@@ -57,10 +57,7 @@ public partial class App : Application
             
             // PlayerSession is loaded on boot && saved on shutdown
             var previousSession = PreferencesManager.Instance.Get("PlayerSession", new PlayerSession());
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainViewModel(previousSession, AppSettings),
-            };
+            desktop.MainWindow = new MainWindow(previousSession, AppSettings);
             
             desktop.ShutdownRequested += (_, _) =>
             {

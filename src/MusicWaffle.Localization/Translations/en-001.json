@@ -102,6 +102,7 @@
   "Settings_ActiveColumns": "Active columns",
   "Settings_PlaybackDevice": "Playback Device",
   
+  "Dialog_InitialSetup": "Initial setup",
   "Dialog_ConfirmAction": "Confirm action",
   "Dialog_RestartRequired": "Restart is required",
   "Dialog_ChangeActiveColumns": "Change active table columns",
@@ -122,6 +123,10 @@
   "Action_SkipItem": "Skip Track",
   "Action_StopAfterThisItem": "Stop After This Track",
   "Action_LocateOnDisk": "Locate On Disk",
+  "Action_Finish": "Finish",
+  "Action_Next": "Next",
+  "Action_Add": "Add",
+  "Action_Remove": "Remove",
   
   "Message_RestartRequired": "Application restart is required to apply all changes. This action will interrupt playback.",
   "Message_ResetInterface": "Are you sure you want to reset user interface settings to default?",
@@ -136,5 +141,12 @@
   "Message_MoveUp": "Move Up",
   "Message_MoveDown": "Move Down",
   "Message_ToActive": "Move to Active",
-  "Message_ToAvailable": "Move to Available"
+  "Message_ToAvailable": "Move to Available",
+  "Message_WelcomeTitle": "Welcome!",
+  "Message_WelcomeText": "Thank you for downloading MusicWaffle. \nThis setup assistant will guide you through the initial configuration. \nClick 'Next' button to continue.",
+  "Message_SelectWatchedFoldersTitle": "Select folders to scan",
+  "Message_SelectWatchedFoldersText": "Configure the folders you want the application to scan for audio. \nNote: first scan may take some time, depending on your hard drive and the library size.",
+  "Message_SelectFolder": "Select Folder",
+  "Message_SetupCompleteTitle": "Setup Complete",
+  "Message_SetupCompleteText": "All set up and ready to play"
 }

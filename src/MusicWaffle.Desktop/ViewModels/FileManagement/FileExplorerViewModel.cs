@@ -37,9 +37,9 @@ internal partial class FileExplorerViewModel : ObservableObject
     {
         var expandedNodes = new List<DynamicTreeNode>();
         
-        var scm = OperatingSystem.IsWindows() 
-            ? StringComparison.OrdinalIgnoreCase 
-            : StringComparison.Ordinal;
+        var scm = OperatingSystem.IsLinux() 
+            ? StringComparison.Ordinal
+            : StringComparison.OrdinalIgnoreCase; 
         
         var selectedPath = SelectedNode != null 
             ? Path.TrimEndingDirectorySeparator(SelectedNode.FullPath) 
@@ -96,9 +96,9 @@ internal partial class FileExplorerViewModel : ObservableObject
     {
         var restoredLastActive = false;
         
-        var scm = OperatingSystem.IsWindows() 
-            ? StringComparison.OrdinalIgnoreCase 
-            : StringComparison.Ordinal;
+        var scm = OperatingSystem.IsLinux() 
+            ? StringComparison.Ordinal
+            : StringComparison.OrdinalIgnoreCase;
         
         foreach (var node in nodes)
         {
@@ -169,9 +169,9 @@ internal partial class FileExplorerViewModel : ObservableObject
     {
         var targetDirectory = Path.GetDirectoryName(track.FullPath);
         
-        var scm = OperatingSystem.IsWindows() 
-            ? StringComparison.OrdinalIgnoreCase 
-            : StringComparison.Ordinal;
+        var scm = OperatingSystem.IsLinux() 
+            ? StringComparison.Ordinal
+            : StringComparison.OrdinalIgnoreCase;
         
         if (SelectedNode != null && string.Equals(SelectedNode.FullPath, targetDirectory, scm))
         {
@@ -290,15 +290,15 @@ internal partial class FileExplorerViewModel : ObservableObject
             DirectoryTree.Add(new FileNodeViewModel(downloadsFolder, LocalizationManager.Instance["Common_Downloads"], isDownloads: true));
         }
         
-        if (OperatingSystem.IsWindows())
+        if (OperatingSystem.IsLinux())
         {
-            LoadWindowsDrives();
+            LoadLinuxDrives();
         }
         else
         {
-            if (OperatingSystem.IsLinux())
+            if (OperatingSystem.IsWindows())
             {
-                LoadLinuxDrives();
+                LoadWindowsDrives();
             }
             else
             {

@@ -6,6 +6,7 @@ internal partial class AppSettings
 {
     public class GeneralSettings
     {
+        public bool Initialized { get; set; } = false; // first run init complete
         public string LocaleCode { get; set; } = "en-001";
         public string ThemeName { get; set; } = "Night (Default)";
         public bool CheckForUpdatesOnStartup { get; set; } = false;

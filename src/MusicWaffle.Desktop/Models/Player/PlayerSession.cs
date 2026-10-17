@@ -50,13 +50,13 @@ internal class PlayerSession
         }
         else
         {
-            var scm = OperatingSystem.IsWindows() 
-                ? StringComparison.OrdinalIgnoreCase 
-                : StringComparison.Ordinal;
+            var scm = OperatingSystem.IsLinux() 
+                ? StringComparison.Ordinal 
+                : StringComparison.OrdinalIgnoreCase;
             
-            var comparer = scm == StringComparison.OrdinalIgnoreCase 
-                ? StringComparer.OrdinalIgnoreCase 
-                : StringComparer.Ordinal;
+            var comparer = scm == StringComparison.Ordinal  
+                ? StringComparer.Ordinal 
+                : StringComparer.OrdinalIgnoreCase;
             
             var validPaths = Queue
                 .Distinct(comparer)

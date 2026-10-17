@@ -11,5 +11,8 @@ internal partial class AppSettings
         
         [ObservableProperty]
         private bool _beginPlayOnDoubleClick = true;
+        
+        [ObservableProperty]
+        private string[] _deepScanPaths = [];
     }
 }

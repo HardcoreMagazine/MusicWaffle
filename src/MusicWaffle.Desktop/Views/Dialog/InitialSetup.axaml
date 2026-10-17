@@ -1,0 +1,76 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
+        Width="600" 
+        Height="450"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner" 
+        Title="{loc:Localize Dialog_InitialSetup}"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.InitialSetup"
+        x:DataType="vm:InitialSetupViewModel">
+    
+    <Grid Classes="initial-setup-grid">
+        <Grid RowDefinitions="*,Auto">
+            <!-- Page Content Area -->
+            <Grid Grid.Row="0">
+                <!-- Step 1: Welcome screen -->
+                <Grid ColumnDefinitions="Auto,*" 
+                      IsVisible="{Binding IsFirstStep}">
+                    <Image Grid.Column="0">
+                        <!--TODO logo here-->
+                    </Image>
+                    
+                    <!--TODO styling-->
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Classes="font-xxl" 
+                                   FontWeight="Bold" 
+                                   Text="{loc:Localize Message_WelcomeTitle}" />
+                        
+                        <TextBlock Text="{loc:Localize Message_WelcomeText}" />
+                    </StackPanel>
+                </Grid>
+                
+                <!-- Step 2: Configuration -->
+                <StackPanel IsVisible="{Binding IsSecondStep}">
+                    <TextBlock Classes="font-xxl" 
+                               FontWeight="Bold" 
+                               Text="{loc:Localize Message_SelectWatchedFoldersTitle}" />
+                    
+                    <TextBlock Text="{loc:Localize Message_SelectWatchedFoldersText}" />
+                    
+                    <ListBox ItemsSource="{Binding Directories}" 
+                             SelectedIndex="{Binding SelectedIndex}" />
+                    
+                    <StackPanel>
+                        <Button Content="{loc:Localize Action_Add}" 
+                                Click="AddOnClicked" />
+                        
+                        <Button Content="{loc:Localize Action_Edit}" 
+                                Click="OnEditClicked" />
+                        
+                        <Button Content="{loc:Localize Action_Remove}" 
+                                Click="OnRemoveClicked" />
+                    </StackPanel>
+                </StackPanel>
+                
+                <!-- Page 3: All done screen -->
+                <StackPanel IsVisible="{Binding IsThirdStep}">
+                    <TextBlock Classes="font-xxl" 
+                               FontWeight="Bold" 
+                               Text="{loc:Localize Message_SetupCompleteTitle}" />
+                    
+                    <TextBlock Text="{loc:Localize Message_SetupCompleteText}" />
+                </StackPanel>
+            </Grid>
+            
+            <!-- Navigation Footer -->
+            <StackPanel Grid.Row="1">
+                <Button Content="{Binding NextButtonText}" 
+                        Click="NextOnClick" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+    
+    
+</Window>
