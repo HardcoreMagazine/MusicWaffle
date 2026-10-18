@@ -56,6 +56,19 @@
                             </Style>
                         </Style>
                     </Style>
+                    
+                    <Style Selector="^ > ListBox">
+                        <Setter Property="SelectionMode" Value="Single" />
+                    
+                        <Style Selector="^ ListBoxItem:selected /template/ ContentPresenter">
+                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        </Style>
+                    </Style>
+                    
+                    <Style Selector="^ > StackPanel">
+                        <Setter Property="Orientation" Value="Horizontal" />
+                        <Setter Property="Spacing" Value="15" />
+                    </Style>
                 </Style>
             </Style>
         </Style>

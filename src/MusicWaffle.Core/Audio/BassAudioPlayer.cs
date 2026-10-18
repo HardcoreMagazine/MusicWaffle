@@ -92,7 +92,7 @@ public sealed class BassAudioPlayer : IDisposable
     {
         if (!Bass.Init(playbackDeviceIndex, 44100, DeviceInitFlags.Default, IntPtr.Zero))
         {
-            Log.Write(LogType.FATAL, $"[BassAudioPlayer] Failed to initialize BASS engine: '{Bass.LastError}'");
+            Log.Write(LogType.CRIT, $"[BassAudioPlayer] Failed to initialize BASS engine: '{Bass.LastError}'");
         }
         
         LoadPlugin("libbassflac.so", "bassflac.dll"); // FLAC support
@@ -219,7 +219,7 @@ public sealed class BassAudioPlayer : IDisposable
         
         if (pluginHandle == 0)
         {
-            Log.Write(LogType.FATAL, $"[BassAudioPlayer] Failed to initialize plugin '{targetLib}': '{Bass.LastError}'");
+            Log.Write(LogType.CRIT, $"[BassAudioPlayer] Failed to initialize plugin '{targetLib}': '{Bass.LastError}'");
         }
         else
         {

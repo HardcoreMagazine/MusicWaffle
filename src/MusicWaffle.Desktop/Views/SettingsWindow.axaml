@@ -18,7 +18,7 @@
             row 2: reset/apply/cancel buttons-->
         <TabControl Grid.Row="0" 
                     SelectionChanged="OnTabSelectionChanged">
-            <!-- General application settings -->
+            <!-- GENERAL -->
             <TabItem Header="{loc:Localize Settings_General}">
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <!--Layout: setting name - setting field-->
@@ -69,6 +69,7 @@
                 </Grid>
             </TabItem>
             
+            <!-- HOTKEYS -->
             <TabItem Header="{loc:Localize Settings_Hotkeys}">
                 <Grid>
                     <ScrollViewer>
@@ -100,6 +101,7 @@
                 </Grid>
             </TabItem>
             
+            <!-- PLAYER SETTINGS -->
             <TabItem Header="{loc:Localize Settings_Player}">
                 <Grid RowDefinitions="Auto,Auto">
                     <CheckBox Grid.Row="0" 
@@ -112,13 +114,37 @@
                 </Grid>
             </TabItem>
             
+            <!-- INTERFACE SETTINGS -->
             <TabItem Header="{loc:Localize Settings_Interface}">
                 <Grid RowDefinitions="Auto">
                     <Button Content="{loc:Localize Settings_ResetGUIPreferences}" Click="ResetInterfaceBtnOnClick" />
                 </Grid>
             </TabItem>
             
-            <!--disabled for now-->
+            <!-- SCANNER SETTINGS -->
+            <TabItem Header="{loc:Localize Settings_Scanner}">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <TextBlock Grid.Row="0" 
+                               Text="{loc:Localize Settings_FoldersToScan}" />
+                    
+                    <ListBox Grid.Row="1" 
+                             ItemsSource="{Binding Snapshot.Player.DeepScanPaths}" 
+                             SelectedIndex="{Binding SelectedScanPathIndex}" />
+                    
+                    <StackPanel Grid.Row="2">
+                        <Button Content="{loc:Localize Action_Add}" 
+                                Click="AddScanPathBtnOnClick" />
+                        
+                        <Button Content="{loc:Localize Action_Edit}" 
+                                Click="EditScanPathBtnOnClick" />
+                        
+                        <Button Content="{loc:Localize Action_Remove}" 
+                                Click="RemoveScanPathBtnOnClick" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            
+            <!-- TOOL SETTINGS -->
             <TabItem Header="{loc:Localize Settings_Tools}" IsEnabled="False"></TabItem>
             
             <!-- Playback device; audio streaming devices -->

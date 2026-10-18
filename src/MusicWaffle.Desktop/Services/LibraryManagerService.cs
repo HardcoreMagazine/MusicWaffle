@@ -10,56 +10,44 @@ using MusicWaffle.Desktop.Models.Player.Lyrics;
 
 namespace MusicWaffle.Desktop.Services;
 
-internal class LibraryManagerService
+internal static class LibraryManagerService
 {
-    private readonly LibraryManager _db = LibraryManager.Instance;
+    private static readonly LibraryManager Db = LibraryManager.Instance;
     
-    public void Merge(IEnumerable<Track> tracks)
+    public static void Merge(IEnumerable<Track> tracks)
     {
         var entities = tracks.Select(ToLibraryTrack).ToList();
-        _db.Merge(entities);
+        Db.Merge(entities);
     }
     
-    public void Merge(Track track)
+    public static void Merge(Track track)
     {
         Merge([track]);
     }
     
-    public void Delete(IEnumerable<string> fullPaths)
+    public static void Delete(IEnumerable<string> fullPaths)
     {
-        _db.Delete(fullPaths);
+        Db.Delete(fullPaths);
     }
     
-    // public void Hydrate(IReadOnlyCollection<Track> tracks)
-    // {
-    //     var rows = _db.GetByPaths(tracks.Select(t => t.FullPath));
-    //     foreach (var track in tracks)
-    //     {
-    //         if (rows.TryGetValue(track.FullPath, out var row))
-    //         {
-    //             ApplyDbState(track, row);
-    //         }
-    //     }
-    // }
-    
-    public void IncrementPlayCount(Track track)
+    public static void IncrementPlayCount(Track track)
     {
-        _db.IncrementPlayCount(track.FullPath);
+        Db.IncrementPlayCount(track.FullPath);
     }
     
-    public void SetFavorite(Track track, bool value)
+    public static void SetFavorite(Track track, bool value)
     {
-        _db.SetFavorite(track.FullPath, value);
+        Db.SetFavorite(track.FullPath, value);
     }
     
-    public void SetTrackRating(Track track, int rating)
+    public static void SetTrackRating(Track track, int rating)
     {
-        _db.SetTrackRating(track.FullPath, Math.Clamp(rating, 0, 5));
+        Db.SetTrackRating(track.FullPath, Math.Clamp(rating, 0, 5));
     }
     
-    public void SetAlbumRating(Track track, int rating)
+    public static void SetAlbumRating(Track track, int rating)
     {
-        _db.SetAlbumRating(track.AlbumArtist, track.Artist, track.Album, Math.Clamp(rating, 0, 5));
+        Db.SetAlbumRating(track.AlbumArtist, track.Artist, track.Album, Math.Clamp(rating, 0, 5));
     }
     
     private static LibraryTrack ToLibraryTrack(Track track)
@@ -96,14 +84,6 @@ internal class LibraryManagerService
         };
     }
     
-    private static void ApplyDbState(Track track, LibraryTrack row)
-    {
-        track.PlayCount = row.PlayCount;
-        track.IsFavorite = row.IsFavorite;
-        track.TrackRating = row.TrackRating;
-        track.AlbumRating = row.AlbumRating;
-    }
-    
     private static string ComputeFingerprint(string fullPath, long size, string lastModify)
     {
         var path = OperatingSystem.IsLinux() 
@@ -121,7 +101,7 @@ internal class LibraryManagerService
         {
             return sync;
         }
-        
+        // default / returns string.Empty on null
         return lyrics.GetRawText(false);
     }
 }

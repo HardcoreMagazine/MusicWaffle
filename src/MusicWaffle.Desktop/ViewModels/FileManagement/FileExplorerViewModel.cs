@@ -302,7 +302,7 @@ internal partial class FileExplorerViewModel : ObservableObject
             }
             else
             {
-                Log.Write(LogType.FATAL, $"[FileExplorerViewModel] Unsupported OS");
+                Log.Write(LogType.CRIT, $"[FileExplorerViewModel] Unsupported OS");
             }
         }
     }

@@ -45,10 +45,14 @@ internal partial class MainWindow : Window
         base.OnLoaded(e);
         if (DataContext is MainViewModel vm && !vm.AppSettingsService.Current.General.Initialized)
         {
+            // first launch -> display welcome window
             new InitialSetup
             {
                 DataContext = new InitialSetupViewModel(vm.AppSettingsService.Current)
             }.ShowDialog(this);
+            
+            // quick-save settings 
+            vm.AppSettingsService.Apply(vm.AppSettingsService.Current);
         }
     }
     

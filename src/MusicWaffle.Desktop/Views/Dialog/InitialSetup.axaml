@@ -52,30 +52,36 @@
                     
                     <StackPanel Grid.Row="3">
                         <Button Content="{loc:Localize Action_Add}" 
-                                Click="AddOnClicked" />
+                                Click="AddBtnOnClick" />
                         
                         <Button Content="{loc:Localize Action_Edit}" 
-                                Click="OnEditClicked" />
+                                Click="EditBtnOnClick" />
                         
                         <Button Content="{loc:Localize Action_Remove}" 
-                                Click="OnRemoveClicked" />
+                                Click="RemoveBtnOnClick" />
                     </StackPanel>
                 </Grid>
                 
                 <!-- Page 3: All done screen -->
-                <Grid IsVisible="{Binding IsThirdStep}">
-                    <TextBlock Classes="font-g"
-                               FontWeight="Bold"
+                <Grid RowDefinitions="Auto,*" 
+                      IsVisible="{Binding IsThirdStep}">
+                    <TextBlock Grid.Row="0" 
+                               Classes="font-g" 
+                               FontWeight="Bold" 
                                Text="{loc:Localize Message_SetupCompleteTitle}" />
                     
-                    <TextBlock Text="{loc:Localize Message_SetupCompleteText}" />
+                    <TextBlock Grid.Row="1" 
+                               VerticalAlignment="Center" 
+                               HorizontalAlignment="Center" 
+                               Text="{loc:Localize Message_SetupCompleteText}" />
                 </Grid>
             </Grid>
             
             <!-- Navigation Footer -->
             <StackPanel Grid.Row="1">
                 <Button Content="{Binding NextButtonText}" 
-                        Click="NextOnClick" />
+                        IsEnabled="{Binding CanGoNext}"
+                        Click="NextBtnOnClick" />
             </StackPanel>
         </Grid>
     </Grid>

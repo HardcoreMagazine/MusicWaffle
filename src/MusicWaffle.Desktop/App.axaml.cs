@@ -48,8 +48,6 @@ public partial class App : Application
         
         //TODO: med: 'no image found' cover art placeholder instead of just plain app logo 
         
-        //TODO: low: first launch welcome screen popup
-        
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             // force-reset last player session [debug|testing only]

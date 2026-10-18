@@ -1,20 +1,28 @@
 ﻿using System;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views.Dialog;
+using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Views;
 
 internal partial class SettingsWindow : Window
 {
     private Window ParentWindow => GetTopLevel(this) as Window;
+    
+    private readonly string _homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private readonly StringComparer _scm = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
     
     public SettingsWindow(AppSettingsService appSettings)
     {
@@ -137,5 +145,74 @@ internal partial class SettingsWindow : Window
             _keyCaptureTimer.Stop();
             vm.ClearRebind();
         }
+    }
+    
+    private async void AddScanPathBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SettingsViewModel vm)
+        {
+            var folderPath = await PickFolderAsync(_homeDirectory);
+            if (!string.IsNullOrWhiteSpace(folderPath) && !vm.Snapshot.Player.DeepScanPaths.Contains(folderPath, _scm))
+            {
+                vm.Snapshot.Player.DeepScanPaths = vm.Snapshot.Player.DeepScanPaths
+                    .Append(folderPath)
+                    .ToArray();
+                
+                vm.SelectedScanPathIndex = vm.Snapshot.Player.DeepScanPaths.Length - 1;
+            }
+        }
+    }
+    
+    private async void EditScanPathBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SettingsViewModel vm)
+        {
+            var index = vm.SelectedScanPathIndex;
+            if (index >= 0 && index < vm.Snapshot.Player.DeepScanPaths.Length)
+            {
+                var currentPath = vm.Snapshot.Player.DeepScanPaths[index];
+                var startFolder = Directory.Exists(currentPath)
+                    ? currentPath
+                    : _homeDirectory;
+                
+                var folderPath = await PickFolderAsync(startFolder);
+                if (!string.IsNullOrWhiteSpace(folderPath) && !vm.Snapshot.Player.DeepScanPaths.Contains(folderPath, _scm))
+                {
+                    vm.Snapshot.Player.DeepScanPaths[index] = folderPath;
+                }
+            }
+        }
+    }
+    
+    private void RemoveScanPathBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SettingsViewModel vm)
+        {
+            var index = vm.SelectedScanPathIndex;
+            if (index >= 0 && index < vm.Snapshot.Player.DeepScanPaths.Length)
+            {
+                var tempPaths = vm.Snapshot.Player.DeepScanPaths.ToList();
+                tempPaths.RemoveAt(index);
+                vm.Snapshot.Player.DeepScanPaths = tempPaths.ToArray();
+                
+                vm.SelectedScanPathIndex = vm.Snapshot.Player.DeepScanPaths.Length > 0 
+                    ? Math.Min(index, vm.Snapshot.Player.DeepScanPaths.Length - 1) 
+                    : -1;
+            }
+        }
+    }
+    
+    private async Task<string?> PickFolderAsync(string defaultPath)
+    {
+        var options = new FolderPickerOpenOptions
+        {
+            Title = LocalizationManager.Instance["Message_SelectFolder"],
+            AllowMultiple = false,
+            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(defaultPath)
+        };
+        var results = await StorageProvider.OpenFolderPickerAsync(options);
+        return results.Count > 0 
+            ? results[0].Path.LocalPath 
+            : null;
     }
 }

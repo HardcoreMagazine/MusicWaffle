@@ -51,7 +51,7 @@ public partial class Header : UserControl
             }
             else
             {
-                Log.Write(LogType.FATAL, 
+                Log.Write(LogType.CRIT, 
                     "[Avalonia.SettingsWindow] Failed to initialize SettingsWindow: ParentWindow is null or bad ViewModel");
             }
         }

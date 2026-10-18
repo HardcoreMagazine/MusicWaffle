@@ -21,5 +21,9 @@ public enum LogType
     /// <summary>
     /// Anything that can cripple/limit app functionality, e.g. core component initialization failure
     /// </summary>
+    CRIT,
+    /// <summary>
+    /// Anything unhandled that crashes the app
+    /// </summary>
     FATAL,
 }

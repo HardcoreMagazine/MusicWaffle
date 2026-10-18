@@ -4,7 +4,6 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Core.Diagnostics;
-using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
@@ -35,8 +34,11 @@ internal partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private PlaybackDevice? _selectedDevice;
     
+    [ObservableProperty]
+    private int _selectedScanPathIndex = -1;
+    
     private readonly AppSettingsService _appSettingsService;
-
+    
     public SettingsViewModel(AppSettingsService appSettingsService)
     {
         _appSettingsService = appSettingsService;
@@ -77,7 +79,7 @@ internal partial class SettingsViewModel : ViewModelBase
             Snapshot.General.ThemeName = value.DisplayName;
         }
     }
-
+    
     partial void OnSelectedDeviceChanged(PlaybackDevice? value)
     {
         if (Snapshot != null && value != null)

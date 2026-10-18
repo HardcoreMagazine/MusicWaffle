@@ -11,9 +11,12 @@ internal partial class InitialSetupViewModel : ObservableObject
 {
     public readonly AppSettings Settings;
     
-    public bool IsFirstStep => _currentStep == 1;
-    public bool IsSecondStep => _currentStep == 2;
-    public bool IsThirdStep => _currentStep == 3;
+    public bool IsFirstStep => CurrentStep == 1;
+    public bool IsSecondStep => CurrentStep == 2;
+    public bool IsThirdStep => CurrentStep == 3;
+    
+    [ObservableProperty]
+    private bool _canGoNext = true;
     
     public string NextButtonText => IsThirdStep 
         ? LocalizationManager.Instance["Action_Finish"] 
@@ -38,10 +41,5 @@ internal partial class InitialSetupViewModel : ObservableObject
         
         Directories.Add(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
         Directories.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
-        
-        if (Directories.Count > 0)
-        {
-            SelectedIndex = 0;
-        }
     }
 }
