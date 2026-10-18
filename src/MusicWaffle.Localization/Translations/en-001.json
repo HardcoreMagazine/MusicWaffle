@@ -143,9 +143,9 @@
   "Message_ToActive": "Move to Active",
   "Message_ToAvailable": "Move to Available",
   "Message_WelcomeTitle": "Welcome!",
-  "Message_WelcomeText": "Thank you for downloading MusicWaffle. \nThis setup assistant will guide you through the initial configuration. \nClick 'Next' button to continue.",
+  "Message_WelcomeText": "Thank you for downloading MusicWaffle. \n\nThis setup assistant will guide you through the initial configuration. \n\nClick 'Next' to continue.",
   "Message_SelectWatchedFoldersTitle": "Select folders to scan",
-  "Message_SelectWatchedFoldersText": "Configure the folders you want the application to scan for audio. \nNote: first scan may take some time, depending on your hard drive and the library size.",
+  "Message_SelectWatchedFoldersText": "Configure the folders you want the application to scan for audio. \nNote: first scan may take some time.",
   "Message_SelectFolder": "Select Folder",
   "Message_SetupCompleteTitle": "Setup Complete",
   "Message_SetupCompleteText": "All set up and ready to play"

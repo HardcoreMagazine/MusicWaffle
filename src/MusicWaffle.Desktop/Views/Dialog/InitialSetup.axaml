@@ -5,6 +5,7 @@
         Width="600" 
         Height="450"
         CanResize="False"
+        CanMinimize="True"
         WindowStartupLocation="CenterOwner" 
         Title="{loc:Localize Dialog_InitialSetup}"
         x:Class="MusicWaffle.Desktop.Views.Dialog.InitialSetup"
@@ -15,34 +16,41 @@
             <!-- Page Content Area -->
             <Grid Grid.Row="0">
                 <!-- Step 1: Welcome screen -->
-                <Grid ColumnDefinitions="Auto,*" 
+                <Grid Classes="initial-setup-page-one-grid" 
+                      ColumnDefinitions="Auto,*" 
                       IsVisible="{Binding IsFirstStep}">
-                    <Image Grid.Column="0">
-                        <!--TODO logo here-->
-                    </Image>
+                    <Image Grid.Column="0" 
+                           Source="avares://MusicWaffle.Desktop/Assets/MusicWaffle-logo-full.png" />
                     
-                    <!--TODO styling-->
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Classes="font-xxl" 
+                    <Grid Grid.Column="1"
+                          RowDefinitions="Auto,Auto">
+                        <TextBlock Grid.Row="0" 
+                                   Classes="font-g" 
                                    FontWeight="Bold" 
                                    Text="{loc:Localize Message_WelcomeTitle}" />
                         
-                        <TextBlock Text="{loc:Localize Message_WelcomeText}" />
-                    </StackPanel>
+                        <TextBlock Grid.Row="1" 
+                                   Text="{loc:Localize Message_WelcomeText}" />
+                    </Grid>
                 </Grid>
                 
                 <!-- Step 2: Configuration -->
-                <StackPanel IsVisible="{Binding IsSecondStep}">
-                    <TextBlock Classes="font-xxl" 
+                <Grid Classes="initial-setup-page-two-grid" 
+                      IsVisible="{Binding IsSecondStep}"
+                      RowDefinitions="Auto,Auto,*,Auto">
+                    <TextBlock Grid.Row="0" 
+                               Classes="font-g" 
                                FontWeight="Bold" 
                                Text="{loc:Localize Message_SelectWatchedFoldersTitle}" />
                     
-                    <TextBlock Text="{loc:Localize Message_SelectWatchedFoldersText}" />
+                    <TextBlock Grid.Row="1" 
+                               Text="{loc:Localize Message_SelectWatchedFoldersText}" />
                     
-                    <ListBox ItemsSource="{Binding Directories}" 
+                    <ListBox Grid.Row="2" 
+                             ItemsSource="{Binding Directories}" 
                              SelectedIndex="{Binding SelectedIndex}" />
                     
-                    <StackPanel>
+                    <StackPanel Grid.Row="3">
                         <Button Content="{loc:Localize Action_Add}" 
                                 Click="AddOnClicked" />
                         
@@ -52,16 +60,16 @@
                         <Button Content="{loc:Localize Action_Remove}" 
                                 Click="OnRemoveClicked" />
                     </StackPanel>
-                </StackPanel>
+                </Grid>
                 
                 <!-- Page 3: All done screen -->
-                <StackPanel IsVisible="{Binding IsThirdStep}">
-                    <TextBlock Classes="font-xxl" 
-                               FontWeight="Bold" 
+                <Grid IsVisible="{Binding IsThirdStep}">
+                    <TextBlock Classes="font-g"
+                               FontWeight="Bold"
                                Text="{loc:Localize Message_SetupCompleteTitle}" />
                     
                     <TextBlock Text="{loc:Localize Message_SetupCompleteText}" />
-                </StackPanel>
+                </Grid>
             </Grid>
             
             <!-- Navigation Footer -->

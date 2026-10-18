@@ -16,8 +16,8 @@
                      AccessText">
         <Setter Property="Foreground" Value="{DynamicResource TextForeground}"/>
         
-        <Style Selector="^.font-xxl">
-            <Setter Property="FontSize" Value="21" />
+        <Style Selector="^.font-g">
+            <Setter Property="FontSize" Value="28" />
         </Style>
         
         <Style Selector="^.font-l">
