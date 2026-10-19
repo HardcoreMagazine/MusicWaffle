@@ -87,23 +87,22 @@
                             
                             <TextBlock Text="{loc:Localize Common_TrackRating}" />
                             <Slider Value="{Binding Track.TrackRating, Mode=TwoWay}" 
+                                    ToolTip.Tip="{Binding $self.Value}" 
                                     Minimum="0" 
                                     Maximum="5" 
                                     TickFrequency="1" 
                                     IsSnapToTickEnabled="True" 
-                                    TickPlacement="Outside" 
-                                    IsEnabled="False" />
+                                    TickPlacement="Outside" />
                             <!--TODO: low: figure out way to display ratings, using stars for example-->
                             
                             <TextBlock Text="{loc:Localize Common_AlbumRating}" />
                             <Slider Value="{Binding Track.AlbumRating, Mode=TwoWay}" 
+                                    ToolTip.Tip="{Binding $self.Value}" 
                                     Minimum="0" 
                                     Maximum="5" 
                                     TickFrequency="1" 
                                     IsSnapToTickEnabled="True" 
-                                    TickPlacement="Outside"
-                                    IsEnabled="False" />
-                            <!--TO_DO: figure out way to display ratings, using stars for example-->
+                                    TickPlacement="Outside" />
                         </StackPanel>
                     </Grid>
                     

@@ -81,9 +81,9 @@ public class LibraryManager
         }
     }
     
-    public Dictionary<string, LibraryTrack> GetByPaths(IEnumerable<string> fullPaths)
+    public List<LibraryTrack> GetByPaths(IEnumerable<string> fullPaths)
     {
-        var result = new Dictionary<string, LibraryTrack>(Comparer);
+        var result = new List<LibraryTrack>();
         using (var db = new CoreDbContext())
         {
             foreach (var chunk in fullPaths.Chunk(500))
@@ -91,7 +91,7 @@ public class LibraryManager
                 var batch = chunk.ToList();
                 foreach (var row in db.TracksLibrary.Where(t => batch.Contains(t.FullPath)))
                 {
-                    result[row.FullPath] = row;
+                    result.Add(row);
                 }
             }
         }

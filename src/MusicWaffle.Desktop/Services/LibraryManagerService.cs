@@ -13,6 +13,23 @@ namespace MusicWaffle.Desktop.Services;
 internal static class LibraryManagerService
 {
     private static readonly LibraryManager Db = LibraryManager.Instance;
+
+    public static List<Track> Hydrate(List<Track> tracks)
+    {
+        var data = Db.GetByPaths(tracks.Select(t => t.FullPath));
+        foreach (var track in tracks)
+        {
+            var libraryTrack = data.FirstOrDefault(t => t.FullPath == track.FullPath);
+            if (libraryTrack != null)
+            {
+                track.IsFavorite = libraryTrack.IsFavorite;
+                track.TrackRating = libraryTrack.TrackRating;
+                track.AlbumRating = libraryTrack.AlbumRating;
+                track.PlayCount = libraryTrack.PlayCount;
+            }
+        }
+        return tracks;
+    }
     
     public static void Merge(IEnumerable<Track> tracks)
     {

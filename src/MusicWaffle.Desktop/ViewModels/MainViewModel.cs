@@ -78,7 +78,10 @@ internal partial class MainViewModel : ViewModelBase
         // update table when files finish loading and pass them along the pipeline
         Explorer.FilesLoaded += tracks =>
         {
-            var list = tracks.ToList();
+            var tracksList = tracks.ToList();
+            
+            // pull additional data from DB
+            LibraryManagerService.Hydrate(tracksList);
             
             if (!SessionRestored)
             {
@@ -88,10 +91,10 @@ internal partial class MainViewModel : ViewModelBase
                 
                 if (!string.IsNullOrWhiteSpace(session.ActiveTrackFilePath))
                 {
-                    var idx = list.FindIndex(x => x.FullPath == session.ActiveTrackFilePath);
+                    var idx = tracksList.FindIndex(x => x.FullPath == session.ActiveTrackFilePath);
                     if (idx >= 0)
                     {
-                        list[idx].IsActive = true;
+                        tracksList[idx].IsActive = true;
                     }
                 }
                 
@@ -100,7 +103,7 @@ internal partial class MainViewModel : ViewModelBase
             }
             
             // populate main table
-            TrackList.PopulateMainTable(list);
+            TrackList.PopulateMainTable(tracksList);
             
             if (Player.ActiveTrack != null)
             {

@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messaging;
+using MusicWaffle.Desktop.Services;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
 
 namespace MusicWaffle.Desktop.ViewModels.Popup;
@@ -90,6 +91,7 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         // push changes from TextBox-es into model
         Track.Lyrics.Update(LyricsSynced, LyricsInfo.LyricsFormat.LRC);
         Track.Lyrics.Update(LyricsUnsynced, LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
+        
         // then try to push into file
         try
         {
@@ -106,5 +108,11 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         {
             WeakReferenceMessenger.Default.Send(new TrackNotificationMessage(TrackAction.TwoStageUpdateEnd, Track));
         }
+        
+        // then push update into global library
+        LibraryManagerService.SetFavorite(Track, Track.IsFavorite);
+        LibraryManagerService.SetTrackRating(Track, Track.TrackRating);
+        LibraryManagerService.SetAlbumRating(Track, Track.AlbumRating);
+        LibraryManagerService.Merge(Track);
     }
 }

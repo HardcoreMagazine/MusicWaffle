@@ -183,6 +183,11 @@ internal partial class PlayerViewModel
         // playback complete -> move to the next item
         if (ActiveTrack != null && value >= ActiveTrack.Duration)
         {
+            //TODO: low: main table doesnt update...
+            Dispatcher.UIThread.Post(() => ActiveTrack.PlayCount += 1);
+            
+            Services.LibraryManagerService.IncrementPlayCount(ActiveTrack);
+            
             NextTrack();
         }
         
