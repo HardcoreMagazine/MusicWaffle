@@ -4,12 +4,10 @@ A free and open-source, all-in-one music player and library manager for Linux an
 Play local audio files, edit tags and cover art, and follow synced lyrics.
 No personal data is collected.
 
-![AppScreenshotMain](TODO)
-
 
 ## 📥 DOWNLOAD
-- [Linux 64-bit](TODO) (tested with Ubuntu Desktop 26.04)
-- [Windows 64-bit](TODO) (tested with Windows 10)
+- [Linux 64-bit](https://github.com/HardcoreMagazine/MusicWaffle/releases/download/0.16.1/MusicWaffle.0.16.1-alpha.Linux.x64.zip) (not tested)
+- [Windows 64-bit](https://github.com/HardcoreMagazine/MusicWaffle/releases/download/0.16.1/MusicWaffle.0.16.1-alpha.Win.x64.zip) (tested with Windows 10)
 
 
 ## 🖥️ System Requirements
