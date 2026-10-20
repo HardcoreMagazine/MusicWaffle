@@ -1,5 +1,5 @@
-﻿using MusicWaffle.Core.Database.Models;
-using Newtonsoft.Json;
+﻿using System.Text.Json;
+using MusicWaffle.Core.Database.Models;
 
 namespace MusicWaffle.Core.Database;
 
@@ -26,7 +26,7 @@ public class PreferencesManager
                 db.Preferences.Add(new UserPreference
                 {
                     Key = key,
-                    Value = JsonConvert.SerializeObject(fallbackValue),
+                    Value = JsonSerializer.Serialize(fallbackValue),
                     UpdatedAt = DateTime.UtcNow
                 });
                 db.SaveChanges();
@@ -37,7 +37,7 @@ public class PreferencesManager
             {
                 try
                 {
-                    var value = JsonConvert.DeserializeObject<T>(pref.Value);
+                    var value = JsonSerializer.Deserialize<T>(pref.Value);
                     return value ?? fallbackValue;
                 }
                 catch
@@ -52,7 +52,7 @@ public class PreferencesManager
     {
         using (var db = new CoreDbContext())
         {
-            var serialized = JsonConvert.SerializeObject(value);
+            var serialized = JsonSerializer.Serialize(value);
             var pref = db.Preferences.Find(key);
             if (pref == null)
             {

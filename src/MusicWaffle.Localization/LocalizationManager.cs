@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using MusicWaffle.Core.Diagnostics;
-using Newtonsoft.Json;
 
 namespace MusicWaffle.Localization;
 
@@ -77,36 +77,36 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         }
     }
 
-    public void LoadCulture(string code)
+    public void LoadCulture(string localeCode)
     {
         try
         {
-            var filePath = Path.Combine(_translationsDir, $"{code}.json");
-
+            var filePath = Path.Combine(_translationsDir, $"{localeCode}.json");
+            
             // neutral culture fallback (e.g. "en-GB" -> "en")
             if (!File.Exists(filePath))
             {
-                filePath = Path.Combine(_translationsDir, $"{code.Split('-').First()}.json");
+                filePath = Path.Combine(_translationsDir, $"{localeCode.Split('-').First()}.json");
                 // when fallback is missing - do nothing
                 if (!File.Exists(filePath))
                 {
-                    return;
+                    throw new Exception("Fallback locale is missing");
                 }
             }
             
             var json = File.ReadAllText(filePath);
-            _localizableStrings = JsonConvert.DeserializeObject<Dictionary<string, string>>(json) 
+            _localizableStrings = JsonSerializer.Deserialize<Dictionary<string, string>>(json) 
                                   ?? throw new Exception($"Failed to deserialize localization strings from JSON, path='{filePath}'");
-            CurrentCulture = code;
-
-            // OnPropertyChanged(string.Empty);
+            CurrentCulture = localeCode;
+            
+            // trigger UI updates
             OnPropertyChanged("Item[]");
             OnPropertyChanged("Item");
             OnPropertyChanged(nameof(CurrentCulture));
         }
         catch (Exception ex)
         {
-            Log.Write(LogType.WARNING, $"[LocalizationManager] Failed to load translation: '{ex.Message}'");
+            Log.Write(LogType.CRIT, $"[LocalizationManager] Failed to load translation, LocaleCode='{localeCode}', msg: '{ex.Message}'");
         }
     }
 

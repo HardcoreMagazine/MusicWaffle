@@ -10,7 +10,6 @@
       <PackageReference Include="ManagedBass" Version="4.0.2" />
       <PackageReference Include="ManagedBass.Fx" Version="4.0.2" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.13" />
-      <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     </ItemGroup>
 
     <ItemGroup>

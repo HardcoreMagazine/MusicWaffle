@@ -19,58 +19,12 @@ public class LibraryManager
         }
     }
     
-    public int GetTotalCount()
-    {
-        using (var db = new CoreDbContext())
-        {
-            return db.TracksLibrary.Count();
-        }
-    }
-    
-    public double GetTotalDuration()
-    {
-        using (var db = new CoreDbContext())
-        {
-            return db.TracksLibrary.Sum(x => x.Duration);
-        }
-    }
-    
-    public long GetTotalSizeBytes()
-    {
-        using (var db = new CoreDbContext())
-        {
-            return db.TracksLibrary.Sum(x => x.Size);
-        }
-    }
-    
     public List<LibraryTrack> GetAll()
     {
         using (var db = new CoreDbContext())
         {
             return db.TracksLibrary.ToList();
         }
-    }
-    
-    public LibraryTrack? GetByFingerprint(string fingerprint)
-    {
-        using (var db = new CoreDbContext())
-        {
-            return db.TracksLibrary.FirstOrDefault(t => t.FileFingerprint == fingerprint);
-        }
-    }
-    
-    public List<LibraryTrack> GetByFingerprints(IEnumerable<string> fingerprints)
-    {
-        var result = new List<LibraryTrack>();
-        using (var db = new CoreDbContext())
-        {
-            foreach (var chunk in fingerprints.Distinct().Chunk(500))
-            {
-                var batch = chunk.ToList();
-                result.AddRange(db.TracksLibrary.Where(t => batch.Contains(t.FileFingerprint)));
-            }
-        }
-        return result;
     }
     
     public LibraryTrack? GetByPath(string fullPath)

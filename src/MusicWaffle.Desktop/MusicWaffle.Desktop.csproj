@@ -4,61 +4,28 @@
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ApplicationManifest>app.manifest</ApplicationManifest>
+        <AssemblyName>MusicWaffle</AssemblyName>
+        <IsPackable>false</IsPackable>
         <Company>MusicWaffle</Company>
         <Product>MusicWaffle</Product>
-        <AssemblyVersion>0.16.1</AssemblyVersion>
-        <FileVersion>0.16.1</FileVersion>
-        <ApplicationIcon>Assets\MusicWaffle-logo.ico</ApplicationIcon>
-        <IsPackable>false</IsPackable>
+        <AssemblyVersion>0.20.1</AssemblyVersion>
+        <FileVersion>0.20.1</FileVersion>
     </PropertyGroup>
-    
+
     <ItemGroup>
+        <Folder Include="Assets\" />
+        <Folder Include="Models\"/>
         <AvaloniaResource Include="Assets\**"/>
     </ItemGroup>
-    
+
     <ItemGroup>
-        <PackageReference Include="AvaDiagnostics12" Version="12.1.2" />
-        <PackageReference Include="Avalonia" Version="12.1.1"/>
-        <PackageReference Include="Avalonia.Desktop" Version="12.1.1"/>
-        <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.1"/>
-        <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.1"/>
+        <PackageReference Include="Avalonia" Version="12.1.4"/>
+        <PackageReference Include="Avalonia.Desktop" Version="12.1.4"/>
+        <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4"/>
+        <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4"/>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2"/>
-        <PackageReference Include="ManagedBass" Version="4.0.2" />
-        <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-        <PackageReference Include="TreeDataGrid.Avalonia" Version="12.0.0" />
-        <PackageReference Include="z440.atl.core" Version="7.16.0" />
+        <PackageReference Include="ProDataGrid" Version="12.1.0.6" />
+        <PackageReference Include="ProDiagnostics" Version="12.1.0.6" />
+        <PackageReference Include="z440.atl.core" Version="7.18.0" />
     </ItemGroup>
-    
-    <ItemGroup>
-      <Content Include="Themes\*.json">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </Content>
-    </ItemGroup>
-    
-    <ItemGroup>
-      <ProjectReference Include="..\MusicWaffle.Core\MusicWaffle.Core.csproj" />
-      <ProjectReference Include="..\MusicWaffle.Localization\MusicWaffle.Localization.csproj" />
-    </ItemGroup>
-    
-    <ItemGroup>
-      <Compile Update="Views\SettingsWindow.axaml.Hotkeys.cs">
-        <DependentUpon>SettingsWindow.axaml</DependentUpon>
-      </Compile>
-      <Compile Update="Models\Settings\AppSettings.General.cs">
-        <DependentUpon>AppSettings.cs</DependentUpon>
-      </Compile>
-      <Compile Update="Models\Settings\AppSettings.GUI.cs">
-        <DependentUpon>AppSettings.cs</DependentUpon>
-      </Compile>
-      <Compile Update="Models\Settings\AppSettings.Player.cs">
-        <DependentUpon>AppSettings.cs</DependentUpon>
-      </Compile>
-      <Compile Update="ViewModels\Playback\PlayerViewModel.Playback.cs">
-        <DependentUpon>PlayerViewModel.cs</DependentUpon>
-      </Compile>
-      <Compile Update="ViewModels\Playback\PlayerViewModel.Settings.cs">
-        <DependentUpon>PlayerViewModel.cs</DependentUpon>
-      </Compile>
-    </ItemGroup>
-    
 </Project>

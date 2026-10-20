@@ -1,49 +1,17 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="using:MusicWaffle.Desktop"
-             xmlns:converters="clr-namespace:MusicWaffle.Desktop.Converters"
              x:Class="MusicWaffle.Desktop.App"
+             xmlns:local="using:MusicWaffle.Desktop"
              RequestedThemeVariant="Dark">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
-
+    
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
-
-    <Application.Resources>
-        <ResourceDictionary>
-            <!-- static dictionaries should go first -->
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="avares://MusicWaffle.Desktop/Styles/AppIcons.axaml" />
-            </ResourceDictionary.MergedDictionaries>
-
-            <!-- then static converters -->
-            <converters:TimeSpanFormatConverter x:Key="TimeFormatConverter" />
-            <converters:BoolToBrushConverter x:Key="BoolToBrushConverter" />
-            <converters:CoverArtConverter x:Key="CoverArtConverter" />
-            <converters:RepeatModeConverter x:Key="RepeatModeConverter" />
-            <converters:HotkeyActionConverter x:Key="HotkeyActionConverter" />
-        </ResourceDictionary>
-    </Application.Resources>
     
     <Application.Styles>
-        <!-- default theme - without it - displaying logic breaks -->
-        <FluentTheme/>
-        
-        <!-- library connections -->
-        <StyleInclude Source="avares://Avalonia.Controls.TreeDataGrid/Themes/Fluent.axaml" />
-        
-        <!-- app own styles -->
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Global.axaml" />
-        
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/Dialog.axaml" />
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/CustomizeTableColumnsDialog.axaml" />
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/TrackPropertyEditor.axaml" />
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/InitialSetup.axaml" />
-        
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/Main.axaml" />
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/About.axaml" />
-        <StyleInclude Source="avares://MusicWaffle.Desktop/Styles/Window/Settings.axaml" />
+        <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.v2.xaml" />
     </Application.Styles>
-
+    
 </Application>
