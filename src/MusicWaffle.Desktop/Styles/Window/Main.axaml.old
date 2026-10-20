@@ -1,0 +1,373 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels.FileManagement"
+        xmlns:player="clr-namespace:MusicWaffle.Desktop.Models.Player">
+    
+    <!-- Special sliders -->
+    <Style Selector="Slider">
+        <!-- Progress bar -->
+        <Style Selector="^.progress-bar-slider">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Minimum" Value="0" /> <!-- in <double> seconds -->
+            <Setter Property="Maximum" Value="0" /> <!-- in <double> seconds -->
+            <Setter Property="TickFrequency" Value="1" /> <!-- in <double> seconds -->
+            <Setter Property="IsSnapToTickEnabled" Value="True" />
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Padding" Value="0,0,0,10" /> <!-- forces slider to be on top -->
+        </Style>
+        
+        <!-- Volume -->
+        <Style Selector="^.play-volume-slider">
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="TickFrequency" Value="1" />
+            <Setter Property="IsSnapToTickEnabled" Value="True" /> <!-- trying to avoid floating point errors -->
+            <Setter Property="Width" Value="70" />
+            
+            <!-- special (smaller) thumb size -->
+            <Style Selector="^ /template/ Thumb">
+                <Setter Property="Width" Value="11" />
+                <Setter Property="Height" Value="11" />
+            </Style>
+        </Style>
+    </Style>
+    
+    <!-- Inter Bars (between header & body, body & footer) -->
+    <Style Selector="TextBlock.inter-bar-text">
+        <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+        <Setter Property="Opacity" Value="0.5" />
+        <Setter Property="Padding" Value="10,0" />
+    </Style>
+    
+    <!-- GridSplitter -->
+    <!-- this will target ALL GridSplitter-s, but styling is specific for main content -->
+    <!-- TLDR: I am uncertain how to proceed here -->
+    <Style Selector="GridSplitter">
+        <!-- fully matches inter bar style -->
+        <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+        <Setter Property="Opacity" Value="0.5" />
+
+        <!-- Center -->
+        <Style Selector="^.grid-splitter-vertical">
+            <Setter Property="MinWidth" Value="3" />
+            <Setter Property="MaxWidth" Value="3" />
+            <Setter Property="Width" Value="3" />
+        </Style>
+        <Style Selector="^.grid-splitter-horizontal">
+            <Setter Property="MinHeight" Value="3" />
+            <Setter Property="MaxHeight" Value="3" />
+            <Setter Property="Height" Value="3" />
+        </Style>
+    </Style>
+    
+    <!-- Generalized navigation panel -->
+    <Style Selector="Grid.navigation-panel">
+        <Setter Property="Background" Value="{DynamicResource NavPanelBackground}" />
+    </Style>
+    
+    <!-- Tree Navigation (center left panel) -->
+    <Style Selector="Grid.tree-navigation-grid > Grid">
+        <Setter Property="RowSpacing" Value="15" />
+        
+        <!-- Navigation group -->
+        <Style Selector="^ TreeView">
+            <!-- local scrollbar overrides (non-optional) -->
+            <Style Selector="^ ScrollViewer">
+                <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+                <Setter Property="AllowAutoHide" Value="False" />
+            </Style>
+            
+            <!-- global item settings -->
+            <Style Selector="^ TreeViewItem" x:DataType="vm:FileNodeViewModel">
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="MinHeight" Value="25" />
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            </Style>
+            
+            <!-- tree root -->
+            <Style Selector="^ > TreeViewItem">
+                <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+                
+                <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+            </Style>
+            
+            <!-- tree leaf -->
+            <Style Selector="^ > TreeViewItem TreeViewItem">
+                <!-- special styling for PathIcon+TextBlock -->
+                <Style Selector="^ > Grid">
+                    <Setter Property="ColumnSpacing" Value="7" />
+                    
+                    <!-- special OS folders -->
+                    <Style Selector="^ PathIcon.music">
+                        <Setter Property="Data" Value="{StaticResource MusicIcon}" />
+                    </Style>
+                    <Style Selector="^ PathIcon.downloads">
+                        <Setter Property="Data" Value="{StaticResource DownloadsIcon}" />
+                    </Style>
+                    <Style Selector="^ PathIcon.drive">
+                        <Setter Property="Data" Value="{StaticResource DiskIcon}" />
+                    </Style>
+                </Style>
+                
+                <!-- inactive leaf -->
+                <Style Selector="^">
+                    <Style Selector="^ /template/ Border#PART_LayoutRoot:pointerover">
+                        <Setter Property="Opacity" Value="0.7" />
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    
+                    <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    
+                    <Style Selector="^:pressed /template/ Border#PART_LayoutRoot">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                </Style>
+                
+                <!-- active leaf -->
+                <Style Selector="^.active-tree-item /template/ Border#PART_LayoutRoot">
+                    <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
+    <!-- Track Queue (right top panel) -->
+    <Style Selector="Grid.upcoming-tracks-box > ScrollViewer">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        
+        <Style Selector="^ > ItemsControl > ContentPresenter > Grid">
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="Focusable" Value="True" />
+            
+            <!-- grid: functional binding: active item: set color -->
+            <Style Selector="^" x:DataType="player:Track">
+                <Setter Property="Background" 
+                        Value="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}}" />
+            </Style>
+            
+            <!-- grid (queue item) upon pointerover -->
+            <Style Selector="^:pointerover">
+                <Setter Property="Opacity" Value="0.7" />
+            </Style>
+            
+            <Style Selector="^ TextBlock.queue-item-title">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="TextAlignment" Value="Left" />
+                <Setter Property="Padding" Value="10,10,0,0" />
+            </Style>
+            
+            <Style Selector="^ TextBlock.queue-item-duration">
+                <Setter Property="TextAlignment" Value="Right" />
+                <Setter Property="Padding" Value="5,10,10,0" />
+            </Style>
+            
+            <Style Selector="^ TextBlock.queue-item-artist">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="Opacity" Value="0.5" />
+                <Setter Property="FontWeight" Value="Light" />
+                <Setter Property="TextAlignment" Value="Left" />
+                <Setter Property="Padding" Value="10,0,0,10" />
+            </Style>
+        </Style>
+    </Style>
+    
+    <!-- Track information (right bottom panel) -->
+    <Style Selector="TabControl.nav-tabbed-info">
+        <!-- override default spacing -->
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        
+        <!-- center & stretch tabs within parent container -->
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <UniformGrid Rows="1"/>
+            </ItemsPanelTemplate>
+        </Setter>
+        
+        <Style Selector="^ /template/ ItemsPresenter">
+            <!-- removes one tiny gap introduced by use of 'UniformGrid' -->
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        
+        <Style Selector="^ TabItem">
+            <!-- tab item (button) itself -->
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            
+            <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+            
+            <Setter Property="MaxHeight" Value="25" />
+            <Setter Property="MinHeight" Value="25" />
+            
+            <!-- current active tab: highlight (underline) -->
+            <Style Selector="^:selected /template/ Border#PART_SelectedPipe">
+                <Setter Property="MaxHeight" Value="1"/>
+                <Setter Property="MinHeight" Value="1"/>
+            </Style>
+            
+            <Style Selector="^ > Grid > Grid TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            
+            <!-- active track general info -->
+            <Style Selector="^.tab-item-info-general > Grid > Grid">
+                <Setter Property="Margin" Value="12" />
+                <Setter Property="RowSpacing" Value="6" />
+                
+                <Style Selector="^ > Image">
+                    <Setter Property="Margin" Value="25" />
+                    <Setter Property="MaxHeight" Value="250" />
+                    <Setter Property="MaxWidth" Value="250" />
+                </Style>
+            </Style>
+            
+            <!-- active track lyrics -->
+            <Style Selector="^.tab-item-info-lyrics">
+                <Style Selector="^ > Grid > Grid">
+                    <!-- no margin on the right, allows scrollbar to live peacefully/non-indented -->
+                    <Setter Property="Margin" Value="12,12,0,12" />
+                    <Setter Property="RowSpacing" Value="6" />
+                </Style>
+                
+                <!-- 'unsynced' / 'no lyrics' subcontainer, all subcontainers -->
+                <Style Selector="^ ScrollViewer">
+                    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                </Style>
+                
+                <!-- 'synced lyrics' subcontainer -->
+                <Style Selector="^ ListBox">
+                    <Setter Property="Background" Value="Transparent" />
+                    
+                    <Style Selector="^ ScrollViewer">
+                        <Setter Property="AllowAutoHide" Value="False" />
+                    </Style>
+                    
+                    <Style Selector="^ ListBoxItem">
+                        <Setter Property="Padding" Value="0,4" />
+                        
+                        <Style Selector="^:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Opacity" Value="0.7" />
+                        </Style>
+                        
+                        <Style Selector="^ TextBlock">
+                            <Setter Property="HorizontalAlignment" Value="Center" />
+                            <Setter Property="TextAlignment" Value="Center" />
+                        
+                            <!-- default state -->
+                            <Setter Property="Opacity" Value="0.3" />
+                            <!-- active state -->
+                            <Style Selector="^.activeLyric">
+                                <Setter Property="Opacity" Value="1" />
+                            </Style>
+                        </Style>
+                    </Style>
+                </Style>
+                
+                <!-- edit mode text box -->
+                <Style Selector="^ TextBox">
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                    <Setter Property="AcceptsReturn" Value="True" />
+                    
+                    <Style Selector="^ /template/ Border#PART_BorderElement">
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
+    <!-- Main content table -->
+    <Style Selector="Grid.main-content-table">
+        <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
+        
+        <Style Selector="^ > TreeDataGrid">
+            <!-- table header column -->
+            <Style Selector="^ DockPanel ScrollViewer#PART_HeaderScrollViewer TreeDataGridColumnHeader">
+                <Setter Property="Padding" Value="10,0"/>
+            </Style>
+            
+            <!-- table body -->
+            <Style Selector="^ DockPanel ScrollViewer#PART_ScrollViewer">
+                <Setter Property="AllowAutoHide" Value="False" />
+                
+                <!-- table row: functional binding -->
+                <Style Selector="^ TreeDataGridRow" x:DataType="player:Track">
+                    <Setter Property="Background" 
+                            Value="{Binding IsActive, Converter={StaticResource BoolToBrushConverter}}" />
+                </Style>
+                
+                <!-- table row -->
+                <Style Selector="^ TreeDataGridRow">
+                    <Setter Property="Height" Value="22" />
+                    <Setter Property="FontWeight" Value="SemiLight" />
+                    
+                    <!-- text inside row cells -->
+                    <Style Selector="^ TextBlock">
+                        <Setter Property="Padding" Value="5,0"/>
+                    </Style>
+                    
+                    <!-- row on pointerover -->
+                    <Style Selector="^:pointerover Border">
+                        <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+                    </Style>
+                    
+                    <!-- row on select -->
+                    <Style Selector="^:selected Border">
+                        <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+                        
+                        <Style Selector="^ TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                        </Style>
+                    </Style>
+                    
+                    <!-- row context menu -->
+                    <Style Selector="^ ContextMenu">
+                        <!-- all borders -->
+                        <Style Selector="^ Border">
+                            <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+                        </Style>
+                        
+                        <!-- first border (the 'outside' box) -->
+                        <Style Selector="^ > Border">
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource ActiveItemBackground}" />
+                        </Style>
+                        
+                        <!-- separator color (duplicates Global; required because of local overrides) -->
+                        <Style Selector="^ Separator Border">
+                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                        </Style>
+                        
+                        <Style Selector="^ MenuItem">
+                            <Setter Property="FontWeight" Value="Light" />
+                            
+                            <Style Selector="^:pointerover > Panel > Border">
+                                <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
+                            </Style>
+                        </Style>
+                    </Style>
+                </Style>
+                
+                <!-- completely hide horizontal scrollbar -->
+                <Style Selector="^ ScrollBar:horizontal">
+                    <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="MaxWidth" Value="0" />
+                    <Setter Property="Width" Value="0" />
+                    
+                    <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="MaxHeight" Value="0" />
+                    <Setter Property="Height" Value="0" />
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
+</Styles>

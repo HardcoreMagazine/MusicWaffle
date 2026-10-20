@@ -36,4 +36,10 @@
         <SubType>Code</SubType>
       </Compile>
     </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\MusicWaffle.Core\MusicWaffle.Core.csproj" />
+      <ProjectReference Include="..\MusicWaffle.Localization\MusicWaffle.Localization.csproj" />
+      <ProjectReference Include="..\MusicWaffle.Plugins\MusicWaffle.Plugins.csproj" />
+    </ItemGroup>
 </Project>

@@ -1,0 +1,12 @@
+﻿{
+  "Type" : "Dark",
+  "DisplayName" : "Espresso",
+  "TextForeground" : "#F5EBE6",
+  "TextHighlightForeground" : "#FFFFFF",
+  "WindowBackground" : "#1C1917",
+  "NavPanelBackground" : "#292524",
+  "CentralTableBackground" : "#322D2A",
+  "InterBarBackground" : "#24211E",
+  "ActiveItemBackground" : "#EA580C",
+  "SelectedItemBackground" : "#C2410C"
+}
