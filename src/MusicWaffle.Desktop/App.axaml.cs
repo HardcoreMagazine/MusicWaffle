@@ -6,7 +6,7 @@ using MusicWaffle.Desktop.Views;
 
 namespace MusicWaffle.Desktop;
 
-public partial class App : Application
+internal partial class App : Application
 {
     public override void Initialize()
     {

@@ -1,8 +1,7 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-
 namespace MusicWaffle.Desktop.ViewModels;
 
-public partial class MainViewModel : ViewModelBase
+internal partial class MainViewModel : ViewModelBase
 {
-    [ObservableProperty] public partial string Greeting { get; set; } = "Welcome to Avalonia!";
+    private const string DefaultTitle = "MusicWaffle";
+    public string MainWindowTitle => DefaultTitle;
 }

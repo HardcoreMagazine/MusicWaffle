@@ -1,14 +1,20 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
-        Title="MusicWaffle"
+        xmlns:main="clr-namespace:MusicWaffle.Desktop.Views.Main"
+        xmlns:body="clr-namespace:MusicWaffle.Desktop.Views.Main.Body"
+        MinWidth="1280"
+        MinHeight="720"
+        WindowState="Maximized"
+        Title="{Binding MainWindowTitle}"
         x:Class="MusicWaffle.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel">
     
-    <Grid>
-        <TextBox Text="{Binding Greeting}"
-                 HorizontalAlignment="Center"
-                 VerticalAlignment="Center" />
+    <Grid RowDefinitions="0.026*, 0.856*, 0.018*, 0.100*">
+        <main:HeaderMenu Grid.Row="0"/>
+        <body:Body Grid.Row="1"/>
+        <main:BottomStatusBar Grid.Row="2"/>
+        <main:PlaybackControls Grid.Row="3"/>
     </Grid>
     
 </Window>
