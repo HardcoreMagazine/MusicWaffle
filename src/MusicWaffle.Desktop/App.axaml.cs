@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views;
 
@@ -15,6 +16,8 @@ internal partial class App : Application
     
     public override void OnFrameworkInitializationCompleted()
     {
+        ThemeEngine.Initialize(string.Empty); //TODO theme and settings
+        
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow

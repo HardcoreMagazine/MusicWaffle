@@ -1,7 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="MusicWaffle.Desktop.App"
              xmlns:local="using:MusicWaffle.Desktop"
+             x:Class="MusicWaffle.Desktop.App"
              RequestedThemeVariant="Dark">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
     
@@ -9,9 +9,38 @@
         <local:ViewLocator />
     </Application.DataTemplates>
     
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- static dictionaries should go first -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://MusicWaffle/Styles/AppIcons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            
+            <!-- then static converters -->
+            <!-- <converters:TimeSpanFormatConverter x:Key="TimeFormatConverter" /> -->
+            <!-- <converters:BoolToBrushConverter x:Key="BoolToBrushConverter" /> -->
+            <!-- <converters:CoverArtConverter x:Key="CoverArtConverter" /> -->
+            <!-- <converters:RepeatModeConverter x:Key="RepeatModeConverter" /> -->
+            <!-- <converters:HotkeyActionConverter x:Key="HotkeyActionConverter" /> -->
+        </ResourceDictionary>
+    </Application.Resources>
+    
     <Application.Styles>
         <FluentTheme />
+        
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.v2.xaml" />
+        
+        <!-- app own styles -->
+        <StyleInclude Source="avares://MusicWaffle/Styles/Global.axaml" />
+        
+        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/Dialog.axaml" /> -->
+        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/CustomizeTableColumnsDialog.axaml" /> -->
+        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/TrackPropertyEditor.axaml" /> -->
+        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/InitialSetup.axaml" /> -->
+        
+        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/Main.axaml" /> -->
+        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/About.axaml" /> -->
+        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/Settings.axaml" /> -->
     </Application.Styles>
     
 </Application>
