@@ -1,7 +1,6 @@
 ﻿using System.Text.Json;
-using MusicWaffle.Core.Database.Models;
 
-namespace MusicWaffle.Core.Database;
+namespace MusicWaffle.Core.Database.Preferences;
 
 public class PreferencesManager
 {

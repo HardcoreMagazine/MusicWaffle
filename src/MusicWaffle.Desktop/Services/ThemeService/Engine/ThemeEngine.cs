@@ -69,7 +69,7 @@ internal static class ThemeEngine
                 catch (Exception ex)
                 {
                     // malformed file — skip, don't block startup
-                    Log.Write(LogType.WARNING, $"[ThemeEngine] Failed to load JSON theme: '{ex.Message}'");
+                    Log.Write(LogType.ERROR, $"[ThemeEngine] Failed to load JSON theme: '{ex.Message}'");
                 }
             }
         }
@@ -109,7 +109,7 @@ internal static class ThemeEngine
                 theme = Registry.FallbackTheme;
                 resolved = _fallbackDictionary;
                 
-                Log.Write(LogType.WARNING, $"[ThemeEngine] Failed to apply Theme: '{ex.Message}'");
+                Log.Write(LogType.ERROR, $"[ThemeEngine] Failed to apply Theme: '{ex.Message}'");
             }
 
             // Update application resources on runtime
@@ -170,7 +170,7 @@ internal static class ThemeEngine
         }
         catch (Exception ex)
         {
-            Log.Write(LogType.WARNING, $"[ThemeEngine] Failed to parse Color into SolidColorBrush: '{ex.Message}'");
+            Log.Write(LogType.ERROR, $"[ThemeEngine] Failed to parse Color into SolidColorBrush: '{ex.Message}'");
             
             return Brushes.Transparent;
         }

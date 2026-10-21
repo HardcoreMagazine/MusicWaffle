@@ -72,7 +72,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
             }
             catch (Exception ex)
             {
-                Log.Write(LogType.WARNING, $"[LocalizationManager] Failed to get translations: '{ex.Message}'");
+                Log.Write(LogType.ERROR, $"[LocalizationManager] Failed to get translations: '{ex.Message}'");
             }
         }
     }

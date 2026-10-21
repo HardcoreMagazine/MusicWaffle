@@ -1,4 +1,4 @@
-﻿namespace MusicWaffle.Core.Audio;
+﻿namespace MusicWaffle.Core.Audio.Models;
 
 public enum PlaybackState
 {

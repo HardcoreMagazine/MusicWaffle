@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace MusicWaffle.Core.Database.Models;
+namespace MusicWaffle.Core.Database.Preferences;
 
 public class UserPreference
 {

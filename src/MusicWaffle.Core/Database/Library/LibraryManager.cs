@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MusicWaffle.Core.Database.Models;
 
-namespace MusicWaffle.Core.Database;
+namespace MusicWaffle.Core.Database.Library;
 
 public class LibraryManager
 {
@@ -31,7 +30,7 @@ public class LibraryManager
     {
         using (var db = new CoreDbContext())
         {
-            return db.TracksLibrary.FirstOrDefault(t => t.FullPath == fullPath);
+            return db.TracksLibrary.FirstOrDefault(t => t.Location == fullPath);
         }
     }
     
@@ -43,7 +42,7 @@ public class LibraryManager
             foreach (var chunk in fullPaths.Chunk(500))
             {
                 var batch = chunk.ToList();
-                foreach (var row in db.TracksLibrary.Where(t => batch.Contains(t.FullPath)))
+                foreach (var row in db.TracksLibrary.Where(t => batch.Contains(t.Location)))
                 {
                     result.Add(row);
                 }
@@ -57,7 +56,7 @@ public class LibraryManager
         using (var db = new CoreDbContext())
         {
             db.TracksLibrary
-                .Where(t => t.FullPath == fullPath)
+                .Where(t => t.Location == fullPath)
                 .ExecuteUpdate(s => s
                     .SetProperty(t => t.PlayCount, t => t.PlayCount + 1)
                     .SetProperty(t => t.LastPlayedAt, DateTime.Now));
@@ -69,7 +68,7 @@ public class LibraryManager
         using (var db = new CoreDbContext())
         {
             db.TracksLibrary
-                .Where(t => t.FullPath == fullPath)
+                .Where(t => t.Location == fullPath)
                 .ExecuteUpdate(s => s.SetProperty(t => t.IsFavorite, value));
         }
     }
@@ -79,7 +78,7 @@ public class LibraryManager
         using (var db = new CoreDbContext())
         {
             db.TracksLibrary
-                .Where(t => t.FullPath == fullPath)
+                .Where(t => t.Location == fullPath)
                 .ExecuteUpdate(s => s.SetProperty(t => t.TrackRating, rating));
         }
     }
@@ -95,7 +94,7 @@ public class LibraryManager
                 // 'album artist' field could be missing, use 'artist' instead
                 albumItems = !string.IsNullOrWhiteSpace(albumArtist)
                     ? albumItems.Where(t => t.AlbumArtist == albumArtist)
-                    : albumItems.Where(t => t.AlbumArtist == string.Empty && t.Artist == artist);
+                    : albumItems.Where(t => t.AlbumArtist == string.Empty && t.SubTitle == artist);
                 
                 albumItems.ExecuteUpdate(s => s.SetProperty(t => t.AlbumRating, rating));
             }
@@ -108,21 +107,21 @@ public class LibraryManager
         {
             foreach (var chunk in tracks.Chunk(500))
             {
-                var paths = chunk.Select(t => t.FullPath).ToList();
+                var paths = chunk.Select(t => t.Location).ToList();
                 var existing = db.TracksLibrary
-                    .Where(t => paths.Contains(t.FullPath))
-                    .ToDictionary(t => t.FullPath, Comparer);
+                    .Where(t => paths.Contains(t.Location))
+                    .ToDictionary(t => t.Location, Comparer);
                 
                 foreach (var track in chunk)
                 {
-                    if (existing.TryGetValue(track.FullPath, out var row))
+                    if (existing.TryGetValue(track.Location, out var row))
                     {
                         CopyFromTo(track, row);
                     }
                     else
                     {
                         db.TracksLibrary.Add(track);
-                        existing[track.FullPath] = track; // guards against duplicates within the same chunk
+                        existing[track.Location] = track; // guards against duplicates within the same chunk
                     }
                 }
                 db.SaveChanges();
@@ -144,7 +143,7 @@ public class LibraryManager
             {
                 var batch = chunk.ToList();
                 db.TracksLibrary
-                    .Where(t => batch.Contains(t.FullPath))
+                    .Where(t => batch.Contains(t.Location))
                     .ExecuteDelete();
             }
         }
@@ -152,7 +151,7 @@ public class LibraryManager
     
     public void Delete(LibraryTrack track)
     {
-        Delete([track.FullPath]);
+        Delete([track.Location]);
     }
     
     /// <summary>
@@ -164,7 +163,7 @@ public class LibraryManager
         target.FileFingerprint = source.FileFingerprint;
         target.Filename = source.Filename;
         target.Title = source.Title;
-        target.Artist = source.Artist;
+        target.SubTitle = source.SubTitle;
         target.Album = source.Album;
         target.AlbumArtist = source.AlbumArtist;
         target.Publisher = source.Publisher;

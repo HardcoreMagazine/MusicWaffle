@@ -1,15 +1,15 @@
 ﻿using ManagedBass;
 using ManagedBass.Fx;
+using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Diagnostics;
+using PlaybackState = MusicWaffle.Core.Audio.Models.PlaybackState;
 
-namespace MusicWaffle.Core.Audio;
+namespace MusicWaffle.Core.Audio.Players;
 
-public sealed class BassAudioPlayer : IDisposable
+public sealed class BassPlayer : IPlayer, IDisposable
 {
-    public PlaybackState State { get; private set; } = PlaybackState.Stopped;
-    
-    //TODO: low: playback speed setting -- part of the equalizer implementation
-    public double PlaybackSpeed
+    public PlaybackState State { get; set; } = PlaybackState.Stopped; 
+    /*public double PlaybackSpeed
     {
         get
         {
@@ -32,8 +32,7 @@ public sealed class BassAudioPlayer : IDisposable
                 Bass.ChannelSetAttribute(_playbackStream, ChannelAttribute.Tempo, percentage);
             }
         }
-    }
-    
+    }*/ //TODO: low: playback speed setting [part of 'equalizer' feature]
     public double Duration
     {
         get
@@ -49,7 +48,6 @@ public sealed class BassAudioPlayer : IDisposable
             }
         }
     }
-    
     public double Position
     {
         get
@@ -80,21 +78,18 @@ public sealed class BassAudioPlayer : IDisposable
     }
     
     private double _lastPosition = 0d;
-    
     private int _decodeStream;
     private int _playbackStream;
-
     private Dictionary<string, int> _pluginHandles = [];
-    
     private bool _isDisposed = false;
     
-    public BassAudioPlayer(int playbackDeviceIndex)
+    //TODO: med: object reinitialization on device change - instead of full app restart
+    public BassPlayer(int playbackDeviceIndex)
     {
         if (!Bass.Init(playbackDeviceIndex, 44100, DeviceInitFlags.Default, IntPtr.Zero))
         {
             Log.Write(LogType.CRIT, $"[BassAudioPlayer] Failed to initialize BASS engine: '{Bass.LastError}'");
         }
-        
         LoadPlugin("libbassflac.so", "bassflac.dll"); // FLAC support
     }
     
@@ -105,14 +100,14 @@ public sealed class BassAudioPlayer : IDisposable
         Bass.GlobalStreamVolume = newVolume;
     }
     
-    public void Play(string filePath)
+    public void Play(IMediaItem track)
     {
-        if (File.Exists(filePath))
+        if (File.Exists(track.Location))
         {
             // can't have 2+ tracks playing at the same time
             Stop();
             
-            _decodeStream = Bass.CreateStream(filePath, 0, 0, BassFlags.Decode | BassFlags.Float);
+            _decodeStream = Bass.CreateStream(track.Location, 0, 0, BassFlags.Decode | BassFlags.Float);
             if (_decodeStream == 0)
             {
                 return;
@@ -132,7 +127,7 @@ public sealed class BassAudioPlayer : IDisposable
                 var totalBytes = Bass.ChannelGetLength(_playbackStream);
                 var durationInSeconds = Bass.ChannelBytes2Seconds(_playbackStream, totalBytes);
                 var clamped = Math.Clamp(_lastPosition, 0d, durationInSeconds);
-
+                
                 var targetBytes = Bass.ChannelSeconds2Bytes(_playbackStream, clamped);
                 Bass.ChannelSetPosition(_playbackStream, targetBytes);
             }
@@ -189,24 +184,6 @@ public sealed class BassAudioPlayer : IDisposable
         State = PlaybackState.Stopped;
     }
     
-    public void Dispose() // BASS is written in C and counts as "unmanaged resource"
-    {
-        if (!_isDisposed)
-        {
-            Stop();
-            
-            foreach (var plugin in _pluginHandles.Where(plugin => plugin.Value != 0))
-            {
-                Bass.PluginFree(plugin.Value);
-            }
-            
-            Bass.Free();
-            GC.SuppressFinalize(this);
-            
-            _isDisposed = true;
-        }
-    }
-    
     private void LoadPlugin(string nameLinux, string nameWindows)
     {
         var runtimeId = OperatingSystem.IsLinux() ? "linux-x64" : "win-x64";
@@ -224,6 +201,24 @@ public sealed class BassAudioPlayer : IDisposable
         else
         {
             _pluginHandles.Add(targetLib, pluginHandle);
+        }
+    }
+    
+    public void Dispose() // BASS is written in C and counts as "unmanaged resource"
+    {
+        if (!_isDisposed)
+        {
+            Stop();
+            
+            foreach (var plugin in _pluginHandles.Where(plugin => plugin.Value != 0))
+            {
+                Bass.PluginFree(plugin.Value);
+            }
+            
+            Bass.Free();
+            GC.SuppressFinalize(this);
+            
+            _isDisposed = true;
         }
     }
 }
