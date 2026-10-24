@@ -8,7 +8,7 @@ public class LibraryTrack : IMediaItem
     /// <summary>
     /// Full path to file
     /// </summary>
-    [Key] public string Location { get; set; }
+    [Key] public string Location { get; private set; }
     
     /// <summary>
     /// Title tag
@@ -26,7 +26,6 @@ public class LibraryTrack : IMediaItem
     public double Duration { get; set; }
     
     // file-linked properties
-    public string FileFingerprint { get; set; }
     public string Filename { get; set; }
     public string Album { get; set; }
     public string AlbumArtist { get; set; }
@@ -59,16 +58,37 @@ public class LibraryTrack : IMediaItem
 
     public LibraryTrack
     (
-        string fullPath, string title, string artist, string fingerprint, string filename, 
-        string album, string albumArtist, string publisher, string composer, string conductor, string genre, 
-        string comment, string number, string numberOfTotal, string year, string lyrics, string codec, 
-        string sampleRate, string bitrate, string bitrateMode, string encoder, string channelMode
+        string location,
+        string title,
+        string artist,
+        double duration,
+        string filename,
+        string album,
+        string albumArtist,
+        string publisher,
+        string composer,
+        string conductor,
+        string genre,
+        string comment,
+        string number,
+        string numberTotal,
+        string year,
+        string lyrics,
+        string codec,
+        string sampleRate,
+        string bitrate,
+        string bitrateMode,
+        string encoder,
+        string channelMode,
+        long size,
+        DateTime dateCreated,
+        DateTime dateModified
     )
     {
-        Location = fullPath;
+        Location = location;
         Title = title;
         SubTitle = artist;
-        FileFingerprint = fingerprint;
+        Duration = duration;
         Filename = filename;
         Album = album;
         AlbumArtist = albumArtist;
@@ -78,7 +98,7 @@ public class LibraryTrack : IMediaItem
         Genre = genre;
         Comment = comment;
         Number = number;
-        NumberOfTotal = numberOfTotal;
+        NumberOfTotal = numberTotal;
         Year = year;
         Lyrics = lyrics;
         Codec = codec;
@@ -87,5 +107,8 @@ public class LibraryTrack : IMediaItem
         BitrateMode = bitrateMode;
         Encoder = encoder;
         ChannelMode = channelMode;
+        Size = size;
+        DateCreated = dateCreated;
+        DateModified = dateModified;
     }
 }

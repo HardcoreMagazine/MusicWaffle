@@ -51,6 +51,52 @@ public class LibraryManager
         return result;
     }
     
+    public List<LibraryTrack> GetRecentlyPlayed(int count)
+    {
+        using (var db = new CoreDbContext())
+        {
+            return db.TracksLibrary
+                .Where(t => t.LastPlayedAt != null)
+                .OrderByDescending(t => t.LastPlayedAt)
+                .Take(count)
+                .ToList();
+        }
+    }
+
+    public List<LibraryTrack> GetRecentlyAdded(int count)
+    {
+        using (var db = new CoreDbContext())
+        {
+            return db.TracksLibrary
+                .OrderByDescending(t => t.AddedAt)
+                .Take(count)
+                .ToList();
+        }
+    }
+    
+    public List<LibraryTrack> GetRecentlyModified(int count)
+    {
+        using (var db = new CoreDbContext())
+        {
+            return db.TracksLibrary
+                .OrderByDescending(t => t.DateModified)
+                .Take(count)
+                .ToList();
+        }
+    }
+
+    public List<LibraryTrack> GetMostPlayed(int count)
+    {
+        using (var db = new CoreDbContext())
+        {
+            return db.TracksLibrary
+                .Where(t => t.PlayCount > 0)
+                .OrderByDescending(t => t.PlayCount)
+                .Take(count)
+                .ToList();
+        }
+    }
+    
     public void IncrementPlayCount(string fullPath)
     {
         using (var db = new CoreDbContext())
@@ -160,7 +206,6 @@ public class LibraryManager
     /// </summary>
     private static void CopyFromTo(LibraryTrack source, LibraryTrack target)
     {
-        target.FileFingerprint = source.FileFingerprint;
         target.Filename = source.Filename;
         target.Title = source.Title;
         target.SubTitle = source.SubTitle;

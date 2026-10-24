@@ -1,9 +1,44 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="MusicWaffle.Desktop.Views.Main.Body.ContentPane.ContentTable">
+             xmlns:body="clr-namespace:MusicWaffle.Desktop.ViewModels.Main.Body"
+             xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+             xmlns:msg="clr-namespace:MusicWaffle.Desktop.Models.Messages"
+             x:Class="MusicWaffle.Desktop.Views.Main.Body.ContentPane.ContentTable"
+             x:DataType="body:ContentTableViewModel">
     
-    <Grid Background="Orange">
-        <!-- Welcome to Avalonia! -->
-    </Grid>
+    <DataGrid x:Name="MainTable"
+              ItemsSource="{Binding Rows}"
+              AutoGenerateColumns="False"
+              UseLogicalScrollable="True"
+              IsReadOnly="True"
+              CanUserReorderColumns="True"
+              CanUserResizeColumns="True"
+              DoubleTapped="MainTableOnDoubleTapped">
+        <DataGrid.Styles>
+            <Style Selector="DataGridColumnHeader">
+                <Setter Property="ContextMenu">
+                    <ContextMenu>
+                        <MenuItem Header="{loc:Localize Action_ChangeDisplayedColumns}" 
+                                  Click="CustomizeColumnsMenuItemOnClick"/>
+                    </ContextMenu>
+                </Setter>
+            </Style>
+            <Style Selector="DataGridRow">
+                <Setter Property="ContextMenu">
+                    <ContextMenu>
+                        <MenuItem Header="{loc:Localize Action_PlayNow}" 
+                                  Tag="{x:Static msg:QueueAction.PlayNow}" 
+                                  Click="TableMenuItemOnClick"/>
+                        <MenuItem Header="{loc:Localize Action_AddNext}" 
+                                  Tag="{x:Static msg:QueueAction.AddNext}" 
+                                  Click="TableMenuItemOnClick"/>
+                        <MenuItem Header="{loc:Localize Action_AddLast}" 
+                                  Tag="{x:Static msg:QueueAction.AddLast}" 
+                                  Click="TableMenuItemOnClick"/>
+                    </ContextMenu>
+                </Setter>
+            </Style>
+        </DataGrid.Styles>
+    </DataGrid>
     
 </UserControl>

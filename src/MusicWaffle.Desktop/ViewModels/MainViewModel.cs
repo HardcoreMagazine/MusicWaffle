@@ -1,7 +1,29 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.ViewModels.Main;
+using MusicWaffle.Desktop.ViewModels.Main.Body;
+
 namespace MusicWaffle.Desktop.ViewModels;
 
 internal partial class MainViewModel : ViewModelBase
 {
+    public BodyViewModel Body { get; }
+    public PlaybackControlsViewModel PlaybackControls { get; }
+    public PlayerService PlayerService { get; }
+    
+    [ObservableProperty] private string _mainWindowTitle = DefaultTitle;
     private const string DefaultTitle = "MusicWaffle";
-    public string MainWindowTitle => DefaultTitle;
+    
+    public MainViewModel()
+    {
+        PlayerService = new PlayerService(); //TODO settings
+        Body = new BodyViewModel();
+        PlaybackControls = new PlaybackControlsViewModel(); //TODO
+        Body.Navigation.TitleChanged += SetMainWindowTitle;
+    }
+    
+    private void SetMainWindowTitle(string? selectedNode)
+    {
+        MainWindowTitle = !string.IsNullOrWhiteSpace(selectedNode) ? $"{DefaultTitle} - {selectedNode}" : DefaultTitle;
+    }
 }

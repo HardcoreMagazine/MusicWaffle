@@ -2,8 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="MusicWaffle.Desktop.Views.Main.Body.ContentPane.ContentTopBar">
     
-    <Grid Background="Aquamarine">
-        <!-- Welcome to Avalonia! -->
+    <Grid>
+        <TextBlock Classes="status-bar-text" 
+                   x:Name="ContentText"/>
     </Grid>
     
 </UserControl>

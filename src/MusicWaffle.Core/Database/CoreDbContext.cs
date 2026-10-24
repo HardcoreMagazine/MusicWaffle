@@ -44,9 +44,6 @@ public class CoreDbContext : DbContext
         
         // --- Indexes --- //
         
-        // Used by the surface scan to find a row by fingerprint
-        tracksLib.HasIndex(x => x.FileFingerprint);
-        
         // Used by the "last played" sub-menu
         tracksLib.HasIndex(x => x.LastPlayedAt);
         

@@ -24,6 +24,14 @@ internal partial class App : Application
             {
                 DataContext = new MainViewModel(),
             };
+            
+            desktop.ShutdownRequested += (_, _) =>
+            {
+                if (desktop.MainWindow.DataContext is MainViewModel vm)
+                {
+                    vm.PlayerService.Dispose();
+                }
+            };
         }
         
         base.OnFrameworkInitializationCompleted();

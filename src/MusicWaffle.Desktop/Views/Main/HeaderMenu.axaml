@@ -1,9 +1,42 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
              x:Class="MusicWaffle.Desktop.Views.Main.HeaderMenu">
     
-    <Grid Background="Yellow">
-        <!-- Welcome to Avalonia! -->
+    <Grid ColumnDefinitions="0.2*,0.6*,0.2*">
+        <!-- Window Title Bar & Menu-->
+        <Grid Grid.Column="0">
+            <DockPanel>
+                <!-- Application Menu -->
+                <Menu DockPanel.Dock="Top">
+                    <MenuItem Header="{loc:Localize DockMenu_File}">
+                        <!--TEMP DISABLED-->
+                        <MenuItem Header="{loc:Localize DockMenu_AddFilesToLibrary}"
+                                  IsEnabled="False" />
+                        <!--TEMP DISABLED-->
+                        <MenuItem Header="{loc:Localize DockMenu_ScanFoldersForNewFiles}"
+                                  IsEnabled="False" />
+                        <MenuItem Header="{loc:Localize DockMenu_Settings}" 
+                                  Click="SettingsBtnOnClick" />
+                        <MenuItem Header="{loc:Localize DockMenu_Exit}" 
+                                  Click="ExitBtnOnClick" />
+                    </MenuItem>
+                    <MenuItem Header="{loc:Localize DockMenu_Help}">
+                        <!--TEMP DISABLED-->
+                        <MenuItem Header="{loc:Localize DockMenu_OnlineHelp}" 
+                                  IsEnabled="False" />
+                        <MenuItem Header="{loc:Localize DockMenu_About}" 
+                                  Click="AboutBtnOnClick"/>
+                    </MenuItem>
+                </Menu>
+            </DockPanel>
+        </Grid>
+        <Grid Grid.Column="1">
+            <!--TODO: low: SEARCH BAR HERE-->
+        </Grid>
+        <Grid Grid.Column="2">
+            <!--TODO: low: shortcuts here (e.g. 'settings' - gear icon)-->
+        </Grid>
     </Grid>
     
 </UserControl>

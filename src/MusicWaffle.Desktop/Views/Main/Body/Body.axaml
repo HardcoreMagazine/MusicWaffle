@@ -7,11 +7,15 @@
     
     <Grid RowDefinitions="0.027*, 0.973*">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition MinWidth="215" MaxWidth="800"/>
+            <ColumnDefinition MinWidth="220" 
+                              MaxWidth="800" 
+                              Width="400"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="0.6*"/>
             <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition MinWidth="280" MaxWidth="800"/>
+            <ColumnDefinition MinWidth="280" 
+                              MaxWidth="800" 
+                              Width="400"/>
         </Grid.ColumnDefinitions>
         
         <libraryPane:LibraryTopBar Grid.Row="0" Grid.Column="0"/>
