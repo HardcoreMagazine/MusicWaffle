@@ -7,13 +7,30 @@ namespace MusicWaffle.Desktop.Models.UI;
 
 internal static class ColumnBinding
 {
-    public static ReflectionBinding Create(string key, Type rowType)
+    /// <summary>
+    /// List of targets that use exact same data type (MusicWaffle.Desktop.Models.Player.Track)
+    /// </summary>
+    private static readonly NavigationTarget[] TrackDataGroup = 
+    [
+        NavigationTarget.LocalComputer,
+        NavigationTarget.Music,
+        NavigationTarget.MostPlayed,
+        NavigationTarget.PlaybackHistory,
+        NavigationTarget.RecentlyAdded,
+        NavigationTarget.RecentlyModified
+    ];
+    
+    public static ReflectionBinding Create(string key, NavigationTarget target)
     {
-        // if target is Track -> use "Data." prefix,
-        // otherwise [implies: target is IMediaItem child] -> no prefix
-        var prefix = rowType == typeof(Track) ? $"{nameof(Track.Data)}." : string.Empty;
+        // if target is Track -> use "Data." prefix, otherwise [target is IMediaItem's child] -> no prefix
+        var prefix = TrackDataGroup.Contains(target) 
+            ? $"{nameof(Track.Data)}." 
+            : string.Empty;
+        
         switch (key)
         {
+            case nameof(Track.Artist):
+                return new ReflectionBinding($"{prefix}{nameof(Track.Artist)}");
             case nameof(Track.Data.Duration):
                 return new ReflectionBinding($"{prefix}{nameof(Track.Data.Duration)}")
                 {

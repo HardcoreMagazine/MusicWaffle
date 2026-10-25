@@ -3,7 +3,9 @@
              xmlns:libraryPane="clr-namespace:MusicWaffle.Desktop.Views.Main.Body.LibraryPane"
              xmlns:contentPane="clr-namespace:MusicWaffle.Desktop.Views.Main.Body.ContentPane"
              xmlns:upcomingPane="clr-namespace:MusicWaffle.Desktop.Views.Main.Body.UpcomingPane"
-             x:Class="MusicWaffle.Desktop.Views.Main.Body.Body">
+             xmlns:body="clr-namespace:MusicWaffle.Desktop.ViewModels.Main.Body"
+             x:Class="MusicWaffle.Desktop.Views.Main.Body.Body"
+             x:DataType="body:BodyViewModel">
     
     <Grid RowDefinitions="0.027*, 0.973*">
         <Grid.ColumnDefinitions>
@@ -19,13 +21,13 @@
         </Grid.ColumnDefinitions>
         
         <libraryPane:LibraryTopBar Grid.Row="0" Grid.Column="0"/>
-        <libraryPane:LibraryNavigation Grid.Row="1" Grid.Column="0"/>
+        <libraryPane:LibraryNavigation Grid.Row="1" Grid.Column="0" DataContext="{Binding Navigation}"/>
         
         <!-- vertical -->
         <GridSplitter Grid.Row="0" Grid.RowSpan="2" Grid.Column="1"/>
         
         <contentPane:ContentTopBar Grid.Row="0" Grid.Column="2"/>
-        <contentPane:ContentTable Grid.Row="1" Grid.Column="2"/>
+        <contentPane:ContentTable Grid.Row="1" Grid.Column="2" DataContext="{Binding ContentTable}"/>
         
         <!-- vertical -->
         <GridSplitter Grid.Row="0" Grid.RowSpan="2" Grid.Column="3"/>

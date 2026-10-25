@@ -1,9 +1,7 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
-             xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
              xmlns:vmf="clr-namespace:MusicWaffle.Desktop.ViewModels.Main.FileManagement"
-             xmlns:models="clr-namespace:MusicWaffle.Desktop.Models"
              xmlns:body="clr-namespace:MusicWaffle.Desktop.ViewModels.Main.Body"
              xmlns:ui="clr-namespace:MusicWaffle.Desktop.Models.UI"
              x:Class="MusicWaffle.Desktop.Views.Main.Body.LibraryPane.LibraryNavigation"
@@ -15,7 +13,8 @@
             <TreeView Grid.Row="0" 
                       x:Name="LibraryTree"
                       SelectionChanged="TreeViewsOnSelectionChanged">
-                <TreeViewItem Header="{loc:Localize Navigation_All}">
+                <TreeViewItem Header="{loc:Localize Navigation_All}"
+                              IsExpanded="True">
                     <!--Music (global library)-->
                     <TreeViewItem Tag="{x:Static ui:NavigationTarget.Music}">
                         <TreeViewItem.Header>
@@ -72,7 +71,8 @@
             <TreeView Grid.Row="1" 
                       x:Name="PlaylistsTree" 
                       SelectionChanged="TreeViewsOnSelectionChanged">
-                <TreeViewItem Header="{loc:Localize Navigation_Playlists}">
+                <TreeViewItem Header="{loc:Localize Navigation_Playlists}"
+                              IsExpanded="True">
                     <!--Playlist Explorer (view actual playlists)-->
                     <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaylistExplorer}">
                         <TreeViewItem.Header>
@@ -120,7 +120,8 @@
             <TreeView Grid.Row="2" IsEnabled="False"
                       x:Name="ServicesTree"
                       SelectionChanged="TreeViewsOnSelectionChanged">
-                <TreeViewItem Header="{loc:Localize Navigation_Services }">
+                <TreeViewItem Header="{loc:Localize Navigation_Services}"
+                              IsExpanded="True">
                     <!--SoundCloud Search-->
                     <TreeViewItem Tag="{x:Static ui:NavigationTarget.SoundCloudSearch}">
                         <TreeViewItem.Header>
@@ -166,8 +167,9 @@
                     </TreeDataTemplate>
                 </TreeView.DataTemplates>
                 <!-- root -->
-                <TreeViewItem ItemsSource="{Binding Explorer.DirectoryTree}"
-                              Header="{loc:Localize Navigation_Computer}"/>
+                <TreeViewItem ItemsSource="{Binding Explorer.DirectoryTree}" 
+                              Header="{loc:Localize Navigation_Computer}"
+                              IsExpanded="True"/>
             </TreeView>
         </Grid>
     </Grid>

@@ -3,11 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using MusicWaffle.Desktop.Models;
 using MusicWaffle.Desktop.Models.UI;
-using MusicWaffle.Desktop.ViewModels.Main;
+using MusicWaffle.Desktop.ViewModels.Main.Body;
 using MusicWaffle.Desktop.ViewModels.Main.FileManagement;
-using NavigationViewModel = MusicWaffle.Desktop.ViewModels.Main.Body.NavigationViewModel;
 
 namespace MusicWaffle.Desktop.Views.Main.Body.LibraryPane;
 

@@ -62,7 +62,7 @@ There are three kinds of themes in the project:
   "WindowBackground" : "#HEXCODE",
   "NavPanelBackground" : "#HEXCODE",
   "CentralTableBackground" : "#HEXCODE",
-  "InterBarBackground" : "#HEXCODE",
+  "StatusBarBackground" : "#HEXCODE",
   "ActiveItemBackground" : "#HEXCODE",
   "SelectedItemBackground" : "#HEXCODE"
 }

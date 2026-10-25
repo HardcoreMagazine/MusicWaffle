@@ -11,6 +11,8 @@ namespace MusicWaffle.Desktop.Models.Player;
 
 internal partial class Track : ObservableObject
 {
+    public string Artist => Data?.SubTitle ?? string.Empty;
+    
     [ObservableProperty] private bool _inaccessible = false;
     [ObservableProperty] private LibraryTrack? _data = null;
     [ObservableProperty] private TrackLyrics? _lyrics = null;

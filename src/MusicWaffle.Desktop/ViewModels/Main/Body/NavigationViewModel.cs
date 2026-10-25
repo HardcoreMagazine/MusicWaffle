@@ -15,7 +15,7 @@ internal partial class NavigationViewModel : ViewModelBase
     
     public NavigationViewModel()
     {
-        Explorer = new  FileExplorerViewModel();
+        Explorer = new FileExplorerViewModel();
     }
     
     public void Navigate(NavigationTarget target, string? title)
@@ -28,7 +28,6 @@ internal partial class NavigationViewModel : ViewModelBase
     
     public void NavigateToFolder(FileNodeViewModel folder)
     {
-        Explorer.SelectedNode = folder;
         Show(NavigationTarget.LocalComputer, folder.Name);
     }
     

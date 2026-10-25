@@ -9,42 +9,42 @@ public class LibraryTrack : IMediaItem
     /// Full path to file
     /// </summary>
     [Key] public string Location { get; private set; }
-    
+
     /// <summary>
     /// Title tag
     /// </summary>
-    public string Title { get; set; }
+    public string Title { get; set; } = string.Empty;
     
     /// <summary>
     /// Artist tag
     /// </summary>
-    public string SubTitle { get; set; }
-    
+    public string SubTitle { get; set; } = string.Empty;
+
     /// <summary>
     /// Duration
     /// </summary>
-    public double Duration { get; set; }
+    public double Duration { get; set; } = 0d;
     
     // file-linked properties
-    public string Filename { get; set; }
-    public string Album { get; set; }
-    public string AlbumArtist { get; set; }
-    public string Publisher { get; set; }
-    public string Composer { get; set; }
-    public string Conductor { get; set; }
-    public string Genre { get; set; }
-    public string Comment { get; set; }
-    public string Number { get; set; }
-    public string NumberOfTotal { get; set; }
-    public string Year { get; set; }
-    public string Lyrics { get; set; } // always stored in plaintext
-    public string Codec { get; set; }
-    public string SampleRate { get; set; }
-    public string Bitrate { get; set; }
-    public string BitrateMode { get; set; }
-    public string Encoder { get; set; }
-    public string ChannelMode { get; set; }
-    public long Size { get; set; }
+    public string Filename { get; set; } = string.Empty;
+    public string Album { get; set; } = string.Empty;
+    public string AlbumArtist { get; set; } = string.Empty;
+    public string Publisher { get; set; } = string.Empty;
+    public string Composer { get; set; } = string.Empty;
+    public string Conductor { get; set; } = string.Empty;
+    public string Genre { get; set; } = string.Empty;
+    public string Comment { get; set; } = string.Empty;
+    public string Number { get; set; } = string.Empty;
+    public string NumberOfTotal { get; set; } = string.Empty;
+    public string Year { get; set; } = string.Empty;
+    public string Lyrics { get; set; }  = string.Empty; // always stored in plaintext
+    public string Codec { get; set; } = string.Empty;
+    public string SampleRate { get; set; } = string.Empty;
+    public string Bitrate { get; set; } = string.Empty;
+    public string BitrateMode { get; set; } = string.Empty;
+    public string Encoder { get; set; } = string.Empty;
+    public string ChannelMode { get; set; } = string.Empty;
+    public long Size { get; set; } = 0L;
     public DateTime DateCreated { get; set; }
     public DateTime DateModified { get; set; }
     
@@ -56,6 +56,8 @@ public class LibraryTrack : IMediaItem
     public DateTime? LastPlayedAt { get; set; } = null;
     public DateTime AddedAt { get; set; } = DateTime.Now;
 
+    private LibraryTrack() {}
+    
     public LibraryTrack
     (
         string location,

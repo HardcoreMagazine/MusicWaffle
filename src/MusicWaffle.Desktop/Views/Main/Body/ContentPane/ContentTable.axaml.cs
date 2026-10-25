@@ -2,9 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Desktop.Models.Messages;
-using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 
@@ -17,13 +15,14 @@ internal partial class ContentTable : UserControl
     public ContentTable()
     {
         InitializeComponent();
-        DataContextChanged += OnDataContextChanged;
     }
     
-    private void OnDataContextChanged(object? sender, EventArgs e)
+    protected override void OnDataContextChanged(EventArgs e)
     {
+        base.OnDataContextChanged(e);
+        _vm?.ColumnsChanged -= UpdateColumns;
         _vm = DataContext as ContentTableViewModel;
-        UpdateColumns();
+        _vm?.ColumnsChanged += UpdateColumns;
     }
     
     private void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
@@ -47,17 +46,20 @@ internal partial class ContentTable : UserControl
     private void UpdateColumns()
     {
         MainTable.Columns.Clear();
-        if (_vm != null)
+        if (_vm is { Target: { } target })
         {
             foreach (var column in _vm.Columns)
             {
-                MainTable.Columns.Add(new DataGridTextColumn
-                {
-                    Header = column.Header,
-                    ColumnKey = column.Key,
-                    Binding = ColumnBinding.Create(column.Key, _vm.RowType),
-                    Width = ToDataGridLength(column.Width),
-                });
+                MainTable.Columns.Add
+                (
+                    new DataGridTextColumn 
+                    {
+                        Header = column.Header,
+                        ColumnKey = column.Key,
+                        Binding = ColumnBinding.Create(column.Key, target),
+                        Width = ToDataGridLength(column.Width),
+                    }
+                );
             }
         }
     }

@@ -12,7 +12,7 @@
     
     <Grid RowDefinitions="0.026*, 0.856*, 0.018*, 0.100*">
         <main:HeaderMenu Grid.Row="0"/>
-        <body:Body Grid.Row="1"/>
+        <body:Body Grid.Row="1" DataContext="{Binding Body}"/>
         <main:BottomStatusBar Grid.Row="2"/>
         <main:PlaybackControls Grid.Row="3"/>
     </Grid>

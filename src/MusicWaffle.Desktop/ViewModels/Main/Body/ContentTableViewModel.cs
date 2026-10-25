@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
@@ -11,22 +12,30 @@ namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
 internal partial class ContentTableViewModel : ViewModelBase
 {
-    [ObservableProperty] private NavigationTarget? _target;
-    [ObservableProperty] private IReadOnlyList<ColumnItem> _columns = ColumnSets.Folder;
+    public event Action? ColumnsChanged;
+    
+    public NavigationTarget? Target { get; private set; } = null;
+    
+    [ObservableProperty] private IReadOnlyList<ColumnItem> _columns = [];
     [ObservableProperty] private IReadOnlyList<object> _rows = [];
-    [ObservableProperty] private Type _rowType;
     
     public void SetContent(NavigationTarget target, IReadOnlyList<ColumnItem> columns, IReadOnlyList<object> rows)
     {
-        Target = target;
+        var updateRequired = Target != target || !Columns.SequenceEqual(columns);
+        
         Columns = columns;
+        Target = target;
         Rows = rows;
-        RowType = rows.Count > 0 ? rows[0].GetType() : typeof(object);
+        
+        if (updateRequired)
+        {
+            ColumnsChanged?.Invoke();
+        }
     }
     
     public void Request(object value, QueueAction action)
     {
-        IMediaItem? mediaItem = value switch
+        var mediaItem = value switch
         {
             Track track when track.Data != null => track.Data,
             IMediaItem item => item,

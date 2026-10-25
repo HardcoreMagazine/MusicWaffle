@@ -26,17 +26,17 @@ internal partial class BodyViewModel : ViewModelBase
         Navigation.Explorer.FilesLoaded += OnFilesLoaded;
     }
     
-    private async void OnTargetSelected(NavigationTarget target)
+    private void OnTargetSelected(NavigationTarget target)
     {
         if (target != NavigationTarget.LocalComputer)
         {
-            await ShowAsync(target, () => LoadRows(target), ++_requestId);
+            _ = ShowAsync(target, () => LoadRows(target), ++_requestId);
         }
     }
     
-    private async void OnFilesLoaded(FileInfo[] files)
+    private void OnFilesLoaded(FileInfo[] files)
     {
-        await ShowAsync(NavigationTarget.LocalComputer, () => LibraryTrackManagerService.GetByLocations(files), ++_requestId);
+        _ = ShowAsync(NavigationTarget.LocalComputer, () => LibraryTrackManagerService.GetByLocations(files), ++_requestId);
     }
     
     private async Task ShowAsync(NavigationTarget target, Func<IReadOnlyList<object>> load, int id)
@@ -46,11 +46,12 @@ internal partial class BodyViewModel : ViewModelBase
             var rows = await Task.Run(load);
             if (id == _requestId)
             {
-                ContentTable.SetContent(target, ColumnSets.GetForTarget(target), rows);
+                var columns = ColumnSets.Get(target);
+                ContentTable.SetContent(target, columns, rows);
             }
             else
             {
-                // stale request, ignored
+                // ignored / stale request
             }
         }
         catch (Exception ex)

@@ -10,7 +10,7 @@ internal static class ColumnSets
     public static readonly ColumnItem[] RecentlyModified = [new("Title"), new("Artist"), new("DateModified"), new("Duration")];
     public static readonly ColumnItem[] MostPlayed = [new("Title"), new("Artist"), new("PlayCount"), new("Duration")];
     
-    public static ColumnItem[] GetForTarget(NavigationTarget target) => target switch
+    public static ColumnItem[] Get(NavigationTarget target) => target switch
     {
         NavigationTarget.Music => Music,
         // NavigationTarget.Podcasts => expr,

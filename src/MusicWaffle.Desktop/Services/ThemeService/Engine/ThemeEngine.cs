@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
@@ -23,8 +24,12 @@ internal static class ThemeEngine
 
     private static ResourceDictionary? _liveDictionary;
     private static ResourceDictionary? _fallbackDictionary;
-
-    private static readonly string _themesDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Themes");
+    private static readonly string ThemesDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Themes");
+    private static readonly JsonSerializerOptions DeserializerOptions = new()
+    {
+        Converters = { new JsonStringEnumConverter() },
+        PropertyNameCaseInsensitive = true,
+    };
     
     /// <summary>
     /// Call this method before creating "MainWindow" in "App.axaml.cs"
@@ -54,13 +59,14 @@ internal static class ThemeEngine
     {
         var result = new List<ThemeDefinition>();
 
-        if (Directory.Exists(_themesDir))
+        if (Directory.Exists(ThemesDir))
         {
-            foreach (var file in Directory.EnumerateFiles(_themesDir, "*.json"))
+            foreach (var file in Directory.EnumerateFiles(ThemesDir, "*.json"))
             {
                 try
                 {
-                    var theme = JsonSerializer.Deserialize<ThemeDefinition>(File.ReadAllText(file));
+                    var jsonString = File.ReadAllText(file);
+                    var theme = JsonSerializer.Deserialize<ThemeDefinition>(jsonString, DeserializerOptions);
                     if (theme != null && theme.IsValid)
                     {
                         result.Add(theme);
@@ -153,7 +159,7 @@ internal static class ThemeEngine
             [nameof(theme.WindowBackground)] = ParseBrush(theme.WindowBackground),
             [nameof(theme.NavPanelBackground)] = ParseBrush(theme.NavPanelBackground),
             [nameof(theme.CentralTableBackground)] = ParseBrush(theme.CentralTableBackground),
-            [nameof(theme.InterBarBackground)] = ParseBrush(theme.InterBarBackground),
+            [nameof(theme.StatusBarBackground)] = ParseBrush(theme.StatusBarBackground),
             [nameof(theme.ActiveItemBackground)] = ParseBrush(theme.ActiveItemBackground),
             [nameof(theme.SelectedItemBackground)] = ParseBrush(theme.SelectedItemBackground),
         };

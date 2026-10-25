@@ -30,6 +30,12 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Content Include="Themes\*.json">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
+    <ItemGroup>
       <Compile Update="Views\Main\Body\Body.axaml.cs">
         <DependentUpon>Body.axaml</DependentUpon>
         <SubType>Code</SubType>

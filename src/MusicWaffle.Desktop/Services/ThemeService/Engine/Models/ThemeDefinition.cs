@@ -16,10 +16,12 @@ internal class ThemeDefinition
     public string? WindowBackground { get; set; }
     public string? NavPanelBackground { get; set; }
     public string? CentralTableBackground { get; set; }
-    public string? InterBarBackground { get; set; }
+    public string? StatusBarBackground { get; set; }
     public string? ActiveItemBackground { get; set; }
     public string? SelectedItemBackground { get; set; }
-
+    
+    public ThemeDefinition() {}
+    
     /// <summary>
     /// Used only for themes from "Default" folder.
     /// If set - color strings are ignored, data loaded from XAML instead.
@@ -38,7 +40,7 @@ internal class ThemeDefinition
         && !string.IsNullOrWhiteSpace(WindowBackground)
         && !string.IsNullOrWhiteSpace(NavPanelBackground)
         && !string.IsNullOrWhiteSpace(CentralTableBackground)
-        && !string.IsNullOrWhiteSpace(InterBarBackground)
+        && !string.IsNullOrWhiteSpace(StatusBarBackground)
         && !string.IsNullOrWhiteSpace(ActiveItemBackground)
         && !string.IsNullOrWhiteSpace(SelectedItemBackground);
 }
