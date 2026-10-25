@@ -1,7 +1,9 @@
 using System;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
@@ -31,6 +33,9 @@ internal partial class App : Application
         
         // load themes
         ThemeEngine.Initialize(string.Empty); //TODO theme and settings
+        
+        // initialize EFC/SQLite service ("cold" start may seem lag a system lag)
+        Task.Run(() => LibraryManager.Instance);
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
