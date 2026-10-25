@@ -26,7 +26,7 @@ internal partial class Track : ObservableObject
     public Track(LibraryTrack data, string fullPath)
     {
         Data = data;
-        Inaccessible = File.Exists(fullPath);
+        Inaccessible = !File.Exists(fullPath);
         if (!Inaccessible)
         {
             var atlTrack = new ATL.Track(fullPath);
