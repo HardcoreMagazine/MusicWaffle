@@ -1,9 +1,51 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="clr-namespace:MusicWaffle.Desktop.Behaviors"
+             xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
              x:Class="MusicWaffle.Desktop.Views.Main.Body.UpcomingPane.UpcomingQueue">
     
-    <Grid Background="Lavender">
-        <!-- Welcome to Avalonia! -->
+    <Grid Classes="upcoming-tracks-box">
+        <ScrollViewer>
+            <!--<ItemsControl ItemsSource="{Binding Player.Queue}"
+                          behaviors:AutoScrollBehavior.ActiveIndex="{Binding Player.ActiveTrackIndex}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid RowDefinitions="Auto,Auto" 
+                              ColumnDefinitions="*,Auto" 
+                              DoubleTapped="QueueItemOnDoubleClick">
+                            <Grid.ContextMenu>
+                                <ContextMenu Opened="QueueContextMenuOnOpened">
+                                    <MenuItem x:Name="QueueItemPlayNow" 
+                                              Header="{loc:Localize Action_PlayNow}" 
+                                              Click="QueueMenuItemOnClick" />
+                                    <MenuItem x:Name="QueueItemSkip" 
+                                              Header="{loc:Localize Action_SkipItem}" 
+                                              Click="QueueMenuItemOnClick" />
+                                    <MenuItem x:Name="QueueItemStopAfter" 
+                                              Header="{loc:Localize Action_StopAfterThisItem}" 
+                                              Click="QueueMenuItemOnClick" />
+                                    <Separator />
+                                    <MenuItem x:Name="QueueItemLocateOnDisk" 
+                                              Header="{loc:Localize Action_LocateOnDisk}" 
+                                              Click="QueueMenuItemOnClick" />
+                                </ContextMenu>
+                            </Grid.ContextMenu>
+                            <TextBlock Grid.Column="0" Grid.Row="0" 
+                                       Classes="queue-item-title font-m-s" 
+                                       ToolTip.Tip="{Binding Title}" 
+                                       Text="{Binding Title}" />
+                            <TextBlock Grid.Column="1" Grid.Row="0" 
+                                       Classes="queue-item-duration font-m-s" 
+                                       Text="{Binding Duration, Converter={StaticResource TimeFormatConverter}}" />
+                            <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" 
+                                       Classes="queue-item-artist font-m-s"
+                                       ToolTip.Tip="{Binding Artist}" 
+                                       Text="{Binding Artist}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>-->
+        </ScrollViewer>
     </Grid>
     
 </UserControl>

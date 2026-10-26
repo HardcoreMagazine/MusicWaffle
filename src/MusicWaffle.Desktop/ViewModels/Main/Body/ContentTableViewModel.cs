@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Desktop.Models.Messages;
-using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;
@@ -17,9 +16,9 @@ internal partial class ContentTableViewModel : ViewModelBase
     public NavigationTarget? Target { get; private set; } = null;
     
     [ObservableProperty] private IReadOnlyList<ColumnItem> _columns = [];
-    [ObservableProperty] private IReadOnlyList<object> _rows = [];
+    [ObservableProperty] private IReadOnlyList<IMediaItem> _rows = [];
     
-    public void SetContent(NavigationTarget target, IReadOnlyList<ColumnItem> columns, IReadOnlyList<object> rows)
+    public void SetContent(NavigationTarget target, IReadOnlyList<ColumnItem> columns, IReadOnlyList<IMediaItem> rows)
     {
         var updateRequired = Target != target || !Columns.SequenceEqual(columns);
         
@@ -33,18 +32,8 @@ internal partial class ContentTableViewModel : ViewModelBase
         }
     }
     
-    public void Request(object value, QueueAction action)
+    public void Request(IMediaItem value, QueueAction action)
     {
-        var mediaItem = value switch
-        {
-            Track track when track.Data != null => track.Data,
-            IMediaItem item => item,
-            _ => null
-        };
-        
-        if (mediaItem != null)
-        {
-            WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(mediaItem, action));
-        }
+        WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(value, action));
     }
 }

@@ -4,13 +4,22 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Desktop.Models.Player.Lyrics;
 
 namespace MusicWaffle.Desktop.Models.Player;
 
-internal partial class Track : ObservableObject
+internal partial class Track : ObservableObject, IMediaItem
 {
+    #region IgnoreThese
+    // a trick to avoid using "object" instead of "IMediaItem" inside Views & ViewModels when dealing track
+    [Obsolete($"Use {nameof(Data)}.{nameof(Data.Location)}", true)] public string Location => Data?.Location ?? string.Empty;
+    [Obsolete($"Use {nameof(Data)}.{nameof(Data.Title)}", true)] public string Title => Data?.Title ?? string.Empty;
+    [Obsolete($"Use {nameof(Data)}.{nameof(Data.SubTitle)}", true)] public string SubTitle => Data?.SubTitle ?? string.Empty;
+    [Obsolete($"Use {nameof(Data)}.{nameof(Data.Duration)}", true)] public double Duration => Data?.Duration ?? 0d;
+    #endregion
+    
     public string Artist => Data?.SubTitle ?? string.Empty;
     
     [ObservableProperty] private bool _inaccessible = false;

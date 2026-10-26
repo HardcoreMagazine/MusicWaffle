@@ -3,7 +3,8 @@
              xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
              x:Class="MusicWaffle.Desktop.Views.Main.Body.UpcomingPane.UpcomingTopBar">
     
-    <Grid>
+    <!--TODO: med: refactor all status bar text into status bar (grid) for more advanced styling-->
+    <Grid Classes="status-bar">
         <TextBlock Classes="status-bar-text" 
                    Text="{loc:Localize Navigation_UpcomingTracks}"/>
     </Grid>

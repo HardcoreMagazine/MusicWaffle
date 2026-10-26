@@ -2,6 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
@@ -27,7 +28,7 @@ internal partial class ContentTable : UserControl
     
     private void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
-        if (_vm != null && sender is MenuItem { Tag: QueueAction action, DataContext: { } value })
+        if (_vm != null && sender is MenuItem { Tag: QueueAction action, DataContext: IMediaItem value })
         {
             _vm.Request(value, action);
         }

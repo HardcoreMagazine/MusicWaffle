@@ -40,12 +40,12 @@
                 <RowDefinition MinHeight="160"/>
             </Grid.RowDefinitions>
             
-            <upcomingPane:UpcomingQueue Grid.Row="0"/>
+            <upcomingPane:UpcomingQueue Grid.Row="0" DataContext="{Binding Queue}"/>
             
             <!-- horizontal-->
             <GridSplitter Grid.Row="1"/>
             
-            <upcomingPane:CurrentItemDetails Grid.Row="2"/>
+            <upcomingPane:CurrentItemDetails Grid.Row="2" DataContext="{Binding Queue}"/>
         </Grid>
     </Grid>
     

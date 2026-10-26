@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
@@ -39,7 +40,7 @@ internal partial class BodyViewModel : ViewModelBase
         _ = ShowAsync(NavigationTarget.LocalComputer, () => LibraryTrackManagerService.GetByLocations(files), ++_requestId);
     }
     
-    private async Task ShowAsync(NavigationTarget target, Func<IReadOnlyList<object>> load, int id)
+    private async Task ShowAsync(NavigationTarget target, Func<IReadOnlyList<IMediaItem>> load, int id)
     {
         try
         {
@@ -60,7 +61,7 @@ internal partial class BodyViewModel : ViewModelBase
         }
     }
     
-    private static IReadOnlyList<object> LoadRows(NavigationTarget target)
+    private static IReadOnlyList<IMediaItem> LoadRows(NavigationTarget target)
     {
         return target switch
         {
