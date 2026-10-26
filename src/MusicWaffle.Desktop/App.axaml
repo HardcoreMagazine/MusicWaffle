@@ -39,6 +39,7 @@
         <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/InitialSetup.axaml" /> -->
         
         <StyleInclude Source="avares://MusicWaffle/Styles/Window/Main/LibraryNavigation.axaml" />
+        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Main/StatusBar.axaml" />
         <StyleInclude Source="avares://MusicWaffle/Styles/Window/About.axaml" />
         <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/Settings.axaml" /> -->
     </Application.Styles>
