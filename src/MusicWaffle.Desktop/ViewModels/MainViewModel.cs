@@ -16,9 +16,11 @@ internal partial class MainViewModel : ViewModelBase
     
     public MainViewModel()
     {
-        PlayerService = new PlayerService(); //TODO settings
+        //TODO settings
+        PlayerService = new PlayerService();
         Body = new BodyViewModel();
-        PlaybackControls = new PlaybackControlsViewModel(); //TODO
+        PlaybackControls = new PlaybackControlsViewModel(PlayerService, Body.Queue);
+        
         Body.Navigation.TitleChanged += SetMainWindowTitle;
     }
     

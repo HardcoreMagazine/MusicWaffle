@@ -14,7 +14,7 @@
         <main:HeaderMenu Grid.Row="0"/>
         <body:Body Grid.Row="1" DataContext="{Binding Body}"/>
         <main:BottomStatusBar Grid.Row="2"/>
-        <main:PlaybackControls Grid.Row="3"/>
+        <main:PlaybackControls Grid.Row="3" DataContext="{Binding PlaybackControls}"/>
     </Grid>
     
 </Window>

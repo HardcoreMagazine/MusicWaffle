@@ -13,7 +13,7 @@ internal partial class BodyViewModel : ViewModelBase
 {
     public NavigationViewModel Navigation { get; }
     public ContentTableViewModel ContentTable { get; }
-    public QueryViewModel Queue { get; }
+    public QueueViewModel Queue { get; }
     
     private int _requestId = 0;
     
@@ -21,7 +21,7 @@ internal partial class BodyViewModel : ViewModelBase
     {
         Navigation = new NavigationViewModel();
         ContentTable = new ContentTableViewModel();
-        Queue = new QueryViewModel(); // empty for now
+        Queue = new QueueViewModel(); // empty for now
         
         Navigation.TargetSelected += OnTargetSelected;
         Navigation.Explorer.FilesLoaded += OnFilesLoaded;

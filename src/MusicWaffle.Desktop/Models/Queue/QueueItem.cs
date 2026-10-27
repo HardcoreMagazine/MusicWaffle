@@ -7,7 +7,7 @@ internal partial class QueueItem : ObservableObject
 {
     public IMediaItem Item { get; private set; }
     
-    [ObservableProperty] private bool _isActive;
+    [ObservableProperty] private bool _isActive = false;
     
     public QueueItem(IMediaItem item)
     {

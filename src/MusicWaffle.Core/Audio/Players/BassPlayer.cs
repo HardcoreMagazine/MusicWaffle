@@ -93,7 +93,7 @@ public sealed class BassPlayer : IPlayer, IDisposable
         LoadPlugin("libbassflac.so", "bassflac.dll"); // FLAC support
     }
     
-    public static void SetVolume(double value)
+    public void SetVolume(double value)
     {
         var newVolume = (int)(Math.Clamp(value, 0d, 100d) * 100);
         Bass.GlobalMusicVolume = newVolume;
