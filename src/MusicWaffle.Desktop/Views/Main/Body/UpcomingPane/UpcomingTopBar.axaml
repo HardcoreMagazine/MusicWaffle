@@ -6,7 +6,7 @@
     <!--TODO: med: refactor all status bar text into status bar (grid) for more advanced styling-->
     <Grid Classes="status-bar">
         <TextBlock Classes="status-bar-text" 
-                   Text="{loc:Localize Navigation_UpcomingTracks}"/>
+                   Text="{loc:Localize Navigation_UpcomingItems}"/>
     </Grid>
     
 </UserControl>

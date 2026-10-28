@@ -15,20 +15,132 @@ internal partial class QueueViewModel : ViewModelBase
 {
     public ObservableCollection<QueueItem> Items { get; } = [];
     public int ActiveIndex => Active != null ? Items.IndexOf(Active) : -1;
-    public double GetTailDuration
+    public double TailDuration
     {
         get
         {
             double total = 0;
-            for (var i = ActiveIndex; i < Items.Count; i++)
+            if (ActiveIndex >= 0)
             {
-                total += Items[i].Item.Duration;
+                for (var i = ActiveIndex; i < Items.Count; i++)
+                {
+                    total += Items[i].Item.Duration;
+                }
             }
             return total;
         }
     }
+    public string ActiveItemFullName
+    {
+        get
+        {
+            if (Active != null)
+            {
+                // local item -> when subtitle (artist) & title are present -> show "artist - title"
+                if (IsLocalTrack(Active.Item))
+                {
+                    if (string.IsNullOrWhiteSpace(Active.Item.SubTitle)
+                        && !string.IsNullOrWhiteSpace(Active.Item.Title))
+                    {
+                        return $"{Active.Item.SubTitle} - {Active.Item.Title}";
+                    }
+                    else
+                    {
+                        // local item, either prop is empty -> show filename
+                        return $"{(Active.Item as Track)!.Data?.Filename}";
+                    }
+                }
+                else
+                {
+                    // non-local item -> show title + [genre/book name/podcast name/series name]
+                    return $"{Active.Item.Title} [{Active.Item.SubTitle}]";
+                }
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+    }
+    public string ActiveItemAlbum
+    {
+        get
+        {
+            if (Active != null)
+            {
+                if (IsLocalTrack(Active.Item))
+                {
+                    return $"{(Active.Item as Track)!.Data?.Album}";
+                }
+                else
+                {
+                    return $"{Active.Item.Location}";
+                }
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+    }
+    public string ActiveItemDateCreated
+    {
+        get
+        {
+            if (Active != null && IsLocalTrack(Active.Item))
+            {
+                return $"{(Active.Item as Track)!.Data?.DateCreated}";
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+    }
+    public string ActiveItemDetails
+    {
+        get
+        {
+            if (Active != null && IsLocalTrack(Active.Item))
+            {
+                var track = (Active.Item as Track)!;
+                return $"{track.Data?.Codec} " +
+                       $"{track.Data?.SampleRate} " +
+                       $"{track.Data?.Bitrate} " +
+                       $"{track.Data?.BitrateMode} " +
+                       $"{track.Data?.ChannelMode} " +
+                       $"{Services.TimeConverterService.DoubleToTimeString(track.Data?.Duration ?? 0d)}";
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+    }
+    public byte[]? ActiveItemCoverArt
+    {
+        get
+        {
+            if (Active != null && IsLocalTrack(Active.Item))
+            {
+                return (Active.Item as Track)!.CoverArt;
+            }
+            else
+            {
+                return null;
+            }
+        }
+    }
     
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(ActiveIndex))] private QueueItem? _active;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ActiveIndex))]
+    [NotifyPropertyChangedFor(nameof(ActiveItemFullName))]
+    [NotifyPropertyChangedFor(nameof(ActiveItemAlbum))]
+    [NotifyPropertyChangedFor(nameof(ActiveItemDateCreated))]
+    [NotifyPropertyChangedFor(nameof(ActiveItemDetails))]
+    [NotifyPropertyChangedFor(nameof(ActiveItemCoverArt))]
+    private QueueItem? _active;
+    
     [ObservableProperty] private Repeat _repeatMode;
     [ObservableProperty] private bool _shuffleEnabled;
     
@@ -85,7 +197,7 @@ internal partial class QueueViewModel : ViewModelBase
     public void RebuildQueue(IEnumerable<IMediaItem> values, IMediaItem highlight)
     {
         // not all object types can be queued
-        if (!IsLocal(highlight))
+        if (!IsLocalTrack(highlight))
         {
             MediaPlayNow(highlight);
         }
@@ -130,7 +242,7 @@ internal partial class QueueViewModel : ViewModelBase
         else
         {
             // "Track" objects share one queue, anything else phases out existing content
-            if (!IsLocal(item) || (Items.Count > 0 && !IsLocal(Items[0].Item)))
+            if (!IsLocalTrack(item) || (Items.Count > 0 && !IsLocalTrack(Items[0].Item)))
             {
                 Items.Clear();
             }
@@ -169,6 +281,24 @@ internal partial class QueueViewModel : ViewModelBase
         if (CanQueue(item))
         {
             Items.Add(new QueueItem(item));
+        }
+    }
+    
+    public void PreviousItem()
+    {
+        var idx = ActiveIndex;
+        if (idx > 0)
+        {
+            // if not the first item -> go back 1 step
+            SetActive(Items[idx - 1]);
+        }
+        else
+        {
+            if (idx == 0 && RepeatMode == Repeat.All)
+            {
+                // if first item && Repat.All -> go to last item
+                SetActive(Items[^1]);
+            }
         }
     }
     
@@ -216,24 +346,7 @@ internal partial class QueueViewModel : ViewModelBase
         }
     }
     
-    [RelayCommand]
-    private void PreviousItem()
-    {
-        var idx = ActiveIndex;
-        if (idx > 0)
-        {
-            // if not the first item -> go back 1 step
-            SetActive(Items[idx - 1]);
-        }
-        else
-        {
-            if (idx == 0 && RepeatMode == Repeat.All)
-            {
-                // if first item && Repat.All -> go to last item
-                SetActive(Items[^1]);
-            }
-        }
-    }
+    // previous item command isn't here - special rules
     
     [RelayCommand]
     private void QueuePlayNow(QueueItem? queueItem)
@@ -286,7 +399,7 @@ internal partial class QueueViewModel : ViewModelBase
     [RelayCommand]
     private void QueueStopAfterItem(QueueItem? item)
     {
-        if (item != null && IsLocal(item.Item))
+        if (item != null && IsLocalTrack(item.Item))
         {
             var target = Items.IndexOf(item);
             if (target >= 0 && target < Items.Count - 1 && target >= ActiveIndex)
@@ -307,7 +420,7 @@ internal partial class QueueViewModel : ViewModelBase
         //TODO notify active changed
     }
 
-    private bool CanQueue(IMediaItem item) => IsLocal(item) && (Items.Count == 0 || IsLocal(Items[0].Item));
-    private static bool IsLocal(IMediaItem item) => item is Track;
+    private bool CanQueue(IMediaItem item) => IsLocalTrack(item) && (Items.Count == 0 || IsLocalTrack(Items[0].Item));
+    private static bool IsLocalTrack(IMediaItem item) => item is Track;
     private static bool EqualsByLocation(IMediaItem first, IMediaItem second) => string.Equals(first.Location, second.Location, SCM);
 }

@@ -9,6 +9,6 @@ internal partial class ContentTopBar : UserControl
     {
         InitializeComponent();
         //TODO: this text should change dynamically, depending on which navigation node is selected
-        ContentText.Text = LocalizationManager.Instance["Navigation_Tracks"];
+        ContentText.Text = LocalizationManager.Instance["Navigation_NodeItems"];
     }
 }

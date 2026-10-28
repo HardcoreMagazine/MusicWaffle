@@ -14,25 +14,24 @@
                         VerticalAlignment="Center"
                         Spacing="20">
                 <!-- previous -->
+                <!-- binding to local -->
                 <Button Classes="btn-playback-ctrl" 
-                        Command="{Binding Queue.PreviousItemCommand}">
-                    <PathIcon Classes="icon-b" Data="{StaticResource PreviousTrackIcon}" />
+                        Command="{Binding PreviousCommand}">
+                    <PathIcon Classes="icon-b" Data="{StaticResource PreviousItemIcon}"/>
                 </Button>
                 <!-- play|pause|resume -->
                 <ToggleButton IsChecked="{Binding Player.Playing, Mode=TwoWay}">
-                    <!-- grid allows to stack PathIcon-s "on top of each other" -->
                     <Grid>
                         <!-- play -->
-                        <PathIcon Classes="icon-b off-icon" Data="{StaticResource PlayIcon}" />
+                        <PathIcon Classes="icon-b off-icon" Data="{StaticResource PlayIcon}"/>
                         <!-- pause -->
-                        <PathIcon Classes="icon-b on-icon" Data="{StaticResource PauseIcon}" />
+                        <PathIcon Classes="icon-b on-icon" Data="{StaticResource PauseIcon}"/>
                     </Grid>
                 </ToggleButton>
                 <!-- next -->
-                <!--TODO: variable names 'track' to 'item' -->
                 <Button Classes="btn-playback-ctrl" 
                         Command="{Binding Queue.NextItemCommand}">
-                    <PathIcon Classes="icon-b" Data="{StaticResource NextTrackIcon}" />
+                    <PathIcon Classes="icon-b" Data="{StaticResource NextItemIcon}"/>
                 </Button>
             </StackPanel>
         </Grid>
@@ -46,7 +45,7 @@
                 <ContextMenu>
                     <MenuItem x:Name="ActiveItemLocateOnDisk" 
                               Header="{loc:Localize Action_LocateOnDisk}" 
-                              Click="ProgressMenuItemOnClick" />
+                              Click="ProgressMenuItemOnClick"/>
                 </ContextMenu>
             </Grid.ContextMenu>
             
@@ -54,7 +53,7 @@
             <TextBlock Grid.Row="0" 
                        TextAlignment="Left" 
                        FontWeight="Bold" 
-                       Text="{Binding Queue.ActiveTrackFullName}" />
+                       Text="{Binding Queue.ActiveItemFullName}"/>
             <!-- Active track: 'current playtime' / 'total playtime' -->
             <TextBlock Grid.Row="0" 
                        TextAlignment="Right">
@@ -63,10 +62,10 @@
                     <MultiBinding StringFormat="{}{0} / {1}">
                         <Binding Converter="{StaticResource TimeFormatConverter}"
                                  Path="#ProgressBarSlider.Value"
-                                 FallbackValue="0:00" />
+                                 FallbackValue="0:00"/>
                         <Binding Converter="{StaticResource TimeFormatConverter}"
                                  Path="Queue.Active?.Item.Duration"
-                                 FallbackValue="0:00" />
+                                 FallbackValue="0:00"/>
                     </MultiBinding>
                 </TextBlock.Text>
             </TextBlock>
@@ -75,23 +74,23 @@
                        TextAlignment="Left" 
                        Opacity="0.4" 
                        Classes="font-m-s"
-                       Text="{Binding Player.ActiveTrack?.Album}" />
+                       Text="{Binding Queue.ActiveItemAlbum}"/>
             <!-- Progress bar -->
             <Grid Grid.Row="2">
                 <Slider x:Name="ProgressBarSlider" 
                         Classes="progress-bar-slider" 
-                        Value="{Binding Player.ActiveTrackPlaytime}" 
-                        Maximum="{Binding Queue.Active?.Item.Duration}" 
+                        Value="{Binding SliderPosition, Mode=TwoWay}" 
+                        Maximum="{Binding Queue.Active?.Item.Duration, FallbackValue=0, Mode=OneWay}" 
                         SmallChange="5" 
                         LargeChange="30" 
                         behaviors:SliderWheelBehavior.Step="5" 
-                        PointerMoved="ProgressBarSliderOnPointerMoved" />
+                        PointerMoved="ProgressBarSliderOnPointerMoved"/>
                 <Popup x:Name="SeekPopup" 
                        Placement="Top"
                        PlacementTarget="{Binding #ProgressBarSlider}"
                        IsOpen="{Binding #ProgressBarSlider.IsPointerOver}">
                     <Border>
-                        <TextBlock x:Name="SeekPopupText" />
+                        <TextBlock x:Name="SeekPopupText"/>
                     </Border>
                 </Popup>
             </Grid>
@@ -108,9 +107,9 @@
                     <!-- grid allows to stack PathIcon-s "on top of each other" -->
                     <Grid>
                         <!-- unmute (normal) icon -->
-                        <PathIcon Classes="icon-m off-icon" Data="{StaticResource MuteOffIcon}" />
+                        <PathIcon Classes="icon-m off-icon" Data="{StaticResource MuteOffIcon}"/>
                         <!-- mute icon -->
-                        <PathIcon Classes="icon-m on-icon" Data="{StaticResource MuteOnIcon}" />
+                        <PathIcon Classes="icon-m on-icon" Data="{StaticResource MuteOnIcon}"/>
                     </Grid>
                 </ToggleButton>
                 <!--Volume slider-->
@@ -125,33 +124,34 @@
                            PlacementTarget="{Binding #VolumeSlider}"
                            IsOpen="{Binding #VolumeSlider.IsPointerOver}">
                         <Border>
-                            <TextBlock Text="{Binding #VolumeSlider.Value, StringFormat={}{0:F0}%}" />
+                            <TextBlock Text="{Binding #VolumeSlider.Value, StringFormat={}{0:F0}%}"/>
                         </Border>
                     </Popup>
                 </StackPanel>
                 <!--Equalizer btn-->
                 <Button Classes="btn-playback-ctrl" IsEnabled="False"> <!--TEMP DISABLED-->
-                    <PathIcon Classes="icon-m" Data="{StaticResource EqualizerIcon}" />
+                    <PathIcon Classes="icon-m" Data="{StaticResource EqualizerIcon}"/>
                 </Button>
                 <!--Repeat btn-->
                 <ToggleButton Classes="toggle-btn-triple" 
-                              IsChecked="{Binding Queue.RepeatMode, Converter={StaticResource RepeatModeConverter}, Mode=TwoWay}">
+                              Command="{Binding ToggleRepeatModeCommand}"
+                              IsChecked="{Binding Queue.RepeatMode, Converter={StaticResource RepeatModeConverter}, Mode=OneWay}">
                     <Grid>
                         <!-- repeat off icon -->
-                        <PathIcon Classes="icon-m off-icon" Data="{StaticResource RepeatOffIcon}" />
+                        <PathIcon Classes="icon-m off-icon" Data="{StaticResource RepeatOffIcon}"/>
                         <!-- repeat one icon -->
-                        <PathIcon Classes="icon-m on-icon" Data="{StaticResource RepeatOneIcon}" />
+                        <PathIcon Classes="icon-m on-icon" Data="{StaticResource RepeatOneIcon}"/>
                         <!-- repeat queue icon -->
-                        <PathIcon Classes="icon-m indeterminate-icon" Data="{StaticResource RepeatQueueIcon}" />
+                        <PathIcon Classes="icon-m indeterminate-icon" Data="{StaticResource RepeatQueueIcon}"/>
                     </Grid>
                 </ToggleButton>
                 <!--Shuffle btn-->
                 <ToggleButton IsChecked="{Binding Queue.ShuffleEnabled, Mode=TwoWay}">
                     <Grid>
                         <!-- shuffle off -->
-                        <PathIcon Classes="icon-m off-icon" Data="{StaticResource ShuffleOffIcon}" />
+                        <PathIcon Classes="icon-m off-icon" Data="{StaticResource ShuffleOffIcon}"/>
                         <!-- shuffle on -->
-                        <PathIcon Classes="icon-m on-icon" Data="{StaticResource ShuffleOnIcon}" />
+                        <PathIcon Classes="icon-m on-icon" Data="{StaticResource ShuffleOnIcon}"/>
                     </Grid>
                 </ToggleButton>
             </StackPanel>

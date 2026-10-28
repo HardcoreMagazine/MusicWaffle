@@ -22,9 +22,9 @@
   "Navigation_SoundCloudSearch": "SoundCloud Search",
   "Navigation_SpotifySearch": "Spotify Search",
   "Navigation_Computer": "Computer",
-  "Navigation_Tracks": "Tracks",
-  "Navigation_UpcomingTracks": "Upcoming Tracks",
-  "Navigation_TrackInformation": "Track Information",
+  "Navigation_NodeItems": "Media",
+  "Navigation_UpcomingItems": "Upcoming",
+  "Navigation_MediaInformation": "Information",
   
   "Common_Lyrics": "Lyrics",
   "Common_Music": "Music",

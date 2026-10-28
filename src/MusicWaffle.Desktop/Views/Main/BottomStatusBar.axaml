@@ -1,6 +1,8 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="MusicWaffle.Desktop.Views.Main.BottomStatusBar">
+             xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
+             x:Class="MusicWaffle.Desktop.Views.Main.BottomStatusBar"
+             x:DataType="vm:MainViewModel">
     
     <Grid ColumnDefinitions="0.5*,0.5*">
         <Grid Grid.Column="0">
@@ -11,10 +13,8 @@
         <!-- Album & Query playback info -->
         <Grid Grid.Column="1">
             <TextBlock Classes="status-bar-text font-s"
-                       TextAlignment="Right">
-                <TextBlock.Text>
-                    <!--TODO-->
-                </TextBlock.Text>
+                       TextAlignment="Right"
+                       Text="{Binding Body.Queue.TailDuration, Converter={StaticResource TimeFormatConverter}}">
             </TextBlock>
         </Grid>
     </Grid>

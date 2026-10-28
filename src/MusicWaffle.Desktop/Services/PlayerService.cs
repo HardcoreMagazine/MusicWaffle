@@ -10,7 +10,8 @@ namespace MusicWaffle.Desktop.Services;
 
 internal sealed partial class PlayerService : ObservableObject, IDisposable 
 {
-    //TODO: hold all player instances instead of just 1 actively required for _activeItem playback
+    //TODO: high: hold all player instances instead of just 1 actively required for _activeItem playback
+    [ObservableProperty] private bool _playing = false;
     [ObservableProperty] private double _position = 0d;
     [ObservableProperty] private double _volume = 50d;
     [ObservableProperty] private bool _muted = false;
@@ -26,7 +27,43 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable
         _timer.Tick += (_, _) => Position = _player?.Position ?? 0d;
         WeakReferenceMessenger.Default.RegisterAll(this);
     }
-    
+
+    partial void OnPlayingChanged(bool value)
+    {
+        if (value) // true -> play|resume
+        {
+            if (_player != null && _activeItem != null)
+            {
+                _timer.Start();
+                if (_player.State == PlaybackState.Paused)
+                {
+                    _player.Resume();
+                }
+                else
+                {
+                    _player.Play(_activeItem);
+                }
+            }
+            else
+            {
+                // item is null or player is missing (???) -> push update on UI thread
+                Dispatcher.UIThread.Post(() => Playing = false);
+            }
+        }
+        else // false -> pause|stop
+        {
+            _timer.Stop();
+            if (_player?.State == PlaybackState.Playing && _activeItem != null)
+            {
+                _player?.Pause();
+            }
+            else
+            {
+                _player?.Stop();
+            }
+        }
+    }
+
     partial void OnVolumeChanged(double value)
     {
         _player?.SetVolume(value);
@@ -47,11 +84,22 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable
 
     partial void OnPositionChanged(double value)
     {
-        if (_activeItem != null && value >= _activeItem.Duration)
+        if (_activeItem != null)
         {
-            // playback finished:
-            _timer.Stop();
-            PlaybackEnded();
+            if (value >= _activeItem.Duration)
+            {
+                _timer.Stop();
+                _player?.Stop();
+                Dispatcher.UIThread.Post(() =>
+                {
+                    // WeakReferenceMessenger.Default.Send();
+                    Position = 0d;
+                });
+            }
+            else
+            {
+                _player?.Position = value;
+            }
         }
     }
     
@@ -61,43 +109,19 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable
         ReleasePlayer();
     }
     
-    public void SetActiveItem(IMediaItem? item)
+    public void SetActiveItem(IMediaItem? item, NavigationTarget target)
     {
+        _player?.Stop();
+        Position = 0d;
         _activeItem = item;
-    }
-    
-    public void TogglePlayPause()
-    {
-        if (_player != null)
-        {
-            switch (_player.State)
-            {
-                case PlaybackState.Playing:
-                    _timer.Stop();
-                    _player.Pause();
-                    break;
-                case PlaybackState.Paused:
-                    _timer.Start();
-                    _player.Resume();
-                    break;
-                case PlaybackState.Stopped:
-                default:
-                    if (_activeItem != null)
-                    {
-                        _timer.Start();
-                        _player.Play(_activeItem);
-                    }
-                    break;
-            }
-        }
+        SetPlayer(target);
     }
     
     public void Seek(double seconds)
     {
-        if (_player != null)
+        if (_player != null && _activeItem != null)
         {
             Position = seconds;
-            _player.Position = seconds;
         }
     }
     
@@ -124,12 +148,13 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable
         }
     }
     
-    private void GetPlayer(NavigationTarget target)
+    private void SetPlayer(NavigationTarget target)
     {
-        ReleasePlayer();
         var compatiblePlayer = GetCompatible(target);
-        if (compatiblePlayer != null)
+        if (compatiblePlayer != null && compatiblePlayer != _playerTarget)
         {
+            ReleasePlayer();
+            
             _playerTarget = compatiblePlayer;
             _player = compatiblePlayer switch
             {
@@ -140,22 +165,11 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable
         }
     }
     
-    private void PlaybackEnded()
-    {
-        _timer.Stop();
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (_activeItem != null)
-            {
-                // WeakReferenceMessenger.Default.Send();
-            }
-        });
-    }
-    
     private void ReleasePlayer()
     {
         if (_player != null)
         {
+            Playing = false;
             _player.Stop();
             (_player as IDisposable)?.Dispose();
             _player = null;

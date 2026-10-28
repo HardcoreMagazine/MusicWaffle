@@ -11,7 +11,7 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
     public PlayerService Player { get; }
     public QueueViewModel Queue { get; }
 
-    [ObservableProperty] private double _sliderPosition = 0d;
+    [ObservableProperty] private double _sliderPosition = 0d; // avoid binding directly to Player.Position
     
     private bool _isSeeking = false;
     
@@ -19,7 +19,7 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
     {
         Player = player;
         Queue = queue;
-
+        
         Player.PropertyChanged += (_, e) =>
         {
             // update came from player -> if user is NOT seeking (holding slider) - update the slider
@@ -31,28 +31,16 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
     }
     
     [RelayCommand]
-    private void PlayPause() => Player.TogglePlayPause();
-    
-    [RelayCommand]
-    private void Next() => Queue.NextItemCommand.Execute(null);
-    
-    [RelayCommand]
-    private void ToggleShuffle() => Queue.ShuffleEnabled = !Queue.ShuffleEnabled;
-    
-    [RelayCommand]
-    private void ToggleMute() => Player.Muted = !Player.Muted;
-    
-    [RelayCommand]
     private void Previous()
     {
         //TODO: low: "the 20s rule" - this should be a setting (on/off, no customization - keep it simple)
-        if (Player.Position > 20d || Queue.RepeatMode == Repeat.One)
+        if (SliderPosition > 20d || Queue.RepeatMode == Repeat.One)
         {
             Player.Seek(0d);
         }
         else
         {
-            Queue.PreviousItemCommand.Execute(null);
+            Queue.PreviousItem();
         }
     }
     

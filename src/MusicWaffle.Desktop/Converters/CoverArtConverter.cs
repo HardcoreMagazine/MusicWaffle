@@ -12,7 +12,7 @@ public class CoverArtConverter : IValueConverter
 {
     //TODO: med: replace with actual placeholder image
     private static readonly Bitmap DefaultCover =
-        new Bitmap(AssetLoader.Open(new Uri("avares://MusicWaffle.Desktop/Assets/MusicWaffle-logo-full.png")));
+        new Bitmap(AssetLoader.Open(new Uri("avares://MusicWaffle/Assets/MusicWaffle-logo-full.png")));
     
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
