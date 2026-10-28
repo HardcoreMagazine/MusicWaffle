@@ -61,11 +61,9 @@
                     <!-- playtime m:ss / total_playtime m:ss -->
                     <MultiBinding StringFormat="{}{0} / {1}">
                         <Binding Converter="{StaticResource TimeFormatConverter}"
-                                 Path="#ProgressBarSlider.Value"
-                                 FallbackValue="0:00"/>
+                                 Path="#ProgressBarSlider.Value"/>
                         <Binding Converter="{StaticResource TimeFormatConverter}"
-                                 Path="Queue.Active?.Item.Duration"
-                                 FallbackValue="0:00"/>
+                                 Path="Queue.Active?.Item.Duration"/>
                     </MultiBinding>
                 </TextBlock.Text>
             </TextBlock>

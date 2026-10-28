@@ -8,7 +8,7 @@ namespace MusicWaffle.Desktop.Converters;
 public class TimeSpanConverter : IValueConverter
 {
     public static readonly TimeSpanConverter Instance = new();
-    private const string FallBackString = "0:00";
+    private const string Fallback = "0:00";
     
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -18,7 +18,7 @@ public class TimeSpanConverter : IValueConverter
         }
         else
         {
-            return FallBackString;
+            return Fallback;
         }
     }
 
