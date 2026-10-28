@@ -1,61 +1,89 @@
 ﻿using System;
+using System.Collections.Generic;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Audio.Players;
+using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Desktop.Models.Messages;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 
 namespace MusicWaffle.Desktop.Services;
 
-internal sealed partial class PlayerService : ObservableObject, IDisposable 
+internal sealed partial class PlayerService : ObservableObject, IDisposable, 
+    IRecipient<Messages.ActiveItemChanged>,
+    IRecipient<Messages.PlayRequested>,
+    IRecipient<Messages.QueueEnded>
 {
-    //TODO: high: hold all player instances instead of just 1 actively required for _activeItem playback
     [ObservableProperty] private bool _playing = false;
-    [ObservableProperty] private double _position = 0d;
+    [ObservableProperty] private double _position = 0d; // read-only for outsiders: use Seek()
     [ObservableProperty] private double _volume = 50d;
     [ObservableProperty] private bool _muted = false;
 
-    private IPlayer? _player;
-    private IMediaItem? _activeItem;
-    private NavigationTarget? _playerTarget;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private Dictionary<NavigationTarget, IPlayer> _players = [];
+    private IPlayer? _player; // current active player
+    private IMediaItem? _activeItem;
     private double _lastVolume = 50d;
+    private int _deviceId = 0; //TODO this is a placeholder, ID should be restored from settings
     
     public PlayerService()
     {
-        _timer.Tick += (_, _) => Position = _player?.Position ?? 0d;
+        _players = CreatePlayers(_deviceId);
+        SetVolume();
+        
+        _timer.Tick += (_, _) => OnTick();
         WeakReferenceMessenger.Default.RegisterAll(this);
     }
-
+    
+    public void Receive(Messages.ActiveItemChanged message)
+    {
+        SetActiveItem(message.Item);
+    }
+    
+    public void Receive(Messages.PlayRequested message)
+    {
+        if (_activeItem != null && !Playing)
+        {
+            Playing = true;
+        }
+    }
+    
+    public void Receive(Messages.QueueEnded message)
+    {
+        Stop();
+    }
+    
     partial void OnPlayingChanged(bool value)
     {
         if (value) // true -> play|resume
         {
             if (_player != null && _activeItem != null)
             {
-                _timer.Start();
                 if (_player.State == PlaybackState.Paused)
                 {
                     _player.Resume();
+                    _timer.Start();
                 }
                 else
                 {
-                    _player.Play(_activeItem);
+                    Start(_player, _activeItem);
                 }
             }
             else
             {
-                // item is null or player is missing (???) -> push update on UI thread
+                // nothing to play -> push the toggle back on the UI thread
                 Dispatcher.UIThread.Post(() => Playing = false);
             }
         }
         else // false -> pause|stop
         {
             _timer.Stop();
-            if (_player?.State == PlaybackState.Playing && _activeItem != null)
+            if (_player?.State == PlaybackState.Playing)
             {
-                _player?.Pause();
+                _player.Pause();
             }
             else
             {
@@ -63,10 +91,18 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable
             }
         }
     }
-
+    
     partial void OnVolumeChanged(double value)
     {
-        _player?.SetVolume(value);
+        if (Muted && value > 0d)
+        {
+            // muted: any change is forced back to 0
+            Dispatcher.UIThread.Post(() => Volume = 0d);
+        }
+        else
+        {
+            SetVolume();
+        }
     }
 
     partial void OnMutedChanged(bool value)
@@ -74,106 +110,174 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable
         if (value) // true -> mute
         {
             _lastVolume = Volume;
-            Volume = 0d; // will trigger OnVolumeChanged, and in turn will set player's volume
+            Volume = 0d;
         }
-        else // false -> unmute
+        else // else -> un-mute
         {
             Volume = _lastVolume;
         }
     }
 
-    partial void OnPositionChanged(double value)
+    public void SetDevice(int deviceId)
     {
-        if (_activeItem != null)
+        _timer.Stop();
+        ReleasePlayers();
+        
+        _deviceId = deviceId;
+        _players = CreatePlayers(_deviceId);
+        SetVolume();
+        
+        _player = ResolvePlayer(_activeItem);
+        if (Playing)
         {
-            if (value >= _activeItem.Duration)
+            if (_player != null && _activeItem != null)
             {
-                _timer.Stop();
-                _player?.Stop();
-                Dispatcher.UIThread.Post(() =>
-                {
-                    // WeakReferenceMessenger.Default.Send();
-                    Position = 0d;
-                });
+                Start(_player, _activeItem);
             }
             else
             {
-                _player?.Position = value;
+                Playing = false;
             }
         }
+    }
+    
+    public void Seek(double seconds)
+    {
+        if (_player != null && _activeItem?.Duration > 0d)
+        {
+            seconds = Math.Clamp(seconds, 0d, _activeItem.Duration - 0.001d);
+            if (_player.State is PlaybackState.Playing or PlaybackState.Paused)
+            {
+                _player.Position = seconds;
+            }
+            // stopped: applied by Start()
+            Position = seconds;
+        }
+    }
+    
+    public void Stop()
+    {
+        _timer.Stop();
+        _player?.Stop();
+        Position = 0d;
+        Playing = false;
     }
     
     public void Dispose()
     {
         _timer.Stop();
-        ReleasePlayer();
+        _activeItem = null;
+        ReleasePlayers();
+        WeakReferenceMessenger.Default.UnregisterAll(this);
     }
     
-    public void SetActiveItem(IMediaItem? item, NavigationTarget target)
+    private static Dictionary<NavigationTarget, IPlayer> CreatePlayers(int device) => new()
     {
+        [NavigationTarget.LocalComputer] = new BassPlayer(device),
+        // [NavigationTarget.OnlineRadio] = new RadioPlayer(device),
+    };
+    
+    private IPlayer? ResolvePlayer(IMediaItem? item)
+    {
+        return item != null && GetPlayerKey(item) is { } key && _players.TryGetValue(key, out var player)
+            ? player
+            : null;
+    }
+    
+    private void ReleasePlayers()
+    {
+        foreach (var player in _players.Values)
+        {
+            player.Stop();
+            (player as IDisposable)?.Dispose();
+        }
+        _players.Clear();
+        _player = null;
+    }
+    
+    private void SetActiveItem(IMediaItem? item)
+    {
+        // silence the old item first: the new one may belong to another player
+        _timer.Stop();
         _player?.Stop();
         Position = 0d;
-        _activeItem = item;
-        SetPlayer(target);
+        
+        _player = ResolvePlayer(item);
+        _activeItem = _player != null ? item : null;
+        
+        if (Playing)
+        {
+            if (_player != null && _activeItem != null)
+            {
+                Start(_player, _activeItem);
+            }
+            else
+            {
+                Playing = false; // no player for this item
+            }
+        }
     }
     
-    public void Seek(double seconds)
+    private void Start(IPlayer player, IMediaItem item)
+    {
+        _timer.Start();
+        if (Position > 0d && item.Duration > 0d)
+        {
+            player.Position = Position; // seek called while stopped || carried over by SetDevice
+        }
+        player.Play(item);
+    }
+    
+    private void OnTick()
     {
         if (_player != null && _activeItem != null)
         {
-            Position = seconds;
-        }
-    }
-    
-    private static NavigationTarget? GetCompatible(NavigationTarget target)
-    {
-        switch (target)
-        {
-            case NavigationTarget.Music:
-            case NavigationTarget.PlaybackHistory:
-            case NavigationTarget.RecentlyAdded:
-            case NavigationTarget.RecentlyModified:
-            case NavigationTarget.MostPlayed:
-            case NavigationTarget.LocalComputer:
-                return NavigationTarget.LocalComputer;
-            case NavigationTarget.OnlineRadio:
-                return NavigationTarget.OnlineRadio;
-            // case NavigationTarget.PlaylistExplorer:
-            // case NavigationTarget.Audiobooks:
-            // case NavigationTarget.Podcasts:
-            // case NavigationTarget.SoundCloudSearch:
-            // case NavigationTarget.SpotifySearch:
-            default:
-                return null;
-        }
-    }
-    
-    private void SetPlayer(NavigationTarget target)
-    {
-        var compatiblePlayer = GetCompatible(target);
-        if (compatiblePlayer != null && compatiblePlayer != _playerTarget)
-        {
-            ReleasePlayer();
-            
-            _playerTarget = compatiblePlayer;
-            _player = compatiblePlayer switch
+            if (_player.State is PlaybackState.Playing or PlaybackState.Paused)
             {
-                NavigationTarget.LocalComputer => new BassPlayer(0),
-                // NavigationTarget.OnlineRadio => new RadioPlayer(),
-                _ => null
-            };
+                Position = _player.Position;
+            }
+            else
+            {
+                OnItemEnded(); // engine went idle
+            }
+        }
+        else
+        {
+            _timer.Stop();
         }
     }
     
-    private void ReleasePlayer()
+    private void OnItemEnded()
     {
-        if (_player != null)
+        _timer.Stop();
+        Position = 0d;
+        
+        // live streams have no duration (end): an idle engine there is a dropped connection, not a finished item
+        if (_activeItem != null && _activeItem.Duration > 0d)
+        {
+            // the queue decides: next item (ActiveItemChanged keeps playback going), repeat, or QueueEnded
+            WeakReferenceMessenger.Default.Send(new Messages.ItemEnded(_activeItem));
+        }
+        
+        // nobody restarted playback
+        if (_player?.State is not (PlaybackState.Playing or PlaybackState.Paused))
         {
             Playing = false;
-            _player.Stop();
-            (_player as IDisposable)?.Dispose();
-            _player = null;
-            _playerTarget = null;
         }
     }
+    
+    private void SetVolume()
+    {
+        foreach (var player in _players.Values)
+        {
+            player.SetVolume(Volume);
+        }
+    }
+    
+    private static NavigationTarget? GetPlayerKey(IMediaItem item) => item switch
+    {
+        Track => NavigationTarget.LocalComputer,
+        RadioStation => NavigationTarget.OnlineRadio,
+        _ => null
+    };
 }
