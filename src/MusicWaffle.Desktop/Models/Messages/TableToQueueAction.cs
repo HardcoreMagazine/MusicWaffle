@@ -1,6 +1,6 @@
 ﻿namespace MusicWaffle.Desktop.Models.Messages;
 
-internal enum QueueAction
+internal enum TableToQueueAction
 {
     PlayNow,
     AddNext,

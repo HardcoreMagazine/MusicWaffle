@@ -32,7 +32,12 @@ internal partial class ContentTableViewModel : ViewModelBase
         }
     }
     
-    public void Request(IMediaItem value, QueueAction action)
+    public void RequestRebuild(IMediaItem start)
+    {
+        WeakReferenceMessenger.Default.Send(new Messages.QueueRebuildRequest(Rows, start));
+    }
+    
+    public void RequestAction(IMediaItem value, TableToQueueAction action)
     {
         WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(value, action));
     }

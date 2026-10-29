@@ -6,12 +6,16 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.Queue;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
-internal partial class QueueViewModel : ViewModelBase
+internal partial class QueueViewModel : ViewModelBase,
+    IRecipient<Messages.QueueRequest>,
+    IRecipient<Messages.QueueRebuildRequest>,
+    IRecipient<Messages.ItemEnded>
 {
     public ObservableCollection<QueueItem> Items { get; } = [];
     public int ActiveIndex => Active != null ? Items.IndexOf(Active) : -1;
@@ -39,7 +43,7 @@ internal partial class QueueViewModel : ViewModelBase
                 // local item -> when subtitle (artist) & title are present -> show "artist - title"
                 if (IsLocalTrack(Active.Item))
                 {
-                    if (string.IsNullOrWhiteSpace(Active.Item.SubTitle)
+                    if (!string.IsNullOrWhiteSpace(Active.Item.SubTitle)
                         && !string.IsNullOrWhiteSpace(Active.Item.Title))
                     {
                         return $"{Active.Item.SubTitle} - {Active.Item.Title}";
@@ -152,8 +156,44 @@ internal partial class QueueViewModel : ViewModelBase
         RepeatMode = Repeat.Off;
         ShuffleEnabled = false;
         
-        Items.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ActiveIndex));
+        Items.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(ActiveIndex));
+            OnPropertyChanged(nameof(TailDuration));
+        };
         WeakReferenceMessenger.Default.RegisterAll(this);
+    }
+    
+    public void Receive(Messages.QueueRequest message)
+    {
+        switch (message.Action)
+        {
+            case TableToQueueAction.PlayNow:
+                MediaPlayNow(message.Item);
+                break;
+            case TableToQueueAction.AddNext:
+                MediaAddNext(message.Item);
+                break;
+            case TableToQueueAction.AddLast:
+                AddMediaLast(message.Item);
+                break;
+            default:
+                break;
+        }
+    }
+
+    public void Receive(Messages.QueueRebuildRequest message)
+    {
+        RebuildQueue(message.Items, message.Start);
+    }
+
+    public void Receive(Messages.ItemEnded message)
+    {
+        // only the active item can end; anything else is a stale message
+        if (Active != null && ReferenceEquals(Active.Item, message.Item))
+        {
+            NextItem();
+        }
     }
     
     partial void OnActiveChanged(QueueItem? oldValue, QueueItem? newValue)
@@ -191,41 +231,79 @@ internal partial class QueueViewModel : ViewModelBase
     
     #region ExternalInteractions
     
-    /// <summary>
-    /// Cleans and builds queue from given collection & highlighted (targeted) item
-    /// </summary>
-    public void RebuildQueue(IEnumerable<IMediaItem> values, IMediaItem highlight)
+    [RelayCommand]
+    private void PreviousItem()
     {
-        // not all object types can be queued
-        if (!IsLocalTrack(highlight))
+        var idx = ActiveIndex;
+        if (idx > 0)
         {
-            MediaPlayNow(highlight);
+            // when not first -> go back 1 step
+            SetActive(Items[idx - 1]);
         }
         else
         {
-            Items.Clear();
-            _unshuffledItems.Clear();
+            if (idx == 0 && RepeatMode == Repeat.All)
+            {
+                // when first && Repat.All -> go to last item
+                SetActive(Items[^1]);
+            }
+            else
+            {
+                // otherwise - either the only item in queue or Repeat.One
+                // -> check if any items, and if any items
+                // --> restart playback of current item
+                if (idx >= 0)
+                {
+                    SetActive(Items[idx]);
+                }
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Cleans and builds queue from given collection & highlighted (targeted) item
+    /// </summary>
+    private void RebuildQueue(IEnumerable<IMediaItem> values, IMediaItem clickTarget)
+    {
+        // not all object types can be queued
+        if (!IsLocalTrack(clickTarget))
+        {
+            MediaPlayNow(clickTarget);
+        }
+        else
+        {
+            var startItem = new QueueItem(clickTarget);
+            var items = values
+                .Where(IsLocalTrack)
+                .Select(x => ReferenceEquals(x, clickTarget) ? startItem : new QueueItem(x))
+                .ToArray();
             
+            // table order is the "unshuffled" order
+            _unshuffledItems.Clear();
+            _unshuffledItems.AddRange(items);
+            
+            Items.Clear();
             if (ShuffleEnabled)
             {
-                // when rebuilding fresh, the item user double-clicked on should always stay on top
-                Items.Add(new QueueItem(highlight));
-                // then the rest, shuffled
-                foreach (var item in values.Where(x => ReferenceEquals(x, highlight)).Shuffle())
+                // the item user double-clicked on always stays on top, the rest is shuffled
+                Items.Add(startItem);
+                foreach (var item in items.Where(x => x != startItem).Shuffle())
                 {
-                    Items.Add(new QueueItem(item));
+                    Items.Add(item);
                 }
             }
             else
             {
-                // otherwise use the order initially provided from the table
-                foreach (var item in values)
+                foreach (var item in items)
                 {
-                    Items.Add(new QueueItem(item));
+                    Items.Add(item);
                 }
             }
             
-            _unshuffledItems.AddRange(Items);
+            SetActive(startItem);
+            
+            //TODO: playback starts here only if "double-click play" is enabled in settings
+            WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
         }
     }
     
@@ -233,11 +311,11 @@ internal partial class QueueViewModel : ViewModelBase
     /// If item is in queue - makes it active (first match),
     /// otherwise inserts new item in place of current active
     /// </summary>
-    public void MediaPlayNow(IMediaItem item)
+    private void MediaPlayNow(IMediaItem item)
     {
         if (Active != null && EqualsByLocation(Active.Item, item))
         {
-            SetActive(Active);
+            SetActive(Active); // same item -> restart
         }
         else
         {
@@ -245,60 +323,55 @@ internal partial class QueueViewModel : ViewModelBase
             if (!IsLocalTrack(item) || (Items.Count > 0 && !IsLocalTrack(Items[0].Item)))
             {
                 Items.Clear();
+                _unshuffledItems.Clear();
             }
             
             var queueItem = Items.FirstOrDefault(x => EqualsByLocation(x.Item, item));
             if (queueItem == null)
             {
                 queueItem = new QueueItem(item);
+                
                 var idx = ActiveIndex;
-                Items.Insert(idx >= 0 ? idx : Items.Count, queueItem);   // in front of the active item: what was playing comes up next
+                // active is null -> insert last
+                // else -> insert in place of active
+                Items.Insert(idx >= 0 ? idx : Items.Count, queueItem);
             }
             
             SetActive(queueItem);
-            //TODO play / restart playback of current item
-            // WeakReferenceMessenger.Default.Send();
         }
+        
+        WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
     }
     
     /// <summary>
     /// Inserts item in front of current (duplicates are allowed) [when supported]
     /// </summary>
-    public void MediaAddNext(IMediaItem item)
+    private void MediaAddNext(IMediaItem item)
     {
         if (CanQueue(item))
         {
-            var idx = ActiveIndex;
-            Items.Insert(idx >= 0 ? idx + 1 : 0, new QueueItem(item));
+            var queueItem = new QueueItem(item);
+            Items.Insert(ActiveIndex + 1, queueItem);
+        }
+        else
+        {
+            MediaPlayNow(item);
         }
     }
     
     /// <summary>
     /// Appends item to queue (duplicates are allowed) [when supported]
     /// </summary>
-    public void AddMediaLast(IMediaItem item)
+    private void AddMediaLast(IMediaItem item)
     {
         if (CanQueue(item))
         {
-            Items.Add(new QueueItem(item));
-        }
-    }
-    
-    public void PreviousItem()
-    {
-        var idx = ActiveIndex;
-        if (idx > 0)
-        {
-            // if not the first item -> go back 1 step
-            SetActive(Items[idx - 1]);
+            var queueItem = new QueueItem(item);
+            Items.Add(queueItem);
         }
         else
         {
-            if (idx == 0 && RepeatMode == Repeat.All)
-            {
-                // if first item && Repat.All -> go to last item
-                SetActive(Items[^1]);
-            }
+            MediaPlayNow(item);
         }
     }
     
@@ -338,15 +411,15 @@ internal partial class QueueViewModel : ViewModelBase
                     }
                     else
                     {
-                        // last item has been reached
-                        //TODO notify queue ended/stop playback
+                        // last item has been reached [stop playback, set position to 0]
+                        WeakReferenceMessenger.Default.Send(new Messages.QueueEnded());
                     }
                     break;
             }
         }
     }
     
-    // previous item command isn't here - special rules
+    // <previous item> command isn't here - special rules, logic governed outside of VM as well
     
     [RelayCommand]
     private void QueuePlayNow(QueueItem? queueItem)
@@ -354,7 +427,7 @@ internal partial class QueueViewModel : ViewModelBase
         if (queueItem != null && Items.Contains(queueItem))
         {
             SetActive(queueItem);
-            // WeakReferenceMessenger.Default.Send();
+            WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
         }
     }
     
@@ -392,6 +465,12 @@ internal partial class QueueViewModel : ViewModelBase
                 {
                     SetActive(followUp);
                 }
+                else
+                {
+                    // nothing to move on to: the removed entry must not stay "active"
+                    Active = null;
+                    WeakReferenceMessenger.Default.Send(new Messages.ActiveItemChanged(null));
+                }
             }
         }
     }
@@ -417,9 +496,9 @@ internal partial class QueueViewModel : ViewModelBase
     private void SetActive(QueueItem item)
     {
         Active = item;
-        //TODO notify active changed
+        WeakReferenceMessenger.Default.Send(new Messages.ActiveItemChanged(item.Item));
     }
-
+    
     private bool CanQueue(IMediaItem item) => IsLocalTrack(item) && (Items.Count == 0 || IsLocalTrack(Items[0].Item));
     private static bool IsLocalTrack(IMediaItem item) => item is Track;
     private static bool EqualsByLocation(IMediaItem first, IMediaItem second) => string.Equals(first.Location, second.Location, SCM);

@@ -27,13 +27,13 @@
                 <Setter Property="ContextMenu">
                     <ContextMenu>
                         <MenuItem Header="{loc:Localize Action_PlayNow}" 
-                                  Tag="{x:Static msg:QueueAction.PlayNow}" 
+                                  Tag="{x:Static msg:TableToQueueAction.PlayNow}" 
                                   Click="TableMenuItemOnClick"/>
                         <MenuItem Header="{loc:Localize Action_AddNext}" 
-                                  Tag="{x:Static msg:QueueAction.AddNext}" 
+                                  Tag="{x:Static msg:TableToQueueAction.AddNext}" 
                                   Click="TableMenuItemOnClick"/>
                         <MenuItem Header="{loc:Localize Action_AddLast}" 
-                                  Tag="{x:Static msg:QueueAction.AddLast}" 
+                                  Tag="{x:Static msg:TableToQueueAction.AddLast}" 
                                   Click="TableMenuItemOnClick"/>
                     </ContextMenu>
                 </Setter>

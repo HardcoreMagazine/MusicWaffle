@@ -160,33 +160,39 @@ internal partial class FileExplorerViewModel : ViewModelBase
     
     public async Task<bool> TryLocateAsync(Track track)
     {
-        var targetDirectory = Path.GetDirectoryName(track.Data.Location);
-        
-        if (SelectedNode != null && string.Equals(SelectedNode.FullPath, targetDirectory, SCM))
+        var targetDirectory = Path.GetDirectoryName(track.Data?.Location);
+        if (string.IsNullOrWhiteSpace(targetDirectory))
         {
-            // current node contains the item user seeks
-            return true;
+            return false;
         }
         else
         {
-            var chain = await ResolveNodeChainAsync(DirectoryTree, targetDirectory);
-            if (chain != null && chain.Count > 0)
+            if (SelectedNode != null && string.Equals(SelectedNode.FullPath, targetDirectory, SCM))
             {
-                for (var i = 0; i < chain.Count - 1; i++)
-                {
-                    chain[i].IsExpanded = true;
-                }
-                
-                SelectedNode = chain[^1];
-                
-                // wait for disk I/O to complete before returning value
-                await _activeLoadTask; 
-                
+                // current node contains the item user seeks
                 return true;
             }
-            
-            Log.Write(LogType.INFO, $"[FileExplorerViewModel] Failed to locate folder: '{targetDirectory}'");
-            return false;
+            else
+            {
+                var chain = await ResolveNodeChainAsync(DirectoryTree, targetDirectory);
+                if (chain != null && chain.Count > 0)
+                {
+                    for (var i = 0; i < chain.Count - 1; i++)
+                    {
+                        chain[i].IsExpanded = true;
+                    }
+
+                    SelectedNode = chain[^1];
+
+                    // wait for disk I/O to complete before returning value
+                    await _activeLoadTask;
+
+                    return true;
+                }
+
+                Log.Write(LogType.INFO, $"[FileExplorerViewModel] Failed to locate folder: '{targetDirectory}'");
+                return false;
+            }
         }
     }
     

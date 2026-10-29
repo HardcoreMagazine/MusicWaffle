@@ -28,9 +28,9 @@ internal partial class ContentTable : UserControl
     
     private void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
-        if (_vm != null && sender is MenuItem { Tag: QueueAction action, DataContext: IMediaItem value })
+        if (_vm != null && sender is MenuItem { Tag: TableToQueueAction action, DataContext: IMediaItem value })
         {
-            _vm.Request(value, action);
+            _vm.RequestAction(value, action);
         }
     }
 

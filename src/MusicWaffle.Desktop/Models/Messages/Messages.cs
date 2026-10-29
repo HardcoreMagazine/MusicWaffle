@@ -6,12 +6,12 @@ namespace MusicWaffle.Desktop.Models.Messages;
 internal static class Messages
 {
     /// <summary>
-    /// Queue -> Queue, Player
+    /// Table -> Queue
     /// </summary>
-    internal sealed record QueueRequest(IMediaItem Item, QueueAction Action);
+    internal sealed record QueueRequest(IMediaItem Item, TableToQueueAction Action);
     
     /// <summary>
-    /// Table double-click -> Queue
+    /// Table [double-click] -> Queue
     /// </summary>
     public sealed record QueueRebuildRequest(IReadOnlyList<IMediaItem> Items, IMediaItem Start);
     

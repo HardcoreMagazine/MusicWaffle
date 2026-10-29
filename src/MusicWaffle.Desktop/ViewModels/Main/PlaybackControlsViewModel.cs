@@ -29,6 +29,23 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
             }
         };
     }
+
+    [RelayCommand]
+    private void BeginSeek()
+    {
+        _isSeeking = true;
+    }
+
+    [RelayCommand]
+    private void EndSeek()
+    {
+        if (_isSeeking)
+        {
+            _isSeeking = false;
+            Player.Seek(SliderPosition);
+            SliderPosition = Player.Position; // update instantly (change could've been rejected, e.g. live stream)
+        }
+    }
     
     [RelayCommand]
     private void Previous()
@@ -40,7 +57,7 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
         }
         else
         {
-            Queue.PreviousItem();
+            Queue.PreviousItemCommand.Execute(null);
         }
     }
     

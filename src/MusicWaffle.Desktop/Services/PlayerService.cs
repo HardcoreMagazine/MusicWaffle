@@ -213,7 +213,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
             }
             else
             {
-                Playing = false; // no player for this item
+                Dispatcher.UIThread.Post(() => Playing = false); // no player for the item
             }
         }
     }
