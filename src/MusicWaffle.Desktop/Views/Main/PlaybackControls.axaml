@@ -64,7 +64,7 @@
                         <Binding Converter="{StaticResource TimeFormatConverter}"
                                  Path="#ProgressBarSlider.Value"/>
                         <Binding Converter="{StaticResource TimeFormatConverter}"
-                                 Path="Queue.Active?.Item.Duration"/>
+                                 Path="Queue.ActiveItemDuration"/>
                     </MultiBinding>
                 </TextBlock.Text>
             </TextBlock>
@@ -79,7 +79,7 @@
                 <Slider x:Name="ProgressBarSlider" 
                         Classes="progress-bar-slider" 
                         Value="{Binding SliderPosition, Mode=TwoWay}" 
-                        Maximum="{Binding Queue.Active?.Item.Duration, FallbackValue=0, Mode=OneWay}" 
+                        Maximum="{Binding Queue.Active?.Item.Duration, FallbackValue=0.0001, Mode=OneWay}" 
                         SmallChange="5" 
                         LargeChange="30" 
                         behaviors:SliderWheelBehavior.Step="5" 

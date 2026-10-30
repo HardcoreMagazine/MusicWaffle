@@ -117,13 +117,13 @@
             
             <!--Services-->
             <!-- temporarily disabled -->
-            <TreeView Grid.Row="2" IsEnabled="False"
+            <TreeView Grid.Row="2" 
                       x:Name="ServicesTree"
                       SelectionChanged="TreeViewsOnSelectionChanged">
                 <TreeViewItem Header="{loc:Localize Navigation_Services}"
                               IsExpanded="True">
                     <!--SoundCloud Search-->
-                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.SoundCloudSearch}">
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.SoundCloudSearch}" IsEnabled="False">
                         <TreeViewItem.Header>
                             <Grid ColumnDefinitions="Auto,*">
                                 <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource CloudIcon}"/>
@@ -133,7 +133,7 @@
                     </TreeViewItem>
                     
                     <!--Spotify Search-->
-                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.SpotifySearch}">
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.SpotifySearch}" IsEnabled="False">
                         <TreeViewItem.Header>
                             <Grid ColumnDefinitions="Auto,*">
                                 <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource RssFeedIcon}"/>

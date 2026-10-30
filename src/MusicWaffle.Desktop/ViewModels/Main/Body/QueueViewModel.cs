@@ -34,6 +34,13 @@ internal partial class QueueViewModel : ViewModelBase,
             return total;
         }
     }
+    public double ActiveItemDuration
+    {
+        get
+        {
+            return Active?.Item.Duration ?? 0d;
+        }
+    }
     public string ActiveItemFullName
     {
         get
@@ -144,6 +151,7 @@ internal partial class QueueViewModel : ViewModelBase,
     [NotifyPropertyChangedFor(nameof(ActiveItemDateCreated))]
     [NotifyPropertyChangedFor(nameof(ActiveItemDetails))]
     [NotifyPropertyChangedFor(nameof(ActiveItemCoverArt))]
+    [NotifyPropertyChangedFor(nameof(ActiveItemDuration))]
     private QueueItem? _active;
     
     [ObservableProperty] private Repeat _repeatMode;
