@@ -145,7 +145,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     {
         if (_player != null && _activeItem?.Duration > 0d)
         {
-            seconds = Math.Clamp(seconds, 0d, _activeItem.Duration - 0.001d);
+            seconds = Math.Clamp(seconds, 0d, _activeItem.Duration - 0.05d);
             if (_player.State is PlaybackState.Playing or PlaybackState.Paused)
             {
                 _player.Position = seconds;

@@ -381,6 +381,15 @@ internal partial class QueueViewModel : ViewModelBase,
     #region InternalInteractions
     
     [RelayCommand]
+    private void QueueLocateOnDisk(QueueItem? item)
+    {
+        if (item != null)
+        {
+            WeakReferenceMessenger.Default.Send(new Messages.LocateRequest(item.Item));
+        }
+    }
+    
+    [RelayCommand]
     private void NextItem()
     {
         var idx = ActiveIndex;
@@ -435,7 +444,7 @@ internal partial class QueueViewModel : ViewModelBase,
     [RelayCommand]
     private void QueueSkipItem(QueueItem? item)
     {
-        if (item != null && Items.Contains(item))
+        if (item != null)
         {
             if (item != Active)
             {

@@ -1,5 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
@@ -29,15 +31,21 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
             }
         };
     }
+    
+    public void LocateActiveItem()
+    {
+        if (Queue.Active?.Item is { } item)
+        {
+            WeakReferenceMessenger.Default.Send(new Messages.LocateRequest(item));
+        }
+    }
 
-    [RelayCommand]
-    private void BeginSeek()
+    public void BeginSeek()
     {
         _isSeeking = true;
     }
 
-    [RelayCommand]
-    private void EndSeek()
+    public void EndSeek()
     {
         if (_isSeeking)
         {

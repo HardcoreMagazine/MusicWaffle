@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Desktop.Models.Messages;
@@ -25,9 +26,20 @@ internal partial class ContentTable : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
+        
         _vm?.ColumnsChanged -= UpdateColumns;
+        _vm?.SelectionRequested -= SelectRow;
+        
         _vm = DataContext as ContentTableViewModel;
+        
         _vm?.ColumnsChanged += UpdateColumns;
+        _vm?.SelectionRequested += SelectRow;
+    }
+    
+    private void SelectRow(IMediaItem item)
+    {
+        // after layout, so the rows exist and the scroll below has something to work with
+        Dispatcher.Post(() => MainTable.SelectedItem = item, DispatcherPriority.Loaded);
     }
     
     private void MainTableOnSelectionChanged(object? sender, SelectionChangedEventArgs e)

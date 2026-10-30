@@ -2,20 +2,25 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Messages;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
-internal partial class BodyViewModel : ViewModelBase
+internal partial class BodyViewModel : ViewModelBase, IRecipient<Messages.LocateRequest>
 {
     public NavigationViewModel Navigation { get; }
     public ContentTableViewModel ContentTable { get; }
     public QueueViewModel Queue { get; }
     
     private int _requestId = 0;
+    private IMediaItem? _pendingLocate;
     
     public BodyViewModel()
     {
@@ -25,6 +30,36 @@ internal partial class BodyViewModel : ViewModelBase
         
         Navigation.TargetSelected += OnTargetSelected;
         Navigation.Explorer.FilesLoaded += OnFilesLoaded;
+        
+        WeakReferenceMessenger.Default.RegisterAll(this);
+    }
+    
+    public void Receive(Messages.LocateRequest message)
+    {
+        _ = LocateAsync(message.Item);
+    }
+    
+    private async Task LocateAsync(IMediaItem item)
+    {
+        try
+        {
+            switch (item)
+            {
+                case Track track:
+                    // any local track is located at its source (the disk), whichever tab it came from
+                    _pendingLocate = item;
+                    await Navigation.Explorer.TryLocateAsync(track);
+                    break;
+                case RadioStation: //NavigationTarget.OnlineRadio
+                default:
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            _pendingLocate = null;
+            Log.Write(LogType.INFO, $"[BodyViewModel] Failed to locate '{item.Location}': '{ex.Message}'");
+        }
     }
     
     private void OnTargetSelected(NavigationTarget target)
@@ -49,6 +84,12 @@ internal partial class BodyViewModel : ViewModelBase
             {
                 var columns = ColumnSets.Get(target);
                 ContentTable.SetContent(target, columns, rows);
+                
+                if (_pendingLocate != null)
+                {
+                    ContentTable.Select(_pendingLocate);
+                    _pendingLocate = null;
+                }
             }
             else
             {

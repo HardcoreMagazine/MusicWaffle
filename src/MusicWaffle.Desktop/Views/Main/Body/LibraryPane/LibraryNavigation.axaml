@@ -26,7 +26,7 @@
                     </TreeViewItem>
                     
                     <!--Podcasts-->
-                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.Podcasts}">
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.Podcasts}" IsEnabled="False">
                         <TreeViewItem.Header>
                             <Grid ColumnDefinitions="Auto,*">
                                 <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource ChromeCast}"/>
@@ -36,7 +36,7 @@
                     </TreeViewItem>
                     
                     <!--Audiobooks-->
-                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.Audiobooks}">
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.Audiobooks}" IsEnabled="False">
                         <TreeViewItem.Header>
                             <Grid ColumnDefinitions="Auto,*">
                                 <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource ChaptersIcon}"/>

@@ -50,6 +50,9 @@ internal partial class UpcomingQueue : UserControl
                 case "QueueItemStopAfter":
                     vm.QueueStopAfterItemCommand.Execute(item);
                     break;
+                case "QueueItemLocateOnDisk":
+                    vm.QueueLocateOnDiskCommand.Execute(item);
+                    break;
                 default:
                     break;
             }

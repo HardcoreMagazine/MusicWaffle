@@ -50,7 +50,7 @@ internal partial class PlaybackControls : UserControl
         if (DataContext is PlaybackControlsViewModel vm && e.GetCurrentPoint(ProgressBarSlider).Properties.IsLeftButtonPressed)
         {
             _seekDebounce.Stop();
-            vm.BeginSeekCommand.Execute(null);
+            vm.BeginSeek();
         }
     }
 
@@ -73,7 +73,7 @@ internal partial class PlaybackControls : UserControl
     {
         if (DataContext is PlaybackControlsViewModel vm)
         {
-            vm.BeginSeekCommand.Execute(null);
+            vm.BeginSeek();
             _seekDebounce.Stop();
             _seekDebounce.Start();
         }
@@ -84,12 +84,16 @@ internal partial class PlaybackControls : UserControl
         if (DataContext is PlaybackControlsViewModel vm)
         {
             _seekDebounce.Stop();
-            vm.EndSeekCommand.Execute(null);
+            vm.EndSeek();
         }
     }
 
     private void ProgressMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
-        throw new NotImplementedException();
+        //TODO: low: add more options later
+        if (DataContext is PlaybackControlsViewModel vm)
+        {
+            vm.LocateActiveItem();
+        }
     }
 }
