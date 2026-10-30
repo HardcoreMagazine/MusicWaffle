@@ -8,8 +8,8 @@
     
     <Grid Classes="upcoming-tracks-box">
         <ScrollViewer>
-            <!--<ItemsControl ItemsSource="{Binding Player.Queue}"
-                          behaviors:AutoScrollBehavior.ActiveIndex="{Binding Player.ActiveTrackIndex}">
+            <ItemsControl ItemsSource="{Binding Items}"
+                          behaviors:AutoScrollBehavior.ActiveIndex="{Binding ActiveIndex}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Grid RowDefinitions="Auto,Auto" 
@@ -34,19 +34,19 @@
                             </Grid.ContextMenu>
                             <TextBlock Grid.Column="0" Grid.Row="0" 
                                        Classes="queue-item-title font-m-s" 
-                                       ToolTip.Tip="{Binding Title}" 
-                                       Text="{Binding Title}" />
+                                       ToolTip.Tip="{Binding Item.Title}" 
+                                       Text="{Binding Item.Title}" />
                             <TextBlock Grid.Column="1" Grid.Row="0" 
                                        Classes="queue-item-duration font-m-s" 
-                                       Text="{Binding Duration, Converter={StaticResource TimeFormatConverter}}" />
+                                       Text="{Binding Item.Duration, Converter={StaticResource TimeFormatConverter}}" />
                             <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" 
                                        Classes="queue-item-artist font-m-s"
-                                       ToolTip.Tip="{Binding Artist}" 
-                                       Text="{Binding Artist}" />
+                                       ToolTip.Tip="{Binding Item.SubTitle}" 
+                                       Text="{Binding Item.SubTitle}" />
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
-            </ItemsControl>-->
+            </ItemsControl>
         </ScrollViewer>
     </Grid>
     

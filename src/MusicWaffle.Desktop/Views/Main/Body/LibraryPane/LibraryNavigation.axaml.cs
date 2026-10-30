@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Desktop.Models.UI;
+using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 using MusicWaffle.Desktop.ViewModels.Main.FileManagement;
 
@@ -79,11 +80,25 @@ internal partial class LibraryNavigation : UserControl
         }
     }
     
-    private static string? GetTitle(TreeViewItem leaf) 
-        => (leaf.Header as Control)?.FindDescendantOfType<TextBlock>()?.Text ?? leaf.Header?.ToString();
-    
+    private static string? GetTitle(TreeViewItem leaf)
+    {
+        return (leaf.Header as Control)?.FindDescendantOfType<TextBlock>()?.Text ?? leaf.Header?.ToString();
+    }
+
     private void ComputerTreeOnKeyDown(object? sender, KeyEventArgs e)
     {
-        //TODO
+        if (DataContext is NavigationViewModel vm)
+        {
+            var nodes = vm.Explorer.GetVisibleNodes(vm.Explorer.DirectoryTree).ToList();
+            var selectedPath = vm.Explorer.SelectedNode?.FullPath;
+            var current = nodes.FindIndex(n => n.FullPath == selectedPath);
+            
+            var index = TypeAheadService.FindNext(nodes, current, e.KeySymbol, n => n.Name);
+            if (index >= 0)
+            {
+                vm.Explorer.SelectedNode = nodes[index];
+                e.Handled = true;
+            }
+        }
     }
 }

@@ -137,6 +137,7 @@ internal partial class QueueViewModel : ViewModelBase,
     }
     
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(QueueStopAfterItemCommand))]
     [NotifyPropertyChangedFor(nameof(ActiveIndex))]
     [NotifyPropertyChangedFor(nameof(ActiveItemFullName))]
     [NotifyPropertyChangedFor(nameof(ActiveItemAlbum))]
@@ -474,7 +475,7 @@ internal partial class QueueViewModel : ViewModelBase,
             }
         }
     }
-
+    
     [RelayCommand]
     private void QueueStopAfterItem(QueueItem? item)
     {

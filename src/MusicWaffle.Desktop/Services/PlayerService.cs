@@ -27,7 +27,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     private IPlayer? _player; // current active player
     private IMediaItem? _activeItem;
     private double _lastVolume = 50d;
-    private int _deviceId = 0; //TODO this is a placeholder, ID should be restored from settings
+    private int _deviceId = -1; //TODO this is a placeholder, ID should be restored from settings
     
     public PlayerService()
     {

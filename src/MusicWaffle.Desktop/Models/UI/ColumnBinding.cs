@@ -1,5 +1,6 @@
 ﻿using System;
 using Avalonia.Data;
+using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Desktop.Converters;
 using MusicWaffle.Desktop.Models.Player;
 
@@ -55,5 +56,18 @@ internal static class ColumnBinding
             default:
                 return new ReflectionBinding($"{prefix}{key}");
         }
+    }
+    
+    /// <summary>
+    /// Raw text of the cell: walks the binding path (e.g. "Data.Title") over the item
+    /// </summary>
+    public static string? GetText(IMediaItem item, ReflectionBinding binding)
+    {
+        object? value = item;
+        foreach (var part in binding.Path.Split('.'))
+        {
+            value = value?.GetType().GetProperty(part)?.GetValue(value);
+        }
+        return value?.ToString();
     }
 }

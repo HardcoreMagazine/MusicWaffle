@@ -1,23 +1,95 @@
-﻿using Avalonia.Controls;
+﻿using System;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using MusicWaffle.Desktop.ViewModels.Main;
+using Track = Avalonia.Controls.Primitives.Track;
 
 namespace MusicWaffle.Desktop.Views.Main;
 
 internal partial class PlaybackControls : UserControl
 {
+    private readonly DispatcherTimer _seekDebounce = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private Track? _sliderTrack;
+    
     public PlaybackControls()
     {
         InitializeComponent();
-    }
-
-    private void ProgressMenuItemOnClick(object? sender, RoutedEventArgs e)
-    {
-        //
+        
+        _seekDebounce.Tick += (_, _) => EndSeek();
+        ProgressBarSlider.TemplateApplied += (_, e) => _sliderTrack = e.NameScope.Find<Track>("PART_Track");
+        
+        ProgressBarSlider.AddHandler(PointerPressedEvent, ProgressBarSliderOnPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        ProgressBarSlider.AddHandler(PointerReleasedEvent, ProgressBarSliderOnPointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
+        ProgressBarSlider.AddHandler(Thumb.DragCompletedEvent, ProgressBarSliderOnDragCompleted, RoutingStrategies.Bubble);
+        ProgressBarSlider.AddHandler(PointerWheelChangedEvent, ProgressBarSliderOnPointerWheelChanged, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     private void ProgressBarSliderOnPointerMoved(object? sender, PointerEventArgs e)
     {
-        //
+        if (_sliderTrack is { } track && !(ProgressBarSlider.Maximum <= ProgressBarSlider.Minimum))
+        {
+            var thumbWidth = track.Thumb?.Bounds.Width ?? 0d;
+            var usableWidth = track.Bounds.Width - thumbWidth;
+            if (usableWidth > 0)
+            {
+                var pos = e.GetPosition(track);
+                var ratio = Math.Clamp((pos.X - thumbWidth / 2) / usableWidth, 0, 1);
+                var value = ProgressBarSlider.Minimum + ratio * (ProgressBarSlider.Maximum - ProgressBarSlider.Minimum);
+                
+                SeekPopup.HorizontalOffset = pos.X - track.Bounds.Width / 2;
+                SeekPopupText.Text = Services.TimeConverterService.DoubleToTimeString(value);
+            }
+        }
+    }
+
+    private void ProgressBarSliderOnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is PlaybackControlsViewModel vm && e.GetCurrentPoint(ProgressBarSlider).Properties.IsLeftButtonPressed)
+        {
+            _seekDebounce.Stop();
+            vm.BeginSeekCommand.Execute(null);
+        }
+    }
+
+    private void ProgressBarSliderOnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        EndSeek();
+    }
+
+    private void ProgressBarSliderOnDragCompleted(object? sender, VectorEventArgs e)
+    {
+        EndSeek();
+    }
+
+    private void ProgressBarSliderOnPointerWheelChanged(object? sender, PointerWheelEventArgs e)
+    {
+        DebounceSeek();
+    }
+
+    private void DebounceSeek()
+    {
+        if (DataContext is PlaybackControlsViewModel vm)
+        {
+            vm.BeginSeekCommand.Execute(null);
+            _seekDebounce.Stop();
+            _seekDebounce.Start();
+        }
+    }
+
+    private void EndSeek()
+    {
+        if (DataContext is PlaybackControlsViewModel vm)
+        {
+            _seekDebounce.Stop();
+            vm.EndSeekCommand.Execute(null);
+        }
+    }
+
+    private void ProgressMenuItemOnClick(object? sender, RoutedEventArgs e)
+    {
+        throw new NotImplementedException();
     }
 }
