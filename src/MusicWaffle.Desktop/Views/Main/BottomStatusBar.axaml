@@ -14,7 +14,7 @@
         <Grid Grid.Column="1">
             <TextBlock Classes="status-bar-text font-s"
                        TextAlignment="Right"
-                       Text="{Binding Body.Queue.TailDuration, Converter={StaticResource TimeFormatConverter}}">
+                       Text="{Binding BottomStatusBar.Text}">
             </TextBlock>
         </Grid>
     </Grid>

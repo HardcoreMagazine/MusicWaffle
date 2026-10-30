@@ -76,6 +76,8 @@
   "Data_NoLyricsFound": "No lyrics found",
   "Data_File": "file",
   "Data_Files": "files",
+  "Data_Queued": "queued",
+  "Data_Item_s": "item(s)",
   
   "Settings_General": "General",
   "Settings_Hotkeys": "Hotkeys",

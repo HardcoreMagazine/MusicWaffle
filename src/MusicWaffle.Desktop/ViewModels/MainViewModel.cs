@@ -9,6 +9,7 @@ internal partial class MainViewModel : ViewModelBase
 {
     public BodyViewModel Body { get; }
     public PlaybackControlsViewModel PlaybackControls { get; }
+    public BottomStatusBarViewModel BottomStatusBar { get; }
     public PlayerService PlayerService { get; }
     
     [ObservableProperty] private string _mainWindowTitle = DefaultTitle;
@@ -20,6 +21,7 @@ internal partial class MainViewModel : ViewModelBase
         PlayerService = new PlayerService();
         Body = new BodyViewModel();
         PlaybackControls = new PlaybackControlsViewModel(PlayerService, Body.Queue);
+        BottomStatusBar = new BottomStatusBarViewModel(Body.ContentTable, Body.Queue, PlayerService);
         
         Body.Navigation.TitleChanged += SetMainWindowTitle;
     }
