@@ -14,7 +14,6 @@
               CanUserReorderColumns="True"
               CanUserResizeColumns="True"
               ShowRowNumbers="True"
-              SelectionChanged="MainTableOnSelectionChanged"
               KeyDown="MainTableOnKeyDown"
               DoubleTapped="MainTableOnDoubleTapped">
         <DataGrid.Styles>

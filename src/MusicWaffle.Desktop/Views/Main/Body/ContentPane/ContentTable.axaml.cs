@@ -38,23 +38,29 @@ internal partial class ContentTable : UserControl
     
     private void SelectRow(IMediaItem item)
     {
-        // after layout, so the rows exist and the scroll below has something to work with
-        Dispatcher.Post(() => MainTable.SelectedItem = item, DispatcherPriority.Loaded);
+        // items must load before selection can be set
+        Dispatcher.Post(() =>
+        {
+            MainTable.SelectedItem = item;
+            CenterRow(item);
+        }, DispatcherPriority.Loaded);
     }
     
-    private void MainTableOnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void CenterRow(IMediaItem item)
     {
-        if (MainTable.SelectedIndex >= 0 && MainTable.CollectionView is { } view)
+        if (MainTable.CollectionView is { } cv)
         {
             // at least N=24 rows are visible at all times (min window height):
             // keep N/2 rows of context on both sides so the item is easy to spot
             const int visibleRows = 24;
             const int halfViewport = visibleRows / 2;
-            
-            var items = view.OfType<IMediaItem>().ToList();
-            
-            MainTable.ScrollIntoView(items[Math.Min(items.Count - 1, MainTable.SelectedIndex + halfViewport)], null);
-            MainTable.ScrollIntoView(items[Math.Max(0, MainTable.SelectedIndex - halfViewport)], null);
+            var items = cv.OfType<IMediaItem>().ToList();
+            var idx = items.IndexOf(item);
+            if (idx >= 0)
+            {
+                MainTable.ScrollIntoView(items[Math.Min(items.Count - 1, idx + halfViewport)], null);
+                MainTable.ScrollIntoView(items[Math.Max(0, idx - halfViewport)], null);
+            }
         }
     }
     
@@ -73,7 +79,7 @@ internal partial class ContentTable : UserControl
 
     private void MainTableOnDoubleTapped(object? sender, TappedEventArgs e)
     {
-        if (_vm != null
+        if (_vm != null 
             && (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: IMediaItem clicked })
         {
             _vm.RequestRebuild(clicked);
@@ -94,20 +100,13 @@ internal partial class ContentTable : UserControl
                         Header = column.Header,
                         ColumnKey = column.Key,
                         Binding = ColumnBinding.Create(column.Key, target),
-                        Width = ToDataGridLength(column.Width),
+                        Width = column.Width,
                     }
                 );
             }
         }
     }
     
-    private static DataGridLength ToDataGridLength(GridLength width) => width.GridUnitType switch
-    {
-        GridUnitType.Star => new DataGridLength(width.Value, DataGridLengthUnitType.Star),
-        GridUnitType.Pixel => new DataGridLength(width.Value, DataGridLengthUnitType.Pixel),
-        _ => DataGridLength.Auto
-    };
-
     private void MainTableOnKeyDown(object? sender, KeyEventArgs e)
     {
         if (_vm is { Target: { } target } && MainTable.CollectionView is { } view)
@@ -122,6 +121,7 @@ internal partial class ContentTable : UserControl
                 if (index >= 0)
                 {
                     MainTable.SelectedIndex = index;
+                    MainTable.ScrollIntoView(ordered[index], null);
                     e.Handled = true;
                 }
             }

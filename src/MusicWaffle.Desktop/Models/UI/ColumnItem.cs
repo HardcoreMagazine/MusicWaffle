@@ -7,11 +7,11 @@ namespace MusicWaffle.Desktop.Models.UI;
 internal class ColumnItem
 {
     public string Key { get; init; } // 'init' locks setter after object initialization, making object read-only
-    public GridLength Width { get; set; } = new GridLength(1, GridUnitType.Star);
+    public DataGridLength Width { get; set; } = new DataGridLength(1, DataGridLengthUnitType.Star);
     
     [JsonIgnore] public string Header => LocalizationManager.Instance[$"Common_{Key}"];
     
-    [JsonConstructor] public ColumnItem(string key, GridLength width)
+    [JsonConstructor] public ColumnItem(string key, DataGridLength width)
     {
         Key = key;
         Width = width;
