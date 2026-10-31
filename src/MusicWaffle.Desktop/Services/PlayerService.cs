@@ -55,6 +55,14 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     {
         Stop();
     }
+        
+    public void Dispose()
+    {
+        _timer.Stop();
+        _activeItem = null;
+        ReleasePlayers();
+        WeakReferenceMessenger.Default.UnregisterAll(this);
+    }
     
     partial void OnPlayingChanged(bool value)
     {
@@ -145,7 +153,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     {
         if (_player != null && _activeItem?.Duration > 0d)
         {
-            seconds = Math.Clamp(seconds, 0d, _activeItem.Duration - 0.05d);
+            seconds = Math.Clamp(seconds, 0d, _activeItem.Duration - 0.01d);
             if (_player.State is PlaybackState.Playing or PlaybackState.Paused)
             {
                 _player.Position = seconds;
@@ -161,14 +169,6 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         _player?.Stop();
         Position = 0d;
         Playing = false;
-    }
-    
-    public void Dispose()
-    {
-        _timer.Stop();
-        _activeItem = null;
-        ReleasePlayers();
-        WeakReferenceMessenger.Default.UnregisterAll(this);
     }
     
     private static Dictionary<NavigationTarget, IPlayer> CreatePlayers(int device) => new()
@@ -234,11 +234,21 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         {
             if (_player.State is PlaybackState.Playing or PlaybackState.Paused)
             {
-                Position = _player.Position;
+                // if not livestream && player position reached end of file -> item playback ended
+                if (_player.Duration > 0d && _player.Position >= _player.Duration)
+                {
+                    // this is required as ATL.Track reports approximate "Duration" values (bad metadata, headers, etc.),
+                    // while BASS reads the file and reports back the real "Duration" value
+                    OnItemEnded();
+                }
+                else
+                {
+                    Position = _player.Position;
+                }
             }
             else
             {
-                OnItemEnded(); // engine went idle
+                OnItemEnded(); // engine went idle/timed out
             }
         }
         else
