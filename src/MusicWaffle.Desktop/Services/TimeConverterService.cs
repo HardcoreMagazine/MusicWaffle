@@ -7,7 +7,6 @@ public static class TimeConverterService
 {
     private static readonly string[] TimeStringFormats = 
     [
-        @"d\:hh\:mm\:ss",
         @"h\:mm\:ss",
         @"m\:ss"
     ];

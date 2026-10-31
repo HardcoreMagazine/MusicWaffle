@@ -86,7 +86,7 @@ internal partial class BottomStatusBarViewModel : ViewModelBase
         else
         {
             var remaining = _queue.Active == null || _queue.RepeatMode != Repeat.Off
-                ? "--:--:--"
+                ? "--:--"
                 : TimeConverterService.DoubleToTimeString(Math.Max(0d, _queue.TailDuration - _player.Position));
             
             QueueInfo = $" / {LocalizationManager.Instance["Data_Queued"]}: {remaining}";
