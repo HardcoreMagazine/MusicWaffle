@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Desktop.Models.Player;
 
 namespace MusicWaffle.Desktop.Models.Messages;
 
@@ -39,5 +40,15 @@ internal static class Messages
     /// Controls -> Body
     /// </summary>
     public sealed record LocateRequest(IMediaItem Item);
+    
+    /// <summary>
+    /// Details | EditorWindow -> PlayerService, ContentTable, Queue, PlaybackControls
+    /// </summary>
+    public sealed record TrackUpdateBegin(Track Track);
+    
+    /// <summary>
+    /// Details | EditorWindow -> PlayerService, ContentTable, Queue, PlaybackControls
+    /// </summary>
+    public sealed record TrackUpdateEnd(Track Track);
 }
 

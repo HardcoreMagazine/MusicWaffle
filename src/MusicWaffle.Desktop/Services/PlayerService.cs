@@ -15,13 +15,16 @@ namespace MusicWaffle.Desktop.Services;
 internal sealed partial class PlayerService : ObservableObject, IDisposable, 
     IRecipient<Messages.ActiveItemChanged>,
     IRecipient<Messages.PlayRequested>,
-    IRecipient<Messages.QueueEnded>
+    IRecipient<Messages.QueueEnded>,
+    IRecipient<Messages.TrackUpdateBegin>,
+    IRecipient<Messages.TrackUpdateEnd>
 {
     [ObservableProperty] private bool _playing = false;
     [ObservableProperty] private double _position = 0d; // read-only for outsiders: use Seek()
     [ObservableProperty] private double _volume = 50d;
     [ObservableProperty] private bool _muted = false;
-
+    
+    private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private Dictionary<NavigationTarget, IPlayer> _players = [];
     private IPlayer? _player; // current active player
@@ -55,7 +58,25 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     {
         Stop();
     }
-        
+    
+    public void Receive(Messages.TrackUpdateBegin message)
+    {
+        if (IsActiveTrack(message.Track))
+        {
+            // the engine keeps the file open: release it, the position goes to the next start
+            _timer.Stop();
+            _player?.Stop();
+        }
+    }
+    
+    public void Receive(Messages.TrackUpdateEnd message)
+    {
+        if (IsActiveTrack(message.Track) && _player != null && _activeItem != null && Playing)
+        {
+            Start(_player, _activeItem);
+        }
+    }
+    
     public void Dispose()
     {
         _timer.Stop();
@@ -290,4 +311,10 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         RadioStation => NavigationTarget.OnlineRadio,
         _ => null
     };
+    
+    private bool IsActiveTrack(Track track)
+    {
+        // item is not null, is Track type, and equals by path
+        return _activeItem is Track && string.Equals(_activeItem.Location, track.Data?.Location, SCM);
+    }
 }

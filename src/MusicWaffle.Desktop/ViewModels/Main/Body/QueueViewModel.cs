@@ -2,13 +2,17 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
-using MusicWaffle.Desktop.Models.Queue;
+using MusicWaffle.Desktop.Models.Player.Lyrics;
+using MusicWaffle.Desktop.Models.UI;
+using MusicWaffle.Desktop.Services;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
@@ -17,6 +21,7 @@ internal partial class QueueViewModel : ViewModelBase,
     IRecipient<Messages.QueueRebuildRequest>,
     IRecipient<Messages.ItemEnded>
 {
+    public event Action<SyncLyricLine>? ActiveLyricChanged;
     public ObservableCollection<QueueItem> Items { get; } = [];
     public int ActiveIndex => Active != null ? Items.IndexOf(Active) : -1;
     public double TailDuration
@@ -34,13 +39,7 @@ internal partial class QueueViewModel : ViewModelBase,
             return total;
         }
     }
-    public double ActiveItemDuration
-    {
-        get
-        {
-            return Active?.Item.Duration ?? 0d;
-        }
-    }
+    public double ActiveItemDuration => Active?.Item.Duration ?? 0d;
     public string ActiveItemFullName
     {
         get
@@ -142,6 +141,8 @@ internal partial class QueueViewModel : ViewModelBase,
             }
         }
     }
+    public bool ActiveItemIsTrack => Active != null && IsLocalTrack(Active.Item);
+    public TrackLyrics? ActiveItemLyrics => (Active?.Item as Track)?.Lyrics;
     
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(QueueStopAfterItemCommand))]
@@ -152,16 +153,24 @@ internal partial class QueueViewModel : ViewModelBase,
     [NotifyPropertyChangedFor(nameof(ActiveItemDetails))]
     [NotifyPropertyChangedFor(nameof(ActiveItemCoverArt))]
     [NotifyPropertyChangedFor(nameof(ActiveItemDuration))]
+    [NotifyPropertyChangedFor(nameof(ActiveItemIsTrack))]
+    [NotifyPropertyChangedFor(nameof(ActiveItemLyrics))]
     private QueueItem? _active;
     
     [ObservableProperty] private Repeat _repeatMode;
     [ObservableProperty] private bool _shuffleEnabled;
+    [ObservableProperty] private bool _lyricEditMode;
+    [ObservableProperty] private string _editableLyricsText = string.Empty;
     
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private readonly List<QueueItem> _unshuffledItems = [];
+    private readonly PlayerService _playerService;
+    private SyncLyricLine? _activeLyric;
     
-    public QueueViewModel()
+    public QueueViewModel(PlayerService playerService)
     {
+        _playerService = playerService;
+        
         RepeatMode = Repeat.Off;
         ShuffleEnabled = false;
         
@@ -209,6 +218,11 @@ internal partial class QueueViewModel : ViewModelBase,
     {
         oldValue?.IsActive = false;
         newValue?.IsActive = true;
+        
+        // lyric state belongs to the previous item
+        _activeLyric?.IsActive = false;
+        _activeLyric = null;
+        LyricEditMode = false;
     }
     
     partial void OnShuffleEnabledChanged(bool value)
@@ -237,7 +251,26 @@ internal partial class QueueViewModel : ViewModelBase,
             }
         }
     }
-    
+
+    partial void OnLyricEditModeChanged(bool value)
+    {
+        if (value)
+        {
+            var lyrics = ActiveItemLyrics;
+            if (lyrics != null)
+            {
+                var sync = lyrics.GetRawText(true);
+                EditableLyricsText = !string.IsNullOrEmpty(sync) 
+                    ? sync 
+                    : lyrics.GetRawText(false);
+            }
+        }
+        else
+        {
+            EditableLyricsText = string.Empty;
+        }
+    }
+
     #region ExternalInteractions
     
     [RelayCommand]
@@ -313,6 +346,66 @@ internal partial class QueueViewModel : ViewModelBase,
             
             //TODO: playback starts here only if "double-click play" is enabled in settings
             WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
+        }
+    }
+    
+    [RelayCommand]
+    private void SeekToLyric(SyncLyricLine? line)
+    {
+        if (line != null)
+        {
+            _playerService.Seek(line.Timestamp.TotalSeconds);
+        }
+    }
+    
+    [RelayCommand]
+    private async Task UpdateActiveItemLyrics()
+    {
+        if (ActiveItemIsTrack)
+        {
+            if (Active?.Item is Track track && !track.Inaccessible && track.Lyrics != null)
+            {
+                track.Lyrics.Update(EditableLyricsText);
+                _activeLyric = null; // "Update" replaced the lines -> the old line is gone
+                
+                WeakReferenceMessenger.Default.Send(new Messages.TrackUpdateBegin(track));
+                try
+                {
+                    await track.SaveChangesAsync();
+                    LibraryTrackManagerService.Merge(track);
+                }
+                catch (Exception ex)
+                {
+                    Log.Write(LogType.ERROR, $"[QueueViewModel] Failed to update lyrics for '{track.Data?.Location}': '{ex.Message}'");
+                }
+                finally
+                {
+                    WeakReferenceMessenger.Default.Send(new Messages.TrackUpdateEnd(track));
+                }
+                
+                UpdateActiveLyric(_playerService.Position);
+            }
+        }
+        LyricEditMode = false;
+    }
+    
+    private void UpdateActiveLyric(double seconds)
+    {
+        var lines = ActiveItemLyrics?.SyncedLyrics;
+        if (lines != null && lines.Count > 0)
+        {
+            var time = TimeSpan.FromSeconds(seconds);
+            var next = lines.FindLast(x => x.Timestamp <= time);
+            if (!ReferenceEquals(next, _activeLyric))
+            {
+                _activeLyric?.IsActive = false;
+                _activeLyric = next;
+                if (next != null)
+                {
+                    next.IsActive = true;
+                    ActiveLyricChanged?.Invoke(next);
+                }
+            }
         }
     }
     

@@ -2,7 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using MusicWaffle.Desktop.Models.Queue;
+using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 
 namespace MusicWaffle.Desktop.Views.Main.Body.UpcomingPane;

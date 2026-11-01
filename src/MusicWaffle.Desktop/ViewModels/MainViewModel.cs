@@ -19,7 +19,7 @@ internal partial class MainViewModel : ViewModelBase
     {
         //TODO settings
         PlayerService = new PlayerService();
-        Body = new BodyViewModel();
+        Body = new BodyViewModel(PlayerService);
         PlaybackControls = new PlaybackControlsViewModel(PlayerService, Body.Queue);
         BottomStatusBar = new BottomStatusBarViewModel(Body.ContentTable, Body.Queue, PlayerService);
         

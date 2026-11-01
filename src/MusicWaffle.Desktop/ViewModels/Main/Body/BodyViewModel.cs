@@ -13,20 +13,23 @@ using MusicWaffle.Desktop.Services;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
-internal partial class BodyViewModel : ViewModelBase, IRecipient<Messages.LocateRequest>
+internal partial class BodyViewModel : ViewModelBase, 
+    IRecipient<Messages.LocateRequest>, 
+    IRecipient<Messages.TrackUpdateEnd>
 {
     public NavigationViewModel Navigation { get; }
     public ContentTableViewModel ContentTable { get; }
     public QueueViewModel Queue { get; }
     
+    private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private int _requestId = 0;
     private IMediaItem? _pendingLocate;
     
-    public BodyViewModel()
+    public BodyViewModel(PlayerService playerService)
     {
         Navigation = new NavigationViewModel();
         ContentTable = new ContentTableViewModel();
-        Queue = new QueueViewModel(); // empty for now
+        Queue = new QueueViewModel(playerService);
         
         Navigation.TargetSelected += OnTargetSelected;
         Navigation.Explorer.FilesLoaded += OnFilesLoaded;
@@ -37,6 +40,28 @@ internal partial class BodyViewModel : ViewModelBase, IRecipient<Messages.Locate
     public void Receive(Messages.LocateRequest message)
     {
         _ = LocateAsync(message.Item);
+    }
+    
+    public void Receive(Messages.TrackUpdateEnd message)
+    {
+        // the saved instance is already up to date, other instances of the same file follow it
+        foreach (var row in ContentTable.Rows)
+        {
+            SyncTrack(row, message.Track);
+        }
+        foreach (var queueItem in Queue.Items)
+        {
+            SyncTrack(queueItem.Item, message.Track);
+        }
+        //TODO: med: this method has to be somewhat extended to cover for other IMediaItem objects later.
+    }
+    
+    private static void SyncTrack(IMediaItem item, Track saved)
+    {
+        if (item is Track track && !ReferenceEquals(track, saved) && string.Equals(track.Data?.Location, saved.Data?.Location, SCM))
+        {
+            track.CopyFrom(saved);
+        }
     }
     
     private async Task LocateAsync(IMediaItem item)

@@ -59,7 +59,15 @@ internal static class LibraryTrackManagerService
     public static List<Track> GetRecentlyModified(int count = 50) => Open(Db.GetRecentlyModified(count), count * OverFetch);
     public static List<Track> GetMostPlayed(int count = 25) => Open(Db.GetMostPlayed(count), count * OverFetch);
     
-    public static void Merge(IEnumerable<Track> tracks) => Db.Merge(tracks.Select(t => t.Data));
+    public static void Merge(IEnumerable<Track> tracks) => Db.Merge(tracks.Where(x=>x.Data != null).Select(t => t.Data!));
+    public static void Merge(Track track)
+    {
+        if (track.Data != null)
+        {
+            Db.Merge(track.Data);
+        }
+    }
+    
     public static void Delete(IEnumerable<string> locations) => Db.Delete(locations);
     
     public static void IncrementPlayCount(Track track)

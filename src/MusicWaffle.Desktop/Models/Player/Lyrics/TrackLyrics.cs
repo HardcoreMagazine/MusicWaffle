@@ -34,15 +34,8 @@ internal partial class TrackLyrics : ObservableObject
             return LocalizationManager.Instance["Data_LyricsNone"];
         }
     }
-    
-    public string UnsyncedLyricsOrPlaceholder
-    {
-        get
-        {
-            return UnsyncedLyrics ?? LocalizationManager.Instance["Data_NoLyricsFound"];
-        }
-    }
-    
+    public string UnsyncedLyricsOrPlaceholder => UnsyncedLyrics ?? LocalizationManager.Instance["Data_NoLyricsFound"];
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLyrics))]
     [NotifyPropertyChangedFor(nameof(UnsyncedLyricsOrPlaceholder))]

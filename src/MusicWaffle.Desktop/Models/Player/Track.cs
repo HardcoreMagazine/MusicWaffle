@@ -1,7 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Core.Audio.Models;
@@ -41,7 +44,7 @@ internal partial class Track : ObservableObject, IMediaItem
             var atlTrack = new ATL.Track(fullPath);
             Lyrics = GetLyricsFromFile(atlTrack);
             CoverArt = GetCoverArt(atlTrack);
-            //TODO: low: additional safety nets when reading?
+            //TODO: low: maybe later - additional safety nets when reading from disk?
         }
     }
     
@@ -56,6 +59,78 @@ internal partial class Track : ObservableObject, IMediaItem
         
         // "Lyrics" must be filled ahead of "Data"!!!
         Data = Fill(atlTrack, fileInfo);
+    }
+    
+    public void CopyFrom(Track incoming)
+    {
+        if (!Inaccessible)
+        {
+            Data = incoming.Data;
+            Lyrics = incoming.Lyrics;
+            CoverArt = incoming.CoverArt;
+        }
+    }
+    
+    /// <summary>
+    /// Writes lyrics into the file, then re-reads LibraryTrack from it.
+    /// Could throw an exception, handle with care.
+    /// </summary>
+    public async Task SaveChangesAsync()
+    {
+        // safety net: if file was deleted, but object still exists in memory -> do nothing
+        if (!Inaccessible && Data != null && File.Exists(Data.Location) && Lyrics != null)
+        {
+            var atlTrack = new ATL.Track(Data.Location);
+            
+            // update tags
+            atlTrack.Title = Data.Title;
+            atlTrack.Artist = Data.SubTitle;
+            atlTrack.Album = Data.Album;
+            atlTrack.AlbumArtist = Data.AlbumArtist;
+            atlTrack.Publisher = Data.Publisher;
+            atlTrack.Composer = Data.Composer;
+            atlTrack.Conductor = Data.Conductor;
+            atlTrack.Genre = Data.Genre;
+            atlTrack.Comment = Data.Comment;
+            atlTrack.TrackNumber = !string.IsNullOrWhiteSpace(Data.Number)
+                ? int.TryParse(Data.Number, CultureInfo.CurrentCulture, out var number)
+                    ? number
+                    : null
+                : null;
+            atlTrack.TrackTotal = !string.IsNullOrWhiteSpace(Data.NumberOfTotal)
+                ? int.TryParse(Data.NumberOfTotal, CultureInfo.CurrentCulture, out var numberTotal)
+                    ? numberTotal
+                    : null
+                : null;
+            atlTrack.Year = !string.IsNullOrWhiteSpace(Data.Year)
+                ? int.TryParse(Data.Year, CultureInfo.CurrentCulture, out var year)
+                    ? year
+                    : null
+                : null;
+            
+            // update front cover art [note: clears any cover except for FRONT]
+            if (CoverArt != null && CoverArt.Length > 0)
+            {
+                atlTrack.EmbeddedPictures.Clear();
+                var picture = PictureInfo.fromBinaryData(CoverArt, PictureInfo.PIC_TYPE.Front);
+                atlTrack.EmbeddedPictures.Add(picture);
+            }
+            
+            // update lyrics
+            atlTrack.Lyrics.Clear();
+            foreach (var lyricsInfo in GetObjectLyrics())
+            {
+                atlTrack.Lyrics.Add(lyricsInfo);
+            }
+            // write to file
+            await atlTrack.SaveAsync();
+            
+            // the file changed on disk -> LibraryTrack follows it (same path as "modified outside of program")
+            var fresh = new Track(new FileInfo(Data.Location));
+            fresh.Hydrate(Data);
+            //TODO: med: add 'is favorite' button to customization 
+            Data = fresh.Data;
+        }
     }
     
     public void Hydrate(LibraryTrack? libraryTrack)
@@ -111,6 +186,42 @@ internal partial class Track : ObservableObject, IMediaItem
         var frontCover = atlTrack.EmbeddedPictures.FirstOrDefault(p => p.PicType == PictureInfo.PIC_TYPE.Front)?.PictureData;
         var anyCover = atlTrack.EmbeddedPictures.FirstOrDefault()?.PictureData;
         return frontCover ?? anyCover ?? null;
+    }
+    
+    private List<LyricsInfo> GetObjectLyrics()
+    {
+        var result = new List<LyricsInfo>();
+        // try to process SYNCED lyrics
+        if (Lyrics?.SyncedLyrics != null && Lyrics.SyncedLyrics.Count > 0)
+        {
+            var syncInfo = new LyricsInfo
+            {
+                Format = LyricsInfo.LyricsFormat.LRC
+            };
+            foreach (var line in Lyrics.SyncedLyrics)
+            {
+                var timestampMs = (int)line.Timestamp.TotalMilliseconds;
+            
+                // it's dirty, it shouldn't work, but it does (tested writes with 3rd party reader)
+                var normalizedText = line.Text.ReplaceLineEndings("\\n");
+                // var normalizedText = line.Text.ReplaceLineEndings("\u2028");
+                // ^^ this option also works, but this character is invisible, thus might confuse end user
+            
+                syncInfo.SynchronizedLyrics.Add(new LyricsInfo.LyricsPhrase(timestampMs, normalizedText));
+            }
+            result.Add(syncInfo);
+        }
+        // try to process UNSYNCED lyrics
+        if (!string.IsNullOrWhiteSpace(Lyrics?.UnsyncedLyrics))
+        {
+            var unSyncInfo = new LyricsInfo
+            {
+                Format = LyricsInfo.LyricsFormat.LRC,
+                UnsynchronizedLyrics = Lyrics.UnsyncedLyrics.ReplaceLineEndings("\n")
+            };
+            result.Add(unSyncInfo);
+        }
+        return result;
     }
     
     private static TrackLyrics GetLyricsFromFile(ATL.Track atlTrack)
