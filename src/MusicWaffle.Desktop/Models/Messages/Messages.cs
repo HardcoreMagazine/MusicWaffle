@@ -44,11 +44,6 @@ internal static class Messages
     /// <summary>
     /// Details | EditorWindow -> PlayerService, ContentTable, Queue, PlaybackControls
     /// </summary>
-    public sealed record TrackUpdateBegin(Track Track);
-    
-    /// <summary>
-    /// Details | EditorWindow -> PlayerService, ContentTable, Queue, PlaybackControls
-    /// </summary>
-    public sealed record TrackUpdateEnd(Track Track);
+    public sealed record TrackTwoStageUpdate(Track Track, bool Begin);
 }
 

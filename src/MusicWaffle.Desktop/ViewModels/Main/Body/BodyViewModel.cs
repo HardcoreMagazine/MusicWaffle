@@ -15,7 +15,7 @@ namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
 internal partial class BodyViewModel : ViewModelBase, 
     IRecipient<Messages.LocateRequest>, 
-    IRecipient<Messages.TrackUpdateEnd>
+    IRecipient<Messages.TrackTwoStageUpdate>
 {
     public NavigationViewModel Navigation { get; }
     public ContentTableViewModel ContentTable { get; }
@@ -42,18 +42,22 @@ internal partial class BodyViewModel : ViewModelBase,
         _ = LocateAsync(message.Item);
     }
     
-    public void Receive(Messages.TrackUpdateEnd message)
+    public void Receive(Messages.TrackTwoStageUpdate message)
     {
-        // the saved instance is already up to date, other instances of the same file follow it
-        foreach (var row in ContentTable.Rows)
+        // only 'update finished'
+        if (!message.Begin)
         {
-            SyncTrack(row, message.Track);
+            // the saved instance is already up to date, other instances of the same file follow it
+            foreach (var row in ContentTable.Rows)
+            {
+                SyncTrack(row, message.Track);
+            }
+            foreach (var queueItem in Queue.Items)
+            {
+                SyncTrack(queueItem.Item, message.Track);
+            }
+            //TODO: med: this method has to be somewhat extended to cover for other IMediaItem objects later.
         }
-        foreach (var queueItem in Queue.Items)
-        {
-            SyncTrack(queueItem.Item, message.Track);
-        }
-        //TODO: med: this method has to be somewhat extended to cover for other IMediaItem objects later.
     }
     
     private static void SyncTrack(IMediaItem item, Track saved)

@@ -368,7 +368,7 @@ internal partial class QueueViewModel : ViewModelBase,
                 track.Lyrics.Update(EditableLyricsText);
                 _activeLyric = null; // "Update" replaced the lines -> the old line is gone
                 
-                WeakReferenceMessenger.Default.Send(new Messages.TrackUpdateBegin(track));
+                WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(track, true));
                 try
                 {
                     await track.SaveChangesAsync();
@@ -380,7 +380,7 @@ internal partial class QueueViewModel : ViewModelBase,
                 }
                 finally
                 {
-                    WeakReferenceMessenger.Default.Send(new Messages.TrackUpdateEnd(track));
+                    WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(track, false));
                 }
                 
                 UpdateActiveLyric(_playerService.Position);

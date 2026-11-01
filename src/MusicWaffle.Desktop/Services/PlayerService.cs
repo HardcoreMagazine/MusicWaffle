@@ -16,8 +16,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     IRecipient<Messages.ActiveItemChanged>,
     IRecipient<Messages.PlayRequested>,
     IRecipient<Messages.QueueEnded>,
-    IRecipient<Messages.TrackUpdateBegin>,
-    IRecipient<Messages.TrackUpdateEnd>
+    IRecipient<Messages.TrackTwoStageUpdate>
 {
     [ObservableProperty] private bool _playing = false;
     [ObservableProperty] private double _position = 0d; // read-only for outsiders: use Seek()
@@ -58,22 +57,26 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     {
         Stop();
     }
-    
-    public void Receive(Messages.TrackUpdateBegin message)
+
+    public void Receive(Messages.TrackTwoStageUpdate message)
     {
-        if (IsActiveTrack(message.Track))
+        if (message.Begin)
         {
-            // the engine keeps the file open: release it, the position goes to the next start
-            _timer.Stop();
-            _player?.Stop();
+            // update begun
+            if (IsActiveTrack(message.Track))
+            {
+                // the engine keeps the file open: release it, the position goes to the next start
+                _timer.Stop();
+                _player?.Stop();
+            }
         }
-    }
-    
-    public void Receive(Messages.TrackUpdateEnd message)
-    {
-        if (IsActiveTrack(message.Track) && _player != null && _activeItem != null && Playing)
+        else
         {
-            Start(_player, _activeItem);
+            // update finished
+            if (IsActiveTrack(message.Track) && _player != null && _activeItem != null && Playing)
+            {
+                Start(_player, _activeItem);
+            }
         }
     }
     
