@@ -32,7 +32,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         _translationsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Translations");
         GetTranslations();
     }
-
+    
     public string Initialize(string preferredCulture)
     {
         if (!_initialized)
@@ -42,9 +42,9 @@ public sealed class LocalizationManager : INotifyPropertyChanged
             var targetCulture = AvailableLanguages.FirstOrDefault(x => x.Code == localCulture) != null
                 ? localCulture
                 : preferredCulture;
-
+            
             LoadCulture(targetCulture); // ensure preferred translation is loaded before AXAML views bind
-
+            
             return targetCulture;
         }
         else
@@ -52,7 +52,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
             return preferredCulture;
         }
     }
-
+    
     private void GetTranslations()
     {
         if (Directory.Exists(_translationsDir))

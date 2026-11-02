@@ -15,6 +15,8 @@ namespace MusicWaffle.Desktop;
 
 internal partial class App : Application
 {
+    private SettingsService SettingsService;
+    
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -28,20 +30,29 @@ internal partial class App : Application
         // seed application assets to [appdata system folder]
         DynamicAssetsManagementService.SeedDefaultAssets();
         
-        // load localizations
-        LocalizationManager.Instance.Initialize(string.Empty);
+        // initialize settings service
+        SettingsService = new SettingsService();
+        
+        // load localizations && refresh preferred locale
+        var localeChange = SettingsService.GetLiveSnapshot();
+        localeChange.General.LocaleCode = LocalizationManager.Instance.Initialize(SettingsService.Live.General.LocaleCode);
+        if (localeChange.General.LocaleCode != SettingsService.Live.General.LocaleCode)
+        {
+            SettingsService.Apply(localeChange, true, false, false);
+            SettingsService.Save();
+        }
         
         // load themes
-        ThemeEngine.Initialize(string.Empty); //TODO theme and settings
+        ThemeEngine.Initialize(SettingsService.Live.General.ThemeName);
         
-        // initialize EFC/SQLite service ("cold" start may seem lag a system lag)
+        // warmup SQLite service for faster access (otherwise - cold-reading may seem like a system lag)
         Task.Run(() => LibraryManager.Instance);
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = new MainViewModel(SettingsService),
             };
             
             desktop.ShutdownRequested += (_, _) =>
@@ -76,7 +87,7 @@ internal partial class App : Application
             {
                 vm.PlayerService.Dispose();
                 
-                // AppSettings.Save();
+                SettingsService.Save();
                 
                 // var currentSession = vm.ExportPlayerSession();
                 // PreferencesManager.Instance.Set("PlayerSession", currentSession);

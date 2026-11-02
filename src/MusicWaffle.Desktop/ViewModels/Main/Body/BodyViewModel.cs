@@ -111,7 +111,8 @@ internal partial class BodyViewModel : ViewModelBase,
             var rows = await Task.Run(load);
             if (id == _requestId)
             {
-                var columns = ColumnSets.Get(target);
+                var group = _guiSettings.ColumnGroups.FirstOrDefault(x => x.Target == target);
+                var columns = group != null ? group.Displayed : [];
                 ContentTable.SetContent(target, columns, rows);
                 
                 if (_pendingLocate != null)

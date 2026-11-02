@@ -11,13 +11,15 @@ internal partial class MainViewModel : ViewModelBase
     public PlaybackControlsViewModel PlaybackControls { get; }
     public BottomStatusBarViewModel BottomStatusBar { get; }
     public PlayerService PlayerService { get; }
+    public SettingsService SettingsService { get; init; }
     
     [ObservableProperty] private string _mainWindowTitle = DefaultTitle;
     private const string DefaultTitle = "MusicWaffle";
     
-    public MainViewModel()
+    public MainViewModel(SettingsService settingsService)
     {
-        //TODO settings
+        SettingsService = settingsService;
+        
         PlayerService = new PlayerService();
         Body = new BodyViewModel(PlayerService);
         PlaybackControls = new PlaybackControlsViewModel(PlayerService, Body.Queue);

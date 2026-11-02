@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
-using System.ComponentModel;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Converters;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
+using MusicWaffle.Desktop.Services;
 
 namespace MusicWaffle.Desktop.Models.Settings;
 
@@ -31,19 +31,71 @@ internal partial class AppSettings
         
         [ObservableProperty]
         [property: JsonConverter(typeof(GridLengthJsonConverter))]
-        private GridLength _mainContentLeftColumnWidth = new GridLength(400d, GridUnitType.Pixel);
+        private GridLength _navigationPaneWidth = new GridLength(400d, GridUnitType.Pixel);
         
         [ObservableProperty]
         [property: JsonConverter(typeof(GridLengthJsonConverter))]
-        private GridLength _mainContentRightColumnWidth = new GridLength(400d, GridUnitType.Pixel);
+        private GridLength _upcomingPaneWidth = new GridLength(400d, GridUnitType.Pixel);
         
         [ObservableProperty]
         [property: JsonConverter(typeof(GridLengthJsonConverter))]
-        private GridLength _upcomingTracksRowHeight = new GridLength(400d, GridUnitType.Pixel);
+        private GridLength _upcomingQueueHeight = new GridLength(400d, GridUnitType.Pixel);
         
         [ObservableProperty]
         private int _selectedInfoTabIndex = 0; // 0 - media info; 1 - lyrics
         
-        //TODO figure out way with columns and target nodes...
+        [ObservableProperty]
+        private ColumnGroup[] _columnGroups = 
+        [
+            ColumnFactoryService.CreateTrackGroup(NavigationTarget.LocalComputer,
+                nameof(Track.Data.Filename), 
+                nameof(Track.Data.Title), 
+                nameof(Track.Data.SubTitle), 
+                nameof(Track.Data.Album), 
+                nameof(Track.Data.PlayCount), 
+                nameof(Track.Lyrics.HasLyrics), 
+                nameof(Track.Data.Duration), 
+                nameof(Track.Data.DateModified)),
+            ColumnFactoryService.CreateTrackGroup(NavigationTarget.Music, 
+                nameof(Track.Data.Location), 
+                nameof(Track.Data.Title), 
+                nameof(Track.Data.SubTitle), 
+                nameof(Track.Data.Album), 
+                nameof(Track.Data.Duration)),
+            ColumnFactoryService.CreateTrackGroup(NavigationTarget.RecentlyAdded, 
+                nameof(Track.Data.AddedAt), 
+                nameof(Track.Data.Title),
+                nameof(Track.Data.SubTitle), 
+                nameof(Track.Data.Album), 
+                nameof(Track.Data.Duration),
+                nameof(Track.Data.DateCreated)),
+            ColumnFactoryService.CreateTrackGroup(NavigationTarget.RecentlyModified,
+                nameof(Track.Data.DateModified),
+                nameof(Track.Data.Filename),
+                nameof(Track.Data.Title),
+                nameof(Track.Data.SubTitle),
+                nameof(Track.Data.Album),
+                nameof(Track.Data.PlayCount),
+                nameof(Track.Lyrics.HasLyrics),
+                nameof(Track.Data.Duration)),
+            ColumnFactoryService.CreateTrackGroup(NavigationTarget.PlaybackHistory, 
+                nameof(Track.Data.LastPlayedAt),
+                nameof(Track.Data.Title),
+                nameof(Track.Data.SubTitle),
+                nameof(Track.Data.Album),
+                nameof(Track.Data.PlayCount),
+                nameof(Track.Lyrics.HasLyrics),
+                nameof(Track.Data.Duration),
+                nameof(Track.Data.DateModified)),
+            ColumnFactoryService.CreateTrackGroup(NavigationTarget.MostPlayed, 
+                nameof(Track.Data.Filename),
+                nameof(Track.Data.Title),
+                nameof(Track.Data.SubTitle),
+                nameof(Track.Data.Album),
+                nameof(Track.Data.PlayCount),
+                nameof(Track.Lyrics.HasLyrics),
+                nameof(Track.Data.Duration),
+                nameof(Track.Data.DateModified)),
+        ];
     }
 }
