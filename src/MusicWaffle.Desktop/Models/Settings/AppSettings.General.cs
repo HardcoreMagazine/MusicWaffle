@@ -43,11 +43,6 @@ internal partial class AppSettings
         // [ObservableProperty] private bool _confirmAppCloseOnPlaying = false;
         
         /// <summary>
-        /// ID of the current playback device (1 is the default)
-        /// </summary>
-        [ObservableProperty] private int _playbackDeviceIndex = 1;
-        
-        /// <summary>
         /// List of all active hotkeys
         /// </summary>
         [ObservableProperty] private HotkeyBinding[] _hotkeys = 
@@ -56,7 +51,7 @@ internal partial class AppSettings
             new HotkeyBinding(HotkeyAction.PreviousItem, [Key.LeftAlt, Key.A]),
             new HotkeyBinding(HotkeyAction.NextItem, [Key.LeftAlt, Key.D]),
             new HotkeyBinding(HotkeyAction.ToggleMute, [Key.LeftAlt, Key.M]),
-            new HotkeyBinding(HotkeyAction.ToggleShuffle, []),
+            new HotkeyBinding(HotkeyAction.ToggleShuffle, []), // unbound by default
             new HotkeyBinding(HotkeyAction.ToggleRepeat, []),
         ];
     }

@@ -14,7 +14,7 @@
                       x:Name="LibraryTree"
                       SelectionChanged="TreeViewsOnSelectionChanged">
                 <TreeViewItem Header="{loc:Localize Navigation_All}"
-                              IsExpanded="True">
+                              IsExpanded="{Binding GUISettings.LibrarySectionExpanded, Mode=TwoWay}">
                     <!--Music (global library)-->
                     <TreeViewItem Tag="{x:Static ui:NavigationTarget.Music}">
                         <TreeViewItem.Header>
@@ -54,16 +54,6 @@
                             </Grid>
                         </TreeViewItem.Header>
                     </TreeViewItem>
-                    
-                    <!--Playback History (global library, top 50 rows, sort by last played DESC-->
-                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaybackHistory}">
-                        <TreeViewItem.Header>
-                            <Grid ColumnDefinitions="Auto,*">
-                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource ReplayIcon}"/>
-                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_PlaybackHistory}"/>
-                            </Grid>
-                        </TreeViewItem.Header>
-                    </TreeViewItem>
                 </TreeViewItem>
             </TreeView>
             
@@ -72,7 +62,7 @@
                       x:Name="PlaylistsTree" 
                       SelectionChanged="TreeViewsOnSelectionChanged">
                 <TreeViewItem Header="{loc:Localize Navigation_Playlists}"
-                              IsExpanded="True">
+                              IsExpanded="{Binding GUISettings.PlaylistsSectionExpanded, Mode=TwoWay}">
                     <!--Playlist Explorer (view actual playlists)-->
                     <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaylistExplorer}">
                         <TreeViewItem.Header>
@@ -112,6 +102,16 @@
                             </Grid>
                         </TreeViewItem.Header>
                     </TreeViewItem>
+                    
+                    <!--Playback History (global library, top 50 rows, sort by last played DESC-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaybackHistory}">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource ReplayIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_PlaybackHistory}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
                 </TreeViewItem>
             </TreeView>
             
@@ -121,7 +121,7 @@
                       x:Name="ServicesTree"
                       SelectionChanged="TreeViewsOnSelectionChanged">
                 <TreeViewItem Header="{loc:Localize Navigation_Services}"
-                              IsExpanded="True">
+                              IsExpanded="{Binding GUISettings.ServicesSectionExpanded, Mode=TwoWay}">
                     <!--SoundCloud Search-->
                     <TreeViewItem Tag="{x:Static ui:NavigationTarget.SoundCloudSearch}" IsEnabled="False">
                         <TreeViewItem.Header>
@@ -169,7 +169,7 @@
                 <!-- root -->
                 <TreeViewItem ItemsSource="{Binding Explorer.DirectoryTree}" 
                               Header="{loc:Localize Navigation_Computer}"
-                              IsExpanded="True"/>
+                              IsExpanded="{Binding GUISettings.ComputerSectionExpanded, Mode=TwoWay}"/>
             </TreeView>
         </Grid>
     </Grid>

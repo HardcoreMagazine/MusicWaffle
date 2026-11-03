@@ -165,10 +165,12 @@ internal partial class QueueViewModel : ViewModelBase,
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private readonly List<QueueItem> _unshuffledItems = [];
     private readonly PlayerService _playerService;
+    private readonly SettingsService _settingsService;
     private SyncLyricLine? _activeLyric;
     
-    public QueueViewModel(PlayerService playerService)
+    public QueueViewModel(PlayerService playerService, SettingsService settingsService)
     {
+        _settingsService = settingsService;
         _playerService = playerService;
         
         RepeatMode = Repeat.Off;
@@ -344,8 +346,10 @@ internal partial class QueueViewModel : ViewModelBase,
             
             SetActive(startItem);
             
-            //TODO: playback starts here only if "double-click play" is enabled in settings
-            WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
+            if (_settingsService.Live.Player.BeginPlayOnDoubleClick)
+            {
+                WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
+            }
         }
     }
     
@@ -538,7 +542,11 @@ internal partial class QueueViewModel : ViewModelBase,
         if (queueItem != null && Items.Contains(queueItem))
         {
             SetActive(queueItem);
-            WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
+            
+            if (_settingsService.Live.Player.BeginPlayOnDoubleClick)
+            {
+                WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
+            }
         }
     }
     

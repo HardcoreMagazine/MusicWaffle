@@ -9,15 +9,15 @@
     
     <Grid RowDefinitions="0.027*, 0.973*">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition MinWidth="220" 
-                              MaxWidth="800" 
-                              Width="400"/>
+            <ColumnDefinition Width="{Binding GUISettings.NavigationPaneWidth, Mode=TwoWay}" 
+                              MinWidth="220" 
+                              MaxWidth="800"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="0.6*"/>
             <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition MinWidth="280" 
-                              MaxWidth="800" 
-                              Width="400"/>
+            <ColumnDefinition Width="{Binding GUISettings.UpcomingPaneWidth, Mode=TwoWay}" 
+                              MinWidth="280" 
+                              MaxWidth="800"/>
         </Grid.ColumnDefinitions>
         
         <libraryPane:LibraryTopBar Grid.Row="0" Grid.Column="0"/>
@@ -35,8 +35,8 @@
         <upcomingPane:UpcomingTopBar Grid.Row="0" Grid.Column="4"/>
         <Grid Grid.Row="1" Grid.Column="4" SizeChanged="UpcomingPaneOnSizeChanged">
             <Grid.RowDefinitions>
-                <RowDefinition MinHeight="58"
-                               Height="400"/>
+                <RowDefinition Height="{Binding GUISettings.UpcomingQueueHeight}" 
+                               MinHeight="58"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition MinHeight="160"/>
             </Grid.RowDefinitions>

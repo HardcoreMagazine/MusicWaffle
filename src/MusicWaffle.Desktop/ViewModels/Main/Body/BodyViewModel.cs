@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
@@ -8,6 +9,7 @@ using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
+using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
 
@@ -20,16 +22,20 @@ internal partial class BodyViewModel : ViewModelBase,
     public NavigationViewModel Navigation { get; }
     public ContentTableViewModel ContentTable { get; }
     public QueueViewModel Queue { get; }
+    public AppSettings.GUISettings GUISettings => SettingsService.Live.GUI;
     
+    private SettingsService SettingsService { get; init; }
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private int _requestId = 0;
     private IMediaItem? _pendingLocate;
     
-    public BodyViewModel(PlayerService playerService)
+    public BodyViewModel(PlayerService playerService, SettingsService settingsService)
     {
-        Navigation = new NavigationViewModel();
+        SettingsService = settingsService;
+        
+        Navigation = new NavigationViewModel(settingsService);
         ContentTable = new ContentTableViewModel();
-        Queue = new QueueViewModel(playerService);
+        Queue = new QueueViewModel(playerService, settingsService);
         
         Navigation.TargetSelected += OnTargetSelected;
         Navigation.Explorer.FilesLoaded += OnFilesLoaded;
@@ -111,7 +117,7 @@ internal partial class BodyViewModel : ViewModelBase,
             var rows = await Task.Run(load);
             if (id == _requestId)
             {
-                var group = _guiSettings.ColumnGroups.FirstOrDefault(x => x.Target == target);
+                var group = SettingsService.Live.GUI.ColumnGroups.FirstOrDefault(x => x.Target == target);
                 var columns = group != null ? group.Displayed : [];
                 ContentTable.SetContent(target, columns, rows);
                 

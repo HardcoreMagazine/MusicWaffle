@@ -25,15 +25,17 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private SettingsService SettingsService { get; init; }
     private Dictionary<NavigationTarget, IPlayer> _players = [];
     private IPlayer? _player; // current active player
     private IMediaItem? _activeItem;
     private double _lastVolume = 50d;
-    private int _deviceId = -1; //TODO this is a placeholder, ID should be restored from settings
     
-    public PlayerService()
+    public PlayerService(SettingsService settingsService)
     {
-        _players = CreatePlayers(_deviceId);
+        SettingsService = settingsService;
+        
+        _players = CreatePlayers(SettingsService.Live.Player.PlaybackDeviceIndex);
         SetVolume();
         
         _timer.Tick += (_, _) => OnTick();
@@ -149,14 +151,19 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
             Volume = _lastVolume;
         }
     }
-
+    
     public void SetDevice(int deviceId)
     {
         _timer.Stop();
         ReleasePlayers();
         
-        _deviceId = deviceId;
-        _players = CreatePlayers(_deviceId);
+        //TODO entangled with SettingsWindow logic
+        
+        // upd settings
+        SettingsService.Live.Player.PlaybackDeviceIndex = deviceId;
+        SettingsService.Save();
+        
+        _players = CreatePlayers(deviceId);
         SetVolume();
         
         _player = ResolvePlayer(_activeItem);
