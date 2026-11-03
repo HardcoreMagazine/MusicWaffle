@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.Generic;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace MusicWaffle.Desktop.Models.Settings;
 
@@ -24,6 +25,6 @@ internal partial class AppSettings
         /// <summary>
         /// Folders, which user marked as "library" - fully scanned on initialization and on user's demand
         /// </summary>
-        [ObservableProperty] private string[] _deepScanPaths = [];
+        [ObservableProperty] private List<string> _deepScanPaths = [];
     }
 }

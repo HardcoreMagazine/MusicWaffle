@@ -21,8 +21,8 @@
             <converters:TimeSpanConverter x:Key="TimeFormatConverter" />
             <converters:RepeatModeConverter x:Key="RepeatModeConverter" />
             <converters:CoverArtConverter x:Key="CoverArtConverter" />
+            <converters:HotkeyActionConverter x:Key="HotkeyActionConverter" />
             <!-- <converters:BoolToBrushConverter x:Key="BoolToBrushConverter" /> -->
-            <!-- <converters:HotkeyActionConverter x:Key="HotkeyActionConverter" /> -->
         </ResourceDictionary>
     </Application.Resources>
     

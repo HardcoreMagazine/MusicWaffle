@@ -1,7 +1,8 @@
-﻿/*using System;
+﻿using System;
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
+using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Converters;
@@ -26,4 +27,4 @@ public class HotkeyActionConverter : IValueConverter
     {
         return new BindingNotification("Backward conversion not supported");
     }
-}*/
+}

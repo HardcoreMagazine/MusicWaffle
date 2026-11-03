@@ -23,9 +23,11 @@ internal partial class HeaderMenu : UserControl
         {
             if (Root.DataContext is MainViewModel vm)
             {
-                //TODO restore & rework settings window
-                _settingsWindow = new SettingsWindow();
-                // _settingsWindow = new SettingsWindow(vm.AppSettingsService);
+                _settingsWindow = new SettingsWindow
+                {
+                    DataContext = new SettingsViewModel(vm.SettingsService)
+                };
+                
                 _settingsWindow.Show(Root);
                 _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             }

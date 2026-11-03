@@ -8,23 +8,18 @@ namespace MusicWaffle.Localization;
 
 public sealed class LocalizationManager : INotifyPropertyChanged
 {
-    public static LocalizationManager Instance { get; } = new();
-    
     public event PropertyChangedEventHandler? PropertyChanged;
-    
+    public static LocalizationManager Instance { get; } = new();
     public string CurrentCulture { get; private set; } = string.Empty;
-    
     public IReadOnlyList<LanguageOption> AvailableLanguages { get; private set; } = [];
-    
+    public LanguageOption? CurrentLanguageOption => Instance.AvailableLanguages.FirstOrDefault(l => l.Code == Instance.CurrentCulture);
     /// <summary>
     /// The mechanism for retrieving localizable strings by JSON key (case-sensitive)
     /// </summary>
     public string this[string key] => _localizableStrings.TryGetValue(key, out var val) ? val : $"[{key}]";
-
-    private Dictionary<string, string> _localizableStrings = [];
-
+    
     private readonly string _translationsDir;
-
+    private Dictionary<string, string> _localizableStrings = [];
     private bool _initialized = false;
     
     private LocalizationManager()

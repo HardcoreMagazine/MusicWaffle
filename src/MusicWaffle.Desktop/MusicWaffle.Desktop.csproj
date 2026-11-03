@@ -40,6 +40,9 @@
         <DependentUpon>Body.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Views\SettingsWindow.axaml.Hotkeys.cs">
+        <DependentUpon>SettingsWindow.axaml</DependentUpon>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>
