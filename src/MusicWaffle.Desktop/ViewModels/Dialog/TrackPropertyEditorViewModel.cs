@@ -35,7 +35,7 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         Title = !string.IsNullOrWhiteSpace(value.Data.Title) 
             ? value.Data.Title 
             : value.Data.Filename;
-        SizeNamed = BytesConverterService.BytesToNamedString(value.Data?.Size ?? 0L);
+        SizeNamed = BytesConverterService.BytesToNamedString(value.Data.Size);
         
         if (value.Lyrics.SyncedLyrics is { Count: > 0 })
         {
