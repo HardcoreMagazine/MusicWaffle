@@ -167,7 +167,7 @@ internal partial class ContentTable : UserControl
                     // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid system lag
                     // - sender is not row that contains Track object
                     // - sender is Track object, but inaccessible (was unable to read on load, thus can't update/save/write)
-                    control.IsVisible = _vm?.Target == NavigationTarget.Music 
+                    control.IsVisible = _vm?.Target != NavigationTarget.Music 
                                         && item is Track track 
                                         && IsEditable(track);
                 }
