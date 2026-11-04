@@ -27,7 +27,7 @@
             </Style>
             <Style Selector="DataGridRow">
                 <Setter Property="ContextMenu">
-                    <ContextMenu>
+                    <ContextMenu Opened="TableContextMenuOnOpened">
                         <MenuItem Header="{loc:Localize Action_PlayNow}" 
                                   Tag="{x:Static msg:TableToQueueAction.PlayNow}" 
                                   Click="TableMenuItemOnClick"/>
@@ -37,6 +37,10 @@
                         <MenuItem Header="{loc:Localize Action_AddLast}" 
                                   Tag="{x:Static msg:TableToQueueAction.AddLast}" 
                                   Click="TableMenuItemOnClick"/>
+                        <Separator x:Name="TableTrackPropertiesSeparator" />
+                        <MenuItem x:Name="TableTrackProperties" 
+                                  Header="{loc:Localize Common_Properties}" 
+                                  Click="TableTrackPropertiesOnClick"/>
                     </ContextMenu>
                 </Setter>
             </Style>

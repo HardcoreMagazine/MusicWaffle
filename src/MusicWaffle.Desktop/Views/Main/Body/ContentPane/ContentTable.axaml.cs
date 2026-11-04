@@ -9,6 +9,7 @@ using Avalonia.VisualTree;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels.Dialog;
@@ -20,6 +21,8 @@ namespace MusicWaffle.Desktop.Views.Main.Body.ContentPane;
 internal partial class ContentTable : UserControl
 {
     private ContentTableViewModel? _vm;
+    private TrackPropertyEditor? _trackPropertyEditor;
+    private Window ParentWindow => TopLevel.GetTopLevel(this) as Window;
     
     public ContentTable()
     {
@@ -79,7 +82,7 @@ internal partial class ContentTable : UserControl
     {
         try
         {
-            if (_vm != null && _vm.ColumnGroup != null && TopLevel.GetTopLevel(this) is Window owner)
+            if (_vm != null && _vm.ColumnGroup != null)
             {
                 var group = _vm.ColumnGroup;
                 var ccVm = new ColumnCustomizationViewModel(group.Available, group.Displayed);
@@ -87,7 +90,7 @@ internal partial class ContentTable : UserControl
                 {
                     DataContext = ccVm
                 };
-                if (await ccw.ShowDialog<bool>(owner))
+                if (await ccw.ShowDialog<bool>(ParentWindow))
                 {
                     group.Displayed = ccVm.ActiveColumns.ToList();
                     group.Available = ccVm.AvailableColumns.Select(x=> new ColumnItem(x.Key)).ToList();
@@ -151,4 +154,56 @@ internal partial class ContentTable : UserControl
             }
         }
     }
+    
+    private void TableContextMenuOnOpened(object? sender, RoutedEventArgs e)
+    {
+        if (sender is ContextMenu { DataContext: IMediaItem item } menu)
+        {
+            foreach (var control in menu.Items.OfType<Control>())
+            {
+                if (control.Name is nameof(TableTrackPropertiesSeparator) or nameof(TableTrackProperties))
+                {
+                    // these options are not visible/disabled when:
+                    // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid system lag
+                    // - sender is not row that contains Track object
+                    // - sender is Track object, but inaccessible (was unable to read on load, thus can't update/save/write)
+                    control.IsVisible = _vm?.Target == NavigationTarget.Music 
+                                        && item is Track track 
+                                        && IsEditable(track);
+                }
+            }
+        }
+    }
+    
+    private void TableTrackPropertiesOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: Track track } && IsEditable(track) && MainTable.CollectionView is { } view)
+        {
+            // same order as on screen: "previous | next" follows the table
+            var tracks = view
+                .OfType<Track>()
+                .Where(IsEditable)
+                .ToArray();
+            
+            var teVm = new TrackPropertyEditorViewModel(tracks, track);
+            // only 1 property editor window can exist at the time
+            if (_trackPropertyEditor == null)
+            {
+                _trackPropertyEditor = new TrackPropertyEditor
+                {
+                    DataContext = teVm
+                };
+                _trackPropertyEditor.Closed += (_, _) => _trackPropertyEditor = null;
+                _trackPropertyEditor.Show(ParentWindow);
+            }
+            else
+            {
+                // window exists -> override context, then bring window into view
+                _trackPropertyEditor.DataContext = teVm;
+                _trackPropertyEditor.Activate();
+            }
+        }
+    }
+    
+    private static bool IsEditable(Track track) => track is { Inaccessible: false, Data: not null, Lyrics: not null };
 }
