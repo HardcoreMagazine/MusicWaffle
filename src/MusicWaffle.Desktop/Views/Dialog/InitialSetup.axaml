@@ -1,9 +1,89 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
+        Width="600" 
+        Height="450" 
+        CanResize="False" 
+        CanMinimize="True" 
+        WindowStartupLocation="CenterOwner" 
+        Title="{loc:Localize Dialog_InitialSetup}" 
         x:Class="MusicWaffle.Desktop.Views.Dialog.InitialSetup"
-        Title="InitialSetup">
-    Welcome to Avalonia!
+        x:DataType="dialog:InitialSetupViewModel">
+    
+    <Grid Classes="initial-setup-grid">
+        <Grid RowDefinitions="*,Auto">
+            <!-- Page Content Area -->
+            <Grid Grid.Row="0">
+                <!-- Step 1: Welcome screen -->
+                <Grid Classes="initial-setup-page-one-grid" 
+                      ColumnDefinitions="Auto,*" 
+                      IsVisible="{Binding IsFirstStep}">
+                    <Image Grid.Column="0" 
+                           Source="avares://MusicWaffle/Assets/MusicWaffle-logo-full.png" />
+                    
+                    <Grid Grid.Column="1"
+                          RowDefinitions="Auto,Auto">
+                        <TextBlock Grid.Row="0" 
+                                   Classes="font-g" 
+                                   FontWeight="Bold" 
+                                   Text="{loc:Localize Message_WelcomeTitle}" />
+                        
+                        <TextBlock Grid.Row="1" 
+                                   Text="{loc:Localize Message_WelcomeText}" />
+                    </Grid>
+                </Grid>
+                
+                <!-- Step 2: Configuration -->
+                <Grid Classes="initial-setup-page-two-grid" 
+                      IsVisible="{Binding IsSecondStep}"
+                      RowDefinitions="Auto,Auto,*,Auto">
+                    <TextBlock Grid.Row="0" 
+                               Classes="font-g" 
+                               FontWeight="Bold" 
+                               Text="{loc:Localize Message_SelectWatchedFoldersTitle}" />
+                    
+                    <TextBlock Grid.Row="1" 
+                               Text="{loc:Localize Message_SelectWatchedFoldersText}" />
+                    
+                    <ListBox Grid.Row="2" 
+                             ItemsSource="{Binding Directories}" 
+                             SelectedIndex="{Binding SelectedIndex}" />
+                    
+                    <StackPanel Grid.Row="3">
+                        <Button Content="{loc:Localize Action_Add}" 
+                                Click="AddBtnOnClick" />
+                        
+                        <Button Content="{loc:Localize Action_Edit}" 
+                                Click="EditBtnOnClick" />
+                        
+                        <Button Content="{loc:Localize Action_Remove}" 
+                                Click="RemoveBtnOnClick" />
+                    </StackPanel>
+                </Grid>
+                
+                <!-- Page 3: All done screen -->
+                <Grid RowDefinitions="Auto,*" 
+                      IsVisible="{Binding IsThirdStep}">
+                    <TextBlock Grid.Row="0" 
+                               Classes="font-g" 
+                               FontWeight="Bold" 
+                               Text="{loc:Localize Message_SetupCompleteTitle}" />
+                    
+                    <TextBlock Grid.Row="1" 
+                               VerticalAlignment="Center" 
+                               HorizontalAlignment="Center" 
+                               Text="{loc:Localize Message_SetupCompleteText}" />
+                </Grid>
+            </Grid>
+            
+            <!-- Navigation Footer -->
+            <StackPanel Grid.Row="1">
+                <Button Content="{Binding NextButtonText}" 
+                        IsEnabled="{Binding CanGoNext}"
+                        Click="NextBtnOnClick" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+    
 </Window>
