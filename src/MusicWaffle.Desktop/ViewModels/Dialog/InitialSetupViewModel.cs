@@ -7,7 +7,7 @@ using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.ViewModels.Dialog;
 
-internal partial class InitialSetupViewModel : ObservableObject
+internal partial class InitialSetupViewModel : ViewModelBase
 {
     public readonly AppSettings Settings;
     
