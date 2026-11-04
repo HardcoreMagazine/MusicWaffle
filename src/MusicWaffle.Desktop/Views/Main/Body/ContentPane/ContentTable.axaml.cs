@@ -7,10 +7,13 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
+using MusicWaffle.Desktop.Views.Dialog;
 
 namespace MusicWaffle.Desktop.Views.Main.Body.ContentPane;
 
@@ -68,13 +71,34 @@ internal partial class ContentTable : UserControl
     {
         if (_vm != null && sender is MenuItem { Tag: TableToQueueAction action, DataContext: IMediaItem value })
         {
-            _vm.RequestAction(value, action);
+            _vm.RequestTableToQueueAction(value, action);
         }
     }
 
-    private void CustomizeColumnsMenuItemOnClick(object? sender, RoutedEventArgs e)
+    private async void CustomizeColumnsMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
-        //
+        try
+        {
+            if (_vm != null && _vm.ColumnGroup != null && TopLevel.GetTopLevel(this) is Window owner)
+            {
+                var group = _vm.ColumnGroup;
+                var ccVm = new ColumnCustomizationViewModel(group.Available, group.Displayed);
+                var ccw = new ColumnCustomization
+                {
+                    DataContext = ccVm
+                };
+                if (await ccw.ShowDialog<bool>(owner))
+                {
+                    group.Displayed = ccVm.ActiveColumns.ToList();
+                    group.Available = ccVm.AvailableColumns.Select(x=> new ColumnItem(x.Key)).ToList();
+                    UpdateColumns();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[ContentTable] Error creating 'ColumnCustomization' window: '{ex.Message}'");
+        }
     }
 
     private void MainTableOnDoubleTapped(object? sender, TappedEventArgs e)
@@ -89,9 +113,9 @@ internal partial class ContentTable : UserControl
     private void UpdateColumns()
     {
         MainTable.Columns.Clear();
-        if (_vm is { Target: { } target })
+        if (_vm is { Target: { } target, ColumnGroup: { } group })
         {
-            foreach (var column in _vm.Columns)
+            foreach (var column in group.Displayed)
             {
                 MainTable.Columns.Add
                 (

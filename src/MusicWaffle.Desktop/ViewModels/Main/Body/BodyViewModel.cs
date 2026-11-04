@@ -118,8 +118,7 @@ internal partial class BodyViewModel : ViewModelBase,
             if (id == _requestId)
             {
                 var group = SettingsService.Live.GUI.ColumnGroups.FirstOrDefault(x => x.Target == target);
-                var columns = group != null ? group.Displayed : [];
-                ContentTable.SetContent(target, columns, rows);
+                ContentTable.SetContent(target, group, rows);
                 
                 if (_pendingLocate != null)
                 {

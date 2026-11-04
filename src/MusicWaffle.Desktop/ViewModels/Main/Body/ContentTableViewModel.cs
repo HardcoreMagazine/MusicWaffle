@@ -14,8 +14,8 @@ internal partial class ContentTableViewModel : ViewModelBase
     public event Action? ColumnsChanged;
     public event Action<IMediaItem>? SelectionRequested;
     public NavigationTarget? Target { get; private set; } = null;
+    public ColumnGroup? ColumnGroup { get; private set; } = null;
     
-    [ObservableProperty] private IReadOnlyList<ColumnItem> _columns = [];
     [ObservableProperty] private IReadOnlyList<IMediaItem> _rows = [];
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     
@@ -24,16 +24,16 @@ internal partial class ContentTableViewModel : ViewModelBase
         WeakReferenceMessenger.Default.Send(new Messages.QueueRebuildRequest(Rows, start));
     }
     
-    public void RequestAction(IMediaItem value, TableToQueueAction action)
+    public void RequestTableToQueueAction(IMediaItem value, TableToQueueAction action)
     {
         WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(value, action));
     }
     
-    public void SetContent(NavigationTarget target, IReadOnlyList<ColumnItem> columns, IReadOnlyList<IMediaItem> rows)
+    public void SetContent(NavigationTarget target, ColumnGroup? group, IReadOnlyList<IMediaItem> rows)
     {
-        var updateRequired = Target != target || !Columns.SequenceEqual(columns);
+        var updateRequired = Target != target;
         
-        Columns = columns;
+        ColumnGroup = group;
         Target = target;
         Rows = rows;
         
