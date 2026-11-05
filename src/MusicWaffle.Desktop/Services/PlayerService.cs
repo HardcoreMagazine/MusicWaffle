@@ -16,7 +16,8 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     IRecipient<Messages.ActiveItemChanged>,
     IRecipient<Messages.PlayRequested>,
     IRecipient<Messages.QueueEnded>,
-    IRecipient<Messages.TrackTwoStageUpdate>
+    IRecipient<Messages.TrackTwoStageUpdate>,
+    IRecipient<Messages.PlaybackDeviceChanged>
 {
     [ObservableProperty] private bool _playing = false;
     [ObservableProperty] private double _position = 0d; // read-only for outsiders: use Seek()
@@ -78,6 +79,28 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
             if (IsActiveTrack(message.Track) && _player != null && _activeItem != null && Playing)
             {
                 Start(_player, _activeItem);
+            }
+        }
+    }
+    
+    public void Receive(Messages.PlaybackDeviceChanged message)
+    {
+        _timer.Stop();
+        ReleasePlayers();
+        
+        _players = CreatePlayers(SettingsService.Live.Player.PlaybackDeviceIndex);
+        SetVolume();
+        
+        _player = ResolvePlayer(_activeItem);
+        if (Playing)
+        {
+            if (_player != null && _activeItem != null)
+            {
+                Start(_player, _activeItem);
+            }
+            else
+            {
+                Playing = false;
             }
         }
     }
@@ -149,34 +172,6 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         else // else -> un-mute
         {
             Volume = _lastVolume;
-        }
-    }
-    
-    public void SetDevice(int deviceId)
-    {
-        _timer.Stop();
-        ReleasePlayers();
-        
-        //TODO entangled with SettingsWindow logic
-        
-        // upd settings
-        SettingsService.Live.Player.PlaybackDeviceIndex = deviceId;
-        SettingsService.Save();
-        
-        _players = CreatePlayers(deviceId);
-        SetVolume();
-        
-        _player = ResolvePlayer(_activeItem);
-        if (Playing)
-        {
-            if (_player != null && _activeItem != null)
-            {
-                Start(_player, _activeItem);
-            }
-            else
-            {
-                Playing = false;
-            }
         }
     }
     

@@ -45,5 +45,10 @@ internal static class Messages
     /// Details | EditorWindow -> PlayerService, ContentTable, Queue, PlaybackControls
     /// </summary>
     public sealed record TrackTwoStageUpdate(Track Track, bool Begin);
+    
+    /// <summary>
+    /// Settings -> Player
+    /// </summary>
+    public sealed record PlaybackDeviceChanged;
 }
 

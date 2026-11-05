@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
@@ -80,6 +82,11 @@ internal partial class SettingsViewModel : ViewModelBase
             || _settingsService.Live.General.ThemeName != Snapshot.General.ThemeName)
         {
             RestartRequested?.Invoke();
+        }
+        
+        if (_settingsService.Live.Player.PlaybackDeviceIndex != Snapshot.Player.PlaybackDeviceIndex)
+        {
+            WeakReferenceMessenger.Default.Send(new Messages.PlaybackDeviceChanged());
         }
         
         _settingsService.Apply(Snapshot, true, true, false);
