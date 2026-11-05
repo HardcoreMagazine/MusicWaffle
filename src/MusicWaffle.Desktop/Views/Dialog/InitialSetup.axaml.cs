@@ -31,16 +31,12 @@ public partial class InitialSetup : Window
             }
             else
             {
-                CompleteSetup(vm);
+                vm.Settings.Player.DeepScanPaths = vm.Directories.ToList();
+                vm.Settings.General.Initialized = true;
+                
                 base.OnClosing(e);
             }
         }
-    }
-    
-    private void CompleteSetup(InitialSetupViewModel vm)
-    {
-        vm.Settings.Player.DeepScanPaths = vm.Directories.ToList();
-        vm.Settings.General.Initialized = true;
     }
     
     private async Task<string?> PickFolderAsync(string defaultPath)
@@ -107,8 +103,7 @@ public partial class InitialSetup : Window
         {
             if (vm.IsThirdStep)
             {
-                CompleteSetup(vm);
-                Close();
+                Close(); // CompleteSetup(...) is called inside 'OnClosing'
             }
             else
             {

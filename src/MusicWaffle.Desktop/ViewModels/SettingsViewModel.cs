@@ -90,6 +90,10 @@ internal partial class SettingsViewModel : ViewModelBase
     private void ResetBasicToDefaults()
     {
         var defaults = new AppSettings();
+        
+        Snapshot.General = defaults.General;
+        Snapshot.Player = defaults.Player;
+        
         _settingsService.Apply(defaults, true, true, false);
         _settingsService.Save();
         
@@ -100,6 +104,9 @@ internal partial class SettingsViewModel : ViewModelBase
     private void ResetGUIToDefaults()
     {
         var defaults = new AppSettings();
+        
+        Snapshot.GUI = defaults.GUI;
+        
         _settingsService.Apply(defaults, false, false, true);
         _settingsService.Save();
         

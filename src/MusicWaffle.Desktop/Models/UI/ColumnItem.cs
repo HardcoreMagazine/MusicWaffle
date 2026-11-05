@@ -1,5 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 using Avalonia.Controls;
+using MusicWaffle.Desktop.Converters;
 using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Models.UI;
@@ -7,8 +8,7 @@ namespace MusicWaffle.Desktop.Models.UI;
 internal class ColumnItem
 {
     public string Key { get; init; } // 'init' locks setter after object initialization, making object read-only
-    public DataGridLength Width { get; set; }
-    
+    [JsonConverter(typeof(DataGridLengthJsonConverter))] public DataGridLength Width { get; set; }
     [JsonIgnore] public string Header => LocalizationManager.Instance[$"Common_{Key}"];
     
     [JsonConstructor] public ColumnItem(string key, DataGridLength width)

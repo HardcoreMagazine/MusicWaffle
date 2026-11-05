@@ -13,6 +13,9 @@
               IsReadOnly="True"
               CanUserReorderColumns="True"
               CanUserResizeColumns="True"
+              CanUserSortColumns="True"
+              SortCycleMode="AscendingDescending"
+              IsMultiSortEnabled="False"
               ShowRowNumbers="True"
               KeyDown="MainTableOnKeyDown"
               DoubleTapped="MainTableOnDoubleTapped">

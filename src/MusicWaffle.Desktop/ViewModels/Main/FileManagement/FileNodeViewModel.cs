@@ -75,7 +75,7 @@ internal partial class FileNodeViewModel : ViewModelBase
             var directories = await Task.Run(() => 
                 Directory.GetDirectories(FullPath)
                     .Select(d => new { Path = d, Name = Path.GetFileName(d) })
-                    // Filter out hidden folders on Windows and dot-folders on Linux
+                    // filter out hidden folders and dot-folders
                     .Where(d => !d.Name.StartsWith('.') && (File.GetAttributes(d.Path) & FileAttributes.Hidden) == 0)
                     .Select(d => new FileNodeViewModel(d.Path))
                     .ToList()
@@ -90,7 +90,6 @@ internal partial class FileNodeViewModel : ViewModelBase
         catch (Exception ex) // access denied or invalid path
         {
             Children.Clear();
-            
             Log.Write(LogType.ERROR, $"[FileNodeViewModel] Failed to load children: '{ex.Message}'");
         }
         finally

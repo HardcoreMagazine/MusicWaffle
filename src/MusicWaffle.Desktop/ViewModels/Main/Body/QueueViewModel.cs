@@ -11,6 +11,7 @@ using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.Player.Lyrics;
+using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
 
@@ -143,6 +144,7 @@ internal partial class QueueViewModel : ViewModelBase,
     }
     public bool ActiveItemIsTrack => Active != null && IsLocalTrack(Active.Item);
     public TrackLyrics? ActiveItemLyrics => (Active?.Item as Track)?.Lyrics;
+    public AppSettings.GUISettings GUISettings => _settingsService.Live.GUI;
     
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(QueueStopAfterItemCommand))]
@@ -229,7 +231,8 @@ internal partial class QueueViewModel : ViewModelBase,
     
     partial void OnShuffleEnabledChanged(bool value)
     {
-        if (Items.Count > 1 && Active != null)
+        // when active is empty OR only 2 items in the queue -> nothing to shuffle
+        if (Items.Count > 2 && Active != null)
         {
             List<QueueItem> reorderedItems;
             if (value)
@@ -240,10 +243,11 @@ internal partial class QueueViewModel : ViewModelBase,
             }
             else
             {
-                var known = _unshuffledItems.Where(Items.Contains).ToList();
-                
+                var current = Items.ToHashSet();
+                var known = _unshuffledItems.Where(current.Contains).ToList();
+                var knownSet = known.ToHashSet();
                 // known items order restored, added items appended to the end of existing list
-                reorderedItems = [.. known, .. Items.Where(q => !known.Contains(q))];
+                reorderedItems = [.. known, .. Items.Where(q => !knownSet.Contains(q))];
             }
             
             Items.Clear();

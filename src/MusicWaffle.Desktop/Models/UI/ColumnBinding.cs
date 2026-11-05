@@ -42,6 +42,7 @@ internal static class ColumnBinding
                 {
                     Converter = BytesConverter.Instance
                 };
+            case nameof(Track.Lyrics.HasLyrics):
             case nameof(Track.Data.Lyrics):
                 return new ReflectionBinding($"{nameof(Track.Lyrics)}.{nameof(Track.Lyrics.HasLyrics)}");
             case nameof(Track.Data.DateModified):

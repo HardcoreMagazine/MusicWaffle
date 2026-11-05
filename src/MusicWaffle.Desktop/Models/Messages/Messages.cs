@@ -9,7 +9,7 @@ internal static class Messages
     /// <summary>
     /// Table -> Queue
     /// </summary>
-    internal sealed record QueueRequest(IMediaItem Item, TableToQueueAction Action);
+    public sealed record QueueRequest(IMediaItem Item, TableToQueueAction Action);
     
     /// <summary>
     /// Table [double-click] -> Queue

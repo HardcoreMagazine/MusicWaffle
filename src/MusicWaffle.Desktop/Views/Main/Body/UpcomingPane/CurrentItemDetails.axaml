@@ -7,7 +7,8 @@
              x:DataType="body:QueueViewModel">
     
     <Grid>
-        <TabControl Classes="nav-tabbed-info">
+        <TabControl Classes="nav-tabbed-info"
+                    SelectedIndex="{Binding GUISettings.SelectedInfoTabIndex, Mode=TwoWay}">
             <TabItem Classes="tab-item-info-general" 
                      Header="{loc:Localize Navigation_MediaInformation}">
                 <Grid>

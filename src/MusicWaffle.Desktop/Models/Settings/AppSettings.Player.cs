@@ -8,9 +8,9 @@ internal partial class AppSettings
     public partial class PlayerSettings : ObservableObject
     {
         /// <summary>
-        /// ID of the current playback device (-1 is the default)
+        /// ID of the current playback device (1 is the default)
         /// </summary>
-        [ObservableProperty] private int _playbackDeviceIndex = -1;
+        [ObservableProperty] private int _playbackDeviceIndex = 1;
         
         /// <summary>
         /// Flag: save position of the active item between sessions

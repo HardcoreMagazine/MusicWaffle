@@ -35,7 +35,7 @@
         <upcomingPane:UpcomingTopBar Grid.Row="0" Grid.Column="4"/>
         <Grid Grid.Row="1" Grid.Column="4" SizeChanged="UpcomingPaneOnSizeChanged">
             <Grid.RowDefinitions>
-                <RowDefinition Height="{Binding GUISettings.UpcomingQueueHeight}" 
+                <RowDefinition Height="{Binding GUISettings.UpcomingQueueHeight, Mode=TwoWay}" 
                                MinHeight="58"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition MinHeight="160"/>
