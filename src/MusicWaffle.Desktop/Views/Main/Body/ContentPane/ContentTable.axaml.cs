@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -70,6 +71,37 @@ internal partial class ContentTable : UserControl
         }
     }
     
+    private void RestoreSort(ColumnGroup group)
+    {
+        if (group.SortColumnIndex < MainTable.Columns.Count)
+        {
+            // one sorting model serves all targets: swap the previous target's sort for the stored one (single refresh)
+            using (MainTable.SortingModel.DeferRefresh())
+            {
+                MainTable.SortingModel.Clear();
+                MainTable.Columns[group.SortColumnIndex].SortDirection = group.SortDirection;
+            }
+        }
+    }
+
+    private void WatchSort(ColumnGroup group)
+    {
+        // subscribed only after the restore: the grid's own sync during restore must not overwrite the stored sort
+        foreach (var column in MainTable.Columns)
+        {
+            column.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == DataGridColumn.SortDirectionProperty 
+                    && e.GetNewValue<ListSortDirection?>() is { } direction 
+                    && column.ColumnKey is string key)
+                {
+                    group.SortColumnKey = key;
+                    group.SortDirection = direction;
+                }
+            };
+        }
+    }
+    
     private void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
         if (_vm != null && sender is MenuItem { Tag: TableToQueueAction action, DataContext: IMediaItem value })
@@ -131,6 +163,9 @@ internal partial class ContentTable : UserControl
                     }
                 );
             }
+            
+            RestoreSort(group);
+            WatchSort(group);
         }
     }
     
