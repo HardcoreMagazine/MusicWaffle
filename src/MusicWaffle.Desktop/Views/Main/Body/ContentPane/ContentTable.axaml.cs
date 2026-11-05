@@ -152,16 +152,22 @@ internal partial class ContentTable : UserControl
         {
             foreach (var column in group.Displayed)
             {
-                MainTable.Columns.Add
-                (
-                    new DataGridTextColumn 
+                var textCol = new DataGridTextColumn
+                {
+                    Header = column.Header,
+                    ColumnKey = column.Key,
+                    Binding = ColumnBinding.Create(column.Key, target),
+                    Width = column.Width,
+                };
+                textCol.PropertyChanged += (_, e) =>
+                {
+                    if (e.Property == DataGridColumn.WidthProperty)
                     {
-                        Header = column.Header,
-                        ColumnKey = column.Key,
-                        Binding = ColumnBinding.Create(column.Key, target),
-                        Width = column.Width,
+                        var width = e.GetNewValue<DataGridLength>();
+                        column.Width = new DataGridLength(width.Value, width.UnitType);
                     }
-                );
+                };
+                MainTable.Columns.Add(textCol);
             }
             
             RestoreSort(group);
