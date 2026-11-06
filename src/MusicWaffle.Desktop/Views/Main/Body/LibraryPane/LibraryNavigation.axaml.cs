@@ -1,6 +1,8 @@
 ﻿using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Desktop.Models.UI;
@@ -21,6 +23,29 @@ internal partial class LibraryNavigation : UserControl
         _treeViews = [LibraryTree, PlaylistsTree, ServicesTree, ComputerTree];
     }
     
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        
+        if (DataContext is NavigationViewModel { RestoreTarget: { } target } vm)
+        {
+            foreach (var tree in _treeViews)
+            {
+                var leaf = tree
+                    .GetLogicalDescendants()
+                    .OfType<TreeViewItem>()
+                    .FirstOrDefault(x => Equals(x.Tag, target));
+                if (leaf != null)
+                {
+                    tree.SelectedItem = leaf; // the selection handler does the rest
+                    break;
+                }
+            }
+            
+            vm.RestoreTarget = null; // reset: already restored
+        }
+    }
+
     private void TreeViewsOnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (sender is TreeView tree && e.AddedItems.Count != 0 && e.AddedItems[0] is { } item)

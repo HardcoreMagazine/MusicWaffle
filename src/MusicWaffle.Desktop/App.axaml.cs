@@ -4,7 +4,9 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Database.Preferences;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
@@ -50,9 +52,10 @@ internal partial class App : Application
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            var lastSession = PreferencesManager.Instance.Get("PlayerSession", new ActiveSession());
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(SettingsService),
+                DataContext = new MainViewModel(SettingsService, lastSession),
             };
             
             desktop.ShutdownRequested += (_, _) =>
@@ -85,12 +88,12 @@ internal partial class App : Application
         {
             if (desktop.MainWindow?.DataContext is MainViewModel vm)
             {
-                vm.PlayerService.Dispose();
+                var currentSession = vm.ExportActiveSession();
+                PreferencesManager.Instance.Set("PlayerSession", currentSession);
                 
                 SettingsService.Save();
                 
-                // var currentSession = vm.ExportPlayerSession();
-                // PreferencesManager.Instance.Set("PlayerSession", currentSession);
+                vm.PlayerService.Dispose(); // DISPOSE NOT OPTIONAL, BASS RUNS ON C/C++
             }
         }
         catch (Exception ex)

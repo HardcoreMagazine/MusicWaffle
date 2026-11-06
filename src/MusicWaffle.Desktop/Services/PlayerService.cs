@@ -19,10 +19,12 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     IRecipient<Messages.TrackTwoStageUpdate>,
     IRecipient<Messages.PlaybackDeviceChanged>
 {
+    public double LastVolume => _lastVolume;
+    
     [ObservableProperty] private bool _playing = false;
     [ObservableProperty] private double _position = 0d; // read-only for outsiders: use Seek()
-    [ObservableProperty] private double _volume = 50d;
-    [ObservableProperty] private bool _muted = false;
+    [ObservableProperty] private double _volume;
+    [ObservableProperty] private bool _muted;
     
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
@@ -30,7 +32,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     private Dictionary<NavigationTarget, IPlayer> _players = [];
     private IPlayer? _player; // current active player
     private IMediaItem? _activeItem;
-    private double _lastVolume = 50d;
+    private double _lastVolume;
     
     public PlayerService(SettingsService settingsService)
     {

@@ -33,7 +33,7 @@ internal partial class FileExplorerViewModel : ViewModelBase
         LoadNavigationTree();
     }
     
-    public List<DynamicTreeNode> ExportActiveNodes()
+    public List<DynamicTreeNode> ExportDirectoryNodes()
     {
         var expandedNodes = new List<DynamicTreeNode>();
         
@@ -89,51 +89,29 @@ internal partial class FileExplorerViewModel : ViewModelBase
         }
     }
     
-    public bool TryRestoreActiveNodes(DynamicTreeNode[] nodes)
+    public void RestoreDirectoryNodes(List<DynamicTreeNode> nodes)
     {
-        var restoredLastActive = false;
-        
         foreach (var node in nodes)
         {
-            if (RestoreNode(node))
+            var match = FindNode(DirectoryTree, Path.TrimEndingDirectorySeparator(node.FullPath));
+            
+            // folder is gone -> skip
+            if (match != null)
             {
                 if (node.IsSelected)
                 {
-                    restoredLastActive = true;
+                    SelectedNode = match;
+                }
+                
+                match.IsExpanded = true;
+                
+                while (match.Children is [null])
+                {
+                    Dispatcher.UIThread.RunJobs();
                 }
             }
-            else
-            {
-                // we can log an error here, but I think we wont
-            }
         }
-        
-        return restoredLastActive;
-        
-        bool RestoreNode(DynamicTreeNode node)
-        {
-            var targetPath = Path.TrimEndingDirectorySeparator(node.FullPath);
-            var match = FindNode(DirectoryTree, targetPath);
-            
-            if (match == null)
-            {
-                return false;
-            }
-            
-            if (node.IsSelected)
-            {
-                SelectedNode = match;
-            }
-            
-            match.IsExpanded = true;
-            
-            while (match.Children is [null])
-            {
-                Dispatcher.UIThread.RunJobs();
-            }
-            
-            return true;
-        }
+        return;
         
         FileNodeViewModel? FindNode(IEnumerable<FileNodeViewModel> levelNodes, string targetPath)
         {

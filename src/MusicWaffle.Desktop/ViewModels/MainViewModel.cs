@@ -1,4 +1,7 @@
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels.Main;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
@@ -16,7 +19,7 @@ internal partial class MainViewModel : ViewModelBase
     [ObservableProperty] private string _mainWindowTitle = DefaultTitle;
     private const string DefaultTitle = "MusicWaffle";
     
-    public MainViewModel(SettingsService settingsService)
+    public MainViewModel(SettingsService settingsService, ActiveSession session)
     {
         SettingsService = settingsService;
         
@@ -26,6 +29,35 @@ internal partial class MainViewModel : ViewModelBase
         BottomStatusBar = new BottomStatusBarViewModel(Body.ContentTable, Body.Queue, PlayerService);
         
         Body.Navigation.TitleChanged += SetMainWindowTitle;
+        
+        try
+        {
+            // in this exact order: volume, then muted
+            PlayerService.Volume = session.Volume;
+            PlayerService.Muted = session.Muted;
+            
+            Body.Navigation.RestorePartial(session);
+            Body.Queue.RestorePartial(session);
+        }
+        catch (Exception ex)
+        {
+            // session restoring must not block the startup
+            Log.Write(LogType.ERROR, $"[MainViewModel] Failed to restore the session: '{ex.Message}'");
+        }
+    }
+    
+    public ActiveSession ExportActiveSession()
+    {
+        var session = new ActiveSession
+        {
+            Volume = PlayerService.Muted ? PlayerService.LastVolume : PlayerService.Volume,
+            Muted = PlayerService.Muted
+        };
+        
+        Body.Navigation.ExportPartial(session);
+        Body.Queue.ExportPartial(session);
+        
+        return session;
     }
     
     private void SetMainWindowTitle(string? selectedNode)

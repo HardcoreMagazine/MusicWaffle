@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -277,6 +278,70 @@ internal partial class QueueViewModel : ViewModelBase,
         }
     }
 
+    #region ActiveSession
+    
+    public void ExportPartial(ActiveSession session)
+    {
+        session.Queue = Items.Select(x => x.Item.Location).ToList();
+        // unshuffled order is saved as positions in the queue (items that left the queue are skipped)
+        session.UnshuffledQueueIndexes = ShuffleEnabled
+            ? _unshuffledItems.Select(x => Items.IndexOf(x)).Where(i => i >= 0).ToList()
+            : [];
+        session.ActiveItemIndex = ActiveIndex;
+        session.ActiveItemPosition = _playerService.Position;
+        session.ShuffleEnabled = ShuffleEnabled;
+        session.RepeatMode = RepeatMode;
+    }
+
+    public void RestorePartial(ActiveSession session)
+    {
+        // every distinct location is loaded once, entries with the same location share the item
+        var loaded = new Dictionary<string, IMediaItem>();
+        
+        // local files: one library call for all of them (rooted path = local file, anything else is online)
+        var fileLocations = session.Queue.Distinct().Where(Path.IsPathRooted).Where(File.Exists).ToArray();
+        var tracks = LibraryTrackManagerService.GetByLocations(fileLocations.Select(x => new FileInfo(x)).ToArray());
+        for (var i = 0; i < tracks.Count; i++)
+        {
+            // same order as requested
+            loaded[fileLocations[i]] = tracks[i];
+        }
+        
+        //TODO: new, high: online items (RadioStation) are not loaded: nothing builds them from a location yet
+        
+        // one entry per saved position, null = the item could not be loaded (gone, not supported)
+        var entries = session.Queue
+            .Select(location => loaded.TryGetValue(location, out var item) ? new QueueItem(item) : null)
+            .ToArray();
+        
+        // set before adding items
+        RepeatMode = session.RepeatMode;
+        ShuffleEnabled = session.ShuffleEnabled;
+        
+        foreach (var entry in entries.OfType<QueueItem>())
+        {
+            Items.Add(entry);
+        }
+        
+        // unshuffled order: saved positions -> entries
+        _unshuffledItems.AddRange(session.UnshuffledQueueIndexes.Select(entries.ElementAtOrDefault).OfType<QueueItem>());
+        
+        // the entry that was active at the saved position (the active item can be anywhere in the queue)
+        var active = entries.ElementAtOrDefault(session.ActiveItemIndex);
+        if (active is { Item: not Track or Track { Inaccessible: false } })
+        {
+            // item is not null AND (is Track, accessible OR not Track)
+            SetActive(active);
+            
+            if (_settingsService.Live.Player.SaveActiveTrackPlaytime)
+            {
+                _playerService.Seek(session.ActiveItemPosition);
+            }
+        }
+    }
+    
+    #endregion
+    
     #region ExternalInteractions
     
     [RelayCommand]
