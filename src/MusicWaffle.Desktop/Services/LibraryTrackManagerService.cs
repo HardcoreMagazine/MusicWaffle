@@ -72,31 +72,43 @@ internal static class LibraryTrackManagerService
     
     public static void IncrementPlayCount(Track track)
     {
-        Db.IncrementPlayCount(track.Data.Location);
-        track.Data.PlayCount += 1;
-        track.Data.LastPlayedAt = DateTime.Now;
+        if (track.Data != null)
+        {
+            Db.IncrementPlayCount(track.Data.Location);
+            track.Data.PlayCount += 1;
+            track.Data.LastPlayedAt = DateTime.Now;
+        }
     }
     
     public static void SetFavorite(Track track, bool value)
     {
-        Db.SetFavorite(track.Data.Location, value);
-        track.Data.IsFavorite = value;
+        if (track.Data != null)
+        {
+            Db.SetFavorite(track.Data.Location, value);
+            track.Data.IsFavorite = value;
+        }
     }
     
     public static void SetTrackRating(Track track, int rating)
     {
-        rating = Math.Clamp(rating, 0, 5);
-        Db.SetTrackRating(track.Data.Location, rating);
-        track.Data.TrackRating = rating;
+        if (track.Data != null)
+        {
+            rating = Math.Clamp(rating, 0, 5);
+            Db.SetTrackRating(track.Data.Location, rating);
+            track.Data.TrackRating = rating;
+        }
     }
-    
+
     public static void SetAlbumRating(Track track, int rating)
     {
-        rating = Math.Clamp(rating, 0, 5);
-        Db.SetAlbumRating(track.Data.AlbumArtist, track.Data.SubTitle, track.Data.Album, rating);
-        track.Data.AlbumRating = rating;
+        if (track.Data != null)
+        {
+            rating = Math.Clamp(rating, 0, 5);
+            Db.SetAlbumRating(track.Data.AlbumArtist, track.Data.SubTitle, track.Data.Album, rating);
+            track.Data.AlbumRating = rating;
+        }
     }
-    
+
     private static List<Track> Open(List<LibraryTrack> rows, int limit)
     {
         var tracks = new List<Track>();

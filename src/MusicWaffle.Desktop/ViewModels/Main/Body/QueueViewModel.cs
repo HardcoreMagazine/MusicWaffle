@@ -212,6 +212,11 @@ internal partial class QueueViewModel : ViewModelBase,
 
     public void Receive(Messages.ItemEnded message)
     {
+        if (message.Item.Duration > 0 && message.Item is Track t && !t.Inaccessible)
+        {
+            // this event only occurs when item has reached end of stream (position >= duration)
+            LibraryTrackManagerService.IncrementPlayCount(t);
+        }
         // only the active item can end; anything else is a stale message
         if (Active != null && ReferenceEquals(Active.Item, message.Item))
         {
