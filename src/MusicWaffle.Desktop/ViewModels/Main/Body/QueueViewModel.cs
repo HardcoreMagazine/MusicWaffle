@@ -184,6 +184,15 @@ internal partial class QueueViewModel : ViewModelBase,
             OnPropertyChanged(nameof(ActiveIndex));
             OnPropertyChanged(nameof(TailDuration));
         };
+        
+        _playerService.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PlayerService.Position))
+            {
+                UpdateActiveLyric(_playerService.Position);
+            }
+        };
+        
         WeakReferenceMessenger.Default.RegisterAll(this);
     }
     

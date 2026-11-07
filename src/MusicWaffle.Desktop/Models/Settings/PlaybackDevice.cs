@@ -10,4 +10,7 @@ internal class PlaybackDevice
         Index = index;
         Name = name;
     }
+    
+    public override bool Equals(object? obj) => obj is PlaybackDevice other && other.Index == Index;
+    public override int GetHashCode() => Index;
 }

@@ -5,9 +5,9 @@ internal class DynamicTreeNode
     public string FullPath { get; set; }
     public bool IsSelected  { get; set; }
     
-    public DynamicTreeNode(string fullPath, bool selected = false)
+    public DynamicTreeNode(string fullPath, bool isSelected  = false)
     {
         FullPath = fullPath;
-        IsSelected = selected;
+        IsSelected = isSelected;
     }
 }

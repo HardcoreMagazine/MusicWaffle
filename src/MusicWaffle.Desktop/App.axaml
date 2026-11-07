@@ -34,15 +34,15 @@
         <!-- app own styles -->
         <StyleInclude Source="avares://MusicWaffle/Styles/Global.axaml" />
         
-        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/Dialog.axaml" /> -->
-        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/CustomizeTableColumnsDialog.axaml" /> -->
-        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/TrackPropertyEditor.axaml" /> -->
-        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/InitialSetup.axaml" /> -->
+        <StyleInclude Source="avares://MusicWaffle/Styles/Window/InitialSetup.axaml" />
+        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Dialog.axaml" />
+        <StyleInclude Source="avares://MusicWaffle/Styles/Window/CustomizeTableColumnsDialog.axaml" />
+        <StyleInclude Source="avares://MusicWaffle/Styles/Window/TrackPropertyEditor.axaml" />
         
         <StyleInclude Source="avares://MusicWaffle/Styles/Window/Main/LibraryNavigation.axaml" />
         <StyleInclude Source="avares://MusicWaffle/Styles/Window/Main/StatusBar.axaml" />
         <StyleInclude Source="avares://MusicWaffle/Styles/Window/About.axaml" />
-        <!-- <StyleInclude Source="avares://MusicWaffle/Styles/Window/Settings.axaml" /> -->
+        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Settings.axaml" />
     </Application.Styles>
     
 </Application>

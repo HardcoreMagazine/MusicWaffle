@@ -15,7 +15,7 @@ namespace MusicWaffle.Desktop.Views;
 internal partial class MainWindow : Window
 {
     private const int MaxKeyBufferSize = 3; // same as in SettingsWindow (rebind capture)
-    private readonly DispatcherTimer _keyBufferTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+    private readonly DispatcherTimer _keyBufferTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
     private List<Key> KeyBuffer { get; } = [];
 
     public MainWindow()

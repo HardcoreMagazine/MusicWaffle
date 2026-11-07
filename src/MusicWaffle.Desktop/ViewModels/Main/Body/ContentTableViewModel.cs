@@ -19,9 +19,9 @@ internal partial class ContentTableViewModel : ViewModelBase
     [ObservableProperty] private IReadOnlyList<IMediaItem> _rows = [];
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     
-    public void RequestRebuild(IMediaItem start)
+    public void RequestRebuild(IReadOnlyList<IMediaItem> ordered, IMediaItem start)
     {
-        WeakReferenceMessenger.Default.Send(new Messages.QueueRebuildRequest(Rows, start));
+        WeakReferenceMessenger.Default.Send(new Messages.QueueRebuildRequest(ordered, start));
     }
     
     public void RequestTableToQueueAction(IMediaItem value, TableToQueueAction action)

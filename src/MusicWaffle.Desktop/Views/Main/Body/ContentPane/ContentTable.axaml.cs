@@ -139,9 +139,11 @@ internal partial class ContentTable : UserControl
     private void MainTableOnDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (_vm != null 
+            && MainTable.CollectionView is { } view
             && (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: IMediaItem clicked })
         {
-            _vm.RequestRebuild(clicked);
+            // the queue gets the order seen on screen (sorted), not the order of the source rows
+            _vm.RequestRebuild(view.OfType<IMediaItem>().ToList(), clicked);
         }
     }
     
@@ -161,6 +163,7 @@ internal partial class ContentTable : UserControl
                 };
                 textCol.PropertyChanged += (_, e) =>
                 {
+                    // enables width persistence for column widths
                     if (e.Property == DataGridColumn.WidthProperty)
                     {
                         var width = e.GetNewValue<DataGridLength>();
@@ -193,6 +196,19 @@ internal partial class ContentTable : UserControl
                     e.Handled = true;
                 }
             }
+        }
+    }
+    
+    private void MainTable_OnColumnReordered(object? sender, DataGridColumnEventArgs e)
+    {
+        if (_vm?.ColumnGroup is { } group)
+        {
+            // 'Displayed' follows the order on screen
+            group.Displayed = MainTable.Columns
+                .OrderBy(x => x.DisplayIndex)
+                .Select(x => group.Displayed.FirstOrDefault(y => y.Key.Equals(x.ColumnKey)))
+                .OfType<ColumnItem>()
+                .ToList();
         }
     }
     

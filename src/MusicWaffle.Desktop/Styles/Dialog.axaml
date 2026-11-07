@@ -1,0 +1,22 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!-- Popup window/Dialog window -->
+    <Style Selector="Grid.dialog">
+        <Setter Property="RowSpacing" Value="15" />
+        <Setter Property="Margin" Value="15" />
+        
+        <Style Selector="^ TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        
+        <Style Selector="^ > StackPanel">
+            <Setter Property="Spacing" Value="15" />
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Style>
+    
+</Styles>

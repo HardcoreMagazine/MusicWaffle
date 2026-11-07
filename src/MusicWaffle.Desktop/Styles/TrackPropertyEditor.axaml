@@ -1,0 +1,127 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <Style Selector="Grid.track-property-editor-window-grid">
+        <Setter Property="RowSpacing" Value="15" />
+        <Setter Property="Margin" Value="0" />
+        
+        <!-- content -->
+        <Style Selector="^ > TabControl">
+            <!-- override default spacing -->
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            
+            <!-- center & stretch tabs within parent container -->
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1"/>
+                </ItemsPanelTemplate>
+            </Setter>
+            
+            <!-- removes one tiny gap introduced by 'UniformGrid' -->
+            <Style Selector="^ /template/ ItemsPresenter">
+                <Setter Property="Margin" Value="0" />
+            </Style>
+            
+            <!-- tab items -->
+            <Style Selector="^ TabItem">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                
+                <Setter Property="MaxHeight" Value="40" />
+                <Setter Property="MinHeight" Value="40" />
+                
+                <Style Selector="^ > Grid">
+                    <Setter Property="Margin" Value="15" />
+                    
+                    <Style Selector="^ > Grid.properties-grid">
+                        <Setter Property="ColumnSpacing" Value="10" />
+                        <Setter Property="RowSpacing" Value="10" />
+                        
+                        <Style Selector="^ TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                            
+                            <!-- matches font-m-s -->
+                            <Setter Property="FontSize" Value="13" />
+                        </Style>
+                        
+                        <Style Selector="^ TextBox">
+                            <Setter Property="IsReadOnly" Value="True" />
+                            <Setter Property="Opacity" Value="0.7" />
+                            
+                            <Setter Property="MaxHeight" Value="30" />
+                            <Setter Property="MinHeight" Value="30" />
+                            
+                            <!-- matches font-m-s -->
+                            <Setter Property="FontSize" Value="13" />
+                        </Style>
+                    </Style>
+                    
+                    <Style Selector="^ > Grid.cover-ratings-grid StackPanel">
+                        <Setter Property="Margin" Value="15,0" />
+                        <Setter Property="Orientation" Value="Vertical" />
+                        <Setter Property="Spacing" Value="10" />
+                        
+                        <Style Selector="^ Image">
+                            <Setter Property="Stretch" Value="Fill" />
+                            
+                            <Setter Property="MinWidth" Value="150" />
+                            <Setter Property="MaxWidth" Value="150" />
+                            
+                            <Setter Property="MinHeight" Value="150" />
+                            <Setter Property="MaxHeight" Value="150" />
+                        </Style>
+                    </Style>
+                    
+                    <Style Selector="^ > Grid.meta-tags-grid">
+                        <Setter Property="ColumnSpacing" Value="10" />
+                        <Setter Property="RowSpacing" Value="10" />
+                        
+                        <Style Selector="^ TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                            
+                            <!-- matches font-m-s -->
+                            <Setter Property="FontSize" Value="13" />
+                        </Style>
+                        
+                        <Style Selector="^ TextBox">
+                            <Setter Property="MaxHeight" Value="30" />
+                            <Setter Property="MinHeight" Value="30" />
+
+                            <!-- matches font-m-s -->
+                            <Setter Property="FontSize" Value="13" />
+                        </Style>
+                    </Style>
+                    
+                    <Style Selector="^ > Grid.cover-art-editor">
+                        <Setter Property="RowSpacing" Value="10" />
+                        
+                        <Style Selector="^ Image">
+                            <Setter Property="MaxWidth" Value="450" />
+                            <Setter Property="MaxHeight" Value="450" />
+                        </Style>
+                        
+                        <Style Selector="^ > Button">
+                            <Setter Property="HorizontalAlignment" Value="Stretch" />
+                            
+                            <Style Selector="^ AccessText">
+                                <Setter Property="HorizontalAlignment" Value="Center" />
+                            </Style>
+                        </Style>
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+        
+        <!-- control buttons -->
+        <Style Selector="^ > Grid">
+            <Setter Property="Margin" Value="15" />
+            
+            <Style Selector="^ > StackPanel">
+                <Setter Property="Orientation" Value="Horizontal" />
+                <Setter Property="Spacing" Value="15" />
+            </Style>
+        </Style>
+    </Style>
+    
+</Styles>

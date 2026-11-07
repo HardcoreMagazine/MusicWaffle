@@ -29,7 +29,7 @@ internal sealed class SettingsService
     {
         if (setGeneral)
         {
-            if (Live.General.ThemeName != newSettings.General.ThemeName)
+            if (Live.General.LocaleCode != newSettings.General.LocaleCode)
             {
                 LocalizationManager.Instance.LoadCulture(newSettings.General.LocaleCode);
                 IsRestartRequired = true;

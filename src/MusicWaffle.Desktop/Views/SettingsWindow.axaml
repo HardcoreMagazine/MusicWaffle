@@ -148,8 +148,8 @@
                     
                     <ComboBox Grid.Column="1" 
                               ItemsSource="{Binding AvailableDevices}" 
-                              DisplayMemberBinding="{Binding Name}" 
-                              SelectedItem="{Binding SelectedDevice, Mode=TwoWay}" />
+                              SelectedItem="{Binding SelectedDevice}" 
+                              DisplayMemberBinding="{Binding Name}" />
                 </Grid>
             </TabItem>
             

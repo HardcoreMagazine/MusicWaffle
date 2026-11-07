@@ -45,7 +45,7 @@ internal partial class SettingsViewModel : ViewModelBase
         {
             // something has gone wrong, device was lost -> reset to "none"
             Snapshot.Player.PlaybackDeviceIndex = 0;
-            SelectedDevice = AvailableDevices.First(x => x.Index == 0);
+            SelectedDevice = AvailableDevices.FirstOrDefault(x => x.Index == 0);
             
             Log.Write(LogType.INFO, "[SettingsViewModel] Unable to locate last used playback device, falling back to 'none'");
         }

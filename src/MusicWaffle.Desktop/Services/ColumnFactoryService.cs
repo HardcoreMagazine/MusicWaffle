@@ -10,7 +10,7 @@ internal static class ColumnFactoryService
     /// <summary>
     /// Every column a Track row can show
     /// </summary>
-    public static readonly string[] TrackColumnKeys =
+    private static readonly string[] TrackColumnKeys =
     [
         nameof(Track.Data.Filename),
         nameof(Track.Data.Title),
@@ -55,7 +55,7 @@ internal static class ColumnFactoryService
         };
     }
     
-    public static List<ColumnItem> Create(params string[] keys)
+    private static List<ColumnItem> Create(params string[] keys)
     {
         return keys.Select(x => new ColumnItem(x)).ToList();
     }

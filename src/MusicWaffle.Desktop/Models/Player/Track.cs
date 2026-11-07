@@ -23,8 +23,6 @@ internal partial class Track : ObservableObject, IMediaItem
     [Obsolete($"Use {nameof(Data)}.{nameof(Data.Duration)}", true)] public double Duration => Data?.Duration ?? 0d;
     #endregion
     
-    public string Artist => Data?.SubTitle ?? string.Empty;
-    
     [ObservableProperty] private bool _inaccessible = false;
     [ObservableProperty] private LibraryTrack? _data = null;
     [ObservableProperty] private TrackLyrics? _lyrics = null;
