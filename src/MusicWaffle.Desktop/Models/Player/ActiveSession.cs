@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using MusicWaffle.Desktop.Models.UI;
 
 namespace MusicWaffle.Desktop.Models.Player;
@@ -9,7 +10,7 @@ namespace MusicWaffle.Desktop.Models.Player;
 internal sealed class ActiveSession
 {
     // navigation
-    public NavigationTarget? ActiveTarget { get; set; } = null;
+    [JsonConverter(typeof(JsonStringEnumConverter))] public NavigationTarget? ActiveTarget { get; set; } = null;
     public List<DynamicTreeNode> DirectoryNodes { get; set; } = [];
     
     // queue

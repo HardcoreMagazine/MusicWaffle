@@ -18,6 +18,8 @@
               SortCycleMode="AscendingDescending"
               IsMultiSortEnabled="False"
               ShowRowNumbers="True"
+              HorizontalScrollBarVisibility="Disabled"
+              VerticalScrollBarVisibility="Auto"
               KeyDown="MainTableOnKeyDown"
               DoubleTapped="MainTableOnDoubleTapped">
         <DataGrid.Styles>

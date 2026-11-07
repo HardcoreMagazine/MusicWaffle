@@ -28,10 +28,10 @@ internal partial class ColumnGroup : ObservableObject
     [NotifyPropertyChangedFor(nameof(SortColumnIndex))]
     private List<ColumnItem> _displayed = [];
     
-    public ColumnGroup(NavigationTarget target, string? sortKey = null, ListSortDirection sortDirection = ListSortDirection.Ascending)
+    public ColumnGroup(NavigationTarget target, string? sortColumnKey = null, ListSortDirection sortDirection = ListSortDirection.Ascending)
     {
         Target = target;
-        SortColumnKey = sortKey;
+        SortColumnKey = sortColumnKey;
         SortDirection = sortDirection;
     }
 }
