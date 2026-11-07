@@ -48,30 +48,6 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         }
     }
     
-    private void GetTranslations()
-    {
-        if (Directory.Exists(_translationsDir))
-        {
-            try
-            {
-                var languageOptions =
-                    from file in Directory.EnumerateFiles(_translationsDir, "*.json")
-                    select Path.GetFileNameWithoutExtension(file)
-                    into code
-                    let displayName = CultureInfo.GetCultureInfo(code).NativeName
-                    select new LanguageOption(code, displayName);
-
-                AvailableLanguages = languageOptions.ToList();
-                
-                OnPropertyChanged(nameof(AvailableLanguages));
-            }
-            catch (Exception ex)
-            {
-                Log.Write(LogType.ERROR, $"[LocalizationManager] Failed to get translations: '{ex.Message}'");
-            }
-        }
-    }
-
     public void LoadCulture(string localeCode)
     {
         try
@@ -104,7 +80,31 @@ public sealed class LocalizationManager : INotifyPropertyChanged
             Log.Write(LogType.CRIT, $"[LocalizationManager] Failed to load translation, LocaleCode='{localeCode}', msg: '{ex.Message}'");
         }
     }
+    
+    private void GetTranslations()
+    {
+        if (Directory.Exists(_translationsDir))
+        {
+            try
+            {
+                var languageOptions =
+                    from file in Directory.EnumerateFiles(_translationsDir, "*.json")
+                    select Path.GetFileNameWithoutExtension(file)
+                    into code
+                    let displayName = CultureInfo.GetCultureInfo(code).NativeName
+                    select new LanguageOption(code, displayName);
 
+                AvailableLanguages = languageOptions.ToList();
+                
+                OnPropertyChanged(nameof(AvailableLanguages));
+            }
+            catch (Exception ex)
+            {
+                Log.Write(LogType.ERROR, $"[LocalizationManager] Failed to get translations: '{ex.Message}'");
+            }
+        }
+    }
+    
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

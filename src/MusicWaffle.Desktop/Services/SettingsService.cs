@@ -1,6 +1,9 @@
-﻿using System.Text.Json;
+﻿using System.Linq;
+using System.Text.Json;
 using MusicWaffle.Core.Database.Preferences;
 using MusicWaffle.Desktop.Models.Settings;
+using MusicWaffle.Desktop.Services.ThemeService.Engine;
+using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Services;
 
@@ -22,19 +25,29 @@ internal sealed class SettingsService
         return JsonSerializer.Deserialize<AppSettings>(json)!;
     }
     
-    public void Apply(AppSettings settings, bool setGeneral, bool setPlayer, bool setGUI)
+    public void Apply(AppSettings newSettings, bool setGeneral, bool setPlayer, bool setGUI)
     {
         if (setGeneral)
         {
-            Live.General = settings.General;
+            if (Live.General.ThemeName != newSettings.General.ThemeName)
+            {
+                LocalizationManager.Instance.LoadCulture(newSettings.General.LocaleCode);
+                IsRestartRequired = true;
+            }
+            if (Live.General.ThemeName != newSettings.General.ThemeName)
+            {
+                ThemeEngine.ApplyTheme(ThemeEngine.AvailableThemes.FirstOrDefault(x => x.DisplayName == newSettings.General.ThemeName));
+                IsRestartRequired = true;
+            }
+            Live.General = newSettings.General;
         }
         if (setPlayer)
         {
-            Live.Player = settings.Player;
+            Live.Player = newSettings.Player;
         }
         if (setGUI)
         {
-            Live.GUI = settings.GUI;
+            Live.GUI = newSettings.GUI;
         }
     }
     

@@ -78,19 +78,20 @@ internal partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     private void ApplySnapshot()
     {
-        if (_settingsService.Live.General.LocaleCode != Snapshot.General.LocaleCode
-            || _settingsService.Live.General.ThemeName != Snapshot.General.ThemeName)
-        {
-            RestartRequested?.Invoke();
-        }
-        
-        if (_settingsService.Live.Player.PlaybackDeviceIndex != Snapshot.Player.PlaybackDeviceIndex)
-        {
-            WeakReferenceMessenger.Default.Send(new Messages.PlaybackDeviceChanged());
-        }
+        // we can't send 'Messages.PlaybackDeviceChanged' right away as the backend logic relies on "Live" value
+        var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceIndex != Snapshot.Player.PlaybackDeviceIndex;
         
         _settingsService.Apply(Snapshot, true, true, false);
         _settingsService.Save();
+        
+        if (playDeviceChanged)
+        {
+            WeakReferenceMessenger.Default.Send(new Messages.PlaybackDeviceChanged());
+        }
+        if (_settingsService.IsRestartRequired)
+        {
+            RestartRequested?.Invoke();
+        }
     }
     
     [RelayCommand]
@@ -101,10 +102,20 @@ internal partial class SettingsViewModel : ViewModelBase
         Snapshot.General = defaults.General;
         Snapshot.Player = defaults.Player;
         
+        // we can't send 'Messages.PlaybackDeviceChanged' right away as the backend logic relies on "Live" value
+        var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceIndex != Snapshot.Player.PlaybackDeviceIndex;
+        
         _settingsService.Apply(defaults, true, true, false);
         _settingsService.Save();
         
-        RestartRequested?.Invoke();
+        if (playDeviceChanged)
+        {
+            WeakReferenceMessenger.Default.Send(new Messages.PlaybackDeviceChanged());
+        }
+        if (_settingsService.IsRestartRequired)
+        {
+            RestartRequested?.Invoke();
+        }
     }
     
     [RelayCommand]
