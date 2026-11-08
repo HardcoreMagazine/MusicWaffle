@@ -41,6 +41,8 @@ internal partial class ContentTable : UserControl
         
         _vm?.ColumnsChanged += UpdateColumns;
         _vm?.SelectionRequested += SelectRow;
+        
+        MainTable.AddHandler(ContextRequestedEvent, TableOnContextRequested, RoutingStrategies.Tunnel);
     }
     
     private void SelectRow(IMediaItem item)
@@ -212,26 +214,6 @@ internal partial class ContentTable : UserControl
         }
     }
     
-    private void TableContextMenuOnOpened(object? sender, RoutedEventArgs e)
-    {
-        if (sender is ContextMenu { DataContext: IMediaItem item } menu)
-        {
-            foreach (var control in menu.Items.OfType<Control>())
-            {
-                if (control.Name is nameof(TableTrackPropertiesSeparator) or nameof(TableTrackProperties))
-                {
-                    // these options are not visible/disabled when:
-                    // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid system lag
-                    // - sender is not row that contains Track object
-                    // - sender is Track object, but inaccessible (was unable to read on load, thus can't update/save/write)
-                    control.IsVisible = _vm?.Target != NavigationTarget.Music 
-                                        && item is Track track 
-                                        && IsEditable(track);
-                }
-            }
-        }
-    }
-    
     private void TableTrackPropertiesOnClick(object? sender, RoutedEventArgs e)
     {
         if (sender is MenuItem { DataContext: Track track } && IsEditable(track) && MainTable.CollectionView is { } view)
@@ -258,6 +240,27 @@ internal partial class ContentTable : UserControl
                 // window exists -> override context, then bring window into view
                 _trackPropertyEditor.DataContext = teVm;
                 _trackPropertyEditor.Activate();
+            }
+        }
+    }
+    
+    private void TableOnContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if ((e.Source as Visual)
+            ?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { ContextMenu: { } menu, DataContext: IMediaItem item })
+        {
+            foreach (var control in menu.Items.OfType<Control>())
+            {
+                if (control.Name is nameof(TableTrackPropertiesSeparator) or nameof(TableTrackProperties))
+                {
+                    // these options are not visible/disabled when:
+                    // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid system lag
+                    // - sender is not row that contains Track object
+                    // - sender is Track object, but inaccessible (was unable to read on load, thus can't update/save/write)
+                    control.IsVisible = _vm?.Target != NavigationTarget.Music 
+                                        && item is Track track 
+                                        && IsEditable(track);
+                }
             }
         }
     }

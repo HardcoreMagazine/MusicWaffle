@@ -34,7 +34,8 @@
             </Style>
             <Style Selector="DataGridRow">
                 <Setter Property="ContextMenu">
-                    <ContextMenu Opened="TableContextMenuOnOpened">
+                    <!-- <ContextMenu Opening="TableContextMenuOnOpening"> -->
+                    <ContextMenu>
                         <MenuItem Header="{loc:Localize Action_PlayNow}" 
                                   Tag="{x:Static msg:TableToQueueAction.PlayNow}" 
                                   Click="TableMenuItemOnClick"/>
