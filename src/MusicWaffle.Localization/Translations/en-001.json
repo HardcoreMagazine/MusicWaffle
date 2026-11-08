@@ -97,7 +97,7 @@
   "Settings_ConfirmCloseWhenPlaying": "Confirm closing when an item is playing",
   "Settings_SaveTimeOnShutdown": "Save & restore playtime of current active item on shutdown",
   "Settings_BeginPlaybackOnDPC": "Begin playback on double-click",
-  "Settings_RestartOnPreviousAfterX": "Restart playback on Previous click after 20s has passed",
+  "Settings_RestartOnPreviousAfterX": "'Previous' button restarts the playback after 20s has passed",
   "Settings_ResetGUIPreferences": "Reset GUI preferences",
   "Settings_None": "None",
   "Settings_TogglePlay": "Toggle play",
