@@ -64,7 +64,8 @@
                 <TreeViewItem Header="{loc:Localize Navigation_Playlists}"
                               IsExpanded="{Binding GUISettings.PlaylistsSectionExpanded, Mode=TwoWay}">
                     <!--Playlist Explorer (view actual playlists)-->
-                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaylistExplorer}">
+                    <!--TEMP DISABLED-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaylistExplorer}" IsEnabled="False">
                         <TreeViewItem.Header>
                             <Grid ColumnDefinitions="Auto,*">
                                 <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource PlaylistIcon}"/>
