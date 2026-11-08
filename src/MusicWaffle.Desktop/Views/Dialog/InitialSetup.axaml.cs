@@ -110,9 +110,18 @@ public partial class InitialSetup : Window
                 // if on a 2nd step && clicked "Next" -> run a deep scan, then increment step
                 if (vm.CurrentStep + 1 == 3)
                 {
-                    vm.CanGoNext = false; // temporarily disable "next" button so the user doesn't panic / clicks more
+                    // temporarily disable control buttons
+                    AddLocationBtn.IsEnabled = false;
+                    EditLocationBtn.IsEnabled = false;
+                    RemoveLocationBtn.IsEnabled = false;
+                    // temporarily disable "next" button so the user doesn't panic / clicks more
+                    vm.CanGoNext = false;
+                    
                     await LibraryScannerService.DeepScanDirectories(vm.Directories.ToArray());
-                    vm.CanGoNext = true; // enable button again
+                    
+                    // restore functionality
+                    vm.CanGoNext = true;
+                    // don't bother with other buttons - there is no 'go back' option
                 }
                 vm.CurrentStep += 1;
             }

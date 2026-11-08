@@ -176,7 +176,7 @@ public sealed class BassPlayer : IPlayer, IDisposable
             _decodeStream = 0;
         }
         
-        if (State == PlaybackState.Playing)
+        if (State is PlaybackState.Playing or PlaybackState.Paused)
         {
             _lastPosition = 0d;
         }

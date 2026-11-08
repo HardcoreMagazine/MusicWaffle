@@ -18,7 +18,7 @@
               SortCycleMode="AscendingDescending"
               IsMultiSortEnabled="False"
               ShowRowNumbers="True"
-              ColumnReordered="MainTable_OnColumnReordered"
+              ColumnReordered="MainTableOnColumnReordered"
               HorizontalScrollBarVisibility="Disabled"
               VerticalScrollBarVisibility="Auto"
               KeyDown="MainTableOnKeyDown"

@@ -18,7 +18,7 @@ internal partial class UpcomingQueue : UserControl
     {
         if (DataContext is QueueViewModel vm && (sender as Control)?.DataContext is QueueItem item)
         {
-            vm.QueuePlayNowCommand.Execute(item);
+            vm.QueueSetActiveCommand.Execute(item);
         }
     }
     

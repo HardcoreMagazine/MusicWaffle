@@ -76,10 +76,11 @@
                        Text="{Binding Queue.ActiveItemAlbum}"/>
             <!-- Progress bar -->
             <Grid Grid.Row="2">
+                <!--'Maximum' must be set before 'Value' for 'session restore playtime' function to work properly!-->
                 <Slider x:Name="ProgressBarSlider" 
                         Classes="progress-bar-slider" 
-                        Value="{Binding SliderPosition, Mode=TwoWay}" 
                         Maximum="{Binding Queue.Active?.Item.Duration, FallbackValue=0.0001, Mode=OneWay}" 
+                        Value="{Binding SliderPosition, Mode=TwoWay}" 
                         SmallChange="5" 
                         LargeChange="30" 
                         behaviors:SliderWheelBehavior.Step="5" 

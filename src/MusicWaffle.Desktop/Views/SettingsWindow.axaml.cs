@@ -192,6 +192,7 @@ public partial class SettingsWindow : Window
             
             vm.ApplySnapshotCommand.Execute(null);
         }
+        Close();
     }
 
     private void CancelBtnOnClick(object? sender, RoutedEventArgs e)

@@ -15,6 +15,7 @@ namespace MusicWaffle.Desktop.Services;
 internal sealed partial class PlayerService : ObservableObject, IDisposable, 
     IRecipient<Messages.ActiveItemChanged>,
     IRecipient<Messages.PlayRequested>,
+    IRecipient<Messages.StopRequested>,
     IRecipient<Messages.QueueEnded>,
     IRecipient<Messages.TrackTwoStageUpdate>,
     IRecipient<Messages.PlaybackDeviceChanged>
@@ -55,6 +56,14 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         if (_activeItem != null && !Playing)
         {
             Playing = true;
+        }
+    }
+    
+    public void Receive(Messages.StopRequested message)
+    {
+        if (_activeItem != null)
+        {
+            Stop();
         }
     }
     

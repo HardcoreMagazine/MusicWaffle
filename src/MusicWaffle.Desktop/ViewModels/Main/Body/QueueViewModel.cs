@@ -427,11 +427,17 @@ internal partial class QueueViewModel : ViewModelBase,
                 }
             }
             
-            SetActive(startItem);
-            
             if (_settingsService.Live.Player.BeginPlayOnDoubleClick)
             {
+                SetActive(startItem);
                 WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
+            }
+            else
+            {
+                // safeguard: if item is currently playing - stop the playback, then set new active
+                // otherwise it might confuse the user, as they had item playing, then disabled the setting, double-clicked - and it kept on playing!
+                WeakReferenceMessenger.Default.Send(new Messages.StopRequested());
+                SetActive(startItem);
             }
         }
     }
@@ -620,16 +626,25 @@ internal partial class QueueViewModel : ViewModelBase,
     // <previous item> command isn't here - special rules, logic governed outside of VM as well
     
     [RelayCommand]
+    private void QueueSetActive(QueueItem? queueItem)
+    {
+        if (queueItem != null && Items.Contains(queueItem))
+        {
+            SetActive(queueItem);
+            if (_settingsService.Live.Player.BeginPlayOnDoubleClick)
+            {
+                WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
+            }
+        }
+    }
+    
+    [RelayCommand]
     private void QueuePlayNow(QueueItem? queueItem)
     {
         if (queueItem != null && Items.Contains(queueItem))
         {
             SetActive(queueItem);
-            
-            if (_settingsService.Live.Player.BeginPlayOnDoubleClick)
-            {
-                WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
-            }
+            WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
         }
     }
     

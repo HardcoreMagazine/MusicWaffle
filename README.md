@@ -13,6 +13,7 @@ No personal data is collected.
 ## 🖥️ System Requirements
 - [.NET 10 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) installed locally (.NET 10 SDK will do too).
 - Screen with resolution of at least 1280 by 720 pixels.
+- SSD is highly recommended when working with local files (hopefully this is a temporary requirement).
 
 
 ## ✨ Features
@@ -24,7 +25,7 @@ No personal data is collected.
 - Supports plain text and line-by-line synchronized (LRC) lyrics.
 
 ### 📚 Library Management
-- Audio file scanner.
+- Audio library scanner.
 - Metadata editing tools (tags, cover art, lyrics).
 
 ### 🎨 Personalization
@@ -33,7 +34,6 @@ No personal data is collected.
 - Configurable interface, hotkeys, and playback behavior.
 
 ### 🚧 Planned & In Development
-- Advanced library scanner.
 - Search bar with its own query language.
 - File format conversion with presets.
 - Playlists, podcasts, audiobooks, and online radio.

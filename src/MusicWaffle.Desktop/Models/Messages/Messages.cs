@@ -25,6 +25,11 @@ internal static class Messages
     /// Queue -> Player
     /// </summary>
     public sealed record PlayRequested;
+
+    /// <summary>
+    /// Queue -> Player
+    /// </summary>
+    public sealed record StopRequested;
     
     /// <summary>
     /// Player -> Queue, Main

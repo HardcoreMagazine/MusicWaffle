@@ -50,13 +50,14 @@ internal static class ColumnFactoryService
     {
         return new ColumnGroup(target)
         {
-            Displayed = Create(displayed),
-            Available = Create(TrackColumnKeys.Except(displayed).ToArray()),
+            //TODO adding another tab group will require partial refactor 
+            Displayed = Create(target, displayed),
+            Available = Create(target, TrackColumnKeys.Except(displayed).ToArray()),
         };
     }
     
-    private static List<ColumnItem> Create(params string[] keys)
+    private static List<ColumnItem> Create(NavigationTarget target, params string[] keys)
     {
-        return keys.Select(x => new ColumnItem(x)).ToList();
+        return keys.Select(x => new ColumnItem(target, x)).ToList();
     }
 }

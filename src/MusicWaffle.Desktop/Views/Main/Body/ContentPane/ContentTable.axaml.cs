@@ -125,7 +125,7 @@ internal partial class ContentTable : UserControl
                 if (await ccw.ShowDialog<bool>(ParentWindow))
                 {
                     group.Displayed = ccVm.ActiveColumns.ToList();
-                    group.Available = ccVm.AvailableColumns.Select(x=> new ColumnItem(x.Key)).ToList();
+                    group.Available = ccVm.AvailableColumns.Select(x=> new ColumnItem(group.Target, x.Key)).ToList();
                     UpdateColumns();
                 }
             }
@@ -199,7 +199,7 @@ internal partial class ContentTable : UserControl
         }
     }
     
-    private void MainTable_OnColumnReordered(object? sender, DataGridColumnEventArgs e)
+    private void MainTableOnColumnReordered(object? sender, DataGridColumnEventArgs e)
     {
         if (_vm?.ColumnGroup is { } group)
         {

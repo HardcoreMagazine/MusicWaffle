@@ -83,7 +83,20 @@ internal partial class BodyViewModel : ViewModelBase,
                 case Track track:
                     // any local track is located at its source (the disk), whichever tab it came from
                     _pendingLocate = item;
-                    await Navigation.Explorer.TryLocateAsync(track);
+                    var openFolder = Navigation.Explorer.SelectedNode;
+                    if (!await Navigation.Explorer.TryLocateAsync(track))
+                    {
+                        _pendingLocate = null;
+                    }
+                    else
+                    {
+                        if (ReferenceEquals(openFolder, Navigation.Explorer.SelectedNode))
+                        {
+                            // folder was already open: no load follows, select right away
+                            _pendingLocate = null;
+                            ContentTable.Select(track);
+                        }
+                    }
                     break;
                 case RadioStation: //NavigationTarget.OnlineRadio
                 default:

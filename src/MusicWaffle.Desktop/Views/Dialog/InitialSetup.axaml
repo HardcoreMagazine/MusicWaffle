@@ -51,13 +51,16 @@
                              SelectedIndex="{Binding SelectedIndex}" />
                     
                     <StackPanel Grid.Row="3">
-                        <Button Content="{loc:Localize Action_Add}" 
+                        <Button x:Name="AddLocationBtn" 
+                                Content="{loc:Localize Action_Add}" 
                                 Click="AddBtnOnClick" />
                         
-                        <Button Content="{loc:Localize Action_Edit}" 
+                        <Button x:Name="EditLocationBtn" 
+                                Content="{loc:Localize Action_Edit}" 
                                 Click="EditBtnOnClick" />
                         
-                        <Button Content="{loc:Localize Action_Remove}" 
+                        <Button x:Name="RemoveLocationBtn" 
+                                Content="{loc:Localize Action_Remove}" 
                                 Click="RemoveBtnOnClick" />
                     </StackPanel>
                 </Grid>
