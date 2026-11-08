@@ -91,7 +91,7 @@
             
             <!-- PLAYER SETTINGS -->
             <TabItem Header="{loc:Localize Settings_Player}">
-                <Grid RowDefinitions="Auto,Auto">
+                <Grid RowDefinitions="Auto,Auto,Auto">
                     <CheckBox Grid.Row="0" 
                               Content="{loc:Localize Settings_SaveTimeOnShutdown}"
                               IsChecked="{Binding Snapshot.Player.SaveActiveTrackPlaytime, Mode=TwoWay}" />
@@ -99,6 +99,10 @@
                     <CheckBox Grid.Row="1" 
                               Content="{loc:Localize Settings_BeginPlaybackOnDPC}" 
                               IsChecked="{Binding Snapshot.Player.BeginPlayOnDoubleClick, Mode=TwoWay}" />
+                    
+                    <CheckBox Grid.Row="2" 
+                              Content="{loc:Localize Settings_RestartOnPreviousAfterX}" 
+                              IsChecked="{Binding Snapshot.Player.RestartOnPreviousAfterXSeconds, Mode=TwoWay}" />
                 </Grid>
             </TabItem>
             

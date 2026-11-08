@@ -23,8 +23,14 @@ internal partial class AppSettings
         [ObservableProperty] private bool _beginPlayOnDoubleClick = true;
         
         /// <summary>
+        /// "Previous" restarts the active item if more than X seconds have played; otherwise it goes to the previous item
+        /// </summary>
+        [ObservableProperty] private bool _restartOnPreviousAfterXSeconds = true;
+        
+        /// <summary>
         /// Folders, which user marked as "library" - fully scanned on initialization and on user's demand
         /// </summary>
         [ObservableProperty] private List<string> _deepScanPaths = [];
+        
     }
 }

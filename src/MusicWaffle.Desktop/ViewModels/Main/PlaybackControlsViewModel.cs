@@ -12,15 +12,16 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
 {
     public PlayerService Player { get; }
     public QueueViewModel Queue { get; }
-
-    [ObservableProperty] private double _sliderPosition = 0d; // avoid binding directly to Player.Position
     
+    [ObservableProperty] private double _sliderPosition = 0d; // avoid binding directly to Player.Position
+    private readonly SettingsService _settingsService;
     private bool _isSeeking = false;
     
-    public PlaybackControlsViewModel(PlayerService player, QueueViewModel queue)
+    public PlaybackControlsViewModel(PlayerService player, QueueViewModel queue, SettingsService settingsService)
     {
         Player = player;
         Queue = queue;
+        _settingsService = settingsService;
         
         Player.PropertyChanged += (_, e) =>
         {
@@ -58,8 +59,8 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
     [RelayCommand]
     private void Previous()
     {
-        //TODO: low: "the 20s rule" - this should be a setting (on/off, no customization - keep it simple)
-        if (SliderPosition > 20d || Queue.RepeatMode == Repeat.One)
+        if (Queue.RepeatMode == Repeat.One 
+            || (_settingsService.Live.Player.RestartOnPreviousAfterXSeconds && SliderPosition > 20d))
         {
             Player.Seek(0d);
         }

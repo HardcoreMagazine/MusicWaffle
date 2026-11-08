@@ -25,7 +25,7 @@ internal partial class MainViewModel : ViewModelBase
         
         PlayerService = new PlayerService(settingsService);
         Body = new BodyViewModel(PlayerService, settingsService);
-        PlaybackControls = new PlaybackControlsViewModel(PlayerService, Body.Queue);
+        PlaybackControls = new PlaybackControlsViewModel(PlayerService, Body.Queue, settingsService);
         BottomStatusBar = new BottomStatusBarViewModel(Body.ContentTable, Body.Queue, PlayerService);
         
         Body.Navigation.TitleChanged += SetMainWindowTitle;
