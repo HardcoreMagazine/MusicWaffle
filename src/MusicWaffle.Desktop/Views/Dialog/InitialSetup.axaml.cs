@@ -25,30 +25,13 @@ public partial class InitialSetup : Window
     {
         if (DataContext is InitialSetupViewModel vm)
         {
-            if (!vm.IsThirdStep)
-            {
-                e.Cancel = true;
-            }
-            else
+            if (vm.IsSecondStep || vm.IsThirdStep)
             {
                 vm.Settings.Player.DeepScanPaths = vm.Directories.ToList();
-                vm.Settings.General.Initialized = true;
-                
-                base.OnClosing(e);
             }
+            vm.Settings.General.Initialized = true;
         }
-    }
-    
-    private async Task<string?> PickFolderAsync(string defaultPath)
-    {
-        var options = new FolderPickerOpenOptions
-        {
-            Title = LocalizationManager.Instance["Message_SelectFolder"],
-            AllowMultiple = false,
-            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(defaultPath)
-        };
-        var results = await StorageProvider.OpenFolderPickerAsync(options);
-        return results.Count > 0 ? results[0].Path.LocalPath : null;
+        base.OnClosing(e);
     }
     
     private async void AddBtnOnClick(object? sender, RoutedEventArgs e)
@@ -96,7 +79,16 @@ public partial class InitialSetup : Window
             }
         }
     }
-
+    
+    private void SkipBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is InitialSetupViewModel vm)
+        {
+            vm.Settings.General.Initialized = true;
+        }
+        Close();
+    }
+    
     private async void NextBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is InitialSetupViewModel vm)
@@ -126,5 +118,17 @@ public partial class InitialSetup : Window
                 vm.CurrentStep += 1;
             }
         }
+    }
+    
+    private async Task<string?> PickFolderAsync(string defaultPath)
+    {
+        var options = new FolderPickerOpenOptions
+        {
+            Title = LocalizationManager.Instance["Message_SelectFolder"],
+            AllowMultiple = false,
+            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(defaultPath)
+        };
+        var results = await StorageProvider.OpenFolderPickerAsync(options);
+        return results.Count > 0 ? results[0].Path.LocalPath : null;
     }
 }

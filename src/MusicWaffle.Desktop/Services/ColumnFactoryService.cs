@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 
@@ -43,17 +44,37 @@ internal static class ColumnFactoryService
         nameof(Track.Data.AlbumRating),
         nameof(Track.Data.IsFavorite),
         nameof(Track.Data.LastPlayedAt),
-        nameof(Track.Data.AddedAt)
+        nameof(Track.Data.AddedAt),
     ];
     
-    public static ColumnGroup CreateTrackGroup(NavigationTarget target, params string[] displayed)
+    /// <summary>
+    /// Every column a RadioStation row can show (ID is internal use only)
+    /// </summary>
+    private static readonly string[] RadioColumnKeys =
+    [
+        nameof(RadioStation.Location),
+        nameof(RadioStation.Title),
+        nameof(RadioStation.SubTitle), // genre: the header is switched in ColumnItem
+    ];
+    
+    public static ColumnGroup CreateColumnGroup(NavigationTarget target, params string[] displayed)
     {
-        return new ColumnGroup(target)
+        if (target == NavigationTarget.OnlineRadio)
         {
-            //TODO adding another tab group will require partial refactor 
-            Displayed = Create(target, displayed),
-            Available = Create(target, TrackColumnKeys.Except(displayed).ToArray()),
-        };
+            return new ColumnGroup(target)
+            {
+                Displayed = Create(target, displayed),
+                Available = Create(target, RadioColumnKeys.Except(displayed).ToArray()),
+            };
+        }
+        else
+        {
+            return new ColumnGroup(target)
+            {
+                Displayed = Create(target, displayed),
+                Available = Create(target, TrackColumnKeys.Except(displayed).ToArray()),
+            };
+        }
     }
     
     private static List<ColumnItem> Create(NavigationTarget target, params string[] keys)

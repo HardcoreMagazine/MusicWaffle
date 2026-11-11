@@ -1,6 +1,7 @@
 ﻿using System.Text.Json.Serialization;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Desktop.Converters;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
@@ -47,7 +48,7 @@ internal partial class AppSettings
         [ObservableProperty]
         private ColumnGroup[] _columnGroups = 
         [
-            ColumnFactoryService.CreateTrackGroup(NavigationTarget.LocalComputer,
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.LocalComputer,
                 nameof(Track.Data.Filename), 
                 nameof(Track.Data.Title), 
                 nameof(Track.Data.SubTitle), 
@@ -56,20 +57,20 @@ internal partial class AppSettings
                 nameof(Track.Lyrics.HasLyrics), 
                 nameof(Track.Data.Duration), 
                 nameof(Track.Data.DateModified)),
-            ColumnFactoryService.CreateTrackGroup(NavigationTarget.Music, 
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.Music, 
                 nameof(Track.Data.Location), 
                 nameof(Track.Data.Title), 
                 nameof(Track.Data.SubTitle), 
                 nameof(Track.Data.Album), 
                 nameof(Track.Data.Duration)),
-            ColumnFactoryService.CreateTrackGroup(NavigationTarget.RecentlyAdded, 
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.RecentlyAdded, 
                 nameof(Track.Data.AddedAt), 
                 nameof(Track.Data.Title),
                 nameof(Track.Data.SubTitle), 
                 nameof(Track.Data.Album), 
                 nameof(Track.Data.Duration),
                 nameof(Track.Data.DateCreated)),
-            ColumnFactoryService.CreateTrackGroup(NavigationTarget.RecentlyModified,
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.RecentlyModified,
                 nameof(Track.Data.DateModified),
                 nameof(Track.Data.Filename),
                 nameof(Track.Data.Title),
@@ -78,7 +79,7 @@ internal partial class AppSettings
                 nameof(Track.Data.PlayCount),
                 nameof(Track.Lyrics.HasLyrics),
                 nameof(Track.Data.Duration)),
-            ColumnFactoryService.CreateTrackGroup(NavigationTarget.PlaybackHistory, 
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.PlaybackHistory, 
                 nameof(Track.Data.LastPlayedAt),
                 nameof(Track.Data.Title),
                 nameof(Track.Data.SubTitle),
@@ -87,7 +88,7 @@ internal partial class AppSettings
                 nameof(Track.Lyrics.HasLyrics),
                 nameof(Track.Data.Duration),
                 nameof(Track.Data.DateModified)),
-            ColumnFactoryService.CreateTrackGroup(NavigationTarget.MostPlayed, 
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.MostPlayed, 
                 nameof(Track.Data.Filename),
                 nameof(Track.Data.Title),
                 nameof(Track.Data.SubTitle),
@@ -96,6 +97,10 @@ internal partial class AppSettings
                 nameof(Track.Lyrics.HasLyrics),
                 nameof(Track.Data.Duration),
                 nameof(Track.Data.DateModified)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.OnlineRadio,
+                nameof(RadioStation.Location),
+                nameof(RadioStation.Title),
+                nameof(RadioStation.SubTitle))
         ];
     }
 }

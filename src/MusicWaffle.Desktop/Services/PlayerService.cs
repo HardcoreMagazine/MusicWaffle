@@ -26,6 +26,8 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     [ObservableProperty] private double _position = 0d; // read-only for outsiders: use Seek()
     [ObservableProperty] private double _volume;
     [ObservableProperty] private bool _muted;
+    [ObservableProperty] private string? _nowPlaying; // live "artist - title" sent by the stream
+    [ObservableProperty] private string? _streamName; // station name sent by the stream
     
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
@@ -208,11 +210,19 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         Playing = false;
     }
     
-    private static Dictionary<NavigationTarget, IPlayer> CreatePlayers(int device) => new()
+    private Dictionary<NavigationTarget, IPlayer> CreatePlayers(int device)
     {
-        [NavigationTarget.LocalComputer] = new BassPlayer(device),
-        // [NavigationTarget.OnlineRadio] = new RadioPlayer(device),
-    };
+        var local = new BassPlayer(device); // initializes BASS
+        var radio = new BassRadioPlayer(local); // streams run on the device initialized above
+        radio.NowPlayingChanged += value => Dispatcher.UIThread.Post(() => NowPlaying = value);
+        radio.StationNameChanged += value => Dispatcher.UIThread.Post(() => StreamName = value);
+        
+        return new Dictionary<NavigationTarget, IPlayer>
+        {
+            [NavigationTarget.LocalComputer] = local,
+            [NavigationTarget.OnlineRadio] = radio,
+        };
+    }
     
     private IPlayer? ResolvePlayer(IMediaItem? item)
     {

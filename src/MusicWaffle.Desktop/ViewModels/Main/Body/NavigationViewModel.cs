@@ -10,7 +10,8 @@ namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 internal partial class NavigationViewModel : ViewModelBase
 {
     public event Action<string?>? TitleChanged;
-    public event Action<NavigationTarget>? TargetSelected;
+    public event Action<NavigationTarget>? Navigated;
+    public event Action<NavigationTarget>? TargetSelectionRequested;
     public NavigationTarget? RestoreTarget { get; set; } // item the view selects once it is loaded (set by Restore, used once)
     public FileExplorerViewModel Explorer { get; }
     public AppSettings.GUISettings GUISettings => SettingsService.Live.GUI;
@@ -50,10 +51,15 @@ internal partial class NavigationViewModel : ViewModelBase
         Show(NavigationTarget.LocalComputer, folder.Name);
     }
     
+    public void RequestTarget(NavigationTarget target)
+    {
+        TargetSelectionRequested?.Invoke(target);
+    }
+    
     private void Show(NavigationTarget target, string? title)
     {
         _currentTarget = target;
         TitleChanged?.Invoke(title);
-        TargetSelected?.Invoke(target);
+        Navigated?.Invoke(target);
     }
 }

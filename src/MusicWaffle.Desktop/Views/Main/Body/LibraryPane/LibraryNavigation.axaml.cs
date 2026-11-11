@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -26,23 +27,21 @@ internal partial class LibraryNavigation : UserControl
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
-        
         if (DataContext is NavigationViewModel { RestoreTarget: { } target } vm)
         {
-            foreach (var tree in _treeViews)
-            {
-                var leaf = tree
-                    .GetLogicalDescendants()
-                    .OfType<TreeViewItem>()
-                    .FirstOrDefault(x => Equals(x.Tag, target));
-                if (leaf != null)
-                {
-                    tree.SelectedItem = leaf; // the selection handler does the rest
-                    break;
-                }
-            }
-            
+            SelectTarget(target);
             vm.RestoreTarget = null; // reset: already restored
+        }
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+
+        if (DataContext is NavigationViewModel vm)
+        {
+            vm.TargetSelectionRequested -= SelectTarget;
+            vm.TargetSelectionRequested += SelectTarget;
         }
     }
 
@@ -86,6 +85,22 @@ internal partial class LibraryNavigation : UserControl
                 }
                 // only one selected node across all trees
             }, DispatcherPriority.Loaded);
+        }
+    }
+    
+    private void SelectTarget(NavigationTarget target)
+    {
+        foreach (var tree in _treeViews)
+        {
+            var leaf = tree
+                .GetLogicalDescendants()
+                .OfType<TreeViewItem>()
+                .FirstOrDefault(x => Equals(x.Tag, target));
+            if (leaf != null)
+            {
+                tree.SelectedItem = leaf;
+                break;
+            }
         }
     }
     

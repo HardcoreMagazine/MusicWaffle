@@ -6,7 +6,7 @@
         Width="500" 
         Height="600" 
         CanResize="False" 
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="CenterOwner"
         Title="{loc:Localize Common_Settings, StringFormat='MusicWaffle - {0}'}"
         x:Class="MusicWaffle.Desktop.Views.SettingsWindow"
         x:DataType="vm:SettingsViewModel">

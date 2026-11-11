@@ -2,7 +2,7 @@
 
 public interface IPlayer
 {
-    public PlaybackState State { get; private protected set; }
+    public PlaybackState State { get; }
     public double Duration { get; }
     public double Position { get; set; }
     

@@ -32,10 +32,10 @@ public class RadioStation : IMediaItem
     
     private RadioStation() {}
     
-    public RadioStation(string location, string title, string genre)
+    public RadioStation(string location, string title, string subTitle)
     {
         Location = location;
         Title = title;
-        SubTitle = genre;
+        SubTitle = subTitle;
     }
 }

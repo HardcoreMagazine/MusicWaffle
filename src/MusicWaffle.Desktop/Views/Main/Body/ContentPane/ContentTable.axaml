@@ -6,6 +6,14 @@
              x:Class="MusicWaffle.Desktop.Views.Main.Body.ContentPane.ContentTable"
              x:DataType="body:ContentTableViewModel">
     
+    <UserControl.Resources>
+        <!-- 'OnlineRadio' only: the list can be empty, so there may be no row to right-click -->
+        <ContextMenu x:Key="TableEmptyAreaMenu">
+            <MenuItem Header="{loc:Localize Action_AddStation}" 
+                      Click="TableStationAddOnClick"/>
+        </ContextMenu>
+    </UserControl.Resources>
+    
     <DataGrid x:Name="MainTable"
               ItemsSource="{Binding Rows}"
               AutoGenerateColumns="False"
@@ -40,15 +48,27 @@
                                   Tag="{x:Static msg:TableToQueueAction.PlayNow}" 
                                   Click="TableMenuItemOnClick"/>
                         <MenuItem Header="{loc:Localize Action_AddNext}" 
+                                  x:Name="ItemAddNext" 
                                   Tag="{x:Static msg:TableToQueueAction.AddNext}" 
                                   Click="TableMenuItemOnClick"/>
                         <MenuItem Header="{loc:Localize Action_AddLast}" 
+                                  x:Name="ItemAddLast" 
                                   Tag="{x:Static msg:TableToQueueAction.AddLast}" 
                                   Click="TableMenuItemOnClick"/>
                         <Separator x:Name="TableTrackPropertiesSeparator" />
                         <MenuItem x:Name="TableTrackProperties" 
                                   Header="{loc:Localize Common_Properties}" 
                                   Click="TableTrackPropertiesOnClick"/>
+                        
+                        <MenuItem x:Name="TableStationAdd" 
+                                  Header="{loc:Localize Action_AddStation}" 
+                                  Click="TableStationAddOnClick"/>
+                        <MenuItem x:Name="TableStationEdit" 
+                                  Header="{loc:Localize Action_Edit}" 
+                                  Click="TableStationEditOnClick"/>
+                        <MenuItem x:Name="TableStationDelete" 
+                                  Header="{loc:Localize Action_Delete}" 
+                                  Click="TableStationDeleteOnClick"/>
                     </ContextMenu>
                 </Setter>
             </Style>

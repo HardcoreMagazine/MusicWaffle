@@ -82,7 +82,13 @@
             
             <!-- Navigation Footer -->
             <StackPanel Grid.Row="1">
-                <Button Content="{Binding NextButtonText}" 
+                <Button HorizontalAlignment="Left" 
+                        Content="{loc:Localize Action_Skip}" 
+                        IsVisible="{Binding CanSkip}"
+                        Click="SkipBtnOnClick" />
+                
+                <Button HorizontalAlignment="Right" 
+                        Content="{Binding NextButtonText}" 
                         IsEnabled="{Binding CanGoNext}"
                         Click="NextBtnOnClick" />
             </StackPanel>

@@ -17,7 +17,8 @@ namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
 internal partial class BodyViewModel : ViewModelBase, 
     IRecipient<Messages.LocateRequest>, 
-    IRecipient<Messages.TrackTwoStageUpdate>
+    IRecipient<Messages.TrackTwoStageUpdate>,
+    IRecipient<Messages.RadioStationsChanged>
 {
     public NavigationViewModel Navigation { get; }
     public ContentTableViewModel ContentTable { get; }
@@ -37,7 +38,7 @@ internal partial class BodyViewModel : ViewModelBase,
         ContentTable = new ContentTableViewModel();
         Queue = new QueueViewModel(playerService, settingsService);
         
-        Navigation.TargetSelected += OnTargetSelected;
+        Navigation.Navigated += OnNavigated;
         Navigation.Explorer.FilesLoaded += OnFilesLoaded;
         
         WeakReferenceMessenger.Default.RegisterAll(this);
@@ -62,7 +63,16 @@ internal partial class BodyViewModel : ViewModelBase,
             {
                 SyncTrack(queueItem.Item, message.Track);
             }
-            //TODO: med: this method has to be somewhat extended to cover for other IMediaItem objects later.
+            //TODO: low: this method has to be extended to cover for other IMediaItem objects later (items similar to Track).
+        }
+    }
+    
+    public void Receive(Messages.RadioStationsChanged message)
+    {
+        // stations are listed under one target only: elsewhere there is nothing to refresh
+        if (ContentTable.Target == NavigationTarget.OnlineRadio)
+        {
+            _ = ShowAsync(NavigationTarget.OnlineRadio, () => LoadRows(NavigationTarget.OnlineRadio), ++_requestId);
         }
     }
     
@@ -98,7 +108,17 @@ internal partial class BodyViewModel : ViewModelBase,
                         }
                     }
                     break;
-                case RadioStation: //NavigationTarget.OnlineRadio
+                case RadioStation station: // NavigationTarget.OnlineRadio
+                    if (ContentTable.Target == NavigationTarget.OnlineRadio)
+                    {
+                        ContentTable.Select(station);
+                    }
+                    else
+                    {
+                        _pendingLocate = station; // selected as soon as the tab has loaded its rows
+                        Navigation.RequestTarget(NavigationTarget.OnlineRadio);
+                    }
+                    break;
                 default:
                     break;
             }
@@ -110,7 +130,7 @@ internal partial class BodyViewModel : ViewModelBase,
         }
     }
     
-    private void OnTargetSelected(NavigationTarget target)
+    private void OnNavigated(NavigationTarget target)
     {
         if (target != NavigationTarget.LocalComputer)
         {
@@ -159,9 +179,9 @@ internal partial class BodyViewModel : ViewModelBase,
             NavigationTarget.RecentlyAdded => LibraryTrackManagerService.GetRecentlyAdded(),
             NavigationTarget.RecentlyModified => LibraryTrackManagerService.GetRecentlyModified(),
             NavigationTarget.MostPlayed => LibraryTrackManagerService.GetMostPlayed(),
+            NavigationTarget.OnlineRadio => RadioStationManagerService.GetAll(),
             // NavigationTarget.Podcasts => expr,
             // NavigationTarget.Audiobooks => expr,
-            // NavigationTarget.OnlineRadio => expr,
             // NavigationTarget.PlaylistExplorer => expr,
             // NavigationTarget.SoundCloudSearch => expr,
             // NavigationTarget.SpotifySearch => expr,

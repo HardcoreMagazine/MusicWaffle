@@ -55,5 +55,15 @@ internal static class Messages
     /// Settings -> Player
     /// </summary>
     public sealed record PlaybackDeviceChanged;
+    
+    /// <summary>
+    /// DB -> Table
+    /// </summary>
+    public sealed record RadioStationsChanged;
+    
+    /// <summary>
+    /// Service -> Queue (sent before the item is removed from the library)
+    /// </summary>
+    public sealed record ItemDeleted(IMediaItem Item);
 }
 

@@ -14,8 +14,10 @@ internal partial class InitialSetupViewModel : ViewModelBase
     public bool IsFirstStep => CurrentStep == 1;
     public bool IsSecondStep => CurrentStep == 2;
     public bool IsThirdStep => CurrentStep == 3;
+    public bool CanSkip => (IsFirstStep || IsSecondStep) && CanGoNext;
     
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSkip))]
     private bool _canGoNext = true;
     
     public string NextButtonText => IsThirdStep 
@@ -26,6 +28,7 @@ internal partial class InitialSetupViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(IsFirstStep))]
     [NotifyPropertyChangedFor(nameof(IsSecondStep))]
     [NotifyPropertyChangedFor(nameof(IsThirdStep))]
+    [NotifyPropertyChangedFor(nameof(CanSkip))]
     [NotifyPropertyChangedFor(nameof(NextButtonText))]
     private int _currentStep = 1;
     

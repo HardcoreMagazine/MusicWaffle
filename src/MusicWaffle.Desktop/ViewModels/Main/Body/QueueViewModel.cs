@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
@@ -21,11 +22,13 @@ namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 internal partial class QueueViewModel : ViewModelBase,
     IRecipient<Messages.QueueRequest>,
     IRecipient<Messages.QueueRebuildRequest>,
-    IRecipient<Messages.ItemEnded>
+    IRecipient<Messages.ItemEnded>,
+    IRecipient<Messages.ItemDeleted>
 {
     public event Action<SyncLyricLine>? ActiveLyricChanged;
     public ObservableCollection<QueueItem> Items { get; } = [];
     public int ActiveIndex => Active != null ? Items.IndexOf(Active) : -1;
+    public bool ActiveItemIsSeekable => ActiveItemDuration > 0d;
     public double TailDuration
     {
         get
@@ -64,8 +67,11 @@ internal partial class QueueViewModel : ViewModelBase,
                 }
                 else
                 {
-                    // non-local item -> show title + [genre/book name/podcast name/series name]
-                    return $"{Active.Item.Title} [{Active.Item.SubTitle}]";
+                    // non-local item -> live data from the stream when present;
+                    // else stored title + [genre/book name/podcast name/series name]
+                    return !string.IsNullOrWhiteSpace(_playerService.NowPlaying)
+                        ? _playerService.NowPlaying
+                        : $"{_playerService.StreamName ?? Active.Item.Title} [{Active.Item.SubTitle}]";
                 }
             }
             else
@@ -86,7 +92,10 @@ internal partial class QueueViewModel : ViewModelBase,
                 }
                 else
                 {
-                    return $"{Active.Item.Location}";
+                    // live title is on the first line -> station name goes below it; else the stored location
+                    return !string.IsNullOrWhiteSpace(_playerService.NowPlaying)
+                        ? _playerService.StreamName ?? Active.Item.Title
+                        : Active.Item.Location;
                 }
             }
             else
@@ -158,6 +167,7 @@ internal partial class QueueViewModel : ViewModelBase,
     [NotifyPropertyChangedFor(nameof(ActiveItemDuration))]
     [NotifyPropertyChangedFor(nameof(ActiveItemIsTrack))]
     [NotifyPropertyChangedFor(nameof(ActiveItemLyrics))]
+    [NotifyPropertyChangedFor(nameof(ActiveItemIsSeekable))]
     private QueueItem? _active;
     
     [ObservableProperty] private Repeat _repeatMode;
@@ -187,9 +197,15 @@ internal partial class QueueViewModel : ViewModelBase,
         
         _playerService.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(PlayerService.Position))
+            switch (e.PropertyName)
             {
-                UpdateActiveLyric(_playerService.Position);
+                case nameof(PlayerService.Position):
+                    UpdateActiveLyric(_playerService.Position);
+                    break;
+                case nameof(PlayerService.NowPlaying) or nameof(PlayerService.StreamName):
+                    OnPropertyChanged(nameof(ActiveItemFullName));
+                    OnPropertyChanged(nameof(ActiveItemAlbum));
+                    break;
             }
         };
         
@@ -230,6 +246,24 @@ internal partial class QueueViewModel : ViewModelBase,
         if (Active != null && ReferenceEquals(Active.Item, message.Item))
         {
             NextItem();
+        }
+    }
+    
+    public void Receive(Messages.ItemDeleted message)
+    {
+        var removed = Items.Where(x => IsSameItem(x.Item, message.Item)).ToList();
+        if (removed.Count > 0)
+        {
+            if (Active != null && removed.Contains(Active))
+            {
+                WeakReferenceMessenger.Default.Send(new Messages.StopRequested());
+                Active = null;
+                WeakReferenceMessenger.Default.Send(new Messages.ActiveItemChanged(null));
+            }
+            foreach (var queueItem in removed)
+            {
+                Items.Remove(queueItem);
+            }
         }
     }
     
@@ -309,6 +343,8 @@ internal partial class QueueViewModel : ViewModelBase,
 
     public void RestorePartial(ActiveSession session)
     {
+        //TODO: low: this needs to be reworked in the future
+        
         // every distinct location is loaded once, entries with the same location share the item
         var loaded = new Dictionary<string, IMediaItem>();
         
@@ -321,7 +357,11 @@ internal partial class QueueViewModel : ViewModelBase,
             loaded[fileLocations[i]] = tracks[i];
         }
         
-        //TODO: new, high: online items (RadioStation) are not loaded: nothing builds them from a location yet
+        // online items: saved stations matched by URL (deleted or re-addressed since -> not loaded)
+        foreach (var station in RadioStationManagerService.GetAll().Where(x => session.Queue.Contains(x.Location)))
+        {
+            loaded[station.Location] = station;
+        }
         
         // one entry per saved position, null = the item could not be loaded (gone, not supported)
         var entries = session.Queue
@@ -719,4 +759,7 @@ internal partial class QueueViewModel : ViewModelBase,
     private bool CanQueue(IMediaItem item) => IsLocalTrack(item) && (Items.Count == 0 || IsLocalTrack(Items[0].Item));
     private static bool IsLocalTrack(IMediaItem item) => item is Track;
     private static bool EqualsByLocation(IMediaItem first, IMediaItem second) => string.Equals(first.Location, second.Location, SCM);
+    private static bool IsSameItem(IMediaItem first, IMediaItem second) => first is RadioStation a && second is RadioStation b
+        ? a.ID == b.ID
+        : EqualsByLocation(first, second);
 }

@@ -85,10 +85,16 @@
                         LargeChange="30" 
                         behaviors:SliderWheelBehavior.Step="5" 
                         PointerMoved="ProgressBarSliderOnPointerMoved"/>
-                <Popup x:Name="SeekPopup" 
+                <Popup x:Name="SeekPopup"
                        Placement="Top"
-                       PlacementTarget="{Binding #ProgressBarSlider}"
-                       IsOpen="{Binding #ProgressBarSlider.IsPointerOver}">
+                       PlacementTarget="{Binding #ProgressBarSlider}">
+                    <Popup.IsOpen>
+                        <MultiBinding Mode="OneWay" Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="#ProgressBarSlider.IsPointerOver" />
+                            <Binding Path="Queue.ActiveItemIsSeekable" />
+                        </MultiBinding>
+                    </Popup.IsOpen>
+                    <!-- IsOpen="{Binding #ProgressBarSlider.IsPointerOver}" -->
                     <Border>
                         <TextBlock x:Name="SeekPopupText"/>
                     </Border>

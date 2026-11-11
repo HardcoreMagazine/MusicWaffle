@@ -8,7 +8,7 @@ namespace MusicWaffle.Core.Audio.Players;
 
 public sealed class BassPlayer : IPlayer, IDisposable
 {
-    public PlaybackState State { get; set; } = PlaybackState.Stopped; 
+    public PlaybackState State { get; private set; } = PlaybackState.Stopped; 
     /*public double PlaybackSpeed
     {
         get
@@ -77,13 +77,14 @@ public sealed class BassPlayer : IPlayer, IDisposable
         }
     }
     
+    private static readonly Dictionary<string, int> PluginHandsles = [];
     private double _lastPosition = 0d;
     private int _decodeStream;
     private int _playbackStream;
-    private Dictionary<string, int> _pluginHandles = [];
     private bool _isDisposed = false;
     
     //TODO: med: object reinitialization on device change - instead of full app restart
+    // done???
     public BassPlayer(int playbackDeviceIndex)
     {
         if (!Bass.Init(playbackDeviceIndex, 44100, DeviceInitFlags.Default, IntPtr.Zero))
@@ -93,13 +94,11 @@ public sealed class BassPlayer : IPlayer, IDisposable
         LoadPlugin("libbassflac.so", "bassflac.dll"); // FLAC support
     }
     
-    public void SetVolume(double value)
-    {
-        var newVolume = (int)(Math.Clamp(value, 0d, 100d) * 100);
-        Bass.GlobalMusicVolume = newVolume;
-        Bass.GlobalStreamVolume = newVolume;
-    }
-    
+    public void SetVolume(double value) 
+        // BASS wrapper uses 2-point precision, but instead of double/float it uses INT32,
+        // so "full" volume is 100 * 100 = 10_000
+        => Bass.GlobalStreamVolume = (int)(Math.Clamp(value, 0d, 100d) * 100);
+
     public void Play(IMediaItem track)
     {
         if (File.Exists(track.Location))
@@ -200,7 +199,7 @@ public sealed class BassPlayer : IPlayer, IDisposable
         }
         else
         {
-            _pluginHandles.Add(targetLib, pluginHandle);
+            PluginHandsles.Add(targetLib, pluginHandle);
         }
     }
     
@@ -210,7 +209,7 @@ public sealed class BassPlayer : IPlayer, IDisposable
         {
             Stop();
             
-            foreach (var plugin in _pluginHandles.Where(plugin => plugin.Value != 0))
+            foreach (var plugin in PluginHandsles.Where(plugin => plugin.Value != 0))
             {
                 Bass.PluginFree(plugin.Value);
             }

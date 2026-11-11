@@ -7,7 +7,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
@@ -23,6 +25,7 @@ internal partial class ContentTable : UserControl
 {
     private ContentTableViewModel? _vm;
     private TrackPropertyEditor? _trackPropertyEditor;
+    private RadioStationPropertyEditor? _radioStationPropertyEditor;
     private Window ParentWindow => TopLevel.GetTopLevel(this) as Window;
     
     public ContentTable()
@@ -81,6 +84,13 @@ internal partial class ContentTable : UserControl
             using (MainTable.SortingModel.DeferRefresh())
             {
                 MainTable.SortingModel.Clear();
+                
+                // a new column can inherit the previous target's sort (e.g. matching key) -> reset it
+                foreach (var column in MainTable.Columns)
+                {
+                    column.SortDirection = null;
+                }
+                
                 MainTable.Columns[group.SortColumnIndex].SortDirection = group.SortDirection;
             }
         }
@@ -151,11 +161,17 @@ internal partial class ContentTable : UserControl
     
     private void UpdateColumns()
     {
+        // ContextMenu for empty table (outside of rows)
+        MainTable.ContextMenu = _vm?.Target == NavigationTarget.OnlineRadio 
+            ? Resources["TableEmptyAreaMenu"] as ContextMenu 
+            : null;
+        
         MainTable.Columns.Clear();
         if (_vm is { Target: { } target, ColumnGroup: { } group })
         {
             foreach (var column in group.Displayed)
             {
+                ///https://25503.live.streamtheworld.com/RADIO_ENERGYAAC_H.aac
                 var textCol = new DataGridTextColumn
                 {
                     Header = column.Header,
@@ -261,7 +277,80 @@ internal partial class ContentTable : UserControl
                                         && item is Track track 
                                         && IsEditable(track);
                 }
+                else
+                {
+                    if (control.Name is nameof(TableStationAdd) or nameof(TableStationEdit) or nameof(TableStationDelete))
+                    {
+                        // station management: radio station rows only
+                        control.IsVisible = item is RadioStation;
+                    }
+                    if (control.Name is nameof(ItemAddNext) or nameof(ItemAddLast))
+                    {
+                        control.IsVisible = item is not RadioStation; // not offered for radio stations
+                    }
+                }
             }
+        }
+    }
+    
+    private async void TableStationAddOnClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dialog = new AddRadioStation
+            {
+                DataContext = new AddRadioStationViewModel()
+            };
+            await dialog.ShowDialog(ParentWindow);
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[ContentTable] Error creating 'AddRadioStation' window: '{ex.Message}'");
+        }
+    }
+    
+    private void TableStationEditOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: RadioStation station })
+        {
+            var peVm = new RadioStationPropertyEditorViewModel(station);
+            // only 1 station editor window can exist at the time
+            if (_radioStationPropertyEditor == null)
+            {
+                _radioStationPropertyEditor = new RadioStationPropertyEditor
+                {
+                    DataContext = peVm
+                };
+                _radioStationPropertyEditor.Closed += (_, _) => _radioStationPropertyEditor = null;
+                _radioStationPropertyEditor.Show(ParentWindow);
+            }
+            else
+            {
+                _radioStationPropertyEditor.DataContext = peVm;
+                _radioStationPropertyEditor.Activate();
+            }
+        }
+    }
+    
+    private async void TableStationDeleteOnClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (sender is MenuItem { DataContext: RadioStation station })
+            {
+                var dialog = new Confirm("Dialog_ConfirmAction", "Message_ConfirmDeleteStation", "Action_Delete");
+                if (await dialog.ShowDialog<bool>(ParentWindow))
+                {
+                    // item leaves the player and the queue first
+                    WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(station));
+                    // them we remove the item from db, and in turn - from the table
+                    RadioStationManagerService.Delete(station);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[ContentTable] Failed to delete station: '{ex.Message}'");
         }
     }
     

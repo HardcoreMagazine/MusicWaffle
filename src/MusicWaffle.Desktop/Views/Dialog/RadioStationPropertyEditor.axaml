@@ -1,0 +1,66 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        Width="600" 
+        Height="260"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Title="{loc:Localize Dialog_StationProperties}"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.RadioStationPropertyEditor"
+        x:DataType="dialog:RadioStationPropertyEditorViewModel">
+    
+    <!--TODO: med: structure-->
+    <!--TODO: med: styling-->
+    <!--TODO: med: localization-->
+    <Grid RowDefinitions="*,Auto">
+        <!-- Content -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" MaxWidth="150" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                Auto,Auto,Auto,Auto,Auto
+            </Grid.RowDefinitions>
+            
+            <TextBlock Grid.Row="0" Grid.Column="0" 
+                       Text="{loc:Localize Common_ID}" />
+            <TextBox Grid.Row="0" Grid.Column="1" 
+                     IsReadOnly="True" 
+                     Text="{Binding Id, Mode=OneWay}" />
+            
+            <TextBlock Grid.Row="1" Grid.Column="0" 
+                       Text="{loc:Localize Common_Url}" />
+            <TextBox Grid.Row="1" Grid.Column="1" 
+                     Text="{Binding Url, Mode=TwoWay}" />
+            
+            <TextBlock Grid.Row="2" Grid.Column="0" 
+                       Text="{loc:Localize Common_Title}" />
+            <TextBox Grid.Row="2" Grid.Column="1" 
+                     Text="{Binding Title, Mode=TwoWay}" />
+            
+            <TextBlock Grid.Row="3" Grid.Column="0" 
+                       Text="{loc:Localize Common_Genre}" />
+            <TextBox Grid.Row="3" Grid.Column="1" 
+                     Text="{Binding Genre, Mode=TwoWay}" />
+            
+            <!-- validation occurs on backend -->
+            <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
+                       TextWrapping="Wrap" 
+                       IsVisible="{Binding UpdateFailed}" 
+                       Text="{loc:Localize Message_StationNotSaved}" />
+        </Grid>
+        
+        <!-- Control buttons -->
+        <StackPanel Grid.Row="1" HorizontalAlignment="Right">
+            <Button Content="{loc:Localize Action_Apply}" 
+                    Click="ApplyBtnOnClick" />
+            <Button Content="{loc:Localize Action_Cancel}" 
+                    Click="CancelBtnOnClick" 
+                    IsDefault="True" 
+                    IsCancel="True" />
+        </StackPanel>
+    </Grid>
+    
+</Window>

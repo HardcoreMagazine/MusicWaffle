@@ -15,6 +15,7 @@ internal partial class ContentTableViewModel : ViewModelBase
     public event Action<IMediaItem>? SelectionRequested;
     public NavigationTarget? Target { get; private set; } = null;
     public ColumnGroup? ColumnGroup { get; private set; } = null;
+    public bool TargetIsOnlineRadio => Target == NavigationTarget.OnlineRadio;
     
     [ObservableProperty] private IReadOnlyList<IMediaItem> _rows = [];
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
@@ -39,6 +40,7 @@ internal partial class ContentTableViewModel : ViewModelBase
         
         if (updateRequired)
         {
+            OnPropertyChanged(nameof(TargetIsOnlineRadio));
             ColumnsChanged?.Invoke();
         }
     }
