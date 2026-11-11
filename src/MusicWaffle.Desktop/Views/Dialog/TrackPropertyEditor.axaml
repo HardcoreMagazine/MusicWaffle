@@ -102,6 +102,21 @@
                                     TickFrequency="1" 
                                     IsSnapToTickEnabled="True" 
                                     TickPlacement="Outside" />
+                            
+                            <TextBlock Text="{loc:Localize Common_IsFavorite}" />
+                            <ToggleButton HorizontalAlignment="Left" 
+                                          IsChecked="{Binding Track.Data.IsFavorite, Mode=TwoWay}">
+                                <Panel>
+                                    <PathIcon Width="16" 
+                                              Height="16" 
+                                              IsVisible="{Binding !$parent[ToggleButton].IsChecked}" 
+                                              Data="{StaticResource NonFavoriteIcon}" />
+                                    <PathIcon Width="16" 
+                                              Height="16" 
+                                              IsVisible="{Binding $parent[ToggleButton].IsChecked}" 
+                                              Data="{StaticResource FavoriteIcon}" />
+                                </Panel>
+                            </ToggleButton>
                         </StackPanel>
                     </Grid>
                     

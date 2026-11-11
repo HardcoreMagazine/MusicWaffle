@@ -3,8 +3,10 @@ using System.ComponentModel;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Messaging;
@@ -48,72 +50,6 @@ internal partial class ContentTable : UserControl
         MainTable.AddHandler(ContextRequestedEvent, TableOnContextRequested, RoutingStrategies.Tunnel);
     }
     
-    private void SelectRow(IMediaItem item)
-    {
-        // items must load before selection can be set
-        Dispatcher.Post(() =>
-        {
-            MainTable.SelectedItem = item;
-            CenterRow(item);
-        }, DispatcherPriority.Loaded);
-    }
-    
-    private void CenterRow(IMediaItem item)
-    {
-        if (MainTable.CollectionView is { } cv)
-        {
-            // at least N=24 rows are visible at all times (min window height):
-            // keep N/2 rows of context on both sides so the item is easy to spot
-            const int visibleRows = 24;
-            const int halfViewport = visibleRows / 2;
-            var items = cv.OfType<IMediaItem>().ToList();
-            var idx = items.IndexOf(item);
-            if (idx >= 0)
-            {
-                MainTable.ScrollIntoView(items[Math.Min(items.Count - 1, idx + halfViewport)], null);
-                MainTable.ScrollIntoView(items[Math.Max(0, idx - halfViewport)], null);
-            }
-        }
-    }
-    
-    private void RestoreSort(ColumnGroup group)
-    {
-        if (group.SortColumnIndex < MainTable.Columns.Count)
-        {
-            // one sorting model serves all targets: swap the previous target's sort for the stored one (single refresh)
-            using (MainTable.SortingModel.DeferRefresh())
-            {
-                MainTable.SortingModel.Clear();
-                
-                // a new column can inherit the previous target's sort (e.g. matching key) -> reset it
-                foreach (var column in MainTable.Columns)
-                {
-                    column.SortDirection = null;
-                }
-                
-                MainTable.Columns[group.SortColumnIndex].SortDirection = group.SortDirection;
-            }
-        }
-    }
-
-    private void WatchSort(ColumnGroup group)
-    {
-        // subscribed only after the restore: the grid's own sync during restore must not overwrite the stored sort
-        foreach (var column in MainTable.Columns)
-        {
-            column.PropertyChanged += (_, e) =>
-            {
-                if (e.Property == DataGridColumn.SortDirectionProperty 
-                    && e.GetNewValue<ListSortDirection?>() is { } direction 
-                    && column.ColumnKey is string key)
-                {
-                    group.SortColumnKey = key;
-                    group.SortDirection = direction;
-                }
-            };
-        }
-    }
-    
     private void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
         if (_vm != null && sender is MenuItem { Tag: TableToQueueAction action, DataContext: IMediaItem value })
@@ -121,7 +57,7 @@ internal partial class ContentTable : UserControl
             _vm.RequestTableToQueueAction(value, action);
         }
     }
-
+    
     private async void CustomizeColumnsMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
         try
@@ -147,7 +83,7 @@ internal partial class ContentTable : UserControl
             Log.Write(LogType.ERROR, $"[ContentTable] Error creating 'ColumnCustomization' window: '{ex.Message}'");
         }
     }
-
+    
     private void MainTableOnDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (_vm != null 
@@ -156,43 +92,6 @@ internal partial class ContentTable : UserControl
         {
             // the queue gets the order seen on screen (sorted), not the order of the source rows
             _vm.RequestRebuild(view.OfType<IMediaItem>().ToList(), clicked);
-        }
-    }
-    
-    private void UpdateColumns()
-    {
-        // ContextMenu for empty table (outside of rows)
-        MainTable.ContextMenu = _vm?.Target == NavigationTarget.OnlineRadio 
-            ? Resources["TableEmptyAreaMenu"] as ContextMenu 
-            : null;
-        
-        MainTable.Columns.Clear();
-        if (_vm is { Target: { } target, ColumnGroup: { } group })
-        {
-            foreach (var column in group.Displayed)
-            {
-                ///https://25503.live.streamtheworld.com/RADIO_ENERGYAAC_H.aac
-                var textCol = new DataGridTextColumn
-                {
-                    Header = column.Header,
-                    ColumnKey = column.Key,
-                    Binding = ColumnBinding.Create(column.Key, target),
-                    Width = column.Width,
-                };
-                textCol.PropertyChanged += (_, e) =>
-                {
-                    // enables width persistence for column widths
-                    if (e.Property == DataGridColumn.WidthProperty)
-                    {
-                        var width = e.GetNewValue<DataGridLength>();
-                        column.Width = new DataGridLength(width.Value, width.UnitType);
-                    }
-                };
-                MainTable.Columns.Add(textCol);
-            }
-            
-            RestoreSort(group);
-            WatchSort(group);
         }
     }
     
@@ -351,6 +250,143 @@ internal partial class ContentTable : UserControl
         catch (Exception ex)
         {
             Log.Write(LogType.ERROR, $"[ContentTable] Failed to delete station: '{ex.Message}'");
+        }
+    }
+    
+    private void SelectRow(IMediaItem item)
+    {
+        // items must load before selection can be set
+        Dispatcher.Post(() =>
+        {
+            MainTable.SelectedItem = item;
+            CenterRow(item);
+        }, DispatcherPriority.Loaded);
+    }
+    
+    private void CenterRow(IMediaItem item)
+    {
+        if (MainTable.CollectionView is { } cv)
+        {
+            // at least N=24 rows are visible at all times (min window height):
+            // keep N/2 rows of context on both sides so the item is easy to spot
+            const int visibleRows = 24;
+            const int halfViewport = visibleRows / 2;
+            var items = cv.OfType<IMediaItem>().ToList();
+            var idx = items.IndexOf(item);
+            if (idx >= 0)
+            {
+                MainTable.ScrollIntoView(items[Math.Min(items.Count - 1, idx + halfViewport)], null);
+                MainTable.ScrollIntoView(items[Math.Max(0, idx - halfViewport)], null);
+            }
+        }
+    }
+    
+    private void RestoreSort(ColumnGroup group)
+    {
+        if (group.SortColumnIndex < MainTable.Columns.Count)
+        {
+            // one sorting model serves all targets: swap the previous target's sort for the stored one (single refresh)
+            using (MainTable.SortingModel.DeferRefresh())
+            {
+                MainTable.SortingModel.Clear();
+                
+                // a new column can inherit the previous target's sort (e.g. matching key) -> reset it
+                foreach (var column in MainTable.Columns)
+                {
+                    column.SortDirection = null;
+                }
+                
+                MainTable.Columns[group.SortColumnIndex].SortDirection = group.SortDirection;
+            }
+        }
+    }
+    
+    private void WatchSort(ColumnGroup group)
+    {
+        // subscribed only after the restore: the grid's own sync during restore must not overwrite the stored sort
+        foreach (var column in MainTable.Columns)
+        {
+            column.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == DataGridColumn.SortDirectionProperty 
+                    && e.GetNewValue<ListSortDirection?>() is { } direction 
+                    && column.ColumnKey is string key)
+                {
+                    group.SortColumnKey = key;
+                    group.SortDirection = direction;
+                }
+            };
+        }
+    }
+    
+    private void UpdateColumns()
+    {
+        // ContextMenu for empty table (outside of rows)
+        MainTable.ContextMenu = _vm?.Target == NavigationTarget.OnlineRadio 
+            ? Resources["TableEmptyAreaMenu"] as ContextMenu 
+            : null;
+        
+        // TEST RADIO: https://25503.live.streamtheworld.com/RADIO_ENERGYAAC_H.aac
+        MainTable.Columns.Clear();
+        if (_vm is { Target: { } target, ColumnGroup: { } group })
+        {
+            foreach (var column in group.Displayed)
+            {
+                var dataGridColumn = CreateColumn(column, target);
+                dataGridColumn.PropertyChanged += (_, e) =>
+                {
+                    // enables width persistence for column widths
+                    if (e.Property == DataGridColumn.WidthProperty)
+                    {
+                        var width = e.GetNewValue<DataGridLength>();
+                        column.Width = new DataGridLength(width.Value, width.UnitType);
+                    }
+                };
+                MainTable.Columns.Add(dataGridColumn);
+            }
+            
+            RestoreSort(group);
+            WatchSort(group);
+        }
+    }
+    
+    private DataGridColumn CreateColumn(ColumnItem column, NavigationTarget target)
+    {
+        if (column.Key == nameof(Track.Data.IsFavorite))
+        {
+            // icon instead of text ("True"/"False")
+            return new DataGridTemplateColumn
+            {
+                Header = column.Header,
+                ColumnKey = column.Key,
+                Width = column.Width,
+                CellTemplate = Resources["TableFavoriteCell"] as IDataTemplate,
+                SortMemberPath = $"{nameof(Track.Data)}.{nameof(Track.Data.IsFavorite)}",
+            };
+        }
+        else
+        {
+            return new DataGridTextColumn
+            {
+                Header = column.Header,
+                ColumnKey = column.Key,
+                Binding = ColumnBinding.Create(column.Key, target),
+                Width = column.Width,
+            };
+        }
+    }
+    
+    private void ItemFavoriteOnClick(object? sender, TappedEventArgs e)
+    {
+        if (sender is Control cell && cell.DataContext is Track { Data: { } data } track)
+        {
+            LibraryTrackManagerService.SetFavorite(track, !data.IsFavorite); // writes the DB and the model
+        
+            // update the icon state
+            foreach (var icon in cell.GetLogicalDescendants().OfType<PathIcon>())
+            {
+                icon.SetCurrentValue(Visual.IsVisibleProperty, !icon.IsVisible);
+            }
         }
     }
     

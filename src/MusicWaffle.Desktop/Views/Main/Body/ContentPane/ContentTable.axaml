@@ -3,6 +3,7 @@
              xmlns:body="clr-namespace:MusicWaffle.Desktop.ViewModels.Main.Body"
              xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
              xmlns:msg="clr-namespace:MusicWaffle.Desktop.Models.Messages"
+             xmlns:player="clr-namespace:MusicWaffle.Desktop.Models.Player"
              x:Class="MusicWaffle.Desktop.Views.Main.Body.ContentPane.ContentTable"
              x:DataType="body:ContentTableViewModel">
     
@@ -12,6 +13,24 @@
             <MenuItem Header="{loc:Localize Action_AddStation}" 
                       Click="TableStationAddOnClick"/>
         </ContextMenu>
+        <DataTemplate x:Key="TableFavoriteCell" x:DataType="player:Track">
+            <Border HorizontalAlignment="Center" 
+                    Background="Transparent" 
+                    Cursor="Hand" 
+                    IsVisible="{Binding !Inaccessible}" 
+                    Tapped="ItemFavoriteOnClick">
+                <Panel>
+                    <PathIcon Width="14" 
+                              Height="14" 
+                              IsVisible="{Binding !Data.IsFavorite}" 
+                              Data="{StaticResource NonFavoriteIcon}" />
+                    <PathIcon Width="14" 
+                              Height="14" 
+                              IsVisible="{Binding Data.IsFavorite}" 
+                              Data="{StaticResource FavoriteIcon}" />
+                </Panel>
+            </Border>
+        </DataTemplate>
     </UserControl.Resources>
     
     <DataGrid x:Name="MainTable"
@@ -42,7 +61,6 @@
             </Style>
             <Style Selector="DataGridRow">
                 <Setter Property="ContextMenu">
-                    <!-- <ContextMenu Opening="TableContextMenuOnOpening"> -->
                     <ContextMenu>
                         <MenuItem Header="{loc:Localize Action_PlayNow}" 
                                   Tag="{x:Static msg:TableToQueueAction.PlayNow}" 

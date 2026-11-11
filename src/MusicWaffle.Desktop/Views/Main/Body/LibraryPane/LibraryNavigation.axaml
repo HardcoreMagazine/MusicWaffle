@@ -74,6 +74,16 @@
                         </TreeViewItem.Header>
                     </TreeViewItem>
                     
+                    <!--TODO: low: Favorites (global library, all rows, sort by Location ASC-->
+                    <!-- <TreeViewItem Tag="{x:Static ui:NavigationTarget.RecentlyAdded}"> -->
+                    <!--     <TreeViewItem.Header> -->
+                    <!--         <Grid ColumnDefinitions="Auto,*"> -->
+                    <!--             <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource PlaylistRecentIcon}"/> -->
+                    <!--             <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_RecentlyAdded}"/> -->
+                    <!--         </Grid> -->
+                    <!--     </TreeViewItem.Header> -->
+                    <!-- </TreeViewItem> -->
+                    
                     <!--Recently Added (global library, top 50 rows, sort by AddedAt DESC-->
                     <TreeViewItem Tag="{x:Static ui:NavigationTarget.RecentlyAdded}">
                         <TreeViewItem.Header>
