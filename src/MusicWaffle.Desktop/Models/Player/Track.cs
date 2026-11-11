@@ -59,6 +59,13 @@ internal partial class Track : ObservableObject, IMediaItem
         Data = Fill(atlTrack, fileInfo);
     }
     
+    public Track Clone()
+    {
+        var copy = new Track(new FileInfo(Data.Location));
+        copy.Hydrate(Data);
+        return copy;
+    }
+    
     public void CopyFrom(Track incoming)
     {
         if (!Inaccessible)

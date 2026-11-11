@@ -133,12 +133,16 @@ internal partial class ContentTable : UserControl
         if (sender is MenuItem { DataContext: Track track } && IsEditable(track) && MainTable.CollectionView is { } view)
         {
             // same order as on screen: "previous | next" follows the table
-            var tracks = view
+            var originals = view
                 .OfType<Track>()
                 .Where(IsEditable)
                 .ToArray();
             
-            var teVm = new TrackPropertyEditorViewModel(tracks, track);
+            // take snapshot of active items
+            var copies = originals.Select(x => x.Clone()).ToArray();
+            // use it in vm
+            var teVm = new TrackPropertyEditorViewModel(copies, copies[Array.IndexOf(originals, track)]);
+            
             // only 1 property editor window can exist at the time
             if (_trackPropertyEditor == null)
             {

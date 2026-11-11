@@ -271,7 +271,6 @@
                         Click="ApplyBtnOnClick" />
                 <Button Content="{loc:Localize Action_Cancel}" 
                         Click="CancelBtnOnClick" 
-                        IsDefault="True" 
                         IsCancel="True" />
             </StackPanel>
         </Grid>

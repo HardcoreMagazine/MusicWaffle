@@ -1,5 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Services;
 
 namespace MusicWaffle.Desktop.ViewModels.Dialog;
@@ -13,8 +15,12 @@ internal partial class RadioStationPropertyEditorViewModel : ViewModelBase
     [ObservableProperty] private string _genre = string.Empty;
     [ObservableProperty] private bool _updateFailed = false;
     
+    private readonly RadioStation _station;
+    
     public RadioStationPropertyEditorViewModel(RadioStation station)
     {
+        _station = station;
+        
         Id = station.ID;
         Url = station.Location;
         Title = station.Title;
@@ -31,6 +37,16 @@ internal partial class RadioStationPropertyEditorViewModel : ViewModelBase
     {
         var success = RadioStationManagerService.Update(Id, Url, Title, Genre);
         UpdateFailed = !success;
+        
+        if (success)
+        {
+            // on success send 'update' notification to queue
+            _station.Location = Url;
+            _station.Title = Title;
+            _station.SubTitle = Genre;
+            WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(_station, TableToQueueAction.Update));
+        }
+        
         return success;
     }
 }

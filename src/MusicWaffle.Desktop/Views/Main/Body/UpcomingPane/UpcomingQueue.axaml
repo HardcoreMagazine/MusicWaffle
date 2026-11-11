@@ -34,15 +34,15 @@
                             </Grid.ContextMenu>
                             <TextBlock Grid.Column="0" Grid.Row="0" 
                                        Classes="queue-item-title font-m-s" 
-                                       ToolTip.Tip="{Binding Item.Title}" 
-                                       Text="{Binding Item.Title}" />
+                                       ToolTip.Tip="{Binding Title}" 
+                                       Text="{Binding Title}" />
                             <TextBlock Grid.Column="1" Grid.Row="0" 
                                        Classes="queue-item-duration font-m-s" 
                                        Text="{Binding Item.Duration, Converter={StaticResource TimeFormatConverter}}" />
                             <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" 
                                        Classes="queue-item-artist font-m-s"
-                                       ToolTip.Tip="{Binding Item.SubTitle}" 
-                                       Text="{Binding Item.SubTitle}" />
+                                       ToolTip.Tip="{Binding SubTitle}" 
+                                       Text="{Binding SubTitle}" />
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

@@ -13,10 +13,10 @@
                      Header="{loc:Localize Navigation_MediaInformation}">
                 <Grid>
                     <Grid  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="12">
-                    <TextBlock Grid.Row="0" 
-                               Text="{Binding Active?.Item.Title}" />
-                    <TextBlock Grid.Row="1" 
-                               Text="{Binding Active?.Item.SubTitle}" />
+                    <TextBlock Grid.Row="0"
+                               Text="{Binding Active?.Title}" />
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding Active?.SubTitle}" />
                     <TextBlock Grid.Row="2" 
                                Text="{Binding ActiveItemAlbum}" />
                     <TextBlock Grid.Row="3" 

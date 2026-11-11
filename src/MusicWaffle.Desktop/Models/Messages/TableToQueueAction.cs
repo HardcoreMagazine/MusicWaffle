@@ -2,8 +2,8 @@
 
 internal enum TableToQueueAction
 {
+    Update,
     PlayNow,
     AddNext,
     AddLast,
-    //TBA
 }

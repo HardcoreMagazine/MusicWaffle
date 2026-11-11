@@ -63,8 +63,9 @@ internal partial class BodyViewModel : ViewModelBase,
             {
                 SyncTrack(queueItem.Item, message.Track);
             }
-            //TODO: low: this method has to be extended to cover for other IMediaItem objects later (items similar to Track).
         }
+        //TODO: low: this method has to be extended to cover for other IMediaItem objects later
+        // BUT ONLY ITEMS SIMILAR TO 'Track' (e.g. audiobooks)
     }
     
     public void Receive(Messages.RadioStationsChanged message)

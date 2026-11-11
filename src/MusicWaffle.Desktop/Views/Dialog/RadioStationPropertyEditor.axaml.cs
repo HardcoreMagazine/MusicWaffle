@@ -10,7 +10,7 @@ public partial class RadioStationPropertyEditor : Window
     {
         InitializeComponent();
     }
-
+    
     private void ApplyBtnOnClick(object? sender, RoutedEventArgs e)
     {
         // on failure the window stays open and shows the message
@@ -19,7 +19,7 @@ public partial class RadioStationPropertyEditor : Window
             Close();
         }
     }
-
+    
     private void CancelBtnOnClick(object? sender, RoutedEventArgs e)
     {
         Close();

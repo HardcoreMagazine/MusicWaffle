@@ -105,5 +105,8 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         LibraryTrackManagerService.SetTrackRating(t, t.Data.TrackRating);
         LibraryTrackManagerService.SetAlbumRating(t, t.Data.AlbumRating);
         LibraryTrackManagerService.Merge(t);
+        
+        // notify queue: item has changed
+        WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(t, TableToQueueAction.Update));
     }
 }

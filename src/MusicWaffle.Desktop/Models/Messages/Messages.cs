@@ -62,8 +62,7 @@ internal static class Messages
     public sealed record RadioStationsChanged;
     
     /// <summary>
-    /// Service -> Queue (sent before the item is removed from the library)
+    /// Service -> Queue
     /// </summary>
     public sealed record ItemDeleted(IMediaItem Item);
 }
-

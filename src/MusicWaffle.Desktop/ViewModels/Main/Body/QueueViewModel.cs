@@ -216,6 +216,9 @@ internal partial class QueueViewModel : ViewModelBase,
     {
         switch (message.Action)
         {
+            case TableToQueueAction.Update:
+                MediaUpdated(message.Item);
+                break;
             case TableToQueueAction.PlayNow:
                 MediaPlayNow(message.Item);
                 break;
@@ -325,7 +328,7 @@ internal partial class QueueViewModel : ViewModelBase,
             EditableLyricsText = string.Empty;
         }
     }
-
+    
     #region ActiveSession
     
     public void ExportPartial(ActiveSession session)
@@ -613,6 +616,35 @@ internal partial class QueueViewModel : ViewModelBase,
     #endregion
     
     #region InternalInteractions
+    
+    private void MediaUpdated(IMediaItem saved)
+    {
+        foreach (var queued in Items.Where(x => IsSameItem(x.Item, saved)))
+        {
+            switch (queued.Item)
+            {
+                case Track track when saved is Track source && !ReferenceEquals(track, source):
+                    track.CopyFrom(source);
+                    break;
+                case RadioStation station when saved is RadioStation source && !ReferenceEquals(station, source):
+                    station.Location = source.Location;
+                    station.Title = source.Title;
+                    station.SubTitle = source.SubTitle;
+                    break;
+            }
+            queued.Refresh();
+        }
+        
+        if (Active != null && IsSameItem(Active.Item, saved))
+        {
+            OnPropertyChanged(nameof(ActiveItemFullName));
+            OnPropertyChanged(nameof(ActiveItemAlbum));
+            OnPropertyChanged(nameof(ActiveItemDateCreated));
+            OnPropertyChanged(nameof(ActiveItemDetails));
+            OnPropertyChanged(nameof(ActiveItemCoverArt));
+            OnPropertyChanged(nameof(ActiveItemLyrics));
+        }
+    }
     
     [RelayCommand]
     private void QueueLocateOnDisk(QueueItem? item)

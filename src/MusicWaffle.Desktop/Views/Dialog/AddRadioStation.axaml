@@ -37,7 +37,6 @@
         
         <StackPanel Grid.Row="1">
             <Button Content="{loc:Localize Action_Confirm}" 
-                    IsDefault="True" 
                     Click="ApplyBtnOnClick" />
             
             <Button Content="{loc:Localize Action_Cancel}" 
