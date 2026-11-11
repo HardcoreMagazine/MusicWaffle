@@ -26,6 +26,8 @@
   "Navigation_UpcomingItems": "Upcoming",
   "Navigation_MediaInformation": "Information",
   
+  "Common_ID": "ID",
+  "Common_Url": "URL",
   "Common_Lyrics": "Lyrics",
   "Common_Music": "Music",
   "Common_Downloads": "Downloads",
@@ -34,6 +36,7 @@
   "Common_Location": "Location",
   "Common_Title": "Title",
   "Common_SubTitle": "Artist",
+  "Common_Artist": "Artist",
   "Common_Album": "Album",
   "Common_Duration": "Time",
   "Common_PlayCount": "Play Count",
@@ -116,6 +119,8 @@
   "Dialog_ChangeActiveColumns": "Change active table columns",
   "Dialog_AboutApp": "About",
   "Dialog_SelectCoverArt": "Select cover art",
+  "Dialog_AddStation": "Add Radio Station",
+  "Dialog_StationProperties": "Edit Radio Station",
   
   "Action_Confirm": "Confirm",
   "Action_Cancel": "Cancel",
@@ -128,12 +133,14 @@
   "Action_PlayNow": "Play Now",
   "Action_AddNext": "Add Next",
   "Action_AddLast": "Add Last",
+  "Action_AddStation": "Add Radio Station",
   "Action_SkipItem": "Skip Item",
   "Action_StopAfterThisItem": "Stop After This Item",
-  "Action_LocateOnDisk": "Locate On Disk",
+  "Action_LocateInSource": "Locate Item In Source",
   "Action_Finish": "Finish",
   "Action_Next": "Next",
   "Action_Add": "Add",
+  "Action_Delete": "Delete",
   "Action_Remove": "Remove",
   
   "Message_RestartRequired": "Application restart is required to apply all changes. This action will interrupt playback.",
@@ -156,5 +163,6 @@
   "Message_SelectWatchedFoldersText": "Configure the folders you want the application to scan for audio. \nScan may take some time.",
   "Message_SelectFolder": "Select Folder",
   "Message_SetupCompleteTitle": "Setup Complete",
-  "Message_SetupCompleteText": "All set up and ready to play"
+  "Message_SetupCompleteText": "All set up and ready to play",
+  "Message_ConfirmDeleteStation": "Are you sure you want to remove this Radio Station from the app?"
 }

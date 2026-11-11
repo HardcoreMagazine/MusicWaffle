@@ -43,8 +43,8 @@
               Background="Transparent">
             <Grid.ContextMenu>
                 <ContextMenu>
-                    <MenuItem x:Name="ActiveItemLocateOnDisk" 
-                              Header="{loc:Localize Action_LocateOnDisk}" 
+                    <MenuItem x:Name="ActiveItemLocateInSource" 
+                              Header="{loc:Localize Action_LocateInSource}" 
                               Click="ProgressMenuItemOnClick"/>
                     <!--TODO: low: add more options later-->
                 </ContextMenu>

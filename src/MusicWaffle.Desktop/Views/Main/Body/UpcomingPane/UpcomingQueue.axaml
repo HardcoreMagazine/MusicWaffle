@@ -27,8 +27,8 @@
                                               Header="{loc:Localize Action_StopAfterThisItem}" 
                                               Click="QueueMenuItemOnClick" />
                                     <Separator />
-                                    <MenuItem x:Name="QueueItemLocateOnDisk" 
-                                              Header="{loc:Localize Action_LocateOnDisk}" 
+                                    <MenuItem x:Name="QueueItemLocateInSource" 
+                                              Header="{loc:Localize Action_LocateInSource}" 
                                               Click="QueueMenuItemOnClick" />
                                 </ContextMenu>
                             </Grid.ContextMenu>
