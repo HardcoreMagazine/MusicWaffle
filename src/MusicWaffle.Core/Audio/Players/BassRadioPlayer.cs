@@ -61,6 +61,7 @@ public class BassRadioPlayer : IPlayer
         
         // ENABLE PLS, M3U, WPL, ASX playlists == online radio streams
         Bass.NetPlaylist = 1;
+        Bass.NetTimeOut = 15000; // in ms
     }
     
     public void Play(IMediaItem item)

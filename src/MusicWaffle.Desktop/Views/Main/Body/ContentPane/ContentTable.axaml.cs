@@ -33,6 +33,7 @@ internal partial class ContentTable : UserControl
     public ContentTable()
     {
         InitializeComponent();
+        MainTable.AddHandler(ContextRequestedEvent, TableOnContextRequested, RoutingStrategies.Tunnel);
     }
     
     protected override void OnDataContextChanged(EventArgs e)
@@ -46,8 +47,6 @@ internal partial class ContentTable : UserControl
         
         _vm?.ColumnsChanged += UpdateColumns;
         _vm?.SelectionRequested += SelectRow;
-        
-        MainTable.AddHandler(ContextRequestedEvent, TableOnContextRequested, RoutingStrategies.Tunnel);
     }
     
     private void TableMenuItemOnClick(object? sender, RoutedEventArgs e)

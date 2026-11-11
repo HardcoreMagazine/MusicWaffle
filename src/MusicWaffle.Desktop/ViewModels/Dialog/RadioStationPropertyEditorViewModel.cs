@@ -8,10 +8,10 @@ internal partial class RadioStationPropertyEditorViewModel : ViewModelBase
 {
     public int Id { get; }
     
-    [ObservableProperty] private string _url;
-    [ObservableProperty] private string _title;
-    [ObservableProperty] private string _genre;
-    [ObservableProperty] private bool _updateFailed;
+    [ObservableProperty] private string _url = string.Empty;
+    [ObservableProperty] private string _title = string.Empty;
+    [ObservableProperty] private string _genre = string.Empty;
+    [ObservableProperty] private bool _updateFailed = false;
     
     public RadioStationPropertyEditorViewModel(RadioStation station)
     {
