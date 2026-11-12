@@ -70,9 +70,9 @@ internal partial class HeaderMenu : UserControl
     private async void OpenLogsOnClick(object? sender, RoutedEventArgs e)
     {
         var directory = new DirectoryInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Logs"));
-        if (directory.Exists && TopLevel.GetTopLevel(this) is { } topLevel)
+        if (directory.Exists)
         {
-            await topLevel.Launcher.LaunchDirectoryInfoAsync(directory);
+            await Root.Launcher.LaunchDirectoryInfoAsync(directory);
         }
     }
 }
