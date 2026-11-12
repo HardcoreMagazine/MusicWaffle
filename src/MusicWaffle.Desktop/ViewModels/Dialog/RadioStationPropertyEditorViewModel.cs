@@ -44,7 +44,7 @@ internal partial class RadioStationPropertyEditorViewModel : ViewModelBase
             _station.Location = Url;
             _station.Title = Title;
             _station.SubTitle = Genre;
-            WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(_station, TableToQueueAction.Update));
+            WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(_station, TableAction.UpdateItem));
         }
         
         return success;

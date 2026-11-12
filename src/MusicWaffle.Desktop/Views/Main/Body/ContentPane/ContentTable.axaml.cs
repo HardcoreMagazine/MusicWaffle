@@ -7,7 +7,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Messaging;
@@ -52,9 +51,9 @@ internal partial class ContentTable : UserControl
     
     private async void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
-        if (_vm != null && sender is MenuItem { Tag: TableToQueueAction action, DataContext: IMediaItem value })
+        if (_vm != null && sender is MenuItem { Tag: TableAction action, DataContext: IMediaItem value })
         {
-            if (action == TableToQueueAction.Delete)
+            if (action == TableAction.DeleteItem)
             {
                 // not a queue request: confirm first, the queue hears about it through 'ItemDeleted'
                 _ = DeleteItemAsync(value, false);
@@ -187,12 +186,16 @@ internal partial class ContentTable : UserControl
         {
             var isTrack = item is Track;
             var isMusic = _vm?.Target == NavigationTarget.Music;
+            
+            var editable = item is Track track && IsEditable(track);
+            
             // properties are hidden when:
             // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid system lag
             // - track is inaccessible (was unable to read on load, thus can't update/save/write)
-            var hasProperties = item is Track track 
-                                && IsEditable(track) 
-                                && !isMusic;
+            var hasProperties = editable && !isMusic;
+            
+            // converting is offered in the folder (local computer) node only
+            var canConvert = editable && _vm?.Target == NavigationTarget.LocalComputer;
             
             foreach (var control in menu.Items.OfType<Control>())
             {
@@ -201,7 +204,9 @@ internal partial class ContentTable : UserControl
                     nameof(ItemAddNext) or nameof(ItemAddLast) => isTrack,
                     nameof(TableMusicSeparator) => isTrack && isMusic,
                     nameof(TableStationEdit) or nameof(TableStationAdd) => !isTrack,
-                    nameof(TableTrackPropertiesSeparator) or nameof(TableTrackProperties) => hasProperties,
+                    nameof(TableTrackPropertiesSeparator) => hasProperties || canConvert,
+                    nameof(TableTrackEdit) or nameof(TableTrackEditSeparator) => canConvert,
+                    nameof(TableTrackProperties) => hasProperties,
                     _ => true
                 };
             }
@@ -396,13 +401,19 @@ internal partial class ContentTable : UserControl
     {
         if (sender is Control cell && cell.DataContext is Track { Data: { } data } track)
         {
-            LibraryTrackManagerService.SetFavorite(track, !data.IsFavorite); // writes the DB and the model
-        
-            // update the icon state
-            foreach (var icon in cell.GetLogicalDescendants().OfType<PathIcon>())
+            LibraryTrackManagerService.SetFavorite(track, !data.IsFavorite);
+            track.RefreshData();
+        }
+    }
+    
+    private void TableTrackConvertOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: Track track } && IsEditable(track))
+        {
+            new TrackFileConverter
             {
-                icon.SetCurrentValue(Visual.IsVisibleProperty, !icon.IsVisible);
-            }
+                DataContext = new TrackFileConverterViewModel(track)
+            }.Show(ParentWindow);
         }
     }
     

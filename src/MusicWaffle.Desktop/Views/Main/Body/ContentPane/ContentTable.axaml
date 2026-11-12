@@ -64,15 +64,15 @@
                 <Setter Property="ContextMenu">
                     <ContextMenu>
                         <MenuItem Header="{loc:Localize Action_PlayNow}" 
-                                  Tag="{x:Static msg:TableToQueueAction.PlayNow}" 
+                                  Tag="{x:Static msg:TableAction.PlayNow}" 
                                   Click="TableMenuItemOnClick"/>
                         <MenuItem Header="{loc:Localize Action_AddNext}" 
                                   x:Name="ItemAddNext" 
-                                  Tag="{x:Static msg:TableToQueueAction.AddNext}" 
+                                  Tag="{x:Static msg:TableAction.AddNext}" 
                                   Click="TableMenuItemOnClick"/>
                         <MenuItem Header="{loc:Localize Action_AddLast}" 
                                   x:Name="ItemAddLast" 
-                                  Tag="{x:Static msg:TableToQueueAction.AddLast}" 
+                                  Tag="{x:Static msg:TableAction.AddLast}" 
                                   Click="TableMenuItemOnClick"/>
                         <Separator x:Name="TableMusicSeparator" />
                         <MenuItem x:Name="TableStationEdit" 
@@ -83,10 +83,17 @@
                                   Click="TableStationAddOnClick"/>
                         <MenuItem x:Name="TableDelete" 
                                   Header="{loc:Localize Action_Delete}" 
-                                  Tag="{x:Static msg:TableToQueueAction.Delete}" 
+                                  Tag="{x:Static msg:TableAction.DeleteItem}" 
                                   Click="TableMenuItemOnClick"/>
                         <Separator x:Name="TableTrackPropertiesSeparator" />
-                        <!--TODO: edit submenu ("Convert To", "Trim") + separator-->
+                        
+                        <MenuItem x:Name="TableTrackEdit" 
+                                  Header="{loc:Localize Action_Edit}">
+                            <MenuItem Header="{loc:Localize Action_ConvertTo}" 
+                                      Click="TableTrackConvertOnClick"/>
+                        </MenuItem>
+                        <Separator x:Name="TableTrackEditSeparator" />
+                        
                         <MenuItem x:Name="TableTrackProperties" 
                                   Header="{loc:Localize Common_Properties}" 
                                   Click="TableTrackPropertiesOnClick"/>

@@ -29,7 +29,7 @@ internal partial class ContentTableViewModel : ViewModelBase
         WeakReferenceMessenger.Default.Send(new Messages.QueueRebuildRequest(ordered, start));
     }
     
-    public void RequestTableToQueueAction(IMediaItem value, TableToQueueAction action)
+    public void RequestTableToQueueAction(IMediaItem value, TableAction action)
     {
         WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(value, action));
     }

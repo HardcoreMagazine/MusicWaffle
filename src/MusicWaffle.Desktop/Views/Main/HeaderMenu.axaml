@@ -13,18 +13,26 @@
                         <!--TEMP DISABLED-->
                         <MenuItem Header="{loc:Localize DockMenu_AddFilesToLibrary}"
                                   IsEnabled="False" />
+                        
                         <!--TEMP DISABLED-->
                         <MenuItem Header="{loc:Localize DockMenu_ScanFoldersForNewFiles}"
                                   IsEnabled="False" />
+                        
                         <MenuItem Header="{loc:Localize DockMenu_Settings}" 
                                   Click="SettingsBtnOnClick" />
+                        
                         <MenuItem Header="{loc:Localize DockMenu_Exit}" 
                                   Click="ExitBtnOnClick" />
                     </MenuItem>
+                    
                     <MenuItem Header="{loc:Localize DockMenu_Help}">
+                        <MenuItem Header="{loc:Localize DockMenu_OpenLogsDirectory}" 
+                                  Click="OpenLogsOnClick"/>
+                        
                         <!--TEMP DISABLED-->
                         <MenuItem Header="{loc:Localize DockMenu_OnlineHelp}" 
                                   IsEnabled="False" />
+                        
                         <MenuItem Header="{loc:Localize DockMenu_About}" 
                                   Click="AboutBtnOnClick"/>
                     </MenuItem>

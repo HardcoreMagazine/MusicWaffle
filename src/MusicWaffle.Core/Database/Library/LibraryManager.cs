@@ -147,6 +147,16 @@ public class LibraryManager
         }
     }
     
+    public void SetLastPlayed(string fullPath, DateTime value)
+    {
+        using (var db = new CoreDbContext())
+        {
+            db.TracksLibrary
+                .Where(t => t.Location == fullPath)
+                .ExecuteUpdate(s => s.SetProperty(t => t.LastPlayedAt, value));
+        }
+    }
+    
     public void Merge(IEnumerable<LibraryTrack> tracks)
     {
         using (var db = new CoreDbContext())

@@ -216,23 +216,23 @@ internal partial class QueueViewModel : ViewModelBase,
     {
         switch (message.Action)
         {
-            case TableToQueueAction.Update:
+            case TableAction.UpdateItem:
                 MediaUpdated(message.Item);
                 break;
-            case TableToQueueAction.PlayNow:
+            case TableAction.PlayNow:
                 MediaPlayNow(message.Item);
                 break;
-            case TableToQueueAction.AddNext:
+            case TableAction.AddNext:
                 MediaAddNext(message.Item);
                 break;
-            case TableToQueueAction.AddLast:
+            case TableAction.AddLast:
                 AddMediaLast(message.Item);
                 break;
             default:
                 break;
         }
     }
-
+    
     public void Receive(Messages.QueueRebuildRequest message)
     {
         RebuildQueue(message.Items, message.Start);
@@ -244,6 +244,7 @@ internal partial class QueueViewModel : ViewModelBase,
         {
             // this event only occurs when item has reached end of stream (position >= duration)
             LibraryTrackManagerService.IncrementPlayCount(t);
+            WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(t, TableAction.UpdateItem));
         }
         // only the active item can end; anything else is a stale message
         if (Active != null && ReferenceEquals(Active.Item, message.Item))

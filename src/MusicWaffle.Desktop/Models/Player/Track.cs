@@ -66,6 +66,16 @@ internal partial class Track : ObservableObject, IMediaItem
         return copy;
     }
     
+    /// <summary>
+    /// LibraryTrack does not notify about its own changes: re-publishes Data so bindings re-read its values
+    /// </summary>
+    public void RefreshData()
+    {
+        var data = Data;
+        Data = null;
+        Data = data;
+    }
+    
     public void CopyFrom(Track incoming)
     {
         if (!Inaccessible)

@@ -18,7 +18,9 @@ namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 internal partial class BodyViewModel : ViewModelBase, 
     IRecipient<Messages.LocateRequest>, 
     IRecipient<Messages.TrackTwoStageUpdate>,
-    IRecipient<Messages.RadioStationsChanged>
+    IRecipient<Messages.RadioStationsChanged>,
+    IRecipient<Messages.FolderContentChanged>,
+    IRecipient<Messages.QueueRequest>
 {
     public NavigationViewModel Navigation { get; }
     public ContentTableViewModel ContentTable { get; }
@@ -74,6 +76,34 @@ internal partial class BodyViewModel : ViewModelBase,
         if (ContentTable.Target == NavigationTarget.OnlineRadio)
         {
             _ = ShowAsync(NavigationTarget.OnlineRadio, () => LoadRows(NavigationTarget.OnlineRadio), ++_requestId);
+        }
+    }
+    
+    public void Receive(Messages.FolderContentChanged message)
+    {
+        // only when the table still shows a folder: another tab must not be replaced by a folder reload
+        if (ContentTable.Target == NavigationTarget.LocalComputer)
+        {
+            Navigation.Explorer.Refresh(message.Directory);
+        }
+    }
+    
+    public void Receive(Messages.QueueRequest message)
+    {
+        // table rows of the same file follow the updated track and re-read its values
+        if (message.Action == TableAction.UpdateItem && message.Item is Track updated)
+        {
+            foreach (var row in ContentTable.Rows)
+            {
+                if (row is Track track && string.Equals(track.Data?.Location, updated.Data?.Location, SCM))
+                {
+                    if (!ReferenceEquals(track, updated))
+                    {
+                        track.CopyFrom(updated);
+                    }
+                    track.RefreshData();
+                }
+            }
         }
     }
     

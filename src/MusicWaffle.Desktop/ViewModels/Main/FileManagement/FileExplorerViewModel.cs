@@ -89,6 +89,18 @@ internal partial class FileExplorerViewModel : ViewModelBase
         }
     }
     
+    /// <summary>
+    /// Reloads the open folder when it is the given directory (its content changed on disk)
+    /// </summary>
+    public void Refresh(string directory)
+    {
+        if (SelectedNode != null
+            && string.Equals(Path.TrimEndingDirectorySeparator(SelectedNode.FullPath), Path.TrimEndingDirectorySeparator(directory), SCM))
+        {
+            _ = LoadFilesForFolderAsync(SelectedNode.FullPath);
+        }
+    }
+    
     public void RestoreDirectoryNodes(List<DynamicTreeNode> nodes)
     {
         foreach (var node in nodes)

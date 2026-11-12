@@ -1,0 +1,73 @@
+﻿using System.Collections.Generic;
+using System.IO;
+using MusicWaffle.Core.Audio.Converters;
+using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Desktop.Models.UI;
+
+namespace MusicWaffle.Desktop.Services;
+
+internal static class FileConverterService
+{
+    public static readonly IReadOnlyList<ConverterPreset> Presets =
+    [
+        new("FLAC (lossless)", FileFormat.FLAC, ".flac", null),
+        new("AIFF (16-bit PCM)", FileFormat.AIFF, ".aiff", null),
+        new("WAV (16-bit PCM)", FileFormat.WAV, ".wav", null),
+        new("MP3 320 kbps", FileFormat.MP3, ".mp3", "-b 320"),
+        new("MP3 256 kbps", FileFormat.MP3, ".mp3", "-b 256"),
+        new("MP3 192 kbps", FileFormat.MP3, ".mp3", "-b 192"),
+        new("MP3 128 kbps", FileFormat.MP3, ".mp3", "-b 128"),
+        new("OGG Vorbis ~256 kbps", FileFormat.OGG, ".ogg", "-q 8"),
+        new("OGG Vorbis ~192 kbps", FileFormat.OGG, ".ogg", "-q 6"),
+        new("OGG Vorbis ~128 kbps", FileFormat.OGG, ".ogg", "-q 4"),
+        new("Opus 192 kbps", FileFormat.OPUS, ".opus", "--bitrate 192"),
+        new("Opus 128 kbps", FileFormat.OPUS, ".opus", "--bitrate 128"),
+        new("Opus 96 kbps", FileFormat.OPUS, ".opus", "--bitrate 96"),
+    ];
+    
+    public static bool IsValidDirectory(string? path)
+    {
+        return !string.IsNullOrWhiteSpace(path) 
+               && Path.IsPathFullyQualified(path) 
+               && Directory.Exists(path);
+    }
+    
+    /// <summary>
+    /// Never overwrites: "name.mp3" -> "name (1).mp3" -> "name (2).mp3" ...
+    /// </summary>
+    public static string GetFreePath(string directory, string name, string extension)
+    {
+        var path = Path.Combine(directory, name + extension);
+        var counter = 1;
+        while (File.Exists(path))
+        {
+            path = Path.Combine(directory, $"{name} ({counter++}){extension}");
+        }
+        return path;
+    }
+    
+    /// <summary>
+    /// Blocking, call from a background thread. Throws when the conversion failed
+    /// </summary>
+    public static void Convert(string source, string target, ConverterPreset preset)
+    {
+        try
+        {
+            BassConverter.Convert(source, target, preset.Format, preset.Options);
+            
+            // the encoder writes audio only: tags, cover and lyrics follow the source
+            var destination = new ATL.Track(target);
+            new ATL.Track(source).CopyMetadataTo(destination);
+            destination.Save();
+        }
+        catch
+        {
+            // no half-written file left behind
+            if (File.Exists(target))
+            {
+                File.Delete(target);
+            }
+            throw;
+        }
+    }
+}

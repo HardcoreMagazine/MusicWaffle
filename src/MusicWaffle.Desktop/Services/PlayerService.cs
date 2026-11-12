@@ -140,6 +140,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
                 else
                 {
                     Start(_player, _activeItem);
+                    UpdatePlayedAt(_activeItem);
                 }
             }
             else
@@ -257,6 +258,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
             if (_player != null && _activeItem != null)
             {
                 Start(_player, _activeItem);
+                UpdatePlayedAt(_activeItem);
             }
             else
             {
@@ -320,6 +322,18 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         if (_player?.State is not (PlaybackState.Playing or PlaybackState.Paused))
         {
             Playing = false;
+        }
+    }
+    
+    /// <summary>
+    /// The item was handed to the player by the user or the queue (not a technical restart)
+    /// </summary>
+    private static void UpdatePlayedAt(IMediaItem item)
+    {
+        if (item is Track track)
+        {
+            LibraryTrackManagerService.SetLastPlayed(track);
+            WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(track, TableAction.UpdateItem));
         }
     }
     

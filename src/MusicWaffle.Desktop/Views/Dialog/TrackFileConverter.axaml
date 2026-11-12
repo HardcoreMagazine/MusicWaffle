@@ -1,0 +1,56 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
+        Width="400"
+        Height="200"
+        CanResize="False"
+        CanMinimize="False"
+        WindowStartupLocation="CenterOwner"
+        Title="{loc:Localize Dialog_FileConverter}"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.TrackFileConverter"
+        x:DataType="dialog:TrackFileConverterViewModel">
+    
+    <!--TODO: low: structure-->
+    <!--TODO: low: styling-->
+    <!--TODO: low: localization-->
+    <StackPanel Margin="15" Spacing="5">
+        <TextBlock Text="{Binding SourceName}" 
+                   ToolTip.Tip="{Binding SourceName}"
+                   TextTrimming="CharacterEllipsis" />
+        
+        <TextBlock Text="{loc:Localize Settings_Preset}" />
+        <ComboBox HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding Presets}"
+                  SelectedItem="{Binding SelectedPreset}"
+                  DisplayMemberBinding="{Binding Name}"
+                  IsEnabled="{Binding !IsBusy}" />
+        
+        <TextBlock Text="{loc:Localize Settings_OutputDirectory}" />
+        <TextBox Text="{Binding OutputDirectory}"
+                 IsEnabled="{Binding !IsBusy}" />
+        
+        <Grid>
+            <TextBlock Text="{loc:Localize Message_BadOutputDirectory}"
+                       Foreground="Red"
+                       IsVisible="{Binding BadPath}" />
+            <TextBlock Text="{loc:Localize Message_ConversionFailed}"
+                       Foreground="Red"
+                       IsVisible="{Binding Failed}" />
+        </Grid>
+        
+        <StackPanel Orientation="Horizontal" 
+                    HorizontalAlignment="Right" 
+                    Spacing="10">
+            <Button Content="{loc:Localize Action_Apply}"
+                    IsEnabled="{Binding !IsBusy}"
+                    Click="ApplyBtnOnClick" />
+            
+            <Button Content="{loc:Localize Action_Cancel}"
+                    IsCancel="True"
+                    IsEnabled="{Binding !IsBusy}"
+                    Click="CancelBtnOnClick" />
+        </StackPanel>
+    </StackPanel>
+    
+</Window>

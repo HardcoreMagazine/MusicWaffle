@@ -110,7 +110,17 @@ internal static class LibraryTrackManagerService
             track.Data.AlbumRating = rating;
         }
     }
-
+    
+    public static void SetLastPlayed(Track track)
+    {
+        if (track.Data != null)
+        {
+            var timestamp = DateTime.Now;
+            Db.SetLastPlayed(track.Data.Location, timestamp);
+            track.Data.LastPlayedAt = timestamp;
+        }
+    }
+    
     private static List<Track> Open(List<LibraryTrack> rows, int limit)
     {
         var tracks = new List<Track>();

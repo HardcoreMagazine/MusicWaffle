@@ -9,7 +9,7 @@ internal static class Messages
     /// <summary>
     /// Table -> Queue
     /// </summary>
-    public sealed record QueueRequest(IMediaItem Item, TableToQueueAction Action);
+    public sealed record QueueRequest(IMediaItem Item, TableAction Action);
     
     /// <summary>
     /// Table [double-click] -> Queue
@@ -65,4 +65,9 @@ internal static class Messages
     /// Service -> Queue
     /// </summary>
     public sealed record ItemDeleted(IMediaItem Item);
+    
+    /// <summary>
+    /// Converter -> Body
+    /// </summary>
+    public sealed record FolderContentChanged(string Directory);
 }

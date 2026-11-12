@@ -1,5 +1,8 @@
-﻿using Avalonia.Controls;
+﻿using System;
+using System.IO;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.ViewModels;
 
@@ -61,6 +64,15 @@ internal partial class HeaderMenu : UserControl
         {
             // otherwise - window initialized -> bring window up-front
             _aboutWindow.Activate();
+        }
+    }
+    
+    private async void OpenLogsOnClick(object? sender, RoutedEventArgs e)
+    {
+        var directory = new DirectoryInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Logs"));
+        if (directory.Exists && TopLevel.GetTopLevel(this) is { } topLevel)
+        {
+            await topLevel.Launcher.LaunchDirectoryInfoAsync(directory);
         }
     }
 }

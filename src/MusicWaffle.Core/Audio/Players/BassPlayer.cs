@@ -91,14 +91,17 @@ public sealed class BassPlayer : IPlayer, IDisposable
         {
             Log.Write(LogType.CRIT, $"[BassAudioPlayer] Failed to initialize BASS engine: '{Bass.LastError}'");
         }
+        
+        // plugins for reading (decoding) files:
         LoadPlugin("libbassflac.so", "bassflac.dll"); // FLAC support
+        LoadPlugin("libbassopus.so", "bassopus.dll"); // OPUS support
     }
     
     public void SetVolume(double value) 
         // BASS wrapper uses 2-point precision, but instead of double/float it uses INT32,
         // so "full" volume is 100 * 100 = 10_000
         => Bass.GlobalStreamVolume = (int)(Math.Clamp(value, 0d, 100d) * 100);
-
+    
     public void Play(IMediaItem track)
     {
         if (File.Exists(track.Location))
@@ -186,13 +189,9 @@ public sealed class BassPlayer : IPlayer, IDisposable
     private void LoadPlugin(string nameLinux, string nameWindows)
     {
         var runtimeId = OperatingSystem.IsLinux() ? "linux-x64" : "win-x64";
-        
         var targetLib = OperatingSystem.IsLinux() ? nameLinux : nameWindows;
-        
         var fullPath = Path.Combine(AppContext.BaseDirectory, "runtimes", runtimeId, "native", targetLib);        
-        
         var pluginHandle = Bass.PluginLoad(fullPath);
-        
         if (pluginHandle == 0)
         {
             Log.Write(LogType.CRIT, $"[BassAudioPlayer] Failed to initialize plugin '{targetLib}': '{Bass.LastError}'");
