@@ -1,11 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
+using MusicWaffle.Desktop.Services;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
@@ -52,6 +56,37 @@ internal partial class ContentTableViewModel : ViewModelBase
         if (row != null)
         {
             SelectionRequested?.Invoke(row);
+        }
+    }
+    
+    public void DeleteFile(Track track, bool permanent)
+    {
+        if (track.Data != null)
+        {
+            var location = track.Data.Location;
+            
+            // stop playback | clear active | remove from queue: the file has to be released first
+            WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(track));
+            try
+            {
+                if (File.Exists(location))
+                {
+                    if (permanent)
+                    {
+                        File.Delete(location);
+                    }
+                    else
+                    {
+                        FileToTrashService.Move(location);
+                    }
+                }
+                LibraryTrackManagerService.Delete(location);
+                Rows = Rows.Where(x => !ReferenceEquals(x, track)).ToList();
+            }
+            catch (Exception ex)
+            {
+                Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to delete '{location}', ex: '{ex.Message}'");
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -49,11 +50,19 @@ internal partial class ContentTable : UserControl
         _vm?.SelectionRequested += SelectRow;
     }
     
-    private void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
+    private async void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
         if (_vm != null && sender is MenuItem { Tag: TableToQueueAction action, DataContext: IMediaItem value })
         {
-            _vm.RequestTableToQueueAction(value, action);
+            if (action == TableToQueueAction.Delete)
+            {
+                // not a queue request: confirm first, the queue hears about it through 'ItemDeleted'
+                _ = DeleteItemAsync(value, false);
+            }
+            else
+            {
+                _vm.RequestTableToQueueAction(value, action);
+            }
         }
     }
     
@@ -83,7 +92,7 @@ internal partial class ContentTable : UserControl
         }
     }
     
-    private void MainTableOnDoubleTapped(object? sender, TappedEventArgs e)
+    private void MainTableOnDoubleClick(object? sender, TappedEventArgs e)
     {
         if (_vm != null 
             && MainTable.CollectionView is { } view
@@ -96,20 +105,29 @@ internal partial class ContentTable : UserControl
     
     private void MainTableOnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (_vm is { Target: { } target } && MainTable.CollectionView is { } view)
+        if (e.Key == Key.Delete && MainTable.SelectedItem is IMediaItem selected)
         {
-            var column = MainTable.Columns.FirstOrDefault(c => c.SortDirection != null) 
-                         ?? MainTable.Columns.OrderBy(c => c.DisplayIndex).FirstOrDefault();
-            if (column?.ColumnKey is string key)
+            // Delete: trash (files) | Shift+Delete: permanently
+            e.Handled = true;
+            _ = DeleteItemAsync(selected, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+        }
+        else
+        {
+            if (_vm is { Target: { } target } && MainTable.CollectionView is { } view)
             {
-                var binding = ColumnBinding.Create(key, target);
-                var ordered = view.OfType<IMediaItem>().ToList();
-                var index = TypeAheadService.FindNext(ordered, MainTable.SelectedIndex, e.KeySymbol, item => ColumnBinding.GetText(item, binding));
-                if (index >= 0)
+                var column = MainTable.Columns.FirstOrDefault(c => c.SortDirection != null) 
+                             ?? MainTable.Columns.OrderBy(c => c.DisplayIndex).FirstOrDefault();
+                if (column?.ColumnKey is string key)
                 {
-                    MainTable.SelectedIndex = index;
-                    MainTable.ScrollIntoView(ordered[index], null);
-                    e.Handled = true;
+                    var binding = ColumnBinding.Create(key, target);
+                    var ordered = view.OfType<IMediaItem>().ToList();
+                    var index = TypeAheadService.FindNext(ordered, MainTable.SelectedIndex, e.KeySymbol, item => ColumnBinding.GetText(item, binding));
+                    if (index >= 0)
+                    {
+                        MainTable.SelectedIndex = index;
+                        MainTable.ScrollIntoView(ordered[index], null);
+                        e.Handled = true;
+                    }
                 }
             }
         }
@@ -167,30 +185,25 @@ internal partial class ContentTable : UserControl
         if ((e.Source as Visual)
             ?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { ContextMenu: { } menu, DataContext: IMediaItem item })
         {
+            var isTrack = item is Track;
+            var isMusic = _vm?.Target == NavigationTarget.Music;
+            // properties are hidden when:
+            // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid system lag
+            // - track is inaccessible (was unable to read on load, thus can't update/save/write)
+            var hasProperties = item is Track track 
+                                && IsEditable(track) 
+                                && !isMusic;
+            
             foreach (var control in menu.Items.OfType<Control>())
             {
-                if (control.Name is nameof(TableTrackPropertiesSeparator) or nameof(TableTrackProperties))
+                control.IsVisible = control.Name switch
                 {
-                    // these options are not visible/disabled when:
-                    // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid system lag
-                    // - sender is not row that contains Track object
-                    // - sender is Track object, but inaccessible (was unable to read on load, thus can't update/save/write)
-                    control.IsVisible = _vm?.Target != NavigationTarget.Music 
-                                        && item is Track track 
-                                        && IsEditable(track);
-                }
-                else
-                {
-                    if (control.Name is nameof(TableStationAdd) or nameof(TableStationEdit) or nameof(TableStationDelete))
-                    {
-                        // station management: radio station rows only
-                        control.IsVisible = item is RadioStation;
-                    }
-                    if (control.Name is nameof(ItemAddNext) or nameof(ItemAddLast))
-                    {
-                        control.IsVisible = item is not RadioStation; // not offered for radio stations
-                    }
-                }
+                    nameof(ItemAddNext) or nameof(ItemAddLast) => isTrack,
+                    nameof(TableMusicSeparator) => isTrack && isMusic,
+                    nameof(TableStationEdit) or nameof(TableStationAdd) => !isTrack,
+                    nameof(TableTrackPropertiesSeparator) or nameof(TableTrackProperties) => hasProperties,
+                    _ => true
+                };
             }
         }
     }
@@ -240,7 +253,7 @@ internal partial class ContentTable : UserControl
         {
             if (sender is MenuItem { DataContext: RadioStation station })
             {
-                var dialog = new Confirm("Dialog_ConfirmAction", "Message_ConfirmDeleteStation", "Action_Delete");
+                var dialog = new Confirm("Dialog_ConfirmAction", "Message_DeletePermanently", "Action_Delete");
                 if (await dialog.ShowDialog<bool>(ParentWindow))
                 {
                     // item leaves the player and the queue first
@@ -389,6 +402,29 @@ internal partial class ContentTable : UserControl
             foreach (var icon in cell.GetLogicalDescendants().OfType<PathIcon>())
             {
                 icon.SetCurrentValue(Visual.IsVisibleProperty, !icon.IsVisible);
+            }
+        }
+    }
+    
+    private async Task DeleteItemAsync(IMediaItem item, bool permanent)
+    {
+        //TODO: low: this might need to be changed when new features are added
+        
+        // only local files can go into trash: everything else is stored in db
+        permanent = permanent || item is not Track;
+        
+        var dialog = new Confirm("Dialog_ConfirmAction", permanent ? "Message_DeletePermanently" : "Message_MoveToTrash");
+        if (await dialog.ShowDialog<bool>(ParentWindow))
+        {
+            switch (item)
+            {
+                case Track track:
+                    _vm?.DeleteFile(track, permanent);
+                    break;
+                case RadioStation station:
+                    WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(station));
+                    RadioStationManagerService.Delete(station);
+                    break;
             }
         }
     }

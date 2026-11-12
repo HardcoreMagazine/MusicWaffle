@@ -133,7 +133,7 @@
   "Action_PlayNow": "Play Now",
   "Action_AddNext": "Add Next",
   "Action_AddLast": "Add Last",
-  "Action_AddStation": "Add Radio Station",
+  "Action_AddStation": "Add New Radio Station",
   "Action_SkipItem": "Skip Item",
   "Action_StopAfterThisItem": "Stop After This Item",
   "Action_LocateInSource": "Locate Item In Source",
@@ -164,5 +164,8 @@
   "Message_SelectFolder": "Select Folder",
   "Message_SetupCompleteTitle": "Setup Complete",
   "Message_SetupCompleteText": "All set up and ready to play",
-  "Message_ConfirmDeleteStation": "Are you sure you want to remove this Radio Station from the app?"
+  "Message_MoveToTrash": "Are you sure you want to delete this item?",
+  "Message_DeletePermanently": "Are you sure you want to PERMANENTLY delete this item?",
+  "Message_StationNotAdded": "Failed to add: similar item exists or URL is invalid",
+  "Message_StationNotSaved": "Failed to update: similar item exists or URL is invalid"
 }

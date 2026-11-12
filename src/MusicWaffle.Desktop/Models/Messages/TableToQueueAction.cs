@@ -3,6 +3,7 @@
 internal enum TableToQueueAction
 {
     Update,
+    Delete,
     PlayNow,
     AddNext,
     AddLast,

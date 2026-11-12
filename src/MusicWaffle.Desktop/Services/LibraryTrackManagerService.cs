@@ -70,6 +70,8 @@ internal static class LibraryTrackManagerService
     
     public static void Delete(IEnumerable<string> locations) => Db.Delete(locations);
     
+    public static void Delete(string location) => Db.Delete([location]);
+    
     public static void IncrementPlayCount(Track track)
     {
         if (track.Data != null)
