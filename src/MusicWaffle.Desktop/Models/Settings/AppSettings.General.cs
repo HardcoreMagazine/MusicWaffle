@@ -33,11 +33,6 @@ internal partial class AppSettings
         // [ObservableProperty] private bool _confirmMoveOnDragDrop = true;
         
         // /// <summary>
-        // /// Flag: popup-confirm permanent file deletions
-        // /// </summary>
-        // [ObservableProperty] private bool _confirmPermanentDelete = true;
-        
-        // /// <summary>
         // /// Flag: popup-confirm closing the app when item is playing
         // /// </summary>
         // [ObservableProperty] private bool _confirmAppCloseOnPlaying = false;
