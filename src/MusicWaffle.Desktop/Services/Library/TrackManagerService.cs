@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
 
-namespace MusicWaffle.Desktop.Services;
+namespace MusicWaffle.Desktop.Services.Library;
 
 /// <summary>
 /// Wrapper/API for DB exchanges
 /// </summary>
-internal static class LibraryTrackManagerService
+internal static class TrackManagerService
 {
     /// <summary>
     /// Pull as many as (count * N) items - not fool-proof, but a basic safety net
@@ -23,32 +24,42 @@ internal static class LibraryTrackManagerService
     
     public static List<Track> GetByLocations(FileInfo[] files)
     {
-        var existing = Db.GetByPaths(files.Select(f => f.FullName));
+        // one lookup per file instead of a search through all rows
+        var existing = new Dictionary<string, LibraryTrack>(StringComparer.FromComparison(SCM));
+        foreach (var row in Db.GetByPaths(files.Select(f => f.FullName)))
+        {
+            existing.TryAdd(row.Location, row);
+        }
         var result = new List<Track>();
         var toUpdate = new List<Track>();
         foreach (var fileInfo in files)
         {
-            var row = existing.FirstOrDefault(t => string.Equals(t.Location, fileInfo.FullName, SCM));
-            if (row != null && row.DateModified == fileInfo.LastWriteTime && row.Size == fileInfo.Length)
+            try
             {
-                // matches DB, no update needed
-                result.Add(new Track(row, fileInfo.FullName));
+                existing.TryGetValue(fileInfo.FullName, out var row);
+                if (row != null && row.DateModified == fileInfo.LastWriteTime && row.Size == fileInfo.Length)
+                {
+                    // matches DB, no update needed
+                    result.Add(new Track(row, fileInfo.FullName));
+                }
+                else
+                {
+                    // exists in DB, but was modified outside of program
+                    var track = new Track(fileInfo);
+                    track.Hydrate(row);
+                    toUpdate.Add(track);
+                    result.Add(track);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                // exists in DB, but was modified outside of program
-                var track = new Track(fileInfo);
-                track.Hydrate(row);
-                toUpdate.Add(track);
-                result.Add(track);
+                Log.Write(LogType.ERROR, $"[TrackManagerService.GetByLocations] Skipping file '{fileInfo.FullName}': '{ex.Message}'");
             }
         }
-        
         if (toUpdate.Count > 0)
         {
             Merge(toUpdate);
         }
-        
         return result;
     }
     

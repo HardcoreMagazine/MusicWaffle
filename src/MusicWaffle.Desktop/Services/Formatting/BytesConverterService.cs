@@ -1,4 +1,4 @@
-﻿namespace MusicWaffle.Desktop.Services;
+﻿namespace MusicWaffle.Desktop.Services.Formatting;
 
 internal static class BytesConverterService
 {

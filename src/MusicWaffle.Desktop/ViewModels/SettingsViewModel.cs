@@ -8,6 +8,8 @@ using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Playback;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 using MusicWaffle.Localization;
@@ -84,6 +86,9 @@ internal partial class SettingsViewModel : ViewModelBase
         _settingsService.Apply(Snapshot, true, true, false);
         _settingsService.Save();
         
+        // refresh current value (in case user keeps the window open)
+        Snapshot = _settingsService.GetLiveSnapshot();
+        
         if (playDeviceChanged)
         {
             WeakReferenceMessenger.Default.Send(new Messages.PlaybackDeviceChanged());
@@ -108,14 +113,16 @@ internal partial class SettingsViewModel : ViewModelBase
         _settingsService.Apply(defaults, true, true, false);
         _settingsService.Save();
         
+        Snapshot = _settingsService.GetLiveSnapshot();
+        SelectedTheme = Themes.FirstOrDefault(x => x.DisplayName == Snapshot.General.ThemeName);
+        SelectedLanguage = Languages.FirstOrDefault(x => x.Code == Snapshot.General.LocaleCode);
+        SelectedDevice = AvailableDevices.FirstOrDefault(x => x.Index == Snapshot.Player.PlaybackDeviceIndex);
+        
         if (playDeviceChanged)
         {
             WeakReferenceMessenger.Default.Send(new Messages.PlaybackDeviceChanged());
         }
-        if (_settingsService.IsRestartRequired)
-        {
-            RestartRequested?.Invoke();
-        }
+        RestartRequested?.Invoke();
     }
     
     [RelayCommand]

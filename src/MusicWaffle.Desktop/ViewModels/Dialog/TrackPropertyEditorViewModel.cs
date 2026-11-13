@@ -7,12 +7,19 @@ using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.Formatting;
+using MusicWaffle.Desktop.Services.Library;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
 
 namespace MusicWaffle.Desktop.ViewModels.Dialog;
 
 internal partial class TrackPropertyEditorViewModel : ViewModelBase
 {
+    /// <summary>
+    /// True when anything editable differs from how the track looked when it was shown
+    /// </summary>
+    public bool HasChanged => !ReferenceEquals(Track.CoverArt, _baselineCover) || Describe(Track) != _baseline;
+    
     [ObservableProperty] private string _title = string.Empty;
     [ObservableProperty] private string _lyricsSynced = string.Empty;
     [ObservableProperty] private string _lyricsUnsynced = string.Empty;
@@ -20,6 +27,9 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     [ObservableProperty] private string _sizeNamed = string.Empty;
     [ObservableProperty] private Track[] _albumTracks = [];
     [ObservableProperty] private Track _track;
+    
+    private string _baseline = string.Empty;
+    private byte[]? _baselineCover;
     
     /// <summary>
     /// Every passed track must have: Inaccessible == false, Data != null, Lyrics != null
@@ -36,22 +46,14 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
             ? value.Data.Title 
             : value.Data.Filename;
         SizeNamed = BytesConverterService.BytesToNamedString(value.Data.Size);
-        
-        if (value.Lyrics.SyncedLyrics is { Count: > 0 })
-        {
-            LyricDisplayModeSync = true;
-            LyricsSynced = value.Lyrics.GetRawText(true);
-        }
-        else
-        {
-            // clear state set by previous|next track
-            LyricDisplayModeSync = false;
-        }
-        
-        if (value.Lyrics.UnsyncedLyrics != null)
-        {
-            LyricsUnsynced = value.Lyrics.GetRawText(false);
-        }
+    
+        // always overwritten: text left from the previous track would be saved into this one
+        LyricsSynced = value.Lyrics.GetRawText(true);
+        LyricsUnsynced = value.Lyrics.GetRawText(false);
+        LyricDisplayModeSync = value.Lyrics.SyncedLyrics is { Count: > 0 };
+    
+        _baseline = Describe(value);
+        _baselineCover = value.CoverArt;
     }
     
     [RelayCommand]
@@ -84,12 +86,14 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         t.Lyrics.Update(LyricsUnsynced, LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
         
         // then try to push into file
+        var saved = false;
         try
         {
             // pass changes upstream before attempting file write (file could be busy by Player)
             WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(t, true));
             // write into file
             await t.SaveChangesAsync();
+            saved = true;
         }
         catch (Exception ex)
         {
@@ -100,13 +104,41 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
             WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(t, false));
         }
         
-        // then push update into global library
-        LibraryTrackManagerService.SetFavorite(t, t.Data.IsFavorite);
-        LibraryTrackManagerService.SetTrackRating(t, t.Data.TrackRating);
-        LibraryTrackManagerService.SetAlbumRating(t, t.Data.AlbumRating);
-        LibraryTrackManagerService.Merge(t);
-        
-        // notify: item has changed
-        WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(t, TableAction.UpdateItem));
+        // library and views only follow a file that was actually written
+        if (saved)
+        {
+            TrackManagerService.SetFavorite(t, t.Data.IsFavorite);
+            TrackManagerService.SetTrackRating(t, t.Data.TrackRating);
+            TrackManagerService.SetAlbumRating(t, t.Data.AlbumRating);
+            TrackManagerService.Merge(t);
+            
+            // notify: item has changed
+            WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(t, TableAction.UpdateItem));
+        }
+    }
+    
+    private string Describe(Track track)
+    {
+        var lt = track.Data!;
+        return string.Join('\u001f',
+        [
+            lt.Title,
+            lt.SubTitle,
+            lt.AlbumArtist,
+            lt.Album,
+            lt.Publisher,
+            lt.Composer,
+            lt.Conductor,
+            lt.Genre,
+            lt.Number,
+            lt.NumberOfTotal,
+            lt.Year,
+            lt.Comment,
+            lt.TrackRating,
+            lt.AlbumRating,
+            lt.IsFavorite,
+            LyricsSynced,
+            LyricsUnsynced
+        ]);
     }
 }

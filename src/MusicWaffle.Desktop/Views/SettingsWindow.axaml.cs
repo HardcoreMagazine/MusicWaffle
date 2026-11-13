@@ -60,22 +60,14 @@ public partial class SettingsWindow : Window
     {
         try
         {
-            var restartNow = await new Confirm("Dialog_RestartRequired", "Message_RestartRequired", 
-                    "Action_RestartNow", "Action_RestartLater")
-                .ShowDialog<bool>(ParentWindow);
-            
-            if (restartNow)
+            var restartDialog = new Confirm("Dialog_RestartRequired", "Message_RestartRequired", 
+                "Action_RestartNow", "Action_RestartLater");
+            if (await restartDialog.ShowDialog<bool>(ParentWindow))
             {
-                // try to start a new process on background
-                var processPath = Environment.ProcessPath;
-                if (!string.IsNullOrEmpty(processPath))
-                {
-                    Process.Start(processPath);
-                }
-                // then, regardless if new start was successful -> shut down current instance
+                App.RestartOnExit = true; // notify App that restart is required
                 if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
                 {
-                    desktop.Shutdown(); 
+                    desktop.TryShutdown(); 
                 }
             }
         }
@@ -192,7 +184,6 @@ public partial class SettingsWindow : Window
             
             vm.ApplySnapshotCommand.Execute(null);
         }
-        Close();
     }
 
     private void CancelBtnOnClick(object? sender, RoutedEventArgs e)

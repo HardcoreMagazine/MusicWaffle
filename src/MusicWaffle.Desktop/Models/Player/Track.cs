@@ -123,12 +123,14 @@ internal partial class Track : ObservableObject, IMediaItem
                     : null
                 : null;
             
-            // update front cover art [note: clears any cover except for FRONT]
-            if (CoverArt != null && CoverArt.Length > 0)
+            // update front cover art only when it was changed: other embedded pictures stay untouched
+            if (CoverArt != null && CoverArt.Length > 0 && !CoverArt.AsSpan().SequenceEqual(GetCoverArt(atlTrack)))
             {
-                atlTrack.EmbeddedPictures.Clear();
-                var picture = PictureInfo.fromBinaryData(CoverArt, PictureInfo.PIC_TYPE.Front);
-                atlTrack.EmbeddedPictures.Add(picture);
+                foreach (var front in atlTrack.EmbeddedPictures.Where(p => p.PicType == PictureInfo.PIC_TYPE.Front).ToList())
+                {
+                    atlTrack.EmbeddedPictures.Remove(front);
+                }
+                atlTrack.EmbeddedPictures.Add(PictureInfo.fromBinaryData(CoverArt, PictureInfo.PIC_TYPE.Front));
             }
             
             // update lyrics
@@ -137,14 +139,19 @@ internal partial class Track : ObservableObject, IMediaItem
             {
                 atlTrack.Lyrics.Add(lyricsInfo);
             }
-            // write to file
-            await atlTrack.SaveAsync();
             
-            // the file changed on disk -> LibraryTrack follows it (same path as "modified outside of program")
+            // write to file
+            if (!await atlTrack.SaveAsync())
+            {
+                throw new IOException($"Failed to write file: '{Data.Location}'");
+            }
+            
+            // the file changed on disk -> the whole object follows it
             var fresh = new Track(new FileInfo(Data.Location));
             fresh.Hydrate(Data);
-            //TODO: med: add 'is favorite' button to customization 
             Data = fresh.Data;
+            Lyrics = fresh.Lyrics;
+            CoverArt = fresh.CoverArt;
         }
     }
     
@@ -231,7 +238,11 @@ internal partial class Track : ObservableObject, IMediaItem
         {
             var unSyncInfo = new LyricsInfo
             {
-                Format = LyricsInfo.LyricsFormat.LRC,
+                // FLAC, OGG etc. hold one lyrics text and only save an entry marked UNSYNCHRONIZED;
+                // marked so only when there are no synced lyrics, which keep their priority there
+                Format = result.Count == 0 
+                    ? LyricsInfo.LyricsFormat.UNSYNCHRONIZED 
+                    : LyricsInfo.LyricsFormat.LRC,
                 UnsynchronizedLyrics = Lyrics.UnsyncedLyrics.ReplaceLineEndings("\n")
             };
             result.Add(unSyncInfo);

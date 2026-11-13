@@ -3,8 +3,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.ViewModels.Main;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
+using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;
 
 namespace MusicWaffle.Desktop.ViewModels;
 
@@ -37,7 +39,7 @@ internal partial class MainViewModel : ViewModelBase
             PlayerService.Muted = session.Muted;
             
             Body.Navigation.RestorePartial(session);
-            Body.Queue.RestorePartial(session);
+            _ = Body.Queue.RestorePartialAsync(session);
         }
         catch (Exception ex)
         {

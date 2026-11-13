@@ -1,6 +1,7 @@
 ﻿using System.Text.Json.Serialization;
 using Avalonia.Controls;
 using MusicWaffle.Desktop.Converters;
+using MusicWaffle.Desktop.Converters.Json;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Localization;
 

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace MusicWaffle.Desktop.Services;
+namespace MusicWaffle.Desktop.Services.GUI;
 
 internal static class TypeAheadService
 {

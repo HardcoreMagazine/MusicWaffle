@@ -12,17 +12,16 @@
                     <MenuItem Header="{loc:Localize DockMenu_File}">
                         <!--TEMP DISABLED-->
                         <MenuItem Header="{loc:Localize DockMenu_AddFilesToLibrary}"
-                                  IsEnabled="False" />
+                                  IsEnabled="False"/>
                         
-                        <!--TEMP DISABLED-->
                         <MenuItem Header="{loc:Localize DockMenu_ScanFoldersForNewFiles}"
-                                  IsEnabled="False" />
+                                  Click="DeepScanFoldersBtnOnClick"/>
                         
                         <MenuItem Header="{loc:Localize DockMenu_Settings}" 
-                                  Click="SettingsBtnOnClick" />
+                                  Click="SettingsBtnOnClick"/>
                         
                         <MenuItem Header="{loc:Localize DockMenu_Exit}" 
-                                  Click="ExitBtnOnClick" />
+                                  Click="ExitBtnOnClick"/>
                     </MenuItem>
                     
                     <MenuItem Header="{loc:Localize DockMenu_Help}">
@@ -31,7 +30,7 @@
                         
                         <!--TEMP DISABLED-->
                         <MenuItem Header="{loc:Localize DockMenu_OnlineHelp}" 
-                                  IsEnabled="False" />
+                                  IsEnabled="False"/>
                         
                         <MenuItem Header="{loc:Localize DockMenu_About}" 
                                   Click="AboutBtnOnClick"/>

@@ -3,7 +3,7 @@ using System.Linq;
 using ManagedBass;
 using MusicWaffle.Desktop.Models.Settings;
 
-namespace MusicWaffle.Desktop.Services;
+namespace MusicWaffle.Desktop.Services.Playback;
 
 internal static class AudioDeviceService
 {

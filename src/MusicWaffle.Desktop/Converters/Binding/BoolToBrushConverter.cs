@@ -5,7 +5,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
-namespace MusicWaffle.Desktop.Converters;
+namespace MusicWaffle.Desktop.Converters.Binding;
 
 public class BoolToBrushConverter : IValueConverter
 {

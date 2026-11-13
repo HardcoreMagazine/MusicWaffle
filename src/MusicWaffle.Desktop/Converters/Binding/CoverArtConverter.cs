@@ -6,7 +6,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
-namespace MusicWaffle.Desktop.Converters;
+namespace MusicWaffle.Desktop.Converters.Binding;
 
 public class CoverArtConverter : IValueConverter
 {
@@ -22,7 +22,8 @@ public class CoverArtConverter : IValueConverter
             {
                 using (var ms = new MemoryStream(bytes))
                 {
-                    return new Bitmap(ms);
+                    // decoded at display size: a full-size cover can take tens of MB each
+                    return Bitmap.DecodeToWidth(ms, 512);
                 }
             }
             catch (Exception ex)

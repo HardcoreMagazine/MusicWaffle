@@ -3,8 +3,10 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.Formatting;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 using MusicWaffle.Localization;
+using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;
 
 namespace MusicWaffle.Desktop.ViewModels.Main;
 

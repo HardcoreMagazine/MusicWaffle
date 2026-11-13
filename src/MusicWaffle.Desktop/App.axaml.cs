@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -8,6 +9,7 @@ using MusicWaffle.Core.Database.Preferences;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views;
@@ -17,7 +19,9 @@ namespace MusicWaffle.Desktop;
 
 internal partial class App : Application
 {
-    private SettingsService SettingsService;
+    public static bool RestartOnExit { get; set; }
+    
+    private static SettingsService SettingsService;
     
     public override void Initialize()
     {
@@ -60,18 +64,26 @@ internal partial class App : Application
             
             desktop.ShutdownRequested += (_, _) =>
             {
-                //TODO: low: add popup here giving instructions on how to report the issue
                 PerformSafeShutdown(desktop);
             };
             
-            // handle all unexpected / unhandled exceptions
-            //TODO: low: collect info on which exceptions should be ignored and which should trigger shutdown
-            //--right now most severe exceptions are handled inside methods/classes that call/use them,
-            //--but in case of unexpected events a proper categorization is needed
+            TaskScheduler.UnobservedTaskException += (_, e) =>
+            {
+                Log.Write(LogType.ERROR, $"Unobserved task exception: {e.Exception}");
+                e.SetObserved();
+            };
+            
+            Dispatcher.UnhandledException += (_, e) =>
+            {
+                Log.Write(LogType.ERROR, $"Unhandled UI exception: {e.Exception}");
+                e.Handled = true;
+            };
+            
             AppDomain.CurrentDomain.UnhandledException += (s, e) => 
             {
+                //TODO: low: add popup here giving instructions on how to report the issue
                 Log.Write(LogType.FATAL, $"Unhandled Exception: {e.ExceptionObject}");
-                PerformSafeShutdown(desktop);
+                PerformSafeShutdown(desktop, 1);
             };
         }
         
@@ -82,7 +94,7 @@ internal partial class App : Application
 #endif
     }
     
-    private void PerformSafeShutdown(IClassicDesktopStyleApplicationLifetime desktop)
+    private void PerformSafeShutdown(IClassicDesktopStyleApplicationLifetime desktop, int exitCode = 0)
     {
         try
         {
@@ -98,18 +110,22 @@ internal partial class App : Application
         }
         catch (Exception ex)
         {
-            try
-            {
-                Log.Write(LogType.ERROR, $"Error during safe shutdown cleanup: {ex.Message}");
-            }
-            catch
-            {
-                // ignored
-            }
+            Log.Write(LogType.ERROR, $"Error during safe shutdown cleanup: {ex.Message}");
         }
         finally
         {
-            Environment.Exit(0);
+            try
+            {
+                // restart: the new instance starts only after everything is saved
+                if (RestartOnExit && !string.IsNullOrEmpty(Environment.ProcessPath))
+                {
+                    Process.Start(Environment.ProcessPath);
+                }
+            }
+            finally
+            {
+                Environment.Exit(exitCode);
+            }
         }
     }
 }

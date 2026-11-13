@@ -10,6 +10,8 @@ using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.Files;
+using MusicWaffle.Desktop.Services.Library;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
@@ -80,7 +82,7 @@ internal partial class ContentTableViewModel : ViewModelBase
                         FileToTrashService.Move(location);
                     }
                 }
-                LibraryTrackManagerService.Delete(location);
+                TrackManagerService.Delete(location);
                 Rows = Rows.Where(x => !ReferenceEquals(x, track)).ToList();
             }
             catch (Exception ex)

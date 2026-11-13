@@ -4,7 +4,9 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Services.Library;
 using MusicWaffle.Desktop.ViewModels;
+using MusicWaffle.Desktop.Views.Dialog;
 
 namespace MusicWaffle.Desktop.Views.Main;
 
@@ -73,6 +75,31 @@ internal partial class HeaderMenu : UserControl
         if (directory.Exists)
         {
             await Root.Launcher.LaunchDirectoryInfoAsync(directory);
+        }
+    }
+    
+    private async void DeepScanFoldersBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (Root.DataContext is MainViewModel vm && sender is MenuItem menuItem)
+        {
+            var dialog = new Confirm("Dialog_ConfirmAction", "Message_DeepScanFolders");
+            if (await dialog.ShowDialog<bool>(Root))
+            {
+                // no second scan while this one runs
+                menuItem.IsEnabled = false;
+                
+                // playback is paused for the duration of the scan
+                var wasPlaying = vm.PlayerService.Playing;
+                vm.PlayerService.Playing = false;
+                
+                await LibraryScannerService.DeepScanDirectories(vm.SettingsService.Live.Player.DeepScanPaths.ToArray());
+                
+                if (wasPlaying)
+                {
+                    vm.PlayerService.Playing = true;
+                }
+                menuItem.IsEnabled = true;
+            }
         }
     }
 }

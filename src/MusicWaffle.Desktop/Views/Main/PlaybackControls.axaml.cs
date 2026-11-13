@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using MusicWaffle.Desktop.Services.Formatting;
 using MusicWaffle.Desktop.ViewModels.Main;
 using Track = Avalonia.Controls.Primitives.Track;
 
@@ -40,7 +41,7 @@ internal partial class PlaybackControls : UserControl
                 var value = ProgressBarSlider.Minimum + ratio * (ProgressBarSlider.Maximum - ProgressBarSlider.Minimum);
                 
                 SeekPopup.HorizontalOffset = pos.X - track.Bounds.Width / 2;
-                SeekPopupText.Text = Services.TimeConverterService.DoubleToTimeString(value);
+                SeekPopupText.Text = TimeConverterService.DoubleToTimeString(value);
             }
         }
     }

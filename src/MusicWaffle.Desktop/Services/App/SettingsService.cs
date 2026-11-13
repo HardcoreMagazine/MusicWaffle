@@ -5,7 +5,7 @@ using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Localization;
 
-namespace MusicWaffle.Desktop.Services;
+namespace MusicWaffle.Desktop.Services.App;
 
 internal sealed class SettingsService
 {

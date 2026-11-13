@@ -174,5 +174,6 @@
   "Message_StationNotAdded": "Failed to add: similar item exists or URL is invalid",
   "Message_StationNotSaved": "Failed to update: similar item exists or URL is invalid",
   "Message_BadOutputDirectory": "Selected output directory is not valid",
-  "Message_ConversionFailed": "File conversion failed, check permissions"
+  "Message_ConversionFailed": "File conversion failed, check permissions",
+  "Message_DeepScanFolders": "Begin deep scanning library for new audio files? \nThe scan may take some time."
 }

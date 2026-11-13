@@ -4,7 +4,7 @@ using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 
-namespace MusicWaffle.Desktop.Services;
+namespace MusicWaffle.Desktop.Services.GUI;
 
 internal static class ColumnFactoryService
 {

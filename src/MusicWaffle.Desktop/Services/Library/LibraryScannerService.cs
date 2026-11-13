@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
 
-namespace MusicWaffle.Desktop.Services;
+namespace MusicWaffle.Desktop.Services.Library;
 
 internal static class LibraryScannerService
 {
@@ -17,19 +18,34 @@ internal static class LibraryScannerService
     {
         await Task.Run(() =>
         {
-            // only folders that exist right now
-            var roots = paths
-                .Where(p => !string.IsNullOrWhiteSpace(p) && Directory.Exists(p))
-                .Select(Path.GetFullPath)
-                .Distinct(PathComparer)
-                .ToList();
-            
-            var files = GetFiles(roots, maxDepth);
-            foreach (var chunk in files.Chunk(BatchSize))
+            try
             {
-                var tracks = chunk.Select(file => new Track(file)).ToList();
-                
-                LibraryTrackManagerService.Merge(tracks);
+                var roots = paths
+                    .Where(p => !string.IsNullOrWhiteSpace(p) && Directory.Exists(p))
+                    .Select(Path.GetFullPath)
+                    .Distinct(PathComparer)
+                    .ToList();
+                var files = GetFiles(roots, maxDepth);
+                foreach (var chunk in files.Chunk(BatchSize))
+                {
+                    var tracks = new List<Track>();
+                    foreach (var file in chunk)
+                    {
+                        try
+                        {
+                            tracks.Add(new Track(file));
+                        }
+                        catch (Exception ex)
+                        {
+                            Log.Write(LogType.ERROR, $"[LibraryScannerService] Skipped '{file.FullName}': '{ex.Message}'");
+                        }
+                    }
+                    TrackManagerService.Merge(tracks);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write(LogType.ERROR, $"[LibraryScannerService] Scan stopped: '{ex.Message}'");
             }
         });
     }

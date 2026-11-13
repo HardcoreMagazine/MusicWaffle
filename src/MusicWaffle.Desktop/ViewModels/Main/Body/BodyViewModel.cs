@@ -12,12 +12,14 @@ using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Library;
+using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
 internal partial class BodyViewModel : ViewModelBase, 
     IRecipient<Messages.LocateRequest>, 
-    IRecipient<Messages.TrackTwoStageUpdate>,
     IRecipient<Messages.RadioStationsChanged>,
     IRecipient<Messages.FolderContentChanged>,
     IRecipient<Messages.QueueRequest>
@@ -49,25 +51,6 @@ internal partial class BodyViewModel : ViewModelBase,
     public void Receive(Messages.LocateRequest message)
     {
         _ = LocateAsync(message.Item);
-    }
-    
-    public void Receive(Messages.TrackTwoStageUpdate message)
-    {
-        // only 'update finished'
-        if (!message.Begin)
-        {
-            // the saved instance is already up to date, other instances of the same file follow it
-            foreach (var row in ContentTable.Rows)
-            {
-                SyncTrack(row, message.Track);
-            }
-            foreach (var queueItem in Queue.Items)
-            {
-                SyncTrack(queueItem.Item, message.Track);
-            }
-        }
-        //TODO: low: this method has to be extended to cover for other IMediaItem objects later
-        // BUT ONLY ITEMS SIMILAR TO 'Track' (e.g. audiobooks)
     }
     
     public void Receive(Messages.RadioStationsChanged message)
@@ -104,14 +87,6 @@ internal partial class BodyViewModel : ViewModelBase,
                     track.RefreshData();
                 }
             }
-        }
-    }
-    
-    private static void SyncTrack(IMediaItem item, Track saved)
-    {
-        if (item is Track track && !ReferenceEquals(track, saved) && string.Equals(track.Data?.Location, saved.Data?.Location, SCM))
-        {
-            track.CopyFrom(saved);
         }
     }
     
@@ -171,7 +146,7 @@ internal partial class BodyViewModel : ViewModelBase,
     
     private void OnFilesLoaded(FileInfo[] files)
     {
-        _ = ShowAsync(NavigationTarget.LocalComputer, () => LibraryTrackManagerService.GetByLocations(files), ++_requestId);
+        _ = ShowAsync(NavigationTarget.LocalComputer, () => TrackManagerService.GetByLocations(files), ++_requestId);
     }
     
     private async Task ShowAsync(NavigationTarget target, Func<IReadOnlyList<IMediaItem>> load, int id)
@@ -205,11 +180,11 @@ internal partial class BodyViewModel : ViewModelBase,
     {
         return target switch
         {
-            NavigationTarget.Music => LibraryTrackManagerService.GetAll(),
-            NavigationTarget.PlaybackHistory => LibraryTrackManagerService.GetRecentlyPlayed(),
-            NavigationTarget.RecentlyAdded => LibraryTrackManagerService.GetRecentlyAdded(),
-            NavigationTarget.RecentlyModified => LibraryTrackManagerService.GetRecentlyModified(),
-            NavigationTarget.MostPlayed => LibraryTrackManagerService.GetMostPlayed(),
+            NavigationTarget.Music => TrackManagerService.GetAll(),
+            NavigationTarget.PlaybackHistory => TrackManagerService.GetRecentlyPlayed(),
+            NavigationTarget.RecentlyAdded => TrackManagerService.GetRecentlyAdded(),
+            NavigationTarget.RecentlyModified => TrackManagerService.GetRecentlyModified(),
+            NavigationTarget.MostPlayed => TrackManagerService.GetMostPlayed(),
             NavigationTarget.OnlineRadio => RadioStationManagerService.GetAll(),
             // NavigationTarget.Podcasts => expr,
             // NavigationTarget.Audiobooks => expr,

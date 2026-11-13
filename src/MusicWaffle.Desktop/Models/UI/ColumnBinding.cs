@@ -2,6 +2,7 @@
 using Avalonia.Data;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Desktop.Converters;
+using MusicWaffle.Desktop.Converters.Binding;
 using MusicWaffle.Desktop.Models.Player;
 
 namespace MusicWaffle.Desktop.Models.UI;

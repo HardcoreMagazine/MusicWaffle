@@ -1,8 +1,10 @@
 ﻿using System;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using MusicWaffle.Desktop.Models.Player.Lyrics;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 
@@ -10,13 +12,30 @@ namespace MusicWaffle.Desktop.Views.Main.Body.UpcomingPane;
 
 internal partial class CurrentItemDetails : UserControl
 {
+    private TopLevel? _topLevel;
+    
     public CurrentItemDetails()
     {
         InitializeComponent();
         LyricsListBox.AddHandler(PointerPressedEvent, LyricsListBoxOnPointerClick, RoutingStrategies.Tunnel, true);
         DataContextChanged += OnDataContextChanged;
     }
+    
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        // presses anywhere in the window, including on controls that never take focus
+        _topLevel = TopLevel.GetTopLevel(this);
+        _topLevel?.AddHandler(PointerPressedEvent, WindowOnPointerPressed, RoutingStrategies.Tunnel, true);
+    }
 
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _topLevel?.RemoveHandler(PointerPressedEvent, WindowOnPointerPressed);
+        _topLevel = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+    
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
         if (DataContext is QueueViewModel vm)
@@ -54,7 +73,7 @@ internal partial class CurrentItemDetails : UserControl
             }
         }
     }
-
+    
     private void LyricGridOnDoubleClick(object? sender, TappedEventArgs e)
     {
         if (DataContext is QueueViewModel vm && !vm.LyricEditMode)
@@ -124,6 +143,18 @@ internal partial class CurrentItemDetails : UserControl
     private void LyricsEditBoxOnLostFocus(object? sender, FocusChangedEventArgs e)
     {
         if (DataContext is QueueViewModel vm)
+        {
+            vm.LyricEditMode = false;
+        }
+    }
+    
+    private void WindowOnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        // a press outside the edit box ends the edit; presses on the box itself (right-click -> its menu) do not
+        if (DataContext is QueueViewModel { LyricEditMode: true } vm
+            && e.Source is Visual source
+            && !ReferenceEquals(source, LyricsEditBox)
+            && !LyricsEditBox.IsVisualAncestorOf(source))
         {
             vm.LyricEditMode = false;
         }

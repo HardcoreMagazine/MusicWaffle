@@ -16,6 +16,10 @@ using MusicWaffle.Desktop.Models.Player.Lyrics;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Formatting;
+using MusicWaffle.Desktop.Services.Library;
+using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
@@ -130,7 +134,7 @@ internal partial class QueueViewModel : ViewModelBase,
                        $"{track.Data?.Bitrate} " +
                        $"{track.Data?.BitrateMode} " +
                        $"{track.Data?.ChannelMode} " +
-                       $"{Services.TimeConverterService.DoubleToTimeString(track.Data?.Duration ?? 0d)}";
+                       $"{TimeConverterService.DoubleToTimeString(track.Data?.Duration ?? 0d)}";
             }
             else
             {
@@ -176,6 +180,7 @@ internal partial class QueueViewModel : ViewModelBase,
     [ObservableProperty] private string _editableLyricsText = string.Empty;
     
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+    private ActiveSession? _restoringSession; // saved session whose queue is/may be loading
     private readonly List<QueueItem> _unshuffledItems = [];
     private readonly PlayerService _playerService;
     private readonly SettingsService _settingsService;
@@ -219,13 +224,13 @@ internal partial class QueueViewModel : ViewModelBase,
             case TableAction.UpdateItem:
                 MediaUpdated(message.Item);
                 break;
-            case TableAction.PlayNow:
+            case TableAction.PlayNow when IsPlayable(message.Item):
                 MediaPlayNow(message.Item);
                 break;
-            case TableAction.AddNext:
+            case TableAction.AddNext when IsPlayable(message.Item):
                 MediaAddNext(message.Item);
                 break;
-            case TableAction.AddLast:
+            case TableAction.AddLast when IsPlayable(message.Item):
                 AddMediaLast(message.Item);
                 break;
             default:
@@ -240,10 +245,10 @@ internal partial class QueueViewModel : ViewModelBase,
 
     public void Receive(Messages.ItemEnded message)
     {
-        if (message.Item.Duration > 0 && message.Item is Track t && !t.Inaccessible)
+        if (message.Item.Duration > 0 && message.Item is Track t && IsPlayable(t))
         {
             // this event only occurs when item has reached end of stream (position >= duration)
-            LibraryTrackManagerService.IncrementPlayCount(t);
+            TrackManagerService.IncrementPlayCount(t);
             WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(t, TableAction.UpdateItem));
         }
         // only the active item can end; anything else is a stale message
@@ -334,31 +339,88 @@ internal partial class QueueViewModel : ViewModelBase,
     
     public void ExportPartial(ActiveSession session)
     {
-        session.Queue = Items.Select(x => x.Item.Location).ToList();
-        // unshuffled order is saved as positions in the queue (items that left the queue are skipped)
-        session.UnshuffledQueueIndexes = ShuffleEnabled
-            ? _unshuffledItems.Select(x => Items.IndexOf(x)).Where(i => i >= 0).ToList()
-            : [];
-        session.ActiveItemIndex = ActiveIndex;
-        session.ActiveItemPosition = _playerService.Position;
+        if (_restoringSession != null && Items.Count == 0 && Active == null)
+        {
+            // closed before the saved queue finished loading, and nothing new was queued: it is kept as it was
+            session.Queue = _restoringSession.Queue;
+            session.UnshuffledQueueIndexes = _restoringSession.UnshuffledQueueIndexes;
+            session.ActiveItemIndex = _restoringSession.ActiveItemIndex;
+            session.ActiveItemPosition = _restoringSession.ActiveItemPosition;
+        }
+        else
+        {
+            session.Queue = Items.Select(x => x.Item.Location).ToList();
+            // unshuffled order is saved as positions in the queue (items that left the queue are skipped)
+            session.UnshuffledQueueIndexes = ShuffleEnabled
+                ? _unshuffledItems.Select(x => Items.IndexOf(x)).Where(i => i >= 0).ToList()
+                : [];
+            session.ActiveItemIndex = ActiveIndex;
+            session.ActiveItemPosition = _playerService.Position;
+        }
         session.ShuffleEnabled = ShuffleEnabled;
         session.RepeatMode = RepeatMode;
     }
 
-    public void RestorePartial(ActiveSession session)
+    public async Task RestorePartialAsync(ActiveSession session)
     {
-        //TODO: low: this needs to be reworked in the future
-        
+        _restoringSession = session;
+        try
+        {
+            RepeatMode = session.RepeatMode;
+            ShuffleEnabled = session.ShuffleEnabled;
+            
+            // reads every queued file: off the UI thread
+            var loaded = await Task.Run(() => LoadSessionItems(session));
+            
+            // the user started a queue of their own in the meantime: theirs wins
+            if (Items.Count == 0 && Active == null)
+            {
+                // one entry per saved position, null = the item could not be loaded (gone, not supported)
+                var entries = session.Queue
+                    .Select(location => loaded.TryGetValue(location, out var item) ? new QueueItem(item) : null)
+                    .ToArray();
+                
+                foreach (var entry in entries.OfType<QueueItem>())
+                {
+                    Items.Add(entry);
+                }
+                
+                // unshuffled order: saved positions -> entries
+                _unshuffledItems.AddRange(session.UnshuffledQueueIndexes.Select(entries.ElementAtOrDefault).OfType<QueueItem>());
+                
+                // the entry that was active at the saved position (the active item can be anywhere in the queue)
+                var active = entries.ElementAtOrDefault(session.ActiveItemIndex);
+                if (active is { Item: not Track or Track { Inaccessible: false } })
+                {
+                    SetActive(active);
+                    if (_settingsService.Live.Player.SaveActiveTrackPlaytime)
+                    {
+                        _playerService.Seek(session.ActiveItemPosition);
+                    }
+                }
+                
+                _restoringSession = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[QueueViewModel] Failed to restore the queue: '{ex.Message}'");
+        }
+    }
+
+    private static Dictionary<string, IMediaItem> LoadSessionItems(ActiveSession session)
+    {
         // every distinct location is loaded once, entries with the same location share the item
         var loaded = new Dictionary<string, IMediaItem>();
         
         // local files: one library call for all of them (rooted path = local file, anything else is online)
-        var fileLocations = session.Queue.Distinct().Where(Path.IsPathRooted).Where(File.Exists).ToArray();
-        var tracks = LibraryTrackManagerService.GetByLocations(fileLocations.Select(x => new FileInfo(x)).ToArray());
-        for (var i = 0; i < tracks.Count; i++)
+        var files = session.Queue.Distinct().Where(Path.IsPathRooted).Where(File.Exists).Select(x => new FileInfo(x)).ToArray();
+        foreach (var track in TrackManagerService.GetByLocations(files))
         {
-            // same order as requested
-            loaded[fileLocations[i]] = tracks[i];
+            if (track.Data != null)
+            {
+                loaded[track.Data.Location] = track;
+            }
         }
         
         // online items: saved stations matched by URL (deleted or re-addressed since -> not loaded)
@@ -367,35 +429,7 @@ internal partial class QueueViewModel : ViewModelBase,
             loaded[station.Location] = station;
         }
         
-        // one entry per saved position, null = the item could not be loaded (gone, not supported)
-        var entries = session.Queue
-            .Select(location => loaded.TryGetValue(location, out var item) ? new QueueItem(item) : null)
-            .ToArray();
-        
-        // set before adding items
-        RepeatMode = session.RepeatMode;
-        ShuffleEnabled = session.ShuffleEnabled;
-        
-        foreach (var entry in entries.OfType<QueueItem>())
-        {
-            Items.Add(entry);
-        }
-        
-        // unshuffled order: saved positions -> entries
-        _unshuffledItems.AddRange(session.UnshuffledQueueIndexes.Select(entries.ElementAtOrDefault).OfType<QueueItem>());
-        
-        // the entry that was active at the saved position (the active item can be anywhere in the queue)
-        var active = entries.ElementAtOrDefault(session.ActiveItemIndex);
-        if (active is { Item: not Track or Track { Inaccessible: false } })
-        {
-            // item is not null AND (is Track, accessible OR not Track)
-            SetActive(active);
-            
-            if (_settingsService.Live.Player.SaveActiveTrackPlaytime)
-            {
-                _playerService.Seek(session.ActiveItemPosition);
-            }
-        }
+        return loaded;
     }
     
     #endregion
@@ -436,52 +470,55 @@ internal partial class QueueViewModel : ViewModelBase,
     /// </summary>
     private void RebuildQueue(IEnumerable<IMediaItem> values, IMediaItem clickTarget)
     {
-        // not all object types can be queued
-        if (!IsLocalTrack(clickTarget))
+        if (IsPlayable(clickTarget)) // validate if clickTarget is playable; defaults to TRUE for non-file items 
         {
-            MediaPlayNow(clickTarget);
-        }
-        else
-        {
-            var startItem = new QueueItem(clickTarget);
-            var items = values
-                .Where(IsLocalTrack)
-                .Select(x => ReferenceEquals(x, clickTarget) ? startItem : new QueueItem(x))
-                .ToArray();
-            
-            // table order is the "unshuffled" order
-            _unshuffledItems.Clear();
-            _unshuffledItems.AddRange(items);
-            
-            Items.Clear();
-            if (ShuffleEnabled)
+            // not all object types can be queued
+            if (!IsLocalTrack(clickTarget))
             {
-                // the item user double-clicked on always stays on top, the rest is shuffled
-                Items.Add(startItem);
-                foreach (var item in items.Where(x => x != startItem).Shuffle())
-                {
-                    Items.Add(item);
-                }
+                MediaPlayNow(clickTarget);
             }
             else
             {
-                foreach (var item in items)
+                var startItem = new QueueItem(clickTarget);
+                var items = values
+                    .Where(x => IsLocalTrack(x) && IsPlayable(x))
+                    .Select(x => ReferenceEquals(x, clickTarget) ? startItem : new QueueItem(x))
+                    .ToArray();
+
+                // table order is the "unshuffled" order
+                _unshuffledItems.Clear();
+                _unshuffledItems.AddRange(items);
+
+                Items.Clear();
+                if (ShuffleEnabled)
                 {
-                    Items.Add(item);
+                    // the item user double-clicked on always stays on top, the rest is shuffled
+                    Items.Add(startItem);
+                    foreach (var item in items.Where(x => x != startItem).Shuffle())
+                    {
+                        Items.Add(item);
+                    }
                 }
-            }
-            
-            if (_settingsService.Live.Player.BeginPlayOnDoubleClick)
-            {
-                SetActive(startItem);
-                WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
-            }
-            else
-            {
-                // safeguard: if item is currently playing - stop the playback, then set new active
-                // otherwise it might confuse the user, as they had item playing, then disabled the setting, double-clicked - and it kept on playing!
-                WeakReferenceMessenger.Default.Send(new Messages.StopRequested());
-                SetActive(startItem);
+                else
+                {
+                    foreach (var item in items)
+                    {
+                        Items.Add(item);
+                    }
+                }
+
+                if (_settingsService.Live.Player.BeginPlayOnDoubleClick)
+                {
+                    SetActive(startItem);
+                    WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
+                }
+                else
+                {
+                    // safeguard: if item is currently playing - stop the playback, then set new active
+                    // otherwise it might confuse the user, as they had item playing, then disabled the setting, double-clicked - and it kept on playing!
+                    WeakReferenceMessenger.Default.Send(new Messages.StopRequested());
+                    SetActive(startItem);
+                }
             }
         }
     }
@@ -502,24 +539,33 @@ internal partial class QueueViewModel : ViewModelBase,
         {
             if (Active?.Item is Track track && !track.Inaccessible && track.Lyrics != null)
             {
+                // kept for the failure path: this edit is made on the live object
+                var synced = track.Lyrics.SyncedLyrics;
+                var unsynced = track.Lyrics.UnsyncedLyrics;
+    
                 track.Lyrics.Update(EditableLyricsText);
                 _activeLyric = null; // "Update" replaced the lines -> the old line is gone
-                
+    
                 WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(track, true));
                 try
                 {
                     await track.SaveChangesAsync();
-                    LibraryTrackManagerService.Merge(track);
+                    TrackManagerService.Merge(track);
                 }
                 catch (Exception ex)
                 {
+                    // not written -> not shown
+                    track.Lyrics.SyncedLyrics = synced;
+                    track.Lyrics.UnsyncedLyrics = unsynced;
                     Log.Write(LogType.ERROR, $"[QueueViewModel] Failed to update lyrics for '{track.Data?.Location}': '{ex.Message}'");
                 }
                 finally
                 {
                     WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(track, false));
                 }
-                
+    
+                // table rows and other queue entries of the same file follow
+                WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(track, TableAction.UpdateItem));
                 UpdateActiveLyric(_playerService.Position);
             }
         }
@@ -786,9 +832,47 @@ internal partial class QueueViewModel : ViewModelBase,
     private void SetActive(QueueItem item)
     {
         Active = item;
-        WeakReferenceMessenger.Default.Send(new Messages.ActiveItemChanged(item.Item));
+        if (IsPlayable(item.Item))
+        {
+            WeakReferenceMessenger.Default.Send(new Messages.ActiveItemChanged(item.Item));
+        }
+        else
+        {
+            DropUnplayable();
+        }
     }
     
+    private void DropUnplayable()
+    {
+        if (Active != null)
+        {
+            foreach (var lostItem in Items.Where(x => x != Active && !IsPlayable(x.Item)).ToList())
+            {
+                Items.Remove(lostItem);
+            }
+            QueueSkipItem(Active);
+        }
+    }
+    
+    /// <summary>
+    /// Local files are checked again at the door: a file that is gone never enters the queue
+    /// </summary>
+    private static bool IsPlayable(IMediaItem item)
+    {
+        if (item is Track track)
+        {
+            // the flag is from when the row was loaded: look at the disk again
+            if (track.Data == null || !File.Exists(track.Data.Location))
+            {
+                track.Inaccessible = true;
+            }
+            return !track.Inaccessible;
+        }
+        else
+        {
+            return true;
+        }
+    }
     private bool CanQueue(IMediaItem item) => IsLocalTrack(item) && (Items.Count == 0 || IsLocalTrack(Items[0].Item));
     private static bool IsLocalTrack(IMediaItem item) => item is Track;
     private static bool EqualsByLocation(IMediaItem first, IMediaItem second) => string.Equals(first.Location, second.Location, SCM);

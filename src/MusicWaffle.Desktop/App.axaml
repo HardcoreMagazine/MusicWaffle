@@ -1,7 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:MusicWaffle.Desktop"
-             xmlns:converters="clr-namespace:MusicWaffle.Desktop.Converters"
+             xmlns:binding="clr-namespace:MusicWaffle.Desktop.Converters.Binding"
              x:Class="MusicWaffle.Desktop.App"
              RequestedThemeVariant="Dark">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
@@ -18,11 +18,11 @@
             </ResourceDictionary.MergedDictionaries>
             
             <!-- then static converters -->
-            <converters:TimeSpanConverter x:Key="TimeFormatConverter" />
-            <converters:RepeatModeConverter x:Key="RepeatModeConverter" />
-            <converters:CoverArtConverter x:Key="CoverArtConverter" />
-            <converters:HotkeyActionConverter x:Key="HotkeyActionConverter" />
-            <!-- <converters:BoolToBrushConverter x:Key="BoolToBrushConverter" /> -->
+            <binding:TimeSpanConverter x:Key="TimeFormatConverter" />
+            <binding:RepeatModeConverter x:Key="RepeatModeConverter" />
+            <binding:CoverArtConverter x:Key="CoverArtConverter" />
+            <binding:HotkeyActionConverter x:Key="HotkeyActionConverter" />
+            <!-- <binding:BoolToBrushConverter x:Key="BoolToBrushConverter" /> --> <!--!!!!-->
         </ResourceDictionary>
     </Application.Resources>
     

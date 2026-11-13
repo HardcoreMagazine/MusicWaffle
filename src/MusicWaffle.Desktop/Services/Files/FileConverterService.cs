@@ -4,7 +4,7 @@ using MusicWaffle.Core.Audio.Converters;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Desktop.Models.UI;
 
-namespace MusicWaffle.Desktop.Services;
+namespace MusicWaffle.Desktop.Services.Files;
 
 internal static class FileConverterService
 {
@@ -58,7 +58,10 @@ internal static class FileConverterService
             // the encoder writes audio only: tags, cover and lyrics follow the source
             var destination = new ATL.Track(target);
             new ATL.Track(source).CopyMetadataTo(destination);
-            destination.Save();
+            if (!destination.Save())
+            {
+                throw new IOException("Failed to write meta-tags into file");
+            }
         }
         catch
         {

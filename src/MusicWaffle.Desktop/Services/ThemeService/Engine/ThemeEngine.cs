@@ -96,7 +96,7 @@ internal static class ThemeEngine
     /// </summary>
     public static void ApplyTheme(ThemeDefinition? theme)
     {
-        if (Application.Current != null || _liveDictionary != null)
+        if (Application.Current != null && _liveDictionary != null)
         {
             if (theme == null)
             {

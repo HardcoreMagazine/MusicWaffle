@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.GUI;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 using MusicWaffle.Desktop.ViewModels.Main.FileManagement;
 

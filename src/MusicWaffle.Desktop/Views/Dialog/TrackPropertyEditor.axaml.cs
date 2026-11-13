@@ -53,8 +53,11 @@ public partial class TrackPropertyEditor : Window
     {
         if (DataContext is TrackPropertyEditorViewModel vm)
         {
-            // save changes
-            vm.UpdateTrackCommand.Execute(null);
+            // save changes (if any)
+            if (vm.HasChanged)
+            {
+                vm.UpdateTrackCommand.Execute(null);
+            }
             // shift index
             vm.PreviousTrackCommand.Execute(null);
         }
@@ -64,8 +67,11 @@ public partial class TrackPropertyEditor : Window
     {
         if (DataContext is TrackPropertyEditorViewModel vm)
         {
-            // save changes
-            vm.UpdateTrackCommand.Execute(null);
+            // save changes (if any)
+            if (vm.HasChanged)
+            {
+                vm.UpdateTrackCommand.Execute(null);
+            }
             // shift index
             vm.NextTrackCommand.Execute(null);
         }
@@ -75,7 +81,11 @@ public partial class TrackPropertyEditor : Window
     {
         if (DataContext is TrackPropertyEditorViewModel vm)
         {
-            vm.UpdateTrackCommand.Execute(null);
+            // save changes (if any)
+            if (vm.HasChanged)
+            {
+                vm.UpdateTrackCommand.Execute(null);
+            }
         }
         Close();
     }

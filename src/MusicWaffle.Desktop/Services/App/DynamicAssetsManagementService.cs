@@ -2,7 +2,7 @@
 using System.IO;
 using MusicWaffle.Core.Diagnostics;
 
-namespace MusicWaffle.Desktop.Services;
+namespace MusicWaffle.Desktop.Services.App;
 
 internal static class DynamicAssetsManagementService
 {

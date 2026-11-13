@@ -17,6 +17,8 @@ using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.GUI;
+using MusicWaffle.Desktop.Services.Library;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 using MusicWaffle.Desktop.Views.Dialog;
@@ -56,7 +58,7 @@ internal partial class ContentTable : UserControl
             if (action == TableAction.DeleteItem)
             {
                 // not a queue request: confirm first, the queue hears about it through 'ItemDeleted'
-                _ = DeleteItemAsync(value, false);
+                await DeleteItemAsync(value, false);
             }
             else
             {
@@ -102,13 +104,13 @@ internal partial class ContentTable : UserControl
         }
     }
     
-    private void MainTableOnKeyDown(object? sender, KeyEventArgs e)
+    private async void MainTableOnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Delete && MainTable.SelectedItem is IMediaItem selected)
         {
-            // Delete: trash (files) | Shift+Delete: permanently
-            e.Handled = true;
-            _ = DeleteItemAsync(selected, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            // Del: trash (only files) || Shift+Del: remove permanently (default for non-files)
+            e.Handled = true; // set to true BEFORE async operation!
+            await DeleteItemAsync(selected, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
         }
         else
         {
@@ -145,7 +147,7 @@ internal partial class ContentTable : UserControl
         }
     }
     
-    private void TableTrackPropertiesOnClick(object? sender, RoutedEventArgs e)
+    private async void TableTrackPropertiesOnClick(object? sender, RoutedEventArgs e)
     {
         if (sender is MenuItem { DataContext: Track track } && IsEditable(track) && MainTable.CollectionView is { } view)
         {
@@ -155,8 +157,8 @@ internal partial class ContentTable : UserControl
                 .Where(IsEditable)
                 .ToArray();
             
-            // take snapshot of active items
-            var copies = originals.Select(x => x.Clone()).ToArray();
+            // take snapshot of active items (reads every file: off the UI thread)
+            var copies = await Task.Run(() => originals.Select(x => x.Clone()).ToArray());
             // use it in vm
             var teVm = new TrackPropertyEditorViewModel(copies, copies[Array.IndexOf(originals, track)]);
             
@@ -249,28 +251,6 @@ internal partial class ContentTable : UserControl
                 _radioStationPropertyEditor.DataContext = peVm;
                 _radioStationPropertyEditor.Activate();
             }
-        }
-    }
-    
-    private async void TableStationDeleteOnClick(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
-            if (sender is MenuItem { DataContext: RadioStation station })
-            {
-                var dialog = new Confirm("Dialog_ConfirmAction", "Message_DeletePermanently", "Action_Delete");
-                if (await dialog.ShowDialog<bool>(ParentWindow))
-                {
-                    // item leaves the player and the queue first
-                    WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(station));
-                    // them we remove the item from db, and in turn - from the table
-                    RadioStationManagerService.Delete(station);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Write(LogType.ERROR, $"[ContentTable] Failed to delete station: '{ex.Message}'");
         }
     }
     
@@ -401,7 +381,7 @@ internal partial class ContentTable : UserControl
     {
         if (sender is Control cell && cell.DataContext is Track { Data: { } data } track)
         {
-            LibraryTrackManagerService.SetFavorite(track, !data.IsFavorite);
+            TrackManagerService.SetFavorite(track, !data.IsFavorite);
             track.RefreshData();
         }
     }

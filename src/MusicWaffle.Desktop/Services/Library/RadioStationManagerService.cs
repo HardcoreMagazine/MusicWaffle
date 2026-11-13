@@ -3,9 +3,9 @@ using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Desktop.Models.Messages;
 
-namespace MusicWaffle.Desktop.Services;
+namespace MusicWaffle.Desktop.Services.Library;
 
-internal class RadioStationManagerService
+internal static class RadioStationManagerService
 {
     private static readonly RadioStationManager Db = RadioStationManager.Instance;
     

@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 using Avalonia.Controls;
 using MusicWaffle.Core.Diagnostics;
 
-namespace MusicWaffle.Desktop.Converters;
+namespace MusicWaffle.Desktop.Converters.Json;
 
 internal sealed class DataGridLengthJsonConverter : JsonConverter<DataGridLength>
 {

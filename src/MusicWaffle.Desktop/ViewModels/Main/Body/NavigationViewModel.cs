@@ -3,6 +3,7 @@ using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.ViewModels.Main.FileManagement;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;

@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.Library;
 
 namespace MusicWaffle.Desktop.ViewModels.Dialog;
 

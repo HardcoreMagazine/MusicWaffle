@@ -9,8 +9,10 @@ using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
+using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Library;
 
-namespace MusicWaffle.Desktop.Services;
+namespace MusicWaffle.Desktop.Services.Playback;
 
 internal sealed partial class PlayerService : ObservableObject, IDisposable, 
     IRecipient<Messages.ActiveItemChanged>,
@@ -332,7 +334,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     {
         if (item is Track track)
         {
-            LibraryTrackManagerService.SetLastPlayed(track);
+            TrackManagerService.SetLastPlayed(track);
             WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(track, TableAction.UpdateItem));
         }
     }

@@ -2,22 +2,23 @@
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
-using MusicWaffle.Desktop.Models.Settings;
-using MusicWaffle.Localization;
+using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.Formatting;
 
-namespace MusicWaffle.Desktop.Converters;
+namespace MusicWaffle.Desktop.Converters.Binding;
 
-public class HotkeyActionConverter : IValueConverter
+internal class BytesConverter : IValueConverter
 {
+    public static readonly BytesConverter Instance = new();
+    
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is HotkeyAction action)
+        if (value is long bytes)
         {
-            return LocalizationManager.Instance[$"Settings_{action}"];
+            return BytesConverterService.BytesToNamedString(bytes);
         }
-        else
+        else // fallback
         {
-            // default / fallback
             return string.Empty;
         }
     }

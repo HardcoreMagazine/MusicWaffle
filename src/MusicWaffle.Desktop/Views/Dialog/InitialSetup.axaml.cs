@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.Library;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Localization;
 
