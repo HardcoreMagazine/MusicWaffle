@@ -2,13 +2,18 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
+using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
+using MusicWaffle.Desktop.Views.Dialog;
 
 namespace MusicWaffle.Desktop.Views.Main.Body.UpcomingPane;
 
 internal partial class UpcomingQueue : UserControl
 {
+    private Window Root => TopLevel.GetTopLevel(this) as Window;
+    
     public UpcomingQueue()
     {
         InitializeComponent();
@@ -26,15 +31,16 @@ internal partial class UpcomingQueue : UserControl
     {
         if (DataContext is QueueViewModel vm && sender is ContextMenu { DataContext: QueueItem item } menu)
         {
-            if (menu.Items.OfType<MenuItem>().FirstOrDefault(i => i.Name == "QueueItemStopAfter") is { } stopAfter)
+            // nothing to save when the queue holds no local track (radio)
+            var canSave = vm.Items.Any(x => x.Item is Track);
+            foreach (var menuItem in menu.Items.OfType<Control>().Where(x => x.Name is "QueueSavePlaylistSeparator" or "QueueSaveAsPlaylist"))
             {
-                // hides option if target is behind current active item
-                stopAfter.IsVisible = vm.Items.IndexOf(item) >= vm.ActiveIndex;
+                menuItem.IsVisible = canSave;
             }
         }
     }
 
-    private void QueueMenuItemOnClick(object? sender, RoutedEventArgs e)
+    private async void QueueMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is QueueViewModel vm && sender is MenuItem { DataContext: QueueItem item } menuItem)
         {
@@ -53,10 +59,16 @@ internal partial class UpcomingQueue : UserControl
                 case "QueueItemLocateInSource":
                     vm.QueueLocateOnDiskCommand.Execute(item);
                     break;
+                case "QueueSaveAsPlaylist":
+                    var dialog = new AddPlaylist
+                    {
+                        DataContext = new AddPlaylistViewModel(vm.PlaylistsDirectory, vm.GetPlaylistEntries())
+                    };
+                    await dialog.ShowDialog(Root);
+                    break;
                 default:
                     break;
             }
         }
     }
-
 }

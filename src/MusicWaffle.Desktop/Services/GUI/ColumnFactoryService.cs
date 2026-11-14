@@ -57,24 +57,28 @@ internal static class ColumnFactoryService
         nameof(RadioStation.SubTitle), // genre: the header is switched in ColumnItem
     ];
     
+    private static readonly string[] PlaylistColumnKeys =
+    [
+        nameof(Playlist.Title),
+        nameof(Playlist.ItemCount),
+        nameof(Playlist.Duration),
+        nameof(Playlist.DateModified),
+        nameof(Playlist.Location),
+    ];
+    
     public static ColumnGroup CreateColumnGroup(NavigationTarget target, params string[] displayed)
     {
-        if (target == NavigationTarget.OnlineRadio)
+        var allColumns = target switch
         {
-            return new ColumnGroup(target)
-            {
-                Displayed = Create(target, displayed),
-                Available = Create(target, RadioColumnKeys.Except(displayed).ToArray()),
-            };
-        }
-        else
+            NavigationTarget.OnlineRadio => RadioColumnKeys,
+            NavigationTarget.PlaylistExplorer => PlaylistColumnKeys,
+            _ => TrackColumnKeys
+        };
+        return new ColumnGroup(target)
         {
-            return new ColumnGroup(target)
-            {
-                Displayed = Create(target, displayed),
-                Available = Create(target, TrackColumnKeys.Except(displayed).ToArray()),
-            };
-        }
+            Displayed = Create(target, displayed),
+            Available = Create(target, allColumns.Except(displayed).ToArray()),
+        };
     }
     
     private static List<ColumnItem> Create(NavigationTarget target, params string[] keys)

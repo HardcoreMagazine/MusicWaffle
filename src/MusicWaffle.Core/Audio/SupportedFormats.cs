@@ -3,9 +3,9 @@
 /// <summary>
 /// Global list of supported file formats
 /// </summary>
-public static class Formats
+public static class SupportedFormats
 {
-    public static readonly string[] Supported =
+    public static readonly string[] Audio =
     [
         ".mp3",
         ".ogg",
@@ -14,5 +14,11 @@ public static class Formats
         ".aif",
         ".flac",
         ".opus",
+    ];
+    
+    public static readonly string[] Playlist = 
+    [
+        ".m3u8",
+        ".m3u",
     ];
 }

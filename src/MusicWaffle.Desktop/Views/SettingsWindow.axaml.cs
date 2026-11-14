@@ -159,6 +159,19 @@ public partial class SettingsWindow : Window
         }
     }
 
+    private async void PlaylistsDirectoryBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SettingsViewModel vm)
+        {
+            var current = vm.Snapshot.General.PlaylistsDirectory;
+            var folderPath = await PickFolderAsync(Directory.Exists(current) ? current : _homeDirectory);
+            if (!string.IsNullOrWhiteSpace(folderPath))
+            {
+                vm.Snapshot.General.PlaylistsDirectory = folderPath;
+            }
+        }
+    }
+
     private async void ResetBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is SettingsViewModel vm)
@@ -190,4 +203,5 @@ public partial class SettingsWindow : Window
     {
         Close();
     }
+
 }

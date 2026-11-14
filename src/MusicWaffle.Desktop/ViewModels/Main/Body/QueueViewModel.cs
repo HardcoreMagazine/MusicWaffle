@@ -17,6 +17,7 @@ using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.Formatting;
 using MusicWaffle.Desktop.Services.Library;
 using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;
@@ -159,6 +160,7 @@ internal partial class QueueViewModel : ViewModelBase,
     public bool ActiveItemIsTrack => Active != null && IsLocalTrack(Active.Item);
     public TrackLyrics? ActiveItemLyrics => (Active?.Item as Track)?.Lyrics;
     public AppSettings.GUISettings GUISettings => _settingsService.Live.GUI;
+    public string PlaylistsDirectory => _settingsService.Live.General.PlaylistsDirectory;
     
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(QueueStopAfterItemCommand))]
@@ -274,6 +276,14 @@ internal partial class QueueViewModel : ViewModelBase,
                 Items.Remove(queueItem);
             }
         }
+    }
+    
+    public List<PlaylistEntry> GetPlaylistEntries()
+    {
+        return Items
+            .Where(x => x.Item is Track)
+            .Select(x => new PlaylistEntry(x.Item.Location, x.Item.Title, x.Item.SubTitle, x.Item.Duration))
+            .ToList();
     }
     
     partial void OnActiveChanged(QueueItem? oldValue, QueueItem? newValue)
@@ -823,6 +833,28 @@ internal partial class QueueViewModel : ViewModelBase,
                 {
                     Items.RemoveAt(i);
                 }
+            }
+        }
+    }
+    
+    [RelayCommand]
+    private void SaveQueueAsPlaylist()
+    {
+        var entries = GetPlaylistEntries();
+        if (entries.Count > 0)
+        {
+            try
+            {
+                // named by date and time: the title can be changed in the playlist's properties
+                var name = $"{DateTime.Now:yyyy-MM-dd HH-mm-ss}";
+                var path = FileConverterService.GetFreePath(PlaylistsDirectory, name, ".m3u8");
+                
+                PlaylistManagerService.Write(path, name, entries);
+                WeakReferenceMessenger.Default.Send(new Messages.FolderContentChanged(PlaylistsDirectory));
+            }
+            catch (Exception ex)
+            {
+                Log.Write(LogType.ERROR, $"[QueueViewModel] Failed to save the queue as a playlist: '{ex.Message}'");
             }
         }
     }

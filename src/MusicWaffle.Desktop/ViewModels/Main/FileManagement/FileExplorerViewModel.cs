@@ -238,7 +238,7 @@ internal partial class FileExplorerViewModel : ViewModelBase
                         // no dot (e.g. ".gitignore"), no hidden files
                         .Where(f => !f.Name.StartsWith('.') && (f.Attributes & FileAttributes.Hidden) == 0)
                         // only supported formats
-                        .Where(f => Core.Audio.Formats.Supported.Contains(f.Extension.ToLowerInvariant()))
+                        .Where(f => Core.Audio.SupportedFormats.Audio.Contains(f.Extension.ToLowerInvariant()))
                         .ToArray();
                     return files;
                 });

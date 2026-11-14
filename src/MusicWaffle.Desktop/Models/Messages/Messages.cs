@@ -67,7 +67,7 @@ internal static class Messages
     public sealed record ItemDeleted(IMediaItem Item);
     
     /// <summary>
-    /// Converter -> Body
+    /// Converter, Queue -> Body
     /// </summary>
     public sealed record FolderContentChanged(string Directory);
 }

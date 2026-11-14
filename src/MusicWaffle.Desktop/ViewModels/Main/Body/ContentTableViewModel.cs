@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
@@ -89,6 +91,53 @@ internal partial class ContentTableViewModel : ViewModelBase
             {
                 Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to delete '{location}', ex: '{ex.Message}'");
             }
+        }
+    }
+    
+    public async Task PlayPlaylistAsync(Playlist playlist)
+    {
+        try
+        {
+            // missing and unsupported files are skipped (they stay in the playlist file)
+            var files = playlist.Entries
+                .Select(x => new FileInfo(x.Location))
+                .Where(x => x.Exists && Core.Audio.SupportedFormats.Audio.Contains(x.Extension.ToLowerInvariant()))
+                .ToArray();
+        
+            // reads every file: off the UI thread
+            var tracks = await Task.Run(() => TrackManagerService.GetByLocations(files));
+            if (tracks.Count > 0)
+            {
+                WeakReferenceMessenger.Default.Send(new Messages.QueueRebuildRequest(tracks, tracks[0]));
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to play '{playlist.Location}', ex: '{ex.Message}'");
+        }
+    }
+
+    public void DeletePlaylist(Playlist playlist, bool permanent)
+    {
+        //TODO: low: unify delete track, delete playlist && make it flexible (expandable)
+        try
+        {
+            if (File.Exists(playlist.Location))
+            {
+                if (permanent)
+                {
+                    File.Delete(playlist.Location);
+                }
+                else
+                {
+                    FileToTrashService.Move(playlist.Location);
+                }
+            }
+            Rows = Rows.Where(x => !ReferenceEquals(x, playlist)).ToList();
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to delete '{playlist.Location}', ex: '{ex.Message}'");
         }
     }
 }

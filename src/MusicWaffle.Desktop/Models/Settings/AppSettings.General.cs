@@ -1,5 +1,6 @@
 ﻿using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Desktop.Services.Library;
 
 namespace MusicWaffle.Desktop.Models.Settings;
 
@@ -36,6 +37,11 @@ internal partial class AppSettings
         // /// Flag: popup-confirm closing the app when item is playing
         // /// </summary>
         // [ObservableProperty] private bool _confirmAppCloseOnPlaying = false;
+        
+        /// <summary>
+        /// Folder the playlist files are listed from and written to
+        /// </summary>
+        [ObservableProperty] private string _playlistsDirectory = PlaylistManagerService.DefaultDirectory;
         
         /// <summary>
         /// List of all active hotkeys

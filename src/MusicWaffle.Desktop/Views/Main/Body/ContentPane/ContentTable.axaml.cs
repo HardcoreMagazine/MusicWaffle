@@ -62,7 +62,15 @@ internal partial class ContentTable : UserControl
             }
             else
             {
-                _vm.RequestTableToQueueAction(value, action);
+                if (value is Playlist playlist)
+                {
+                    // a playlist is not a queue item, its members are
+                    await _vm.PlayPlaylistAsync(playlist);
+                }
+                else
+                {
+                    _vm.RequestTableToQueueAction(value, action);
+                }
             }
         }
     }
@@ -93,14 +101,22 @@ internal partial class ContentTable : UserControl
         }
     }
     
-    private void MainTableOnDoubleClick(object? sender, TappedEventArgs e)
+    private async void MainTableOnDoubleClick(object? sender, TappedEventArgs e)
     {
         if (_vm != null 
             && MainTable.CollectionView is { } view
             && (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: IMediaItem clicked })
         {
-            // the queue gets the order seen on screen (sorted), not the order of the source rows
-            _vm.RequestRebuild(view.OfType<IMediaItem>().ToList(), clicked);
+            if (clicked is Playlist playlist)
+            {
+                // a playlist is not a queue item: its tracks are
+                await _vm.PlayPlaylistAsync(playlist);
+            }
+            else
+            {
+                // the queue gets the order seen on screen (sorted), not the order of the source rows
+                _vm.RequestRebuild(view.OfType<IMediaItem>().ToList(), clicked);
+            }
         }
     }
     
@@ -192,7 +208,7 @@ internal partial class ContentTable : UserControl
             var editable = item is Track track && IsEditable(track);
             
             // properties are hidden when:
-            // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid system lag
+            // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid lag
             // - track is inaccessible (was unable to read on load, thus can't update/save/write)
             var hasProperties = editable && !isMusic;
             
@@ -205,7 +221,7 @@ internal partial class ContentTable : UserControl
                 {
                     nameof(ItemAddNext) or nameof(ItemAddLast) => isTrack,
                     nameof(TableMusicSeparator) => isTrack && isMusic,
-                    nameof(TableStationEdit) or nameof(TableStationAdd) => !isTrack,
+                    nameof(TableStationEdit) or nameof(TableStationAdd) => item is RadioStation,
                     nameof(TableTrackPropertiesSeparator) => hasProperties || canConvert,
                     nameof(TableTrackEdit) or nameof(TableTrackEditSeparator) => canConvert,
                     nameof(TableTrackProperties) => hasProperties,
@@ -401,8 +417,8 @@ internal partial class ContentTable : UserControl
     {
         //TODO: low: this might need to be changed when new features are added
         
-        // only local files can go into trash: everything else is stored in db
-        permanent = permanent || item is not Track;
+        // stations live in the db only: nothing to put into trash
+        permanent = permanent || item is RadioStation;
         
         var dialog = new Confirm("Dialog_ConfirmAction", permanent ? "Message_DeletePermanently" : "Message_MoveToTrash");
         if (await dialog.ShowDialog<bool>(ParentWindow))
@@ -415,6 +431,11 @@ internal partial class ContentTable : UserControl
                 case RadioStation station:
                     WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(station));
                     RadioStationManagerService.Delete(station);
+                    break;
+                case Playlist playlist:
+                    _vm?.DeletePlaylist(playlist, permanent);
+                    break;
+                default:
                     break;
             }
         }

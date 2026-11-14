@@ -26,6 +26,10 @@
                                     <MenuItem x:Name="QueueItemStopAfter" 
                                               Header="{loc:Localize Action_StopAfterThisItem}" 
                                               Click="QueueMenuItemOnClick" />
+                                    <Separator x:Name="QueueSavePlaylistSeparator" />
+                                    <MenuItem x:Name="QueueSaveAsPlaylist" 
+                                              Header="{loc:Localize Action_SaveQueueAsPlaylist}" 
+                                              Click="QueueMenuItemOnClick" />
                                     <Separator />
                                     <MenuItem x:Name="QueueItemLocateInSource" 
                                               Header="{loc:Localize Action_LocateInSource}" 

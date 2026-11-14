@@ -13,6 +13,12 @@ internal static class DynamicAssetsManagementService
     {
         CopyAsset("Themes");
         CopyAsset("Translations");
+        
+        var playlistsDir = Path.Combine(TargetRootDir, "Playlists");
+        if (!Directory.Exists(playlistsDir))
+        {
+            Directory.CreateDirectory(playlistsDir);
+        }
     }
     
     private static void CopyAsset(string folderName)

@@ -27,7 +27,7 @@ internal partial class AppSettings
         private bool _playlistsSectionExpanded = true;
         
         [ObservableProperty]
-        private bool _servicesSectionExpanded = true;
+        private bool _servicesSectionExpanded = false; //TODO: high: set default to TRUE when implemented
         
         [ObservableProperty]
         private bool _computerSectionExpanded = true;
@@ -102,7 +102,13 @@ internal partial class AppSettings
             ColumnFactoryService.CreateColumnGroup(NavigationTarget.OnlineRadio,
                 nameof(RadioStation.Location),
                 nameof(RadioStation.Title),
-                nameof(RadioStation.SubTitle))
+                nameof(RadioStation.SubTitle)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.PlaylistExplorer,
+                nameof(Playlist.Title),
+                nameof(Playlist.ItemCount),
+                nameof(Playlist.Duration),
+                nameof(Playlist.DateModified),
+                nameof(Playlist.Location)),
         ];
     }
 }

@@ -83,7 +83,7 @@
             <!-- Navigation Footer -->
             <StackPanel Grid.Row="1">
                 <Button HorizontalAlignment="Left" 
-                        Content="{loc:Localize Action_Skip}" 
+                        Content="{loc:Localize Action_SkipConfiguration}" 
                         IsVisible="{Binding CanSkip}"
                         Click="SkipBtnOnClick" />
                 

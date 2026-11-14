@@ -11,7 +11,7 @@ namespace MusicWaffle.Desktop.Services.Library;
 internal static class LibraryScannerService
 {
     private const int BatchSize = 250;
-    private static readonly HashSet<string> SupportedExtensions = new(Core.Audio.Formats.Supported, StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> SupportedExtensions = new(Core.Audio.SupportedFormats.Audio, StringComparer.OrdinalIgnoreCase);
     private static readonly StringComparer PathComparer = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
     
     public static async Task DeepScanDirectories(string[] paths, int maxDepth = 5)

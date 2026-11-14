@@ -64,8 +64,7 @@
                 <TreeViewItem Header="{loc:Localize Navigation_Playlists}"
                               IsExpanded="{Binding GUISettings.PlaylistsSectionExpanded, Mode=TwoWay}">
                     <!--Playlist Explorer (view actual playlists)-->
-                    <!--TEMP DISABLED-->
-                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaylistExplorer}" IsEnabled="False">
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaylistExplorer}">
                         <TreeViewItem.Header>
                             <Grid ColumnDefinitions="Auto,*">
                                 <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource PlaylistIcon}"/>
@@ -74,7 +73,7 @@
                         </TreeViewItem.Header>
                     </TreeViewItem>
                     
-                    <!--TODO: low: Favorites (global library, all rows, sort by Location ASC-->
+                    <!--TODO: low: Favorites (global library, all Track rows with IsFavorite=true, sort by Location ASC-->
                     <!-- <TreeViewItem Tag="{x:Static ui:NavigationTarget.RecentlyAdded}"> -->
                     <!--     <TreeViewItem.Header> -->
                     <!--         <Grid ColumnDefinitions="Auto,*"> -->

@@ -73,6 +73,7 @@
   "Common_Encoder": "Encoder",
   "Common_LyricsUnsynchronised": "Unsynchronised",
   "Common_LyricsSynchronised": "Synchronised",
+  "Common_ItemCount": "Item Count",
   
   "Data_LyricsAll": "Y (S/U)",
   "Data_LyricsSynced": "Y (S)",
@@ -115,6 +116,7 @@
   "Settings_PlaybackDevice": "Playback Device",
   "Settings_Preset": "Preset",
   "Settings_OutputDirectory": "Output Directory",
+  "Settings_PlaylistsDirectory": "Playlists Folder",
   
   "Dialog_InitialSetup": "Configuration Wizard",
   "Dialog_ConfirmAction": "Confirm Action",
@@ -125,7 +127,9 @@
   "Dialog_AddStation": "Add Radio Station",
   "Dialog_StationProperties": "Edit Radio Station",
   "Dialog_FileConverter": "File Converter",
+  "Dialog_SavePlaylist": "Generate Playlist",
   
+  "Action_SkipConfiguration": "Skip configuration",
   "Action_Confirm": "Confirm",
   "Action_Cancel": "Cancel",
   "Action_Apply": "Apply",
@@ -147,6 +151,8 @@
   "Action_Delete": "Delete",
   "Action_Remove": "Remove",
   "Action_ConvertTo": "Convert To...",
+  "Action_Browse": "Browse",
+  "Action_SaveQueueAsPlaylist": "Save Queue as Playlist...",
   
   "Message_RestartRequired": "Application restart is required to apply all changes. This action will interrupt playback.",
   "Message_ResetInterface": "Are you sure you want to reset user interface settings to default?",
@@ -175,5 +181,7 @@
   "Message_StationNotSaved": "Failed to update: similar item exists or URL is invalid",
   "Message_BadOutputDirectory": "Selected output directory is not valid",
   "Message_ConversionFailed": "File conversion failed, check permissions",
-  "Message_DeepScanFolders": "Begin deep scanning library for new audio files? \nThe scan may take some time."
+  "Message_DeepScanFolders": "Begin deep scanning library for new audio files? \nThe scan may take some time.",
+  "Message_PlaylistName": "Playlist Name",
+  "Message_PlaylistNotSaved": "Failed to save playlist, see application logs"
 }

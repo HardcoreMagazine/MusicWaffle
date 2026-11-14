@@ -69,6 +69,14 @@ internal partial class BodyViewModel : ViewModelBase,
         {
             Navigation.Explorer.Refresh(message.Directory);
         }
+        else
+        {
+            if (ContentTable.Target == NavigationTarget.PlaylistExplorer)
+            {
+                // a playlist was saved while the playlist table is open
+                _ = ShowAsync(NavigationTarget.PlaylistExplorer, () => LoadRows(NavigationTarget.PlaylistExplorer), ++_requestId);
+            }
+        }
     }
     
     public void Receive(Messages.QueueRequest message)
@@ -176,7 +184,7 @@ internal partial class BodyViewModel : ViewModelBase,
         }
     }
     
-    private static IReadOnlyList<IMediaItem> LoadRows(NavigationTarget target)
+    private IReadOnlyList<IMediaItem> LoadRows(NavigationTarget target)
     {
         return target switch
         {
@@ -186,9 +194,9 @@ internal partial class BodyViewModel : ViewModelBase,
             NavigationTarget.RecentlyModified => TrackManagerService.GetRecentlyModified(),
             NavigationTarget.MostPlayed => TrackManagerService.GetMostPlayed(),
             NavigationTarget.OnlineRadio => RadioStationManagerService.GetAll(),
+            NavigationTarget.PlaylistExplorer => PlaylistManagerService.GetAll(SettingsService.Live.General.PlaylistsDirectory),
             // NavigationTarget.Podcasts => expr,
             // NavigationTarget.Audiobooks => expr,
-            // NavigationTarget.PlaylistExplorer => expr,
             // NavigationTarget.SoundCloudSearch => expr,
             // NavigationTarget.SpotifySearch => expr,
             _ => []

@@ -16,7 +16,7 @@
                     SelectionChanged="OnTabSelectionChanged">
             <!-- GENERAL -->
             <TabItem Header="{loc:Localize Settings_General}">
-                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto">
                     <!--Layout: setting name - setting field-->
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" MaxWidth="150"/>
@@ -39,11 +39,22 @@
                               DisplayMemberBinding="{Binding DisplayName}" 
                               SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" />
                     
-                    <!-- <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"  -->
+                    <TextBlock Grid.Row="2" Grid.Column="0"
+                               Text="{loc:Localize Settings_PlaylistsDirectory}" />
+                    
+                    <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto">
+                        <TextBox Grid.Column="0" 
+                                 Text="{Binding Snapshot.General.PlaylistsDirectory}" />
+                        <Button Grid.Column="1" 
+                                Content="{loc:Localize Action_Browse}" 
+                                Click="PlaylistsDirectoryBtnOnClick" />
+                    </Grid>
+                    
+                    <!-- <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"  -->
                     <!--           IsChecked="{Binding Snapshot.General.CheckForUpdatesOnStartup, Mode=TwoWay}"  -->
                     <!--           Content="{loc:Localize Settings_CheckForUpdatesOnStartup}" /> -->
                     
-                    <!-- <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"  -->
+                    <!-- <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"  -->
                     <!--           IsChecked="{Binding Snapshot.General.ConfirmMoveOnDragDrop, Mode=TwoWay}"  -->
                     <!--           Content="{loc:Localize Settings_ConfirmMoveOnDragAndDrop}" /> -->
                     
