@@ -1,0 +1,103 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
+        xmlns:controls="clr-namespace:MusicWaffle.Desktop.Controls"
+        Width="640"
+        MinWidth="480"
+        SizeToContent="Height"
+        CanMinimize="False"
+        WindowStartupLocation="CenterOwner"
+        Title="{loc:Localize Dialog_AudioFileTrimmer}"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.TrackTrimmer"
+        x:DataType="dialog:TrackTrimmerViewModel">
+    
+    <!--TODO: low: structure-->
+    <!--TODO: low: styling-->
+    <!--TODO: low: localization-->
+    <StackPanel Margin="15" Spacing="8" IsEnabled="{Binding !IsBusy}">
+        <TextBlock Text="{Binding SourceName}" 
+                   ToolTip.Tip="{Binding SourceName}"
+                   TextTrimming="CharacterEllipsis" />
+        
+        <!-- brushes come from the theme engine keys: they follow runtime theme changes -->
+        <controls:TrimSlider Height="72"
+                             ToolTip.Tip="{loc:Localize Message_TrimHelp}"
+                             Maximum="{Binding Duration}"
+                             Start="{Binding Start, Mode=TwoWay}"
+                             End="{Binding End, Mode=TwoWay}"
+                             Position="{Binding PlayHead, Mode=TwoWay}"
+                             ViewStart="{Binding ViewStart, Mode=TwoWay}"
+                             ViewEnd="{Binding ViewEnd, Mode=TwoWay}"
+                             TrackBrush="{DynamicResource NavPanelBackground}"
+                             TickBrush="{DynamicResource TextForeground}"
+                             RangeBrush="{DynamicResource SelectedItemBackground}"
+                             MarkerBrush="{DynamicResource TextHighlightForeground}"
+                             PlayHeadBrush="{DynamicResource ActiveItemBackground}" />
+        
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+            <Button Grid.Column="0" 
+                    Content="{loc:Localize Action_PlayPreview}"
+                    IsVisible="{Binding !IsPreviewing}"
+                    Click="PreviewBtnOnClick" />
+            <Button Grid.Column="0" 
+                    Content="{loc:Localize Action_Stop}"
+                    IsVisible="{Binding IsPreviewing}"
+                    Click="PreviewBtnOnClick" />
+            <TextBlock Grid.Column="1" 
+                       VerticalAlignment="Center" 
+                       Text="{Binding PlayHeadText}" />
+            <TextBlock Grid.Column="2" 
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Center" 
+                       Text="{Binding ViewText}" />
+            <Button Grid.Column="3" 
+                    Content="{loc:Localize Action_ZoomToSelection}" 
+                    Command="{Binding ZoomToSelectionCommand}" />
+            <Button Grid.Column="4" 
+                    Content="{loc:Localize Action_ZoomOut}" 
+                    Command="{Binding ZoomOutCommand}" />
+        </Grid>
+        
+        <Grid ColumnDefinitions="Auto,*,Auto,*,Auto" ColumnSpacing="8">
+            <TextBlock Grid.Column="0" 
+                       VerticalAlignment="Center" 
+                       Text="{loc:Localize Setting_Start}" />
+            <TextBox Grid.Column="1" 
+                     Text="{Binding StartText, Mode=TwoWay}" 
+                     LostFocus="TimeBoxOnLostFocus" />
+            <TextBlock Grid.Column="2" 
+                       VerticalAlignment="Center" 
+                       Text="{loc:Localize Setting_End}" />
+            <TextBox Grid.Column="3" 
+                     Text="{Binding EndText, Mode=TwoWay}" 
+                     LostFocus="TimeBoxOnLostFocus" />
+            <TextBlock Grid.Column="4" 
+                       VerticalAlignment="Center" 
+                       Text="{Binding LengthText}" />
+        </Grid>
+        
+        <TextBlock Text="{loc:Localize Settings_OutputDirectory}" />
+        <TextBox Text="{Binding OutputDirectory}" />
+        
+        <Grid>
+            <TextBlock Text="{loc:Localize Message_BadOutputDirectory}"
+                       Foreground="Red"
+                       IsVisible="{Binding BadPath}" />
+            <TextBlock Text="{loc:Localize Message_TrimFailed}"
+                       Foreground="Red"
+                       IsVisible="{Binding Failed}" />
+        </Grid>
+        
+        <StackPanel Orientation="Horizontal" 
+                    HorizontalAlignment="Right" 
+                    Spacing="10">
+            <Button Content="{loc:Localize Action_Apply}"
+                    Click="ApplyBtnOnClick" />
+            <Button Content="{loc:Localize Action_Cancel}"
+                    IsCancel="True"
+                    Click="CancelBtnOnClick" />
+        </StackPanel>
+    </StackPanel>
+    
+</Window>

@@ -10,6 +10,13 @@ public static class TimeConverterService
         @"h\:mm\:ss",
         @"m\:ss"
     ];
+    private static readonly string[] PreciseTimeStringFormats = 
+    [
+        @"h\:mm\:ss\.FFF",
+        @"m\:ss\.FFF",
+        @"h\:mm\:ss",
+        @"m\:ss"
+    ];
     
     /// <summary>
     /// Converts 'double' total seconds into 'h:mm:ss' | 'm:ss' string
@@ -37,5 +44,26 @@ public static class TimeConverterService
         return TimeSpan.TryParseExact(value, TimeStringFormats, CultureInfo.InvariantCulture, out var ts) 
             ? ts.TotalSeconds 
             : 0d;
+    }
+    
+    /// <summary>
+    /// Converts 'double' total seconds into 'h:mm:ss.fff' | 'm:ss.fff' string
+    /// </summary>
+    public static string DoubleToPreciseString(double value)
+    {
+        var ts = TimeSpan.FromSeconds(Math.Max(value, 0d));
+        return ts.TotalHours >= 1d 
+            ? ts.ToString(@"h\:mm\:ss\.fff") 
+            : ts.ToString(@"m\:ss\.fff");
+    }
+    
+    /// <summary>
+    /// Reads 'h:mm:ss[.fff]' | 'm:ss[.fff]' string, false when the text is not a time
+    /// </summary>
+    public static bool TryParsePreciseString(string value, out double seconds)
+    {
+        var parsed = TimeSpan.TryParseExact(value.Trim(), PreciseTimeStringFormats, CultureInfo.InvariantCulture, out var ts);
+        seconds = ts.TotalSeconds;
+        return parsed;
     }
 }

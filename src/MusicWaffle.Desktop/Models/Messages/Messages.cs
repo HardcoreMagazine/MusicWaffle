@@ -70,4 +70,9 @@ internal static class Messages
     /// Converter, Queue -> Body
     /// </summary>
     public sealed record FolderContentChanged(string Directory);
+    
+    /// <summary>
+    /// Trimmer -> Player
+    /// </summary>
+    public sealed record PauseRequested;
 }

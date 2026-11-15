@@ -101,6 +101,8 @@
                                   Header="{loc:Localize Action_Edit}">
                             <MenuItem Header="{loc:Localize Action_ConvertTo}" 
                                       Click="TableTrackConvertOnClick"/>
+                            <MenuItem Header="{loc:Localize Action_Trim}" 
+                                      Click="TableTrackTrimOnClick"/>
                         </MenuItem>
                         <Separator x:Name="TableTrackEditSeparator" />
                         

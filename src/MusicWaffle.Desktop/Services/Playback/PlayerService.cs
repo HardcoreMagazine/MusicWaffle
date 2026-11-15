@@ -20,7 +20,8 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     IRecipient<Messages.StopRequested>,
     IRecipient<Messages.QueueEnded>,
     IRecipient<Messages.TrackTwoStageUpdate>,
-    IRecipient<Messages.PlaybackDeviceChanged>
+    IRecipient<Messages.PlaybackDeviceChanged>,
+    IRecipient<Messages.PauseRequested>
 {
     public double LastVolume => _lastVolume;
     
@@ -118,6 +119,11 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
                 Playing = false;
             }
         }
+    }
+    
+    public void Receive(Messages.PauseRequested message)
+    {
+        Playing = false;
     }
     
     public void Dispose()

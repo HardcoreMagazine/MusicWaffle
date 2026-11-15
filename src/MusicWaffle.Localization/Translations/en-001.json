@@ -118,6 +118,8 @@
   "Settings_OutputDirectory": "Output Directory",
   "Settings_PlaylistsDirectory": "Playlists Folder",
   "Setting_SupportedFormats": "Supported Formats",
+  "Setting_Start": "Start",
+  "Setting_End": "End",
   
   "Dialog_InitialSetup": "Configuration Wizard",
   "Dialog_ConfirmAction": "Confirm Action",
@@ -131,6 +133,7 @@
   "Dialog_SavePlaylist": "Generate Playlist",
   "Dialog_SelectFolder": "Select Folder",
   "Dialog_SelectAudioFile": "Select Audio File",
+  "Dialog_AudioFileTrimmer": "Audio File Trimmer",
   
   "Action_SkipConfiguration": "Skip configuration",
   "Action_Confirm": "Confirm",
@@ -157,6 +160,11 @@
   "Action_Browse": "Browse",
   "Action_SaveQueueAsPlaylist": "Save Queue as Playlist...",
   "Action_ShowInFileManager": "Show In File Manager",
+  "Action_Trim": "Trim",
+  "Action_PlayPreview": "Play (Preview)",
+  "Action_Stop": "Stop",
+  "Action_ZoomToSelection": "Zoom To Selection",
+  "Action_ZoomOut": "Zoom Out",
   
   "Message_RestartRequired": "Application restart is required to apply all changes. This action will interrupt playback.",
   "Message_ResetInterface": "Are you sure you want to reset user interface settings to default?",

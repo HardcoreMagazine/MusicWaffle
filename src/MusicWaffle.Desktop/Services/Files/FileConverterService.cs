@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using MusicWaffle.Core.Audio.Converters;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Desktop.Models.UI;
@@ -47,13 +48,14 @@ internal static class FileConverterService
     }
     
     /// <summary>
-    /// Blocking, call from a background thread. Throws when the conversion failed
+    /// Blocking, call from a background thread. Throws when the conversion failed.
+    /// Start/End: the part of the source to keep in seconds, the whole file by default
     /// </summary>
-    public static void Convert(string source, string target, ConverterPreset preset)
+    public static void Convert(string source, string target, ConverterPreset preset, double start = 0d, double? end = null)
     {
         try
         {
-            BassConverter.Convert(source, target, preset.Format, preset.Options);
+            BassConverter.Convert(source, target, preset.Format, preset.Options, start, end);
             
             // the encoder writes audio only: tags, cover and lyrics follow the source
             var destination = new ATL.Track(target);
@@ -65,12 +67,39 @@ internal static class FileConverterService
         }
         catch
         {
-            // no half-written file left behind
             if (File.Exists(target))
             {
+                // remove half-written file when exists
                 File.Delete(target);
             }
             throw;
         }
+    }
+    
+    /// <summary>
+    /// The preset that keeps the format of the file, lossy formats get the closest bitrate
+    /// </summary>
+    public static ConverterPreset GetSourcePreset(string source)
+    {
+        var bitrate = new ATL.Track(source).Bitrate;
+        if (bitrate <= 0)
+        {
+            bitrate = 320;
+        }
+        
+        return Path.GetExtension(source).ToLowerInvariant() switch
+        {
+            ".mp3" => Find(FileFormat.MP3, bitrate >= 288 ? "-b 320" : bitrate >= 224 ? "-b 256" : bitrate >= 160 ? "-b 192" : "-b 128"),
+            ".ogg" => Find(FileFormat.OGG, bitrate >= 224 ? "-q 8" : bitrate >= 160 ? "-q 6" : "-q 4"),
+            ".opus" => Find(FileFormat.OPUS, bitrate >= 160 ? "--bitrate 192" : bitrate >= 112 ? "--bitrate 128" : "--bitrate 96"),
+            ".aiff" or ".aif" => Find(FileFormat.AIFF, null),
+            ".wav" => Find(FileFormat.WAV, null),
+            _ => Find(FileFormat.FLAC, null),
+        };
+    }
+    
+    private static ConverterPreset Find(FileFormat format, string? options)
+    {
+        return Presets.First(x => x.Format == format && x.Options == options);
     }
 }

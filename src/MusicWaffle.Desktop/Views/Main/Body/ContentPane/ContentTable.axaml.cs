@@ -28,7 +28,7 @@ namespace MusicWaffle.Desktop.Views.Main.Body.ContentPane;
 
 internal partial class ContentTable : UserControl
 {
-    private Window ParentWindow => TopLevel.GetTopLevel(this) as Window;
+    private Window Root => TopLevel.GetTopLevel(this) as Window;
     private ContentTableViewModel? _vm;
     private TrackPropertyEditor? _trackPropertyEditor;
     private RadioStationPropertyEditor? _radioStationPropertyEditor;
@@ -89,7 +89,7 @@ internal partial class ContentTable : UserControl
                 {
                     DataContext = ccVm
                 };
-                if (await ccw.ShowDialog<bool>(ParentWindow))
+                if (await ccw.ShowDialog<bool>(Root))
                 {
                     group.Displayed = ccVm.ActiveColumns.ToList();
                     group.Available = ccVm.AvailableColumns.Select(x=> new ColumnItem(group.Target, x.Key)).ToList();
@@ -188,7 +188,7 @@ internal partial class ContentTable : UserControl
                     DataContext = teVm
                 };
                 _trackPropertyEditor.Closed += (_, _) => _trackPropertyEditor = null;
-                _trackPropertyEditor.Show(ParentWindow);
+                _trackPropertyEditor.Show(Root);
             }
             else
             {
@@ -242,7 +242,7 @@ internal partial class ContentTable : UserControl
             {
                 DataContext = new AddRadioStationViewModel()
             };
-            await dialog.ShowDialog(ParentWindow);
+            await dialog.ShowDialog(Root);
         }
         catch (Exception ex)
         {
@@ -263,7 +263,7 @@ internal partial class ContentTable : UserControl
                     DataContext = peVm
                 };
                 _radioStationPropertyEditor.Closed += (_, _) => _radioStationPropertyEditor = null;
-                _radioStationPropertyEditor.Show(ParentWindow);
+                _radioStationPropertyEditor.Show(Root);
             }
             else
             {
@@ -412,7 +412,7 @@ internal partial class ContentTable : UserControl
             new TrackFileConverter
             {
                 DataContext = new TrackFileConverterViewModel(track)
-            }.Show(ParentWindow);
+            }.Show(Root);
         }
     }
     
@@ -424,7 +424,7 @@ internal partial class ContentTable : UserControl
         permanent = permanent || item is RadioStation;
         
         var dialog = new Confirm("Dialog_ConfirmAction", permanent ? "Message_DeletePermanently" : "Message_MoveToTrash");
-        if (await dialog.ShowDialog<bool>(ParentWindow))
+        if (await dialog.ShowDialog<bool>(Root))
         {
             switch (item)
             {
@@ -457,7 +457,7 @@ internal partial class ContentTable : UserControl
                     DataContext = peVm
                 };
                 _playlistPropertyEditor.Closed += (_, _) => _playlistPropertyEditor = null;
-                _playlistPropertyEditor.Show(ParentWindow);
+                _playlistPropertyEditor.Show(Root);
             }
             else
             {
@@ -472,6 +472,25 @@ internal partial class ContentTable : UserControl
         if (sender is MenuItem { DataContext: IMediaItem item })
         {
             await FileManagerService.RevealAsync(item.Location);
+        }
+    }
+    
+    private async void TableTrackTrimOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: Track { Data: not null } track } && IsEditable(track))
+        {
+            if (track.Data.Duration > 1d)
+            {
+                new TrackTrimmer
+                {
+                    DataContext = new TrackTrimmerViewModel(track)
+                }.Show(Root);
+            }
+            else
+            {
+                // too short to trim: either button just closes the dialog
+                await new Confirm("Action_Trim", "Message_TrackTooShortToTrim").ShowDialog<bool>(Root);
+            }
         }
     }
     
