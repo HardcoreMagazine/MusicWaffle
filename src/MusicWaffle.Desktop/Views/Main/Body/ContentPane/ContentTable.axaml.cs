@@ -27,10 +27,11 @@ namespace MusicWaffle.Desktop.Views.Main.Body.ContentPane;
 
 internal partial class ContentTable : UserControl
 {
+    private Window ParentWindow => TopLevel.GetTopLevel(this) as Window;
     private ContentTableViewModel? _vm;
     private TrackPropertyEditor? _trackPropertyEditor;
     private RadioStationPropertyEditor? _radioStationPropertyEditor;
-    private Window ParentWindow => TopLevel.GetTopLevel(this) as Window;
+    private PlaylistPropertyEditor? _playlistPropertyEditor;
     
     public ContentTable()
     {
@@ -225,6 +226,7 @@ internal partial class ContentTable : UserControl
                     nameof(TableTrackPropertiesSeparator) => hasProperties || canConvert,
                     nameof(TableTrackEdit) or nameof(TableTrackEditSeparator) => canConvert,
                     nameof(TableTrackProperties) => hasProperties,
+                    nameof(TablePlaylistProperties) => item is Playlist,
                     _ => true
                 };
             }
@@ -437,6 +439,29 @@ internal partial class ContentTable : UserControl
                     break;
                 default:
                     break;
+            }
+        }
+    }
+    
+    private void TablePlaylistPropertiesOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: Playlist playlist })
+        {
+            var peVm = new PlaylistPropertyEditorViewModel(playlist);
+            // only 1 playlist editor window can exist at the time
+            if (_playlistPropertyEditor == null)
+            {
+                _playlistPropertyEditor = new PlaylistPropertyEditor
+                {
+                    DataContext = peVm
+                };
+                _playlistPropertyEditor.Closed += (_, _) => _playlistPropertyEditor = null;
+                _playlistPropertyEditor.Show(ParentWindow);
+            }
+            else
+            {
+                _playlistPropertyEditor.DataContext = peVm;
+                _playlistPropertyEditor.Activate();
             }
         }
     }

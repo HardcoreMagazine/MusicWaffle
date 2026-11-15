@@ -81,7 +81,7 @@ public partial class SettingsWindow : Window
     {
         var options = new FolderPickerOpenOptions
         {
-            Title = LocalizationManager.Instance["Message_SelectFolder"],
+            Title = LocalizationManager.Instance["Dialog_SelectFolder"],
             AllowMultiple = false,
             SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(defaultPath)
         };

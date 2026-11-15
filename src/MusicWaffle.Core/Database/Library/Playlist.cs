@@ -11,7 +11,7 @@ public class Playlist : IMediaItem
     /// <summary>
     /// Display name (playlist title or a file name)
     /// </summary>
-    public string Title { get; }
+    public string Title { get; set; }
     /// <summary>
     /// Unused
     /// </summary>

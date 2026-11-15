@@ -125,7 +125,7 @@ public partial class InitialSetup : Window
     {
         var options = new FolderPickerOpenOptions
         {
-            Title = LocalizationManager.Instance["Message_SelectFolder"],
+            Title = LocalizationManager.Instance["Dialog_SelectFolder"],
             AllowMultiple = false,
             SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(defaultPath)
         };

@@ -12,10 +12,9 @@ namespace MusicWaffle.Desktop.ViewModels.Dialog;
 
 internal partial class AddPlaylistViewModel : ViewModelBase
 {
-    [ObservableProperty] private string _name = FallbackName;
+    [ObservableProperty] private string _name = DefaultName();
     [ObservableProperty] private bool _saveFailed = false;
     
-    private static readonly string FallbackName = $"MusicWaffle_Playlist_{DateTime.Now:yyyy-MM-dd HH-mm-ss.fff}";
     private readonly string _directory;
     private readonly List<PlaylistEntry> _entries;
     
@@ -31,14 +30,17 @@ internal partial class AddPlaylistViewModel : ViewModelBase
         SaveFailed = false;
     }
     
+    private static string DefaultName() => $"MusicWaffle_Playlist_{DateTime.Now:yyyy-MM-dd HH-mm-ss}";
+    
     public bool TrySave()
     {
         var success = false;
         
         var name = Name.Trim();
-        if (name.Length > 0 && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0)
+        if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
         {
-            name = FallbackName;
+            // default on empty or invalid file name
+            name = DefaultName();
         }
         
         var path = Path.Combine(_directory, $"{name}.m3u8");
@@ -46,13 +48,13 @@ internal partial class AddPlaylistViewModel : ViewModelBase
         {
             try
             {
-                PlaylistManagerService.Write(path, Name, _entries);
+                PlaylistManagerService.Write(path, name, _entries);
                 success = true;
                 WeakReferenceMessenger.Default.Send(new Messages.FolderContentChanged(_directory));
             }
             catch (Exception ex)
             {
-                Log.Write(LogType.ERROR, $"[SavePlaylistViewModel] Failed to save '{path}', ex: '{ex.Message}'");
+                Log.Write(LogType.ERROR, $"[AddPlaylistViewModel] Failed to save '{path}', ex: '{ex.Message}'");
             }
         }
         

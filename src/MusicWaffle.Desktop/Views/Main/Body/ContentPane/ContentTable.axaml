@@ -81,6 +81,9 @@
                         <MenuItem x:Name="TableStationAdd" 
                                   Header="{loc:Localize Action_AddStation}" 
                                   Click="TableStationAddOnClick"/>
+                        <MenuItem x:Name="TablePlaylistProperties" 
+                                  Header="{loc:Localize Common_Properties}" 
+                                  Click="TablePlaylistPropertiesOnClick"/>
                         <MenuItem x:Name="TableDelete" 
                                   Header="{loc:Localize Action_Delete}" 
                                   Tag="{x:Static msg:TableAction.DeleteItem}" 
