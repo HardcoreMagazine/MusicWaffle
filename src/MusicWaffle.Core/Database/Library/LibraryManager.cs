@@ -129,21 +129,22 @@ public class LibraryManager
         }
     }
     
-    public void SetAlbumRating(string albumArtist, string artist, string album, int rating)
+    public void SetAlbumRating(string fullPath, string albumArtist, string album, int rating)
     {
-        if (!string.IsNullOrWhiteSpace(album)) // empty album name -> don't bother
+        using (var db = new CoreDbContext())
         {
-            using (var db = new CoreDbContext())
+            IQueryable<LibraryTrack> albumItems;
+            if (string.IsNullOrWhiteSpace(album))
             {
-                var albumItems = db.TracksLibrary.Where(t => t.Album == album);
-                
-                // 'album artist' field could be missing, use 'artist' instead
-                albumItems = !string.IsNullOrWhiteSpace(albumArtist)
-                    ? albumItems.Where(t => t.AlbumArtist == albumArtist)
-                    : albumItems.Where(t => t.AlbumArtist == string.Empty && t.SubTitle == artist);
-                
-                albumItems.ExecuteUpdate(s => s.SetProperty(t => t.AlbumRating, rating));
+                // no album name: the track is alone on its album, the rating belongs to this file only
+                albumItems = db.TracksLibrary.Where(t => t.Location == fullPath);
             }
+            else
+            {
+                albumItems = db.TracksLibrary.Where(t => t.AlbumArtist == albumArtist && t.Album == album);
+            }
+            
+            albumItems.ExecuteUpdate(s => s.SetProperty(t => t.AlbumRating, rating));
         }
     }
     

@@ -47,7 +47,7 @@ internal static class Messages
     public sealed record LocateRequest(IMediaItem Item);
     
     /// <summary>
-    /// Details | EditorWindow -> PlayerService, ContentTable, Queue, PlaybackControls
+    /// Details, TrackEditor -> PlayerService, ContentTable, Queue, PlaybackControls
     /// </summary>
     public sealed record TrackTwoStageUpdate(Track Track, bool Begin);
     
@@ -67,7 +67,7 @@ internal static class Messages
     public sealed record ItemDeleted(IMediaItem Item);
     
     /// <summary>
-    /// Converter, Queue -> Body
+    /// Converter, Trimmer, AddPlaylist, PlaylistEditor -> Body
     /// </summary>
     public sealed record FolderContentChanged(string Directory);
     
@@ -75,4 +75,9 @@ internal static class Messages
     /// Trimmer -> Player
     /// </summary>
     public sealed record PauseRequested;
+    
+    /// <summary>
+    /// TrackEditor -> Body
+    /// </summary>
+    public sealed record AlbumRatingChanged(Track Track);
 }

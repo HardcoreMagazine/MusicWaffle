@@ -30,8 +30,11 @@ internal partial class TrackTrimmerViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(LengthText))]
     private double _end;
     
-    [ObservableProperty] private string _startText = string.Empty;
-    [ObservableProperty] private string _endText = string.Empty;
+    [ObservableProperty]
+    private string _startText = string.Empty;
+    
+    [ObservableProperty]
+    private string _endText = string.Empty;
     
     // the visible part of the track: the markers and the play head can be anywhere, also outside of it
     [ObservableProperty] 
@@ -47,11 +50,20 @@ internal partial class TrackTrimmerViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(PlayHeadText))]
     private double _playHead = 0d;
     
-    [ObservableProperty] private string _outputDirectory = string.Empty;
-    [ObservableProperty] private bool _isPreviewing = false;
-    [ObservableProperty] private bool _isBusy = false;
-    [ObservableProperty] private bool _badPath = false;
-    [ObservableProperty] private bool _failed = false;
+    [ObservableProperty]
+    private string _outputDirectory = string.Empty;
+    
+    [ObservableProperty]
+    private bool _isPreviewing = false;
+    
+    [ObservableProperty]
+    private bool _isBusy = false;
+    
+    [ObservableProperty]
+    private bool _badPath = false;
+    
+    [ObservableProperty]
+    private bool _failed = false;
     
     private const double MinLength = 1d;
     private readonly string _source;
@@ -64,7 +76,8 @@ internal partial class TrackTrimmerViewModel : ViewModelBase
     {
         _source = track.Data.Location;
         SourceName = Path.GetFileName(_source);
-        Duration = track.Data.Duration;
+        // Duration = track.Data.Duration;
+        Duration = new ATL.Track(_source).DurationMs / 1000d; // TODO: low: questionable code
         OutputDirectory = Path.GetDirectoryName(_source) ?? string.Empty;
         
         End = Duration;

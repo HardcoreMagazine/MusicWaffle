@@ -2,7 +2,6 @@ using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.ViewModels.Main;
 using MusicWaffle.Desktop.ViewModels.Main.Body;

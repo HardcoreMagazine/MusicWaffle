@@ -39,7 +39,7 @@ public partial class TrackPropertyEditor : Window
                     await using var stream = await files[0].OpenReadAsync();
                     using var memoryStream = new MemoryStream();
                     await stream.CopyToAsync(memoryStream);
-                    vm.Track.CoverArt = memoryStream.ToArray();
+                    vm.SetPicture(memoryStream.ToArray());
                 }
                 catch (Exception ex)
                 {

@@ -113,4 +113,23 @@ public class LibraryTrack : IMediaItem
         DateCreated = dateCreated;
         DateModified = dateModified;
     }
+    
+    public bool IsSameAlbum(LibraryTrack other)
+    {
+        if (!string.Equals(AlbumArtist, other.AlbumArtist, StringComparison.Ordinal))
+        {
+            return false;
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(Album))
+            {
+                return false;
+            }
+            else
+            {
+                return string.Equals(Album, other.Album, StringComparison.Ordinal);
+            }
+        }
+    }
 }

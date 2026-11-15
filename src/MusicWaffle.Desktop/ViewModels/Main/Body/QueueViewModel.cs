@@ -176,10 +176,17 @@ internal partial class QueueViewModel : ViewModelBase,
     [NotifyPropertyChangedFor(nameof(ActiveItemIsSeekable))]
     private QueueItem? _active;
     
-    [ObservableProperty] private Repeat _repeatMode;
-    [ObservableProperty] private bool _shuffleEnabled;
-    [ObservableProperty] private bool _lyricEditMode;
-    [ObservableProperty] private string _editableLyricsText = string.Empty;
+    [ObservableProperty]
+    private Repeat _repeatMode;
+    
+    [ObservableProperty]
+    private bool _shuffleEnabled;
+    
+    [ObservableProperty]
+    private bool _lyricEditMode;
+    
+    [ObservableProperty]
+    private string _editableLyricsText = string.Empty;
     
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private ActiveSession? _restoringSession; // saved session whose queue is/may be loading

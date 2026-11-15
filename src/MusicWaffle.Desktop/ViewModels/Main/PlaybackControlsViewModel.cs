@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;

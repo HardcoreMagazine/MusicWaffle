@@ -9,9 +9,8 @@ namespace MusicWaffle.Desktop.Controls;
 
 /// <summary>
 /// Five stars for a whole-number rating (0-5):
-/// - click star N: rating = N; click the star that equals the rating: rating = 0
-/// - press and hold when there is no rating: slides over the stars (1-5), release sets the rating
-/// - when there is a rating, press and release on the same star is a click, nothing slides
+/// - click star N: rating = N; click the star that equals the rating: rating = 0 (no rating)
+/// - press and hold: slides over the stars (1-5), release sets the rating
 /// </summary>
 internal class StarRating : Control
 {
@@ -30,7 +29,6 @@ internal class StarRating : Control
     private const double EmptyOpacity = 0.3d;
     
     private bool _pressed;
-    private bool _slides;
     private int _pressedStar;
     private int _preview;
     
@@ -84,7 +82,7 @@ internal class StarRating : Control
         if (geometry != null && geometry.Bounds.Width > 0d && geometry.Bounds.Height > 0d)
         {
             // while sliding, the stars show where the pointer is
-            var shown = _pressed && _slides ? _preview : Value;
+            var shown = _pressed ? _preview : Value;
             
             // the geometry's own box (any origin, any size) is fitted into the star's slot
             var box = geometry.Bounds;
@@ -123,7 +121,6 @@ internal class StarRating : Control
         {
             var star = StarAt(e.GetPosition(this).X);
             _pressed = true;
-            _slides = Value == 0;
             _pressedStar = star;
             _preview = Math.Clamp(star, 1, MaxValue);
             e.Pointer.Capture(this);
@@ -135,7 +132,7 @@ internal class StarRating : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (_pressed && _slides)
+        if (_pressed)
         {
             _preview = Math.Clamp(StarAt(e.GetPosition(this).X), 1, MaxValue);
             InvalidateVisual();
@@ -147,18 +144,9 @@ internal class StarRating : Control
         base.OnPointerReleased(e);
         if (_pressed)
         {
-            var star = StarAt(e.GetPosition(this).X);
-            if (_slides)
-            {
-                Value = Math.Clamp(star, 1, MaxValue);
-            }
-            else
-            {
-                if (star == _pressedStar)
-                {
-                    Value = star == Value ? 0 : star;
-                }
-            }
+            // the star the pointer ended on; a click (ended where it started) on the current rating clears it
+            var star = Math.Clamp(StarAt(e.GetPosition(this).X), 1, MaxValue);
+            Value = star == _pressedStar && star == Value ? 0 : star;
             _pressed = false;
             _preview = 0;
             e.Pointer.Capture(null);

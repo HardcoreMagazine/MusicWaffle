@@ -22,7 +22,8 @@ internal partial class BodyViewModel : ViewModelBase,
     IRecipient<Messages.LocateRequest>, 
     IRecipient<Messages.RadioStationsChanged>,
     IRecipient<Messages.FolderContentChanged>,
-    IRecipient<Messages.QueueRequest>
+    IRecipient<Messages.QueueRequest>,
+    IRecipient<Messages.AlbumRatingChanged>
 {
     public NavigationViewModel Navigation { get; }
     public ContentTableViewModel ContentTable { get; }
@@ -92,6 +93,25 @@ internal partial class BodyViewModel : ViewModelBase,
                     {
                         track.CopyFrom(updated);
                     }
+                    track.RefreshData();
+                }
+            }
+        }
+    }
+    
+    public void Receive(Messages.AlbumRatingChanged message)
+    {
+        // rows on screen only: nothing is read from the database (an album can be hundreds of tracks)
+        if (message.Track.Data is { } source)
+        {
+            foreach (var row in ContentTable.Rows)
+            {
+                if (row is Track track 
+                    && track.Data != null 
+                    && !ReferenceEquals(track, message.Track) 
+                    && source.IsSameAlbum(track.Data))
+                {
+                    track.Data.AlbumRating = source.AlbumRating;
                     track.RefreshData();
                 }
             }

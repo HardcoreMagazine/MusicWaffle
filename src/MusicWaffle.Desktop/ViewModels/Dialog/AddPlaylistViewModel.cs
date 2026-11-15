@@ -30,8 +30,6 @@ internal partial class AddPlaylistViewModel : ViewModelBase
         SaveFailed = false;
     }
     
-    private static string DefaultName() => $"MusicWaffle_Playlist_{DateTime.Now:yyyy-MM-dd HH-mm-ss}";
-    
     public bool TrySave()
     {
         var success = false;
@@ -61,4 +59,6 @@ internal partial class AddPlaylistViewModel : ViewModelBase
         SaveFailed = !success;
         return success;
     }
+    
+    private static string DefaultName() => $"MusicWaffle_Playlist_{DateTime.Now:yyyy-MM-dd HH-mm-ss}";
 }

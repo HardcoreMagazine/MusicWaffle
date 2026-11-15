@@ -11,7 +11,6 @@ using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.Library;
 

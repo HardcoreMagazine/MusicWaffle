@@ -2,7 +2,6 @@
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Desktop.Models.Messages;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.Library;
 
 namespace MusicWaffle.Desktop.ViewModels.Dialog;

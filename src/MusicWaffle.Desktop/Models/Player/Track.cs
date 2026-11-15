@@ -87,10 +87,13 @@ internal partial class Track : ObservableObject, IMediaItem
     }
     
     /// <summary>
-    /// Writes lyrics into the file, then re-reads LibraryTrack from it.
+    /// Writes tags, lyrics and the changed pictures into the file, then re-reads LibraryTrack from it.
     /// Could throw an exception, handle with care.
     /// </summary>
-    public async Task SaveChangesAsync()
+    /// <param name="pictureChanges">
+    /// Picture type -> new picture (added or replaced) or null (removed); types not listed are not changed
+    /// </param>
+    public async Task SaveChangesAsync(IReadOnlyDictionary<PictureInfo.PIC_TYPE, byte[]?>? pictureChanges = null)
     {
         // safety net: if file was deleted, but object still exists in memory -> do nothing
         if (!Inaccessible && Data != null && File.Exists(Data.Location) && Lyrics != null)
@@ -123,14 +126,21 @@ internal partial class Track : ObservableObject, IMediaItem
                     : null
                 : null;
             
-            // update front cover art only when it was changed: other embedded pictures stay untouched
-            if (CoverArt != null && CoverArt.Length > 0 && !CoverArt.AsSpan().SequenceEqual(GetCoverArt(atlTrack)))
+            // update pictures: only the changed types are touched, every other picture stays as ATL read it
+            if (pictureChanges != null)
             {
-                foreach (var front in atlTrack.EmbeddedPictures.Where(p => p.PicType == PictureInfo.PIC_TYPE.Front).ToList())
+                foreach (var (type, data) in pictureChanges)
                 {
-                    atlTrack.EmbeddedPictures.Remove(front);
+                    // all pictures of the type go (the file may hold several), then the new one is written
+                    foreach (var old in atlTrack.EmbeddedPictures.Where(p => p.PicType == type).ToList())
+                    {
+                        atlTrack.EmbeddedPictures.Remove(old);
+                    }
+                    if (data != null)
+                    {
+                        atlTrack.EmbeddedPictures.Add(PictureInfo.fromBinaryData(data, type));
+                    }
                 }
-                atlTrack.EmbeddedPictures.Add(PictureInfo.fromBinaryData(CoverArt, PictureInfo.PIC_TYPE.Front));
             }
             
             // update lyrics
@@ -153,6 +163,26 @@ internal partial class Track : ObservableObject, IMediaItem
             Lyrics = fresh.Lyrics;
             CoverArt = fresh.CoverArt;
         }
+    }
+    
+    /// <summary>
+    /// Reads the pictures from the file: the first one of every type, in the order of the file.
+    /// A picture ATL could not classify is left out.
+    /// </summary>
+    public OrderedDictionary<PictureInfo.PIC_TYPE, byte[]> ReadPictures()
+    {
+        var result = new OrderedDictionary<PictureInfo.PIC_TYPE, byte[]>();
+        if (!Inaccessible && Data != null && File.Exists(Data.Location))
+        {
+            foreach (var picture in new ATL.Track(Data.Location).EmbeddedPictures)
+            {
+                if (picture.PicType != PictureInfo.PIC_TYPE.Unsupported)
+                {
+                    result.TryAdd(picture.PicType, picture.PictureData);
+                }
+            }
+        }
+        return result;
     }
     
     public void Hydrate(LibraryTrack? libraryTrack)

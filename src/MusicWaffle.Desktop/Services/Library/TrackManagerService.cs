@@ -117,7 +117,7 @@ internal static class TrackManagerService
         if (track.Data != null)
         {
             rating = Math.Clamp(rating, 0, 5);
-            Db.SetAlbumRating(track.Data.AlbumArtist, track.Data.SubTitle, track.Data.Album, rating);
+            Db.SetAlbumRating(track.Data.Location, track.Data.AlbumArtist, track.Data.Album, rating);
             track.Data.AlbumRating = rating;
         }
     }

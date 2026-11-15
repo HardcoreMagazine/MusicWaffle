@@ -16,7 +16,7 @@ namespace MusicWaffle.Desktop.ViewModels.Dialog;
 
 internal partial class PlaylistPropertyEditorViewModel : ViewModelBase
 {
-        public string Location => _playlist.Location;
+    public string Location => _playlist.Location;
     public ObservableCollection<PlaylistEntry> Entries { get; }
     
     [ObservableProperty] private string _title = string.Empty;

@@ -1,13 +1,13 @@
 # MusicWaffle
 
 A free and open-source, all-in-one music player and library manager for Linux and Windows.
-Play local audio files, edit tags and cover art, and follow synced lyrics.
+Play local audio files, edit & convert audio files, and follow synced lyrics.
 No personal data is collected.
 
 
 ## 📥 DOWNLOAD
-- [Linux 64-bit](https://github.com/HardcoreMagazine/MusicWaffle/releases/download/0.16.1/MusicWaffle.0.16.1-alpha.Linux.x64.zip) (not tested)
-- [Windows 64-bit](https://github.com/HardcoreMagazine/MusicWaffle/releases/download/0.16.1/MusicWaffle.0.16.1-alpha.Win.x64.zip) (tested with Windows 10)
+- [Linux 64-bit](TODO) (QA pending)
+- [Windows 64-bit](TODO) (QA pending)
 
 
 ## 🖥️ System Requirements
@@ -19,14 +19,19 @@ No personal data is collected.
 ## ✨ Features
 
 ### 🔊 Audio Playback
+@@@ TBA: this paragraph has to be rewritten.
 - Plays local audio files.
-- Supported audio formats: MP3, OGG, WAV, AIFF, FLAC.
+- Supported audio formats: MP3, OGG, WAV, AIFF, AIF, FLAC, OPUS.
 - Displays file info (default) or lyrics during playback - switch between displays in one click.
 - Supports plain text and line-by-line synchronized (LRC) lyrics.
 
 ### 📚 Library Management
 - Audio library scanner.
 - Metadata editing tools (tags, cover art, lyrics).
+- Audio file converter (with presets).
+- Audio file trimmer.
+- Playlists support.
+- Online radio support.
 
 ### 🎨 Personalization
 - **Themes**: change the look of the app, or create your own with simple JSON theme format.
@@ -35,10 +40,9 @@ No personal data is collected.
 
 ### 🚧 Planned & In Development
 - Search bar with its own query language.
-- File format conversion with presets.
-- Playlists, podcasts, audiobooks, and online radio.
+- Support for more file formats (audio & playlists).
+- Podcasts, audiobooks.
 - SoundCloud and Spotify search.
-- Support for more file formats.
 - Plugin system.
 - In-app theme generator.
 
@@ -52,7 +56,8 @@ No personal data is collected.
 \* - limited functionality (no online features).
 
 ## ❗ AI (LLMs) Disclaimer
-AI was used to generate parts of the code, but most of the work was done by hand.
+AI was used to generate parts of the code, all changes were reviewed by at least 1 human. 
+Otherwise, most of the work was done by hand.
 AI-generated code should never be blindly trusted\*\*.
 
 \*\* - author's own opinion.
@@ -68,7 +73,7 @@ Themes and translations are loaded from standard application data folders:
 | Windows | `%AppData%/MusicWaffle/` |
 | Linux   | `~/.config/MusicWaffle/` |
 
-#### [GUIDE: Adding & modifying existing new theme](TODO)
+#### [GUIDE: Adding and modifying themes](TODO)
 
 #### [GUIDE: Adding your language](TODO)
 
@@ -110,4 +115,4 @@ dotnet run --project MusicWaffle.Desktop
 ## ⚖️ License
 Licensed under [AGPL-3](LICENSE.md). 
 
-Third-party dependencies may have their own licensing requirements.
+BEWARE: Third-party dependencies may have their own licensing requirements.
