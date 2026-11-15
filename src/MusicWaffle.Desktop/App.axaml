@@ -23,6 +23,7 @@
             <binding:CoverArtConverter x:Key="CoverArtConverter" />
             <binding:HotkeyActionConverter x:Key="HotkeyActionConverter" />
             <!-- <binding:BoolToBrushConverter x:Key="BoolToBrushConverter" /> --> <!--!!!!-->
+            <binding:IsPositiveConverter x:Key="IsPositiveConverter" />
         </ResourceDictionary>
     </Application.Resources>
     

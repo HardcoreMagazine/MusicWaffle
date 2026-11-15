@@ -372,16 +372,23 @@ internal partial class ContentTable : UserControl
     
     private DataGridColumn CreateColumn(ColumnItem column, NavigationTarget target)
     {
-        if (column.Key == nameof(Track.Data.IsFavorite))
+        // icons instead of text: the cell template of the column (null = plain text)
+        var cell = column.Key switch
         {
-            // icon instead of text ("True"/"False")
+            nameof(Track.Data.IsFavorite) => "TableFavoriteCell",
+            nameof(Track.Data.TrackRating) => "TableTrackRatingCell",
+            nameof(Track.Data.AlbumRating) => "TableAlbumRatingCell",
+            _ => null
+        };
+        if (cell != null)
+        {
             return new DataGridTemplateColumn
             {
                 Header = column.Header,
                 ColumnKey = column.Key,
                 Width = column.Width,
-                CellTemplate = Resources["TableFavoriteCell"] as IDataTemplate,
-                SortMemberPath = $"{nameof(Track.Data)}.{nameof(Track.Data.IsFavorite)}",
+                CellTemplate = Resources[cell] as IDataTemplate,
+                SortMemberPath = $"{nameof(Track.Data)}.{column.Key}",
             };
         }
         else

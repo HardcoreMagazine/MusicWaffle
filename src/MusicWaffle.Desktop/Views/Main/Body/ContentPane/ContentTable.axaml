@@ -32,6 +32,31 @@
                 </Panel>
             </Border>
         </DataTemplate>
+        <!-- rating cells: the number and one star, nothing at 0 -->
+        <DataTemplate x:Key="TableTrackRatingCell" x:DataType="player:Track">
+            <StackPanel HorizontalAlignment="Center" 
+                        Orientation="Horizontal" 
+                        Spacing="5" 
+                        IsVisible="{Binding Data.TrackRating, Converter={StaticResource IsPositiveConverter}}">
+                <TextBlock VerticalAlignment="Center" 
+                           Text="{Binding Data.TrackRating}" />
+                <PathIcon Width="14" 
+                          Height="14" 
+                          Data="{StaticResource StarIcon}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="TableAlbumRatingCell" x:DataType="player:Track">
+            <StackPanel HorizontalAlignment="Center" 
+                        Orientation="Horizontal" 
+                        Spacing="5" 
+                        IsVisible="{Binding Data.AlbumRating, Converter={StaticResource IsPositiveConverter}}">
+                <TextBlock VerticalAlignment="Center" 
+                           Text="{Binding Data.AlbumRating}" />
+                <PathIcon Width="14" 
+                          Height="14" 
+                          Data="{StaticResource StarIcon}" />
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
     
     <DataGrid x:Name="MainTable"

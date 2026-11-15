@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:controls="clr-namespace:MusicWaffle.Desktop.Controls"
         Width="600" 
         Height="550"
         CanResize="False"
@@ -85,23 +86,22 @@
                             <Image Source="{Binding Track.CoverArt, Converter={StaticResource CoverArtConverter}, Mode=TwoWay}" />
                             
                             <TextBlock Text="{loc:Localize Common_TrackRating}" />
-                            <Slider Value="{Binding Track.Data.TrackRating, Mode=TwoWay}" 
-                                    ToolTip.Tip="{Binding $self.Value}" 
-                                    Minimum="0" 
-                                    Maximum="5" 
-                                    TickFrequency="1" 
-                                    IsSnapToTickEnabled="True" 
-                                    TickPlacement="Outside" />
-                            <!--TODO: low: figure out way to display ratings, using stars for example-->
+                            <controls:StarRating HorizontalAlignment="Left" 
+                                                 Cursor="Hand" 
+                                                 ToolTip.Tip="{Binding $self.Value}" 
+                                                 StarGeometry="{StaticResource StarIcon}" 
+                                                 FilledBrush="{DynamicResource TextHighlightForeground}" 
+                                                 EmptyBrush="{DynamicResource TextForeground}" 
+                                                 Value="{Binding Track.Data.TrackRating, Mode=TwoWay}" />
                             
                             <TextBlock Text="{loc:Localize Common_AlbumRating}" />
-                            <Slider Value="{Binding Track.Data.AlbumRating, Mode=TwoWay}" 
-                                    ToolTip.Tip="{Binding $self.Value}" 
-                                    Minimum="0" 
-                                    Maximum="5" 
-                                    TickFrequency="1" 
-                                    IsSnapToTickEnabled="True" 
-                                    TickPlacement="Outside" />
+                            <controls:StarRating HorizontalAlignment="Left" 
+                                                 Cursor="Hand" 
+                                                 ToolTip.Tip="{Binding $self.Value}" 
+                                                 StarGeometry="{StaticResource StarIcon}" 
+                                                 FilledBrush="{DynamicResource TextHighlightForeground}" 
+                                                 EmptyBrush="{DynamicResource TextForeground}" 
+                                                 Value="{Binding Track.Data.AlbumRating, Mode=TwoWay}" />
                             
                             <TextBlock Text="{loc:Localize Common_IsFavorite}" />
                             <ToggleButton HorizontalAlignment="Left" 

@@ -16,7 +16,7 @@ namespace MusicWaffle.Desktop.Controls;
 /// Wheel = zoom at the pointer, Shift+wheel | sideways scroll = move the visible part.
 /// The markers and the play head never depend on the visible part: zoom and scroll do not change them
 /// </summary>
-public class TrimSlider : Control
+internal class TrimSlider : Control
 {
     public static readonly StyledProperty<double> MaximumProperty = 
         AvaloniaProperty.Register<TrimSlider, double>(nameof(Maximum), 1d);
