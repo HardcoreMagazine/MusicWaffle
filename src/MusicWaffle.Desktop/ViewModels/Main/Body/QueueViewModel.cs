@@ -837,28 +837,6 @@ internal partial class QueueViewModel : ViewModelBase,
         }
     }
     
-    [RelayCommand]
-    private void SaveQueueAsPlaylist()
-    {
-        var entries = GetPlaylistEntries();
-        if (entries.Count > 0)
-        {
-            try
-            {
-                // named by date and time: the title can be changed in the playlist's properties
-                var name = $"{DateTime.Now:yyyy-MM-dd HH-mm-ss}";
-                var path = FileConverterService.GetFreePath(PlaylistsDirectory, name, ".m3u8");
-                
-                PlaylistManagerService.Write(path, name, entries);
-                WeakReferenceMessenger.Default.Send(new Messages.FolderContentChanged(PlaylistsDirectory));
-            }
-            catch (Exception ex)
-            {
-                Log.Write(LogType.ERROR, $"[QueueViewModel] Failed to save the queue as a playlist: '{ex.Message}'");
-            }
-        }
-    }
-    
     #endregion
     
     private void SetActive(QueueItem item)
