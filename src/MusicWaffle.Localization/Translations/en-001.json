@@ -156,6 +156,7 @@
   "Action_ConvertTo": "Convert To...",
   "Action_Browse": "Browse",
   "Action_SaveQueueAsPlaylist": "Save Queue as Playlist...",
+  "Action_ShowInFileManager": "Show In File Manager",
   
   "Message_RestartRequired": "Application restart is required to apply all changes. This action will interrupt playback.",
   "Message_ResetInterface": "Are you sure you want to reset user interface settings to default?",

@@ -84,12 +84,19 @@
                         <MenuItem x:Name="TablePlaylistProperties" 
                                   Header="{loc:Localize Common_Properties}" 
                                   Click="TablePlaylistPropertiesOnClick"/>
+                        <MenuItem x:Name="TablePlaylistShowInFileManager" 
+                                  Header="{loc:Localize Action_ShowInFileManager}" 
+                                  Click="TableShowInFileManagerOnClick"/>
+                        <Separator x:Name="TablePlaylistSeparator" />
                         <MenuItem x:Name="TableDelete" 
                                   Header="{loc:Localize Action_Delete}" 
                                   Tag="{x:Static msg:TableAction.DeleteItem}" 
                                   Click="TableMenuItemOnClick"/>
                         <Separator x:Name="TableTrackPropertiesSeparator" />
                         
+                        <MenuItem x:Name="TableShowInFileManager" 
+                                  Header="{loc:Localize Action_ShowInFileManager}" 
+                                  Click="TableShowInFileManagerOnClick"/>
                         <MenuItem x:Name="TableTrackEdit" 
                                   Header="{loc:Localize Action_Edit}">
                             <MenuItem Header="{loc:Localize Action_ConvertTo}" 

@@ -31,6 +31,9 @@
                                               Header="{loc:Localize Action_SaveQueueAsPlaylist}" 
                                               Click="QueueMenuItemOnClick" />
                                     <Separator />
+                                    <MenuItem x:Name="QueueItemShowInFileManager" 
+                                              Header="{loc:Localize Action_ShowInFileManager}" 
+                                              Click="QueueMenuItemOnClick" />
                                     <MenuItem x:Name="QueueItemLocateInSource" 
                                               Header="{loc:Localize Action_LocateInSource}" 
                                               Click="QueueMenuItemOnClick" />

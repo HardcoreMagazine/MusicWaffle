@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
+using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 using MusicWaffle.Desktop.Views.Dialog;
@@ -33,9 +34,20 @@ internal partial class UpcomingQueue : UserControl
         {
             // nothing to save when the queue holds no local track (radio)
             var canSave = vm.Items.Any(x => x.Item is Track);
-            foreach (var menuItem in menu.Items.OfType<Control>().Where(x => x.Name is "QueueSavePlaylistSeparator" or "QueueSaveAsPlaylist"))
+            var isTrack = item.Item is Track;
+            foreach (var control in menu.Items.OfType<Control>())
             {
-                menuItem.IsVisible = canSave;
+                switch (control.Name)
+                {
+                    case "QueueSavePlaylistSeparator" or "QueueSaveAsPlaylist":
+                        control.IsVisible = canSave;
+                        break;
+                    case "QueueItemShowInFileManager":
+                        control.IsVisible = isTrack;
+                        break;
+                    default:
+                        break;
+                }
             }
         }
     }
@@ -65,6 +77,9 @@ internal partial class UpcomingQueue : UserControl
                         DataContext = new AddPlaylistViewModel(vm.PlaylistsDirectory, vm.GetPlaylistEntries())
                     };
                     await dialog.ShowDialog(Root);
+                    break;
+                case "QueueItemShowInFileManager":
+                    await FileManagerService.RevealAsync(item.Item.Location);
                     break;
                 default:
                     break;

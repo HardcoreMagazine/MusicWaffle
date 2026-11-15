@@ -17,6 +17,7 @@ using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.GUI;
 using MusicWaffle.Desktop.Services.Library;
 using MusicWaffle.Desktop.ViewModels.Dialog;
@@ -223,10 +224,10 @@ internal partial class ContentTable : UserControl
                     nameof(ItemAddNext) or nameof(ItemAddLast) => isTrack,
                     nameof(TableMusicSeparator) => isTrack && isMusic,
                     nameof(TableStationEdit) or nameof(TableStationAdd) => item is RadioStation,
-                    nameof(TableTrackPropertiesSeparator) => hasProperties || canConvert,
-                    nameof(TableTrackEdit) or nameof(TableTrackEditSeparator) => canConvert,
-                    nameof(TableTrackProperties) => hasProperties,
-                    nameof(TablePlaylistProperties) => item is Playlist,
+                    nameof(TablePlaylistProperties) or nameof(TablePlaylistShowInFileManager) or nameof(TablePlaylistSeparator) => item is Playlist,
+                    nameof(TableTrackPropertiesSeparator) or nameof(TableShowInFileManager) => isTrack,
+                    nameof(TableTrackEdit) => canConvert,
+                    nameof(TableTrackEditSeparator) or nameof(TableTrackProperties) => hasProperties,
                     _ => true
                 };
             }
@@ -463,6 +464,14 @@ internal partial class ContentTable : UserControl
                 _playlistPropertyEditor.DataContext = peVm;
                 _playlistPropertyEditor.Activate();
             }
+        }
+    }
+    
+    private async void TableShowInFileManagerOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: IMediaItem item })
+        {
+            await FileManagerService.RevealAsync(item.Location);
         }
     }
     

@@ -12,18 +12,23 @@ internal static class FileToTrashService
     {
         if (OperatingSystem.IsLinux())
         {
-            ToFreedesktopTrash(path, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            ToLinuxTrash(path, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         }
         else
         {
-            FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+            ToWindowsTrash(path);
         }
+    }
+
+    private static void ToWindowsTrash(string path)
+    {
+        FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
     }
     
     /// <summary>
     /// freedesktop.org trash specification, home trash: "files" holds the file, "info" says where it came from
     /// </summary>
-    private static void ToFreedesktopTrash(string path, string home)
+    private static void ToLinuxTrash(string path, string home)
     {
         var dataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
         if (string.IsNullOrWhiteSpace(dataHome))
