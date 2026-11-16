@@ -41,10 +41,13 @@ No personal data is collected.
 ### 🚧 Planned & In Development
 - Search bar with its own query language.
 - Support for more file formats (audio & playlists).
-- Podcasts, audiobooks.
-- SoundCloud and Spotify search.
 - Plugin system.
+- SoundCloud and Spotify search.
 - In-app theme generator.
+
+### ❌ Development Blocked (definition is missing)
+- Podcasts support.
+- Audiobooks support.
 
 ### 🔒 Privacy
 - Works offline\*.
@@ -56,9 +59,9 @@ No personal data is collected.
 \* - limited functionality (no online features).
 
 ## ❗ AI (LLMs) Disclaimer
-AI was used to generate parts of the code, all changes were reviewed by at least 1 human. 
-Otherwise, most of the work was done by hand.
-AI-generated code should never be blindly trusted\*\*.
+AI was used to generate parts of the code. All changes were reviewed by at least 1 human. 
+
+LLMs are great, but AI-generated code should never be blindly trusted\*\*.
 
 \*\* - author's own opinion.
 
