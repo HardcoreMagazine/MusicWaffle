@@ -1,0 +1,44 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="MusicWaffle.Desktop.Views.Components.SearchBox">
+    
+    <Panel>
+        <TextBox x:Name="Box" 
+                 MinHeight="0" 
+                 Padding="6,0" 
+                 VerticalContentAlignment="Center" />
+        
+        <!-- field names offered for the word being typed -->
+        <Popup x:Name="SuggestionPopup" 
+               Placement="BottomEdgeAlignedLeft" 
+               IsLightDismissEnabled="False">
+            <Border x:Name="SuggestionHost" 
+                    MaxHeight="200" 
+                    BorderThickness="1" 
+                    BorderBrush="{DynamicResource TextForeground}" 
+                    Background="{DynamicResource NavPanelBackground}">
+                <ListBox x:Name="SuggestionList" 
+                         Focusable="False" 
+                         Background="Transparent" 
+                         Foreground="{DynamicResource TextForeground}" 
+                         Tapped="SuggestionListOnTapped">
+                    <ListBox.Styles>
+                        <Style Selector="ListBoxItem">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="MinHeight" Value="0" />
+                            <Setter Property="Padding" Value="8,3" />
+                        </Style>
+                        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}" />
+                        </Style>
+                    </ListBox.Styles>
+                </ListBox>
+            </Border>
+        </Popup>
+    </Panel>
+    
+</UserControl>

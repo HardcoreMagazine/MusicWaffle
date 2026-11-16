@@ -48,6 +48,13 @@ internal partial class MainWindow : Window
     {
         base.OnKeyDown(e);
         
+        if (e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control)
+        {
+            e.Handled = true;
+            HeaderMenuView.FocusSearchBox();
+            return;
+        }
+        
         if (DataContext is MainViewModel vm && FocusManager?.GetFocusedElement() is not TextBox)
         {
             PushKey(e.Key);

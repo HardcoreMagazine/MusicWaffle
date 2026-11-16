@@ -1,0 +1,24 @@
+namespace MusicWaffle.Core.Search;
+
+/// <summary>
+/// Operator between a field and its value
+/// </summary>
+public enum SearchOperator
+{
+    /// <summary>
+    /// ':' or the word "contains"
+    /// </summary>
+    Contains,
+    /// <summary>
+    /// '='
+    /// </summary>
+    Equal,
+    /// <summary>
+    /// The word "like": the whole value must match the pattern
+    /// </summary>
+    Like,
+    Greater,
+    GreaterOrEqual,
+    Less,
+    LessOrEqual
+}

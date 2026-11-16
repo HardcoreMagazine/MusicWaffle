@@ -1,0 +1,287 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:library="clr-namespace:MusicWaffle.Core.Database.Library;assembly=MusicWaffle.Core"
+        xmlns:msg="clr-namespace:MusicWaffle.Desktop.Models.Messages"
+        xmlns:models="clr-namespace:MusicWaffle.Desktop.Models.UI"
+        xmlns:components="clr-namespace:MusicWaffle.Desktop.Views.Components"
+        Width="1000" 
+        Height="640" 
+        MinWidth="720" 
+        MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBackground}"
+        Title="{loc:Localize Dialog_Search}"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.SearchWindow"
+        x:DataType="dialog:SearchViewModel">
+    
+    <Window.Resources>
+        <!-- rating cell: the number and one star, nothing at 0 -->
+        <DataTemplate x:Key="SearchTrackRatingCell" x:DataType="library:LibraryTrack">
+            <StackPanel HorizontalAlignment="Center" 
+                        Orientation="Horizontal" 
+                        Spacing="5" 
+                        IsVisible="{Binding TrackRating, Converter={StaticResource IsPositiveConverter}}">
+                <TextBlock VerticalAlignment="Center" 
+                           Text="{Binding TrackRating}" />
+                <PathIcon Width="14" 
+                          Height="14" 
+                          Data="{StaticResource StarIcon}" />
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+    
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- Query row: text, what is searched, builder, help, refresh -->
+        <Grid Grid.Row="0" 
+              ColumnDefinitions="*,Auto,Auto,Auto,Auto" 
+              ColumnSpacing="8" 
+              Margin="10,10,10,6">
+            <components:SearchBox x:Name="QueryBox"
+                                Grid.Column="0"
+                                Height="30"
+                                Text="{Binding QueryText, Mode=TwoWay}"
+                                Options="{Binding Options}"
+                                Target="{Binding Target}"
+                                Watermark="{loc:Localize Search_Placeholder}"
+                                Submitted="QueryBoxOnSubmitted" />
+            
+            <ListBox Grid.Column="1" 
+                     ItemsSource="{Binding TargetLabels}" 
+                     SelectedIndex="{Binding TargetIndex, Mode=TwoWay}" 
+                     SelectionMode="Single,AlwaysSelected">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="4" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+            </ListBox>
+            
+            <ToggleButton Grid.Column="2" 
+                          Content="{loc:Localize Search_Builder}" 
+                          IsChecked="{Binding IsBuilderOpen, Mode=TwoWay}" />
+            
+            <ToggleButton Grid.Column="3" 
+                          Content="?" 
+                          ToolTip.Tip="{loc:Localize Search_Help}" 
+                          IsChecked="{Binding IsHelpOpen, Mode=TwoWay}" />
+            
+            <Button Grid.Column="4" 
+                    Content="{loc:Localize Action_Refresh}" 
+                    Command="{Binding RefreshCommand}" />
+        </Grid>
+        
+        <!-- Query builder: rows write the query text -->
+        <Border Grid.Row="1" 
+                Margin="10,0,10,6" 
+                Padding="8" 
+                Background="{DynamicResource NavPanelBackground}" 
+                IsVisible="{Binding IsBuilderOpen}">
+            <StackPanel Spacing="6">
+                <ItemsControl ItemsSource="{Binding Conditions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="dialog:SearchConditionViewModel">
+                            <StackPanel Margin="0,0,0,6" 
+                                        Orientation="Horizontal" 
+                                        Spacing="6">
+                                <!-- AND / OR: how this row joins the rows above it (the first row has none) -->
+                                <Panel Width="70">
+                                    <ComboBox HorizontalAlignment="Stretch" 
+                                              ItemsSource="{Binding JoinerLabels}" 
+                                              SelectedIndex="{Binding JoinerIndex}" 
+                                              IsVisible="{Binding !IsFirst}" />
+                                </Panel>
+                                
+                                <ToggleButton Content="{loc:Localize Search_Not}" 
+                                              IsChecked="{Binding IsNot}" />
+                                
+                                <ComboBox Width="160" 
+                                          ItemsSource="{Binding FieldLabels}" 
+                                          SelectedIndex="{Binding FieldIndex}" />
+                                
+                                <ComboBox Width="140" 
+                                          ItemsSource="{Binding TextConditionLabels}" 
+                                          SelectedIndex="{Binding TextConditionIndex}" 
+                                          IsVisible="{Binding ShowTextCondition}" />
+                                
+                                <ComboBox Width="140" 
+                                          ItemsSource="{Binding NumberConditionLabels}" 
+                                          SelectedIndex="{Binding NumberConditionIndex}" 
+                                          IsVisible="{Binding ShowNumberCondition}" />
+                                
+                                <TextBox Width="200" 
+                                         PlaceholderText="{Binding Placeholder}" 
+                                         Text="{Binding Value}" 
+                                         IsVisible="{Binding ShowValue}" />
+                                
+                                <TextBlock VerticalAlignment="Center" 
+                                           Text="–" 
+                                           IsVisible="{Binding ShowValue2}" />
+                                
+                                <TextBox Width="140" 
+                                         PlaceholderText="{Binding Placeholder}" 
+                                         Text="{Binding Value2}" 
+                                         IsVisible="{Binding ShowValue2}" />
+                                
+                                <ComboBox Width="90" 
+                                          ItemsSource="{Binding UnitLabels}" 
+                                          SelectedIndex="{Binding UnitIndex}" 
+                                          IsVisible="{Binding ShowUnit}" />
+                                
+                                <ComboBox Width="100" 
+                                          ItemsSource="{Binding YesNoLabels}" 
+                                          SelectedIndex="{Binding YesNoIndex}" 
+                                          IsVisible="{Binding ShowYesNo}" />
+                                
+                                <Button Content="×" 
+                                        Command="{Binding RemoveCommand}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                
+                <Button HorizontalAlignment="Left" 
+                        Content="{loc:Localize Search_AddCondition}" 
+                        Command="{Binding AddConditionCommand}" />
+            </StackPanel>
+        </Border>
+        
+        <!-- Results and the help panel -->
+        <Grid Grid.Row="2" 
+              ColumnDefinitions="*,Auto" 
+              Margin="10,0,10,0">
+            <DataGrid x:Name="ResultsTable"
+                      Grid.Column="0"
+                      ItemsSource="{Binding Rows}"
+                      AutoGenerateColumns="False"
+                      UseLogicalScrollable="True"
+                      IsReadOnly="True"
+                      CanUserReorderColumns="True"
+                      CanUserResizeColumns="True"
+                      CanUserSortColumns="True"
+                      SelectionMode="Extended"
+                      SortCycleMode="AscendingDescending"
+                      IsMultiSortEnabled="False"
+                      ShowRowNumbers="True"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      DoubleTapped="ResultsTableOnDoubleClick">
+                <DataGrid.Styles>
+                    <Style Selector="DataGridRow">
+                        <Setter Property="ContextMenu">
+                            <ContextMenu>
+                                <MenuItem Header="{loc:Localize Action_PlayNow}"
+                                          Click="PlayNowOnClick" />
+                                <MenuItem x:Name="ItemAddNext"
+                                          Header="{loc:Localize Action_AddNext}"
+                                          Tag="{x:Static msg:TableAction.AddNext}"
+                                          Click="AddOnClick" />
+                                <MenuItem x:Name="ItemAddLast"
+                                          Header="{loc:Localize Action_AddLast}"
+                                          Tag="{x:Static msg:TableAction.AddLast}"
+                                          Click="AddOnClick" />
+                                <Separator x:Name="ItemLocateSeparator" />
+                                <MenuItem x:Name="ItemLocate"
+                                          Header="{loc:Localize Action_LocateInSource}"
+                                          Click="LocateOnClick" />
+                                <MenuItem x:Name="ItemReveal"
+                                          Header="{loc:Localize Action_ShowInFileManager}"
+                                          Click="RevealOnClick" />
+                                <Separator />
+                                <MenuItem Header="{loc:Localize Common_Properties}"
+                                          Click="PropertiesOnClick" />
+                            </ContextMenu>
+                        </Setter>
+                    </Style>
+                </DataGrid.Styles>
+            </DataGrid>
+            
+            <Border Grid.Column="1" 
+                    Width="340" 
+                    Margin="8,0,0,0" 
+                    Padding="10" 
+                    Background="{DynamicResource NavPanelBackground}" 
+                    IsVisible="{Binding IsHelpOpen}">
+                <ScrollViewer>
+                    <StackPanel Spacing="6">
+                        <TextBlock FontWeight="Bold" 
+                                   Text="{loc:Localize Search_Help_Fields}" />
+                        <TextBlock TextWrapping="Wrap" 
+                                   Text="{Binding FieldsText}" />
+                        
+                        <TextBlock Margin="0,10,0,0" 
+                                   FontWeight="Bold" 
+                                   Text="{loc:Localize Search_Help_Syntax}" />
+                        <ItemsControl ItemsSource="{Binding Syntax}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SearchHelpItem">
+                                    <StackPanel Margin="0,0,0,6">
+                                        <TextBlock FontWeight="SemiBold" 
+                                                   TextWrapping="Wrap" 
+                                                   Foreground="{DynamicResource TextHighlightForeground}" 
+                                                   Text="{Binding Syntax}" />
+                                        <TextBlock Opacity="0.8" 
+                                                   TextWrapping="Wrap" 
+                                                   Text="{Binding Description}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        
+                        <TextBlock Margin="0,10,0,0" 
+                                   FontWeight="Bold" 
+                                   Text="{loc:Localize Search_Help_Examples}" />
+                        <ItemsControl ItemsSource="{Binding Examples}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SearchHelpItem">
+                                    <Button HorizontalAlignment="Stretch" 
+                                            HorizontalContentAlignment="Left" 
+                                            Padding="6,4" 
+                                            Background="Transparent" 
+                                            Command="{Binding UseCommand}">
+                                        <StackPanel>
+                                            <TextBlock FontWeight="SemiBold" 
+                                                       TextWrapping="Wrap" 
+                                                       Foreground="{DynamicResource TextHighlightForeground}" 
+                                                       Text="{Binding Syntax}" />
+                                            <TextBlock Opacity="0.8" 
+                                                       TextWrapping="Wrap" 
+                                                       Text="{Binding Description}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+        
+        <!-- Status: result count, or what is wrong with the query (accent color, not red: only theme colors are used) -->
+        <Border Grid.Row="3" 
+                Margin="0,8,0,0" 
+                Padding="10,4" 
+                Background="{DynamicResource StatusBarBackground}">
+            <Grid>
+                <TextBlock VerticalAlignment="Center" 
+                           TextTrimming="CharacterEllipsis" 
+                           Foreground="{DynamicResource TextForeground}" 
+                           Text="{Binding StatusText}" 
+                           IsVisible="{Binding !HasError}" />
+                
+                <Border HorizontalAlignment="Left" 
+                        Padding="8,2" 
+                        CornerRadius="3" 
+                        Background="{DynamicResource ActiveItemBackground}" 
+                        IsVisible="{Binding HasError}">
+                    <TextBlock VerticalAlignment="Center" 
+                               TextTrimming="CharacterEllipsis" 
+                               Foreground="{DynamicResource TextHighlightForeground}" 
+                               Text="{Binding StatusText}" />
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+    
+</Window>

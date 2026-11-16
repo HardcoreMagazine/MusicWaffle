@@ -3,22 +3,31 @@ using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Services.GUI;
 using MusicWaffle.Desktop.Services.Library;
 using MusicWaffle.Desktop.ViewModels;
+using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.Views.Dialog;
 
 namespace MusicWaffle.Desktop.Views.Main;
 
 internal partial class HeaderMenu : UserControl
 {
+    private static readonly string LogsPath = 
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Logs");
     private Window Root => TopLevel.GetTopLevel(this) as Window;
     private static Window? _settingsWindow = null;
     private static Window? _aboutWindow = null;
+    private static Window? _searchWindow = null;
     
     public HeaderMenu()
     {
         InitializeComponent();
+    }
+    
+    public void FocusSearchBox()
+    {
+        HeaderSearchBox.FocusAndSelectAll();
     }
     
     private void SettingsBtnOnClick(object? sender, RoutedEventArgs e)
@@ -35,10 +44,6 @@ internal partial class HeaderMenu : UserControl
                 
                 _settingsWindow.Show(Root);
                 _settingsWindow.Closed += (_, _) => _settingsWindow = null;
-            }
-            else
-            {
-                Log.Write(LogType.CRIT, "[Avalonia.HeaderMenu] Failed to initialize SettingsWindow: ParentWindow is null or bad ViewModel");
             }
         }
         else
@@ -71,7 +76,7 @@ internal partial class HeaderMenu : UserControl
     
     private async void OpenLogsOnClick(object? sender, RoutedEventArgs e)
     {
-        var directory = new DirectoryInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Logs"));
+        var directory = new DirectoryInfo(LogsPath);
         if (directory.Exists)
         {
             await Root.Launcher.LaunchDirectoryInfoAsync(directory);
@@ -100,6 +105,55 @@ internal partial class HeaderMenu : UserControl
                 }
                 menuItem.IsEnabled = true;
             }
+        }
+    }
+    
+    private void HeaderSearchBoxOnGotFocus(object? sender, RoutedEventArgs e)
+    {
+        // field names are suggested in the language of the app (it can change while the app runs)
+        if (Root.DataContext is MainViewModel vm)
+        {
+            HeaderSearchBox.Options = SearchOptionsService.Create(vm.SettingsService.Live.General.LocaleCode);
+        }
+    }
+
+    private void HeaderSearchBoxOnSubmitted(object? sender, EventArgs e)
+    {
+        OpenSearch(HeaderSearchBox.Text);
+    }
+
+    private void HeaderSearchBoxOnEscaped(object? sender, EventArgs e)
+    {
+        HeaderSearchBox.Text = string.Empty;
+    }
+
+    private void SearchBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        OpenSearch(null);
+    }
+
+    private void OpenSearch(string? text)
+    {
+        if (_searchWindow == null)
+        {
+            if (Root.DataContext is MainViewModel vm)
+            {
+                _searchWindow = new SearchWindow
+                {
+                    DataContext = new SearchViewModel(vm.SettingsService, text)
+                };
+                _searchWindow.Show(Root);
+                _searchWindow.Closed += (_, _) => _searchWindow = null;
+            }
+        }
+        else
+        {
+            // window exists: the typed text goes in, then the window comes up-front
+            if (!string.IsNullOrWhiteSpace(text) && _searchWindow.DataContext is SearchViewModel svm)
+            {
+                svm.QueryText = text;
+            }
+            _searchWindow.Activate();
         }
     }
 }
