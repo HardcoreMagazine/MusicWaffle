@@ -143,10 +143,7 @@
                 </Grid>
             </TabItem>
             
-            <!-- TOOL SETTINGS (e.g. media converter) -->
-            <TabItem Header="{loc:Localize Settings_Tools}" IsEnabled="False"></TabItem>
-            
-            <!-- Playback device; audio streaming devices -->
+            <!-- Devices: playback device; audio streaming devices -->
             <TabItem Header="{loc:Localize Settings_Devices}">
                 <Grid RowDefinitions="Auto">
                     <Grid.ColumnDefinitions>
@@ -164,8 +161,10 @@
                 </Grid>
             </TabItem>
             
-            <!--disabled for now-->
-            <TabItem Header="{loc:Localize Settings_Plugins}" IsEnabled="False"></TabItem>
+            <!-- Plugins -->
+            <TabItem Header="{loc:Localize Settings_Plugins}">
+                <!--TODO-->
+            </TabItem>
         </TabControl>
         
         <StackPanel Grid.Row="1">
