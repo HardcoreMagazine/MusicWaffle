@@ -27,6 +27,7 @@ No personal data is collected.
 
 ### 📚 Library Management
 - Audio library scanner.
+- Powerful search engine (for known items), with auto-complete and suggestions.
 - Metadata editing tools (tags, cover art, lyrics).
 - Audio file converter (with presets).
 - Audio file trimmer.
@@ -39,10 +40,9 @@ No personal data is collected.
 - Configurable interface, hotkeys, and playback behavior.
 
 ### 🚧 Planned & In Development
-- Search bar with its own query language.
-- Support for more file formats (audio & playlists).
 - Plugin system.
 - SoundCloud and Spotify search.
+- Support for more file formats (audio & playlists).
 - In-app theme generator.
 
 ### ❌ Development Blocked (definition is missing)
