@@ -219,7 +219,7 @@ internal partial class Track : ObservableObject, IMediaItem
             comment: atlTrack.Comment,
             number: atlTrack.TrackNumber?.ToString() ?? string.Empty,
             numberTotal: atlTrack.TrackTotal?.ToString() ?? string.Empty,
-            year: atlTrack.Year?.ToString() ?? string.Empty,
+            year: atlTrack.Year is > 0 ? atlTrack.Year.Value.ToString() : string.Empty,
             lyrics: lyrics,
             codec: atlTrack.AudioFormat.ShortName,
             sampleRate: $"{atlTrack.SampleRate/1000d:0.##} kHz",

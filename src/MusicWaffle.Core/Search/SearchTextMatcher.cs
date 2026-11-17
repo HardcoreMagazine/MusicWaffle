@@ -101,9 +101,12 @@ public class SearchTextMatcher
                     continue;
                 }
             }
-            else if (textIndex == text.Length)
+            else
             {
-                return true;
+                if (textIndex == text.Length)
+                {
+                    return true;
+                }
             }
             
             // no match here: let the last '*' take one more character and try again
@@ -113,9 +116,38 @@ public class SearchTextMatcher
             }
             
             starText += StringInfo.GetNextTextElementLength(text.AsSpan(starText));
+            
+            // plain text follows the '*': go straight to where it appears next, not through every position (long lyrics)
+            if (parts[starPart + 1].Kind == SearchPatternPartKind.Literal)
+            {
+                var found = IndexOf(text, starText, parts[starPart + 1].Text);
+                if (found < 0)
+                {
+                    return false;
+                }
+                starText = found;
+            }
+            
             textIndex = starText;
             partIndex = starPart + 1;
         }
+    }
+    
+    /// <summary>
+    /// Where the literal is found in the text from the start index on, or -1
+    /// </summary>
+    private int IndexOf(string text, int start, string literal)
+    {
+        var rest = text.AsSpan(start);
+        
+        // same pre-check as in Contains
+        if (_quickCheck && Ascii.IsValid(rest) && Ascii.IsValid(literal) && !rest.Contains(literal, StringComparison.OrdinalIgnoreCase))
+        {
+            return -1;
+        }
+        
+        var index = _compare.IndexOf(rest, literal, Options);
+        return index < 0 ? -1 : start + index;
     }
     
     /// <summary>

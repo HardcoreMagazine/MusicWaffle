@@ -9,7 +9,7 @@ namespace MusicWaffle.Core.Search;
 /// </summary>
 public class SearchSnapshot
 {
-    private readonly Lazy<List<LibraryTrack>> _tracks = new(() => LibraryManager.Instance.GetAll());
+    private readonly Lazy<List<LibraryTrack>> _tracks = new(LoadTracks);
     private readonly Lazy<List<RadioStation>> _stations = new(() => RadioStationManager.Instance.GetAll());
     private readonly Lazy<List<Playlist>> _playlists;
     
@@ -47,7 +47,7 @@ public class SearchSnapshot
     /// <summary>
     /// Runs the typed text. The type typed in the text (type:station) wins over the default one.
     /// Mistakes in the text come back in the result, they are never thrown. Throws only when the rows cannot be read
-    /// or the token is cancelled
+    /// or the token is canceled
     /// </summary>
     public SearchResult Search(string? text, SearchTarget defaultTarget, SearchOptions options, CancellationToken token)
     {
@@ -60,6 +60,17 @@ public class SearchSnapshot
             SearchTarget.Station => Run(parsed, SearchSchemas.Stations, () => _stations.Value, options, token),
             _ => Run(parsed, SearchSchemas.Playlists, () => _playlists.Value, options, token)
         };
+    }
+    
+    /// <summary>
+    /// The rows are search copies, not the library: their lyrics are replaced by the search form (words only).
+    /// Do not write these rows back to the database
+    /// </summary>
+    private static List<LibraryTrack> LoadTracks()
+    {
+        var rows = LibraryManager.Instance.GetAll();
+        Parallel.ForEach(rows, row => row.Lyrics = SearchLyrics.ToSearchText(row.Lyrics));
+        return rows;
     }
     
     private static SearchResult Run<T>(ParsedSearch parsed, SearchSchema<T> schema, 

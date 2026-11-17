@@ -38,6 +38,12 @@ public class SearchField<T>
     
     public IReadOnlyDictionary<string, Func<T, bool>>? FlagValues { get; }
     
+    /// <summary>
+    /// Turns a typed value into the form the stored text is searched in (see SearchLyrics).
+    /// Null: the value is used as typed
+    /// </summary>
+    public Func<string, string>? ConvertValue { get; private set; }
+    
     private SearchField
     (
         string name,
@@ -106,5 +112,14 @@ public class SearchField<T>
     public static SearchField<T> Flag(string name, IReadOnlyDictionary<string, Func<T, bool>> values)
     {
         return new SearchField<T>(name, SearchFieldKind.Flag, null, string.Empty, null, null, null, null, null, null, null, values);
+    }
+    
+    /// <summary>
+    /// Sets how a typed value is converted before it is compared with the text of this field
+    /// </summary>
+    public SearchField<T> WithValueConverter(Func<string, string> convert)
+    {
+        ConvertValue = convert;
+        return this;
     }
 }

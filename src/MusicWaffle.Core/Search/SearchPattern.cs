@@ -69,4 +69,29 @@ public class SearchPattern
         
         return new SearchPattern(parts, isFragment);
     }
+    
+    /// <summary>
+    /// The same pattern with the text of every literal part passed through the function. Wildcards stay,
+    /// literal parts that come out empty are dropped
+    /// </summary>
+    public SearchPattern ConvertLiterals(Func<string, string> convert)
+    {
+        var parts = new List<SearchPatternPart>();
+        foreach (var part in Parts)
+        {
+            if (part.Kind != SearchPatternPartKind.Literal)
+            {
+                parts.Add(part);
+                continue;
+            }
+        
+            var text = convert(part.Text);
+            if (text.Length > 0)
+            {
+                parts.Add(new SearchPatternPart(SearchPatternPartKind.Literal, text));
+            }
+        }
+    
+        return new SearchPattern(parts, IsFragment);
+    }
 }

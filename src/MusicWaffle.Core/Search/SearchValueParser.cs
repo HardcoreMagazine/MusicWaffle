@@ -35,6 +35,15 @@ public static class SearchValueParser
     }
     
     /// <summary>
+    /// Year of a stored text. Null when there is none or it is 0 (a file with no year tag is stored as "0")
+    /// </summary>
+    public static double? ReadYear(string? stored)
+    {
+        var year = ReadWhole(stored);
+        return year > 0 ? year : null;
+    }
+    
+    /// <summary>
     /// Leading number of a stored text, with a dot or comma as decimal separator ("44,1 kHz" -> 44.1)
     /// </summary>
     public static double? ReadDecimal(string? stored)

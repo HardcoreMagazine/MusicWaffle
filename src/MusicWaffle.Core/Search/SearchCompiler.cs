@@ -181,7 +181,20 @@ public class SearchCompiler<T>
         if (isLike || (!filter.IsQuoted && SearchPattern.HasWildcard(value)))
         {
             var pattern = SearchPattern.Parse(value, false);
+            if (field.ConvertValue != null)
+            {
+                pattern = pattern.ConvertLiterals(field.ConvertValue);
+            }
             return item => _matcher.Matches(get(item), pattern);
+        }
+        
+        if (field.ConvertValue != null)
+        {
+            value = field.ConvertValue(value);
+            if (value.Length == 0)
+            {
+                return _ => false; // only punctuation was typed: there is nothing to look for
+            }
         }
         
         if (filter.Operator == SearchOperator.Equal)

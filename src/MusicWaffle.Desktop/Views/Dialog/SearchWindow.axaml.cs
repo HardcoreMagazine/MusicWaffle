@@ -13,6 +13,7 @@ using Avalonia.VisualTree;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Search;
+using MusicWaffle.Desktop.Converters.Binding;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services.Files;
@@ -29,7 +30,7 @@ internal partial class SearchWindow : Window
     /// <summary>
     /// Opening this many files at once takes a while: ask first
     /// </summary>
-    private const int ManyItems = 500;
+    private const int ManyItems = 250;
     
     /// <summary>
     /// Editors are shown over the main window, not over this one
@@ -225,7 +226,10 @@ internal partial class SearchWindow : Window
                 ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Title), Stars(2)));
                 ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.SubTitle), Stars(2)));
                 ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Album), Stars(2)));
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Year), new DataGridLength(70)));
+                ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Year), new DataGridLength(70), new ReflectionBinding(nameof(LibraryTrack.Year))
+                {
+                    Converter = YearConverter.Instance
+                }));
                 ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Duration), new DataGridLength(80), new ReflectionBinding(nameof(LibraryTrack.Duration))
                 {
                     Converter = TimeSpanConverter.Instance

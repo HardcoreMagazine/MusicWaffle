@@ -33,11 +33,11 @@ public static class SearchSchemas
                 SearchField<LibraryTrack>.Text("publisher", x => x.Publisher),
                 SearchField<LibraryTrack>.Text("genre", x => x.Genre),
                 SearchField<LibraryTrack>.Text("comment", x => x.Comment),
-                SearchField<LibraryTrack>.Text("lyrics", x => x.Lyrics),
+                SearchField<LibraryTrack>.Text("lyrics", x => x.Lyrics).WithValueConverter(SearchLyrics.ToSearchText),
                 SearchField<LibraryTrack>.Text("filename", x => x.Filename),
                 SearchField<LibraryTrack>.Text("path", x => x.Location),
                 SearchField<LibraryTrack>.Text("codec", x => x.Codec),
-                SearchField<LibraryTrack>.Whole("year", x => SearchValueParser.ReadWhole(x.Year), "2000"),
+                SearchField<LibraryTrack>.Whole("year", x => SearchValueParser.ReadYear(x.Year), "2000"),
                 SearchField<LibraryTrack>.Whole("number", x => SearchValueParser.ReadWhole(x.Number), "3"),
                 SearchField<LibraryTrack>.Whole("bitrate", x => SearchValueParser.ReadWhole(x.Bitrate), "320", unit: "kbps"),
                 SearchField<LibraryTrack>.Frequency("samplerate", x => SearchValueParser.ReadDecimal(x.SampleRate)),
@@ -68,7 +68,7 @@ public static class SearchSchemas
                 x => x.Genre,
                 x => Path.GetFileNameWithoutExtension(x.Filename) // the extension is not searched by plain words
             ],
-            x => SearchValueParser.ReadWhole(x.Year)
+            x => SearchValueParser.ReadYear(x.Year)
         );
         
         Stations = new SearchSchema<RadioStation>
