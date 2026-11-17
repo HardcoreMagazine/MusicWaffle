@@ -227,6 +227,30 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
         }
     }
     
+    /// <summary>
+    /// Marks the tracks as favorite (or not) in the database and in the snapshot rows, so the next search sees it
+    /// </summary>
+    public async Task SetFavoriteAsync(IReadOnlyList<IMediaItem> items, bool value)
+    {
+        try
+        {
+            var tracks = items.OfType<LibraryTrack>().ToList();
+            var paths = tracks.Select(x => x.Location).ToList();
+            
+            await Task.Run(() => LibraryManager.Instance.SetFavorites(paths, value));
+            
+            // the snapshot rows are the very objects shown in the table
+            foreach (var track in tracks)
+            {
+                track.IsFavorite = value;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[SearchViewModel] Failed to change favorites, ex: '{ex.Message}'");
+        }
+    }
+    
     [RelayCommand]
     private void AddCondition()
     {

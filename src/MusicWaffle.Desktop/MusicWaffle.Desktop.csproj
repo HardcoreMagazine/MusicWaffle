@@ -8,8 +8,8 @@
         <IsPackable>false</IsPackable>
         <Company>MusicWaffle</Company>
         <Product>MusicWaffle</Product>
-        <AssemblyVersion>0.71.1</AssemblyVersion>
-        <FileVersion>0.71.1</FileVersion>
+        <AssemblyVersion>0.73.1</AssemblyVersion>
+        <FileVersion>0.73.1</FileVersion>
         <ApplicationIcon>Assets\MusicWaffle-logo.ico</ApplicationIcon>
     </PropertyGroup>
 
@@ -39,5 +39,11 @@
       <ProjectReference Include="..\MusicWaffle.Core\MusicWaffle.Core.csproj" />
       <ProjectReference Include="..\MusicWaffle.Localization\MusicWaffle.Localization.csproj" />
       <ProjectReference Include="..\MusicWaffle.Plugins\MusicWaffle.Plugins.csproj" />
+    </ItemGroup>
+    
+    <ItemGroup>
+      <Compile Update="Views\SettingsWindow.axaml.Hotkeys.cs">
+        <DependentUpon>SettingsWindow.axaml</DependentUpon>
+      </Compile>
     </ItemGroup>
 </Project>

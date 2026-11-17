@@ -189,6 +189,12 @@
                                           Header="{loc:Localize Action_ShowInFileManager}"
                                           Click="RevealOnClick" />
                                 <Separator />
+                                <MenuItem x:Name="ItemAddFavorite"
+                                          Header="{loc:Localize Action_AddToFavorites}"
+                                          Click="AddFavoriteOnClick" />
+                                <MenuItem x:Name="ItemRemoveFavorite"
+                                          Header="{loc:Localize Action_RemoveFromFavorites}"
+                                          Click="RemoveFavoriteOnClick" />
                                 <MenuItem Header="{loc:Localize Common_Properties}"
                                           Click="PropertiesOnClick" />
                             </ContextMenu>

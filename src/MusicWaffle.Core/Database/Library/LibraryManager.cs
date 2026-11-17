@@ -97,6 +97,16 @@ public class LibraryManager
         }
     }
     
+    public List<LibraryTrack> GetFavorites()
+    {
+        using (var db = new CoreDbContext())
+        {
+            return db.TracksLibrary
+                .Where(t => t.IsFavorite)
+                .ToList();
+        }
+    }
+    
     public void IncrementPlayCount(string fullPath)
     {
         using (var db = new CoreDbContext())
@@ -116,6 +126,20 @@ public class LibraryManager
             db.TracksLibrary
                 .Where(t => t.Location == fullPath)
                 .ExecuteUpdate(s => s.SetProperty(t => t.IsFavorite, value));
+        }
+    }
+    
+    public void SetFavorites(IEnumerable<string> fullPaths, bool value)
+    {
+        using (var db = new CoreDbContext())
+        {
+            foreach (var chunk in fullPaths.Chunk(500))
+            {
+                var batch = chunk.ToList();
+                db.TracksLibrary
+                    .Where(t => batch.Contains(t.Location))
+                    .ExecuteUpdate(s => s.SetProperty(t => t.IsFavorite, value));
+            }
         }
     }
     

@@ -131,6 +131,12 @@
                         </MenuItem>
                         <Separator x:Name="TableTrackEditSeparator" />
                         
+                        <MenuItem x:Name="TableTrackAddFavorite"
+                                  Header="{loc:Localize Action_AddToFavorites}"
+                                  Click="TableTrackAddFavoriteOnClick"/>
+                        <MenuItem x:Name="TableTrackRemoveFavorite"
+                                  Header="{loc:Localize Action_RemoveFromFavorites}"
+                                  Click="TableTrackRemoveFavoriteOnClick"/>
                         <MenuItem x:Name="TableTrackProperties" 
                                   Header="{loc:Localize Common_Properties}" 
                                   Click="TableTrackPropertiesOnClick"/>

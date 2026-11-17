@@ -180,6 +180,7 @@ internal partial class SearchWindow : Window
         {
             var isTrack = item is LibraryTrack;
             var isStation = item is RadioStation;
+            var isFavorite = item is LibraryTrack { IsFavorite: true };
             
             foreach (var control in menu.Items.OfType<Control>())
             {
@@ -189,9 +190,30 @@ internal partial class SearchWindow : Window
                     "ItemAddNext" or "ItemAddLast" => isTrack,
                     "ItemLocateSeparator" or "ItemLocate" => isTrack || isStation,
                     "ItemReveal" => !isStation,
+                    "ItemAddFavorite" => isTrack && !isFavorite,
+                    "ItemRemoveFavorite" => isFavorite,
                     _ => true
                 };
             }
+        }
+    }
+    
+    private async void AddFavoriteOnClick(object? sender, RoutedEventArgs e)
+    {
+        await SetFavoriteAsync(sender, true);
+    }
+    
+    private async void RemoveFavoriteOnClick(object? sender, RoutedEventArgs e)
+    {
+        await SetFavoriteAsync(sender, false);
+    }
+    
+    private async Task SetFavoriteAsync(object? sender, bool value)
+    {
+        if (_vm != null && sender is MenuItem { DataContext: LibraryTrack clicked })
+        {
+            // several rows selected: all of them get the value
+            await _vm.SetFavoriteAsync(GetTargets(clicked), value);
         }
     }
     

@@ -22,6 +22,8 @@ internal static class TrackManagerService
     
     public static List<Track> GetAll() => Open(Db.GetAll(), int.MaxValue);
     
+    public static List<Track> GetFavorites() => Open(Db.GetFavorites(), int.MaxValue);
+    
     public static List<Track> GetByLocations(FileInfo[] files)
     {
         // one lookup per file instead of a search through all rows

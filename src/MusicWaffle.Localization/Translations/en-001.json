@@ -18,6 +18,7 @@
   "Navigation_Playlists": "Playlists",
   "Navigation_RecentlyAdded": "Recently Added",
   "Navigation_RecentlyModified": "Recently Modified",
+  "Navigation_Favorites": "Favorites",
   "Navigation_MostPlayed": "Top 25 Most Played",
   "Navigation_Services": "Services",
   "Navigation_SoundCloudSearch": "SoundCloud Search",
@@ -189,6 +190,8 @@
   "Action_ZoomOut": "Zoom Out",
   "Action_Refresh": "Refresh",
   "Action_Search": "Search",
+  "Action_AddToFavorites": "Add To Favorites",
+  "Action_RemoveFromFavorites": "Remove From Favorites",
   
   "Message_RestartRequired": "Application restart is required to apply all changes. This action will interrupt playback.",
   "Message_ResetInterface": "Are you sure you want to reset user interface settings to default?",

@@ -8,6 +8,7 @@ internal enum NavigationTarget
     OnlineRadio,
     PlaybackHistory,
     PlaylistExplorer,
+    FavoriteMusic,
     RecentlyAdded,
     RecentlyModified,
     MostPlayed,

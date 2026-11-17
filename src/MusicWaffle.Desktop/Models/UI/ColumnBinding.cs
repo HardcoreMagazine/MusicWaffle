@@ -19,7 +19,8 @@ internal static class ColumnBinding
         NavigationTarget.MostPlayed,
         NavigationTarget.PlaybackHistory,
         NavigationTarget.RecentlyAdded,
-        NavigationTarget.RecentlyModified
+        NavigationTarget.RecentlyModified,
+        NavigationTarget.FavoriteMusic
     ];
     
     public static ReflectionBinding Create(string key, NavigationTarget target)

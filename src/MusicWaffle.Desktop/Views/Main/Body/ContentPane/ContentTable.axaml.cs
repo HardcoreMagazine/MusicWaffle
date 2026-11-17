@@ -209,6 +209,10 @@ internal partial class ContentTable : UserControl
             
             var editable = item is Track track && IsEditable(track);
             
+            // favorites need only the database row, not a readable file
+            var hasFavorite = item is Track { Data: not null };
+            var isFavorite = item is Track { Data.IsFavorite: true };
+            
             // properties are hidden when:
             // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid lag
             // - track is inaccessible (was unable to read on load, thus can't update/save/write)
@@ -227,7 +231,10 @@ internal partial class ContentTable : UserControl
                     nameof(TablePlaylistProperties) or nameof(TablePlaylistShowInFileManager) or nameof(TablePlaylistSeparator) => item is Playlist,
                     nameof(TableTrackPropertiesSeparator) or nameof(TableShowInFileManager) => isTrack,
                     nameof(TableTrackEdit) => canConvert,
-                    nameof(TableTrackEditSeparator) or nameof(TableTrackProperties) => hasProperties,
+                    nameof(TableTrackEditSeparator) => hasFavorite,
+                    nameof(TableTrackAddFavorite) => hasFavorite && !isFavorite,
+                    nameof(TableTrackRemoveFavorite) => isFavorite,
+                    nameof(TableTrackProperties) => hasProperties,
                     _ => true
                 };
             }
@@ -498,6 +505,25 @@ internal partial class ContentTable : UserControl
                 // too short to trim: either button just closes the dialog
                 await new Confirm("Action_Trim", "Message_TrackTooShortToTrim").ShowDialog<bool>(Root);
             }
+        }
+    }
+    
+    private void TableTrackAddFavoriteOnClick(object? sender, RoutedEventArgs e)
+    {
+        ApplyFavorite(sender, true);
+    }
+    
+    private void TableTrackRemoveFavoriteOnClick(object? sender, RoutedEventArgs e)
+    {
+        ApplyFavorite(sender, false);
+    }
+    
+    private static void ApplyFavorite(object? sender, bool value)
+    {
+        if (sender is MenuItem { DataContext: Track { Data: not null } track })
+        {
+            TrackManagerService.SetFavorite(track, value);
+            track.RefreshData();
         }
     }
     

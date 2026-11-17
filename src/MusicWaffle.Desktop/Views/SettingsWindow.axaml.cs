@@ -110,7 +110,7 @@ public partial class SettingsWindow : Window
             var folderPath = await PickFolderAsync(_homeDirectory);
             if (!string.IsNullOrWhiteSpace(folderPath) && !vm.Snapshot.Player.DeepScanPaths.Contains(folderPath, _scm))
             {
-                vm.Snapshot.Player.DeepScanPaths.Add(folderPath);
+                vm.Snapshot.Player.DeepScanPaths = [.. vm.Snapshot.Player.DeepScanPaths, folderPath];
                 vm.SelectedScanPathIndex = vm.Snapshot.Player.DeepScanPaths.Count - 1;
             }
         }
