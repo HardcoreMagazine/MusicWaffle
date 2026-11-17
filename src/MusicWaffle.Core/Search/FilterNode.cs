@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// field + operator + value, e.g. artist:queen or year:1980..1989
 /// </summary>
-public class FilterNode : SearchNodeBase
+internal class FilterNode : SearchNodeBase
 {
     /// <summary>
     /// Field name as typed, without the type prefix

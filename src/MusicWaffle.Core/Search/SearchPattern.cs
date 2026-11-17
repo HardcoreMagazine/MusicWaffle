@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// A wildcard text: '*' is any text, '?' is one character
 /// </summary>
-public class SearchPattern
+internal class SearchPattern
 {
     public IReadOnlyList<SearchPatternPart> Parts { get; }
     

@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// Operator between a field and its value
 /// </summary>
-public enum SearchOperator
+internal enum SearchOperator
 {
     /// <summary>
     /// ':' or the word "contains"

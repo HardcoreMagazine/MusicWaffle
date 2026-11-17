@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// At least one child must match
 /// </summary>
-public class OrNode : SearchNodeBase
+internal class OrNode : SearchNodeBase
 {
     public IReadOnlyList<SearchNodeBase> Children { get; }
     

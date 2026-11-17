@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// Kind of a query text piece
 /// </summary>
-public enum SearchTokenKind
+internal enum SearchTokenKind
 {
     Word,
     Quoted,

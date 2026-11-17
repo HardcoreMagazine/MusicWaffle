@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// A query ready to run against items of one target
 /// </summary>
-public class SearchQuery<T>
+internal class SearchQuery<T>
 {
     public SearchTarget Target { get; }
     

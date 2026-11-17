@@ -9,7 +9,7 @@ namespace MusicWaffle.Core.Search;
 /// The search form holds only the words: no timestamps, one space between words, no punctuation.
 /// The same conversion is applied to the stored lyrics and to the typed value, so both sides always agree
 /// </summary>
-public static class SearchLyrics
+internal static class SearchLyrics
 {
     /// <summary>
     /// Words of the text, separated by single spaces. An apostrophe inside a word stays (don't)

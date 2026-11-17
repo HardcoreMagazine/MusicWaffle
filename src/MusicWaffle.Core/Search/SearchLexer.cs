@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// Cuts normalized text into tokens. Never fails: a missing closing quote is flagged on the token
 /// </summary>
-public static class SearchLexer
+internal static class SearchLexer
 {
     public static List<SearchToken> Tokenize(string text)
     {

@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// Result of reading a typed date
 /// </summary>
-public enum SearchValueStatus
+internal enum SearchValueStatus
 {
     Ok,
     /// <summary>

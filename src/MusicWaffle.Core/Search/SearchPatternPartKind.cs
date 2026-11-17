@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// Kind of a wildcard pattern piece
 /// </summary>
-public enum SearchPatternPartKind
+internal enum SearchPatternPartKind
 {
     Literal,
     /// <summary>

@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// One piece of a wildcard pattern: literal text, "?" or "*"
 /// </summary>
-public class SearchPatternPart
+internal class SearchPatternPart
 {
     public SearchPatternPartKind Kind { get; }
     

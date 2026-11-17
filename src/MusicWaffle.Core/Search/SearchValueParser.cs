@@ -7,7 +7,7 @@ namespace MusicWaffle.Core.Search;
 /// Turns typed values (3:30, 5mb, 2026-11) into numbers, and reads the texts stored in the
 /// database (Year, Bitrate, SampleRate) as numbers. A comma and a dot are both decimal separators
 /// </summary>
-public static class SearchValueParser
+internal static class SearchValueParser
 {
     private static readonly Regex FrequencyPattern = new(@"^([0-9]+(?:[.,][0-9]+)?)\s*(khz|hz)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex SizePattern = new(@"^([0-9]+(?:[.,][0-9]+)?)\s*(b|kb|mb|gb|tb)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);

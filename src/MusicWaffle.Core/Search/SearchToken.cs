@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// One piece of the typed query text, with its position (for highlighting errors)
 /// </summary>
-public class SearchToken
+internal class SearchToken
 {
     public SearchTokenKind Kind { get; }
     

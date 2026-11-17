@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// A word without a field: looked for in the default fields of the target
 /// </summary>
-public class WordNode : SearchNodeBase
+internal class WordNode : SearchNodeBase
 {
     public string Text { get; }
     

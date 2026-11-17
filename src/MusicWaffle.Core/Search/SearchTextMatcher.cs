@@ -8,7 +8,7 @@ namespace MusicWaffle.Core.Search;
 /// Compares text the way people read it: ignores case, accents, width and kana type by the rules
 /// of one culture (the app locale). Swedish "å" is not "a", Turkish "I" is not "i"
 /// </summary>
-public class SearchTextMatcher
+internal class SearchTextMatcher
 {
     private const CompareOptions Options = CompareOptions.IgnoreCase 
                                            | CompareOptions.IgnoreNonSpace 

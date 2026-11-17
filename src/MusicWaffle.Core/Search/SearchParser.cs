@@ -6,7 +6,7 @@ namespace MusicWaffle.Core.Search;
 /// Reads typed text into a tree of conditions. NOT binds tighter than AND, AND tighter than OR.
 /// Words next to each other are ANDed. Mistakes are returned as errors, never thrown
 /// </summary>
-public class SearchParser
+internal class SearchParser
 {
     private const int MaxDepth = 32;
     

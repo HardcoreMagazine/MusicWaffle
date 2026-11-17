@@ -3,7 +3,7 @@ namespace MusicWaffle.Core.Search;
 /// <summary>
 /// The operand must not match
 /// </summary>
-public class NotNode : SearchNodeBase
+internal class NotNode : SearchNodeBase
 {
     public SearchNodeBase Operand { get; }
     

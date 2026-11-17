@@ -4,7 +4,7 @@ namespace MusicWaffle.Core.Search;
 /// Cleans typed text before it is read. Every character maps to exactly one character,
 /// so positions in error messages stay valid
 /// </summary>
-public static class SearchNormalizer
+internal static class SearchNormalizer
 {
     public const int MaxLength = 500;
     

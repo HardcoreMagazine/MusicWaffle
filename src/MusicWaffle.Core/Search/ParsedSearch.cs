@@ -4,7 +4,7 @@ namespace MusicWaffle.Core.Search;
 /// Result of reading the typed text. Fields are not checked yet - that happens when the
 /// query is compiled for a target
 /// </summary>
-public class ParsedSearch
+internal class ParsedSearch
 {
     /// <summary>
     /// Null when the text holds no condition (empty text, or only a type)

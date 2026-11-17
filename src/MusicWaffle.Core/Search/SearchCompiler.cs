@@ -4,7 +4,7 @@ namespace MusicWaffle.Core.Search;
 /// Checks a parsed search against the fields of one target and turns it into a query that can run.
 /// All mistakes found are returned together, never thrown
 /// </summary>
-public class SearchCompiler<T>
+internal class SearchCompiler<T>
 {
     private const double FrequencyTolerance = 0.0005;
     
