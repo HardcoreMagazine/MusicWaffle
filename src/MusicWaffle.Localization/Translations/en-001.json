@@ -157,6 +157,7 @@
   "Dialog_SelectAudioFile": "Select Audio File",
   "Dialog_AudioFileTrimmer": "Audio File Trimmer",
   "Dialog_Search": "Search",
+  "Dialog_Equalizer": "Equalizer",
   
   "Action_SkipConfiguration": "Skip configuration",
   "Action_Confirm": "Confirm",
@@ -302,5 +303,24 @@
   "Search_Target_Playlist": "Playlists",
   "Search_Target_Station": "Stations",
   "Search_Target_Track": "Tracks",
-  "Search_Yes": "Yes"
+  "Search_Yes": "Yes",
+
+  "Equalizer_On": "Equalizer on",
+  "Equalizer_Preset": "Preset",
+  "Equalizer_Custom": "Custom",
+  "Equalizer_Preamp": "Preamp",
+  "Equalizer_Balance": "Balance",
+  "Equalizer_Speed": "Playback speed",
+  "Equalizer_Left": "L",
+  "Equalizer_Right": "R",
+  "Equalizer_Center": "Center",
+  "Equalizer_Preset_Flat": "Flat",
+  "Equalizer_Preset_Rock": "Rock",
+  "Equalizer_Preset_Pop": "Pop",
+  "Equalizer_Preset_Jazz": "Jazz",
+  "Equalizer_Preset_Classical": "Classical",
+  "Equalizer_Preset_Electronic": "Electronic",
+  "Equalizer_Preset_Vocal": "Vocal",
+  "Equalizer_Preset_BassBoost": "Bass boost",
+  "Equalizer_Preset_TrebleBoost": "Treble boost"
 }

@@ -1,5 +1,6 @@
 ﻿using ManagedBass;
 using ManagedBass.Fx;
+using MusicWaffle.Core.Audio.Effects;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Diagnostics;
 using PlaybackState = MusicWaffle.Core.Audio.Models.PlaybackState;
@@ -9,30 +10,6 @@ namespace MusicWaffle.Core.Audio.Players;
 public sealed class BassPlayer : IPlayer, IDisposable
 {
     public PlaybackState State { get; private set; } = PlaybackState.Stopped; 
-    /*public double PlaybackSpeed
-    {
-        get
-        {
-            if (_playbackStream == 0)
-            {
-                return 1.0d;
-            }
-            else
-            {
-                var tempo = Bass.ChannelGetAttribute(_playbackStream, ChannelAttribute.Tempo);
-                return (tempo / 100.0d) + 1.0d;
-            }
-        }
-        set
-        {
-            if (_playbackStream != 0)
-            {
-                // Percentage change: -50% = 0.5x, 0% = 1.0x, 100% = 2.0x
-                var percentage = (Math.Max(0.1, value) - 1.0) * 100.0;
-                Bass.ChannelSetAttribute(_playbackStream, ChannelAttribute.Tempo, percentage);
-            }
-        }
-    }*/ //TODO: low: playback speed setting [part of 'equalizer' feature]
     public double Duration
     {
         get
@@ -81,10 +58,11 @@ public sealed class BassPlayer : IPlayer, IDisposable
     private double _lastPosition = 0d;
     private int _decodeStream;
     private int _playbackStream;
+    private int _equalizerFx;
+    private int _preampFx;
+    private AudioEffects _effects = new();
     private bool _isDisposed = false;
     
-    //TODO: med: object reinitialization on device change - instead of full app restart
-    // done???
     public BassPlayer(int playbackDeviceIndex)
     {
         if (!Bass.Init(playbackDeviceIndex, 44100, DeviceInitFlags.Default, IntPtr.Zero))
@@ -101,6 +79,16 @@ public sealed class BassPlayer : IPlayer, IDisposable
         // BASS wrapper uses 2-point precision, but instead of double/float it uses INT32,
         // so "full" volume is 100 * 100 = 10_000
         => Bass.GlobalStreamVolume = (int)(Math.Clamp(value, 0d, 100d) * 100);
+    
+    /// <summary>
+    /// Equalizer, balance and speed: applied to the playing track at once and to every track started later.
+    /// The object is kept, not copied: call again after changing it
+    /// </summary>
+    public void SetEffects(AudioEffects effects)
+    {
+        _effects = effects;
+        ApplyEffects();
+    }
     
     public void Play(IMediaItem track)
     {
@@ -122,6 +110,9 @@ public sealed class BassPlayer : IPlayer, IDisposable
                 _decodeStream = 0;
                 return;
             }
+            
+            CreateEffects();
+            ApplyEffects();
             
             // use _lastPosition if USER updated position before hitting "play"
             if (_lastPosition > 0d)
@@ -173,9 +164,11 @@ public sealed class BassPlayer : IPlayer, IDisposable
         if (_playbackStream != 0)
         {
             Bass.ChannelStop(_playbackStream);
-            Bass.StreamFree(_playbackStream);
+            Bass.StreamFree(_playbackStream); // frees its effects too
             _playbackStream = 0;
             _decodeStream = 0;
+            _equalizerFx = 0;
+            _preampFx = 0;
         }
         
         if (State is PlaybackState.Playing or PlaybackState.Paused)
@@ -184,6 +177,63 @@ public sealed class BassPlayer : IPlayer, IDisposable
         }
         
         State = PlaybackState.Stopped;
+    }
+    
+    /// <summary>
+    /// Effects live on the stream: every new stream gets its own. A disabled equalizer stays in place with neutral values
+    /// </summary>
+    private void CreateEffects()
+    {
+        // higher priority runs first: preamp, then the bands
+        _preampFx = Bass.ChannelSetFX(_playbackStream, EffectType.VolumeBfx, 1);
+        if (_preampFx == 0)
+        {
+            Log.Write(LogType.ERROR, $"[BassAudioPlayer] Failed to create the preamp: '{Bass.LastError}'");
+        }
+        
+        _equalizerFx = Bass.ChannelSetFX(_playbackStream, EffectType.PeakEQ, 0);
+        if (_equalizerFx == 0)
+        {
+            Log.Write(LogType.ERROR, $"[BassAudioPlayer] Failed to create the equalizer: '{Bass.LastError}'");
+        }
+    }
+    
+    private void ApplyEffects()
+    {
+        if (_playbackStream != 0)
+        {
+            // tempo is a percentage change: -80 = 0.2x, 0 = 1.0x, 200 = 3.0x
+            var speed = Math.Clamp(_effects.Speed, AudioEffects.MinSpeed, AudioEffects.MaxSpeed);
+            Bass.ChannelSetAttribute(_playbackStream, ChannelAttribute.Tempo, (speed - 1d) * 100d);
+            Bass.ChannelSetAttribute(_playbackStream, ChannelAttribute.Pan, Math.Clamp(_effects.Balance, -1d, 1d));
+            
+            var enabled = _effects.EqualizerEnabled;
+            
+            if (_preampFx != 0)
+            {
+                var preamp = enabled ? Math.Clamp(_effects.Preamp, AudioEffects.MinGain, AudioEffects.MaxGain) : 0d;
+                Bass.FXSetParameters(_preampFx, new BfxVolumeParameters
+                {
+                    fVolume = (float)Math.Pow(10d, preamp / 20d) // dB -> linear
+                });
+            }
+            
+            if (_equalizerFx != 0)
+            {
+                // a band can't be centered above half of the sample rate (low-quality files): such bands move below it
+                var limit = Bass.ChannelGetInfo(_playbackStream).Frequency * 0.45f;
+                for (var i = 0; i < AudioEffects.Frequencies.Count; i++)
+                {
+                    Bass.FXSetParameters(_equalizerFx, new PeakEQParameters
+                    {
+                        lBand = i,
+                        fBandwidth = 1f, // octaves: the bands are one octave apart
+                        fCenter = Math.Min(AudioEffects.Frequencies[i], limit),
+                        fGain = enabled ? (float)_effects.GetGain(i) : 0f
+                    });
+                }
+            }
+        }
     }
     
     private void LoadPlugin(string nameLinux, string nameWindows)
@@ -198,7 +248,7 @@ public sealed class BassPlayer : IPlayer, IDisposable
         }
         else
         {
-            PluginHandsles.Add(targetLib, pluginHandle);
+            PluginHandsles[targetLib] = pluginHandle;
         }
     }
     
@@ -212,6 +262,7 @@ public sealed class BassPlayer : IPlayer, IDisposable
             {
                 Bass.PluginFree(plugin.Value);
             }
+            PluginHandsles.Clear();
             
             Bass.Free();
             GC.SuppressFinalize(this);

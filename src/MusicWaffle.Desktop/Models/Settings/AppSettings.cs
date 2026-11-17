@@ -5,4 +5,5 @@ internal partial class AppSettings
     public AppSettings.GUISettings GUI { get; set; } = new();
     public AppSettings.GeneralSettings General { get; set; } = new();
     public AppSettings.PlayerSettings Player { get; set; } = new();
+    public Core.Audio.Models.AudioEffects Effects { get; set; } = new();
 }

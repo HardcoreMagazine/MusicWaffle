@@ -219,9 +219,22 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         Playing = false;
     }
     
+    /// <summary>
+    /// Equalizer, balance or speed changed (SettingsService.Live.Effects): the playing track hears it at once
+    /// </summary>
+    public void RefreshEffects()
+    {
+        if (_players.TryGetValue(NavigationTarget.LocalComputer, out var player) && player is BassPlayer local)
+        {
+            local.SetEffects(SettingsService.Live.Effects);
+        }
+    }
+    
     private Dictionary<NavigationTarget, IPlayer> CreatePlayers(int device)
     {
-        var local = new BassPlayer(device); // initializes BASS
+        var local = new BassPlayer(device); // init BASS
+        local.SetEffects(SettingsService.Live.Effects); // load effects
+        
         var radio = new BassRadioPlayer(local); // streams run on the device initialized above
         radio.NowPlayingChanged += value => Dispatcher.UIThread.Post(() => NowPlaying = value);
         radio.StationNameChanged += value => Dispatcher.UIThread.Post(() => StreamName = value);
