@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.ViewModels.Main;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;
@@ -16,13 +17,15 @@ internal partial class MainViewModel : ViewModelBase
     public BottomStatusBarViewModel BottomStatusBar { get; }
     public PlayerService PlayerService { get; }
     public SettingsService SettingsService { get; init; }
+    public PluginManager PluginManager { get; private set; } // unclear if to use private set|init|nil set
     
     [ObservableProperty] private string _mainWindowTitle = DefaultTitle;
     private const string DefaultTitle = "MusicWaffle";
     
-    public MainViewModel(SettingsService settingsService, ActiveSession session)
+    public MainViewModel(SettingsService settingsService, PluginManager pluginManager, ActiveSession session)
     {
         SettingsService = settingsService;
+        PluginManager = pluginManager;
         
         PlayerService = new PlayerService(settingsService);
         Body = new BodyViewModel(PlayerService, settingsService);

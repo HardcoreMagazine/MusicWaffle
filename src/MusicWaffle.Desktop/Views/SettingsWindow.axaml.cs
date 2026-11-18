@@ -9,6 +9,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views.Dialog;
 using MusicWaffle.Localization;
@@ -171,7 +172,24 @@ public partial class SettingsWindow : Window
             }
         }
     }
-
+    
+    private async void OpenPluginsFolderBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!Directory.Exists(PluginManager.PluginsFolder))
+            {
+                // additional safeguard in case user decides to delete plugins folder on runtime
+                Directory.CreateDirectory(PluginManager.PluginsFolder);
+            }
+            await Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(PluginManager.PluginsFolder));
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[SettingsWindow] Failed to open the plugins folder: '{ex.Message}'");
+        }
+    }
+    
     private async void ResetBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is SettingsViewModel vm)

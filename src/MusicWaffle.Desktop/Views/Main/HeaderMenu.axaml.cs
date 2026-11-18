@@ -39,7 +39,7 @@ internal partial class HeaderMenu : UserControl
             {
                 _settingsWindow = new SettingsWindow
                 {
-                    DataContext = new SettingsViewModel(vm.SettingsService)
+                    DataContext = new SettingsViewModel(vm.SettingsService, vm.PluginManager)
                 };
                 
                 _settingsWindow.Show(Root);

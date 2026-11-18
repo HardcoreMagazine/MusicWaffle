@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Desktop.Models.Player;
+using MusicWaffle.Desktop.Services.Plugins;
 
 namespace MusicWaffle.Desktop.Models.Messages;
 
@@ -80,4 +81,9 @@ internal static class Messages
     /// TrackEditor -> Body
     /// </summary>
     public sealed record AlbumRatingChanged(Track Track);
+    
+    /// <summary>
+    /// PluginManager -> Settings
+    /// </summary>
+    public sealed record PluginStatusChanged(PluginHandle Plugin);
 }

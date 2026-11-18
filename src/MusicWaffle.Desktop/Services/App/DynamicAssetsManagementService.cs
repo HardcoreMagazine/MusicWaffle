@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Services.Plugins;
 
 namespace MusicWaffle.Desktop.Services.App;
 
@@ -18,6 +19,11 @@ internal static class DynamicAssetsManagementService
         if (!Directory.Exists(playlistsDir))
         {
             Directory.CreateDirectory(playlistsDir);
+        }
+        
+        if (!Directory.Exists(PluginManager.PluginsFolder))
+        {
+            Directory.CreateDirectory(PluginManager.PluginsFolder);
         }
     }
     

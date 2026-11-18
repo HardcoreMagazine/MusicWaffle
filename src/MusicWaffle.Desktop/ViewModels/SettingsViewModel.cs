@@ -10,6 +10,7 @@ using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.Services.Playback;
+using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 using MusicWaffle.Localization;
@@ -22,6 +23,8 @@ internal partial class SettingsViewModel : ViewModelBase
     public IReadOnlyList<LanguageOption> Languages => LocalizationManager.Instance.AvailableLanguages;
     public IReadOnlyList<ThemeDefinition> Themes => ThemeEngine.AvailableThemes;
     public IReadOnlyList<PlaybackDevice> AvailableDevices => AudioDeviceService.GetAvailableDevices();
+    public IReadOnlyList<PluginItemViewModel> Plugins { get; }
+    public bool HasPlugins => Plugins.Count > 0;
     
     private readonly SettingsService _settingsService;
     [ObservableProperty] private AppSettings _snapshot;
@@ -30,10 +33,11 @@ internal partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private LanguageOption? _selectedLanguage;
     [ObservableProperty] private int _selectedScanPathIndex = -1;
     
-    public SettingsViewModel(SettingsService settingsService)
+    public SettingsViewModel(SettingsService settingsService, PluginManager pluginManager)
     {
         _settingsService = settingsService;
         
+        Plugins = pluginManager.Plugins.Select(x => new PluginItemViewModel(x, pluginManager)).ToList();
         Snapshot = settingsService.GetLiveSnapshot();
         SelectedTheme = ThemeEngine.Current;
         SelectedLanguage = LocalizationManager.Instance.CurrentLanguageOption;

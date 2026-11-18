@@ -10,6 +10,7 @@ using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views;
@@ -22,6 +23,7 @@ internal partial class App : Application
     public static bool RestartOnExit { get; set; }
     
     private static SettingsService SettingsService;
+    private static PluginManager PluginManager;
     
     public override void Initialize()
     {
@@ -56,11 +58,16 @@ internal partial class App : Application
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            PluginManager = new PluginManager(SettingsService);
+            
             var lastSession = PreferencesManager.Instance.Get("PlayerSession", new ActiveSession());
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(SettingsService, lastSession),
+                DataContext = new MainViewModel(SettingsService, PluginManager, lastSession),
             };
+            
+            // plugins load in the background: the window does not wait for them
+            Task.Run(() => PluginManager.StartAsync());
             
             desktop.ShutdownRequested += (_, _) =>
             {
@@ -104,6 +111,9 @@ internal partial class App : Application
                 PreferencesManager.Instance.Set("PlayerSession", currentSession);
                 
                 SettingsService.Save();
+                
+                // plugins stop first: they may still use the player
+                Task.Run(() => PluginManager.StopAsync()).GetAwaiter().GetResult();
                 
                 vm.PlayerService.Dispose(); // DISPOSE NOT OPTIONAL, BASS RUNS ON C/C++
             }

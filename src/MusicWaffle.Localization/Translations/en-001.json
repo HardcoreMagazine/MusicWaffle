@@ -141,6 +141,9 @@
   "Setting_SupportedFormats": "Supported Formats",
   "Setting_Start": "Start",
   "Setting_End": "End",
+  "Settings_PluginsHint": "Changes on this tab apply at once. \nA plugin copied into the plugins folder shows up after a restart.",
+  "Settings_PluginsNone": "No plugins found",
+  "Settings_PluginsOpenFolder": "Open plugins folder",
   
   "Dialog_InitialSetup": "Configuration Wizard",
   "Dialog_ConfirmAction": "Confirm Action",
@@ -321,5 +324,11 @@
   "Equalizer_Preset_Electronic": "Electronic",
   "Equalizer_Preset_Vocal": "Vocal",
   "Equalizer_Preset_BassBoost": "Bass boost",
-  "Equalizer_Preset_TrebleBoost": "Treble boost"
+  "Equalizer_Preset_TrebleBoost": "Treble boost",
+
+  "PluginStatus_Disabled": "Disabled",
+  "PluginStatus_Starting": "Starting...",
+  "PluginStatus_Running": "Running",
+  "PluginStatus_Faulted": "Failed",
+  "PluginStatus_Incompatible": "Incompatible"
 }
