@@ -5,9 +5,11 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using MusicWaffle.Desktop.Services.GUI;
 using MusicWaffle.Desktop.Services.Library;
+using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.Views.Dialog;
+using MusicWaffle.Plugins.Models;
 
 namespace MusicWaffle.Desktop.Views.Main;
 
@@ -32,6 +34,26 @@ internal partial class HeaderMenu : UserControl
     
     private void SettingsBtnOnClick(object? sender, RoutedEventArgs e)
     {
+        OpenSettings(false);
+    }
+    
+    private void ManagePluginsBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        OpenSettings(true);
+    }
+    
+    private void PluginsMenuOnSubmenuOpened(object? sender, RoutedEventArgs e)
+    {
+        // the event also comes up from the submenus of the plugin items: those must not be rebuilt while they are open
+        if (ReferenceEquals(e.Source, PluginsMenu))
+        {
+            var count = PluginsMenu.ShowPluginItems(MenuSlot.PluginsMenu, new MenuContext { Slot = MenuSlot.PluginsMenu });
+            PluginsMenuSeparator.IsVisible = count > 0;
+        }
+    }
+    
+    private void OpenSettings(bool showPlugins)
+    {
         // if window is not initialized -> initialize
         if (_settingsWindow == null)
         {
@@ -50,6 +72,11 @@ internal partial class HeaderMenu : UserControl
         {
             // otherwise - window initialized -> bring window up-front
             _settingsWindow.Activate();
+        }
+        
+        if (showPlugins && _settingsWindow is SettingsWindow settings)
+        {
+            settings.ShowPluginsTab();
         }
     }
     

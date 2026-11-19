@@ -16,13 +16,14 @@ using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.GUI;
 using MusicWaffle.Desktop.Services.Library;
+using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 using MusicWaffle.Desktop.Views.Dialog;
+using MusicWaffle.Plugins.Models;
 
 namespace MusicWaffle.Desktop.Views.Main.Body.ContentPane;
 
@@ -221,6 +222,29 @@ internal partial class ContentTable : UserControl
             // converting is offered in the folder (local computer) node only
             var canConvert = editable && _vm?.Target == NavigationTarget.LocalComputer;
             
+            // items of plugins: the "Auto-tag" submenu (a track that can be edited) and the items at the end of the menu
+            var autoTagCount = 0;
+            if (editable && menu.Items.OfType<MenuItem>().FirstOrDefault(x => x.Name == nameof(TableTrackAutoTag)) is { } autoTagMenu)
+            {
+                autoTagCount = autoTagMenu.ShowPluginItems(MenuSlot.TrackAutoTag, PluginMapper.ToMenuContext(MenuSlot.TrackAutoTag, item));
+            }
+            
+            MenuSlot? slot = item switch
+            {
+                Track => MenuSlot.TrackTable,
+                RadioStation => MenuSlot.StationTable,
+                Playlist => MenuSlot.PlaylistTable,
+                _ => null
+            };
+            if (slot is { } itemSlot)
+            {
+                menu.ShowPluginItems(itemSlot, PluginMapper.ToMenuContext(itemSlot, item));
+            }
+            else
+            {
+                menu.ClearPluginItems();
+            }
+            
             foreach (var control in menu.Items.OfType<Control>())
             {
                 control.IsVisible = control.Name switch
@@ -231,6 +255,7 @@ internal partial class ContentTable : UserControl
                     nameof(TablePlaylistProperties) or nameof(TablePlaylistShowInFileManager) or nameof(TablePlaylistSeparator) => item is Playlist,
                     nameof(TableTrackPropertiesSeparator) or nameof(TableShowInFileManager) => isTrack,
                     nameof(TableTrackEdit) => canConvert,
+                    nameof(TableTrackAutoTag) => autoTagCount > 0,
                     nameof(TableTrackEditSeparator) => hasFavorite,
                     nameof(TableTrackAddFavorite) => hasFavorite && !isFavorite,
                     nameof(TableTrackRemoveFavorite) => isFavorite,

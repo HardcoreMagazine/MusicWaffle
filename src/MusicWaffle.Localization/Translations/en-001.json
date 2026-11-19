@@ -8,6 +8,9 @@
   "DockMenu_OpenLogsDirectory": "Open _Logs Folder",
   "DockMenu_OnlineHelp": "_Online Help",
   "DockMenu_About": "_About",
+  "DockMenu_Tools": "_Tools",
+  "DockMenu_Plugins": "_Plugins",
+  "DockMenu_ManagePlugins": "_Manage plugins",
   
   "Navigation_All": "All",
   "Navigation_PlaylistExplorer": "Playlist Explorer",
@@ -195,6 +198,7 @@
   "Action_Search": "Search",
   "Action_AddToFavorites": "Add To Favorites",
   "Action_RemoveFromFavorites": "Remove From Favorites",
+  "Action_AutoTag": "Auto-Tag...",
   
   "Message_RestartRequired": "Application restart is required to apply all changes. This action will interrupt playback.",
   "Message_ResetInterface": "Are you sure you want to reset user interface settings to default?",
@@ -330,5 +334,16 @@
   "PluginStatus_Starting": "Starting...",
   "PluginStatus_Running": "Running",
   "PluginStatus_Faulted": "Failed",
-  "PluginStatus_Incompatible": "Incompatible"
+  "PluginStatus_Incompatible": "Incompatible",
+
+  "Plugins_Settings": "Settings",
+  "Plugins_Permissions": "Permissions",
+  "Plugins_NoPermissions": "none",
+  "PluginPermission_network": "Internet access",
+  "PluginPermission_library_read": "Read the library",
+  "PluginPermission_tracks_read": "Read track files",
+  "PluginPermission_tracks_write": "Change track files (tags, lyrics, pictures)",
+  "PluginPermission_playback_read": "See what is playing",
+  "PluginPermission_playback_control": "Control playback",
+  "PluginPermission_queue_control": "Change the queue"
 }

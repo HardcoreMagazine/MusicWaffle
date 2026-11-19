@@ -23,4 +23,9 @@ internal sealed class PluginHandle
     
     public IPlugin? Instance { get; set; }
     public PluginLoadContext? LoadContext { get; set; }
+    
+    /// <summary>
+    /// What the plugin was given: exists while the plugin is started (or starting)
+    /// </summary>
+    public PluginContext? Context { get; set; }
 }

@@ -5,6 +5,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using MusicWaffle.Desktop.Services.Plugins;
+using MusicWaffle.Plugins.Models;
 using MusicWaffle.Desktop.Models.Player.Lyrics;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 
@@ -18,6 +20,7 @@ internal partial class CurrentItemDetails : UserControl
     {
         InitializeComponent();
         LyricsListBox.AddHandler(PointerPressedEvent, LyricsListBoxOnPointerClick, RoutingStrategies.Tunnel, true);
+        LyricsGrid.AddHandler(ContextRequestedEvent, LyricsGridOnContextRequested, RoutingStrategies.Tunnel);
         DataContextChanged += OnDataContextChanged;
     }
     
@@ -117,6 +120,22 @@ internal partial class CurrentItemDetails : UserControl
         if (e.Properties.IsRightButtonPressed)
         {
             e.Handled = true;
+        }
+    }
+
+    private void LyricsGridOnContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if (DataContext is QueueViewModel vm && LyricsGrid.ContextMenu is { } menu)
+        {
+            // plugins get no say while the lyrics are edited
+            if (vm.LyricEditMode)
+            {
+                menu.ClearPluginItems();
+            }
+            else
+            {
+                menu.ShowPluginItems(MenuSlot.Lyrics, PluginMapper.ToMenuContext(MenuSlot.Lyrics, vm.Active?.Item));
+            }
         }
     }
 

@@ -7,10 +7,12 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.Formatting;
+using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.ViewModels.Main;
 using MusicWaffle.Desktop.Views.Dialog;
+using MusicWaffle.Plugins.Models;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
 using SliderTrack = Avalonia.Controls.Primitives.Track;
 
@@ -43,6 +45,7 @@ internal partial class PlaybackControls : UserControl
         {
             // local files only: radio has no file
             var isTrack = vm.Queue.Active?.Item is Track;
+            menu.ShowPluginItems(MenuSlot.PlaybackProgress, PluginMapper.ToMenuContext(MenuSlot.PlaybackProgress, vm.Queue.Active?.Item));
             foreach (var control in menu.Items.OfType<Control>())
             {
                 control.IsVisible = control.Name switch

@@ -5,9 +5,11 @@ using Avalonia.Interactivity;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services.Files;
+using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 using MusicWaffle.Desktop.Views.Dialog;
+using MusicWaffle.Plugins.Models;
 
 namespace MusicWaffle.Desktop.Views.Main.Body.UpcomingPane;
 
@@ -35,6 +37,7 @@ internal partial class UpcomingQueue : UserControl
             // nothing to save when the queue holds no local track (radio)
             var canSave = vm.Items.Any(x => x.Item is Track);
             var isTrack = item.Item is Track;
+            menu.ShowPluginItems(MenuSlot.Queue, PluginMapper.ToMenuContext(MenuSlot.Queue, item.Item));
             foreach (var control in menu.Items.OfType<Control>())
             {
                 switch (control.Name)

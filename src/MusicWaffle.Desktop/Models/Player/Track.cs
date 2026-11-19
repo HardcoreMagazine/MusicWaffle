@@ -80,9 +80,17 @@ internal partial class Track : ObservableObject, IMediaItem
     {
         if (!Inaccessible)
         {
+            // a suggestion shown here (see "TrackLyrics.IsPreview") survives an update that brings no lyrics of its own
+            var preview = Lyrics is { IsPreview: true } shown ? shown.UnsyncedLyrics : null;
+            
             Data = incoming.Data;
             Lyrics = incoming.Lyrics;
             CoverArt = incoming.CoverArt;
+            
+            if (preview != null && Lyrics is { UnsyncedLyrics: null } current)
+            {
+                current.SetPreview(preview);
+            }
         }
     }
     
@@ -143,6 +151,9 @@ internal partial class Track : ObservableObject, IMediaItem
                 }
             }
             
+            // a suggestion shown in the lyrics tab is not part of the file: it stays shown, unwritten, after this save
+            var preview = Lyrics.IsPreview ? Lyrics.UnsyncedLyrics : null;
+            
             // update lyrics
             atlTrack.Lyrics.Clear();
             foreach (var lyricsInfo in GetObjectLyrics())
@@ -160,6 +171,10 @@ internal partial class Track : ObservableObject, IMediaItem
             var fresh = new Track(new FileInfo(Data.Location));
             fresh.Hydrate(Data);
             Data = fresh.Data;
+            if (preview != null && fresh.Lyrics is { UnsyncedLyrics: null } freshLyrics)
+            {
+                freshLyrics.SetPreview(preview);
+            }
             Lyrics = fresh.Lyrics;
             CoverArt = fresh.CoverArt;
         }
@@ -264,7 +279,7 @@ internal partial class Track : ObservableObject, IMediaItem
             result.Add(syncInfo);
         }
         // try to process UNSYNCED lyrics
-        if (!string.IsNullOrWhiteSpace(Lyrics?.UnsyncedLyrics))
+        if (!string.IsNullOrWhiteSpace(Lyrics?.UnsyncedLyrics) && Lyrics?.IsPreview != true)
         {
             var unSyncInfo = new LyricsInfo
             {

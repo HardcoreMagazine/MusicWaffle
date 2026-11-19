@@ -33,7 +33,7 @@
             <TabItem Classes="tab-item-info-lyrics" 
                      Header="{loc:Localize Common_Lyrics}">
                 <Grid IsVisible="{Binding ActiveItemIsTrack}">
-                    <Grid DoubleTapped="LyricGridOnDoubleClick">
+                    <Grid x:Name="LyricsGrid" DoubleTapped="LyricGridOnDoubleClick">
                         <Grid.ContextMenu>
                             <ContextMenu>
                                 <!-- Read Mode Menu -->

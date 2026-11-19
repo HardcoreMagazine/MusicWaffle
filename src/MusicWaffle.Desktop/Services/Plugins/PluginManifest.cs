@@ -21,13 +21,27 @@ internal sealed partial class PluginManifest
     public string Version { get; init; } = string.Empty;
     public string Author { get; init; } = string.Empty;
     public string Description { get; init; } = string.Empty;
+    
+    /// <summary>
+    /// Version of the plugin API the plugin is built for (the major version of the application)
+    /// </summary>
     public int APIVersion { get; init; }
+    
+    /// <summary>
+    /// The oldest application the plugin works with, e.g. "0.77.1". Empty = any application of the API version
+    /// </summary>
+    public string MinAppVersion { get; init; } = string.Empty;
     
     /// <summary>
     /// File name of the main assembly (inside the plugin folder)
     /// </summary>
     public string Entry { get; init; } = string.Empty;
     public List<string> Platforms { get; init; } = [];
+    
+    /// <summary>
+    /// What the plugin uses, see "PluginPermission"
+    /// </summary>
+    public List<string> Permissions { get; init; } = [];
     
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -65,9 +79,27 @@ internal sealed partial class PluginManifest
     /// </summary>
     public bool SupportsCurrentPlatform()
     {
-        return Platforms is not { Count: > 0 }
+        return Platforms is not { Count: > 0 } 
                || Platforms.Any(x => string.Equals(x, PluginPlatform.RID, StringComparison.OrdinalIgnoreCase) 
                                      || string.Equals(x, PluginPlatform.OS, StringComparison.OrdinalIgnoreCase));
+    }
+    
+    /// <summary>
+    /// Null when the plugin does not name one
+    /// </summary>
+    public Version? GetMinAppVersion()
+    {
+        return string.IsNullOrWhiteSpace(MinAppVersion) 
+            ? null 
+            : System.Version.Parse(MinAppVersion);
+    }
+    
+    /// <summary>
+    /// The first permission this version of the application does not know (a plugin of a newer application), null when all are known
+    /// </summary>
+    public string? FindUnknownPermission()
+    {
+        return Permissions.FirstOrDefault(x => !PluginPermission.All.Contains(x));
     }
     
     public PluginInfo ToInfo()
@@ -96,11 +128,29 @@ internal sealed partial class PluginManifest
         {
             throw new InvalidDataException("\"apiVersion\" is missing");
         }
+        if (!string.IsNullOrWhiteSpace(MinAppVersion) && !System.Version.TryParse(MinAppVersion, out _))
+        {
+            throw new InvalidDataException("\"minAppVersion\" must look like \"0.77.1\"");
+        }
         if (string.IsNullOrWhiteSpace(Entry) 
             || Path.GetFileName(Entry) != Entry 
             || !Entry.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidDataException("\"entry\" must be a file name of an assembly, e.g. \"MyPlugin.dll\"");
         }
+        if (Permissions is null)
+        {
+            throw new InvalidDataException("\"permissions\" must be a list, e.g. [\"network\"]");
+        }
+        
+        // the list is read as it is typed: "Network" is "network", a duplicate means nothing
+        // (the property is "init": the list is changed, not replaced)
+        var permissions = Permissions
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Select(x => x.Trim().ToLowerInvariant())
+            .Distinct()
+            .ToList();
+        Permissions.Clear();
+        Permissions.AddRange(permissions);
     }
 }

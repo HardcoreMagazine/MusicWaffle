@@ -15,14 +15,25 @@
                         <MenuItem Header="{loc:Localize DockMenu_AddFilesToLibrary}"
                                   IsEnabled="False"/>
                         
-                        <MenuItem Header="{loc:Localize DockMenu_ScanFoldersForNewFiles}"
-                                  Click="DeepScanFoldersBtnOnClick"/>
-                        
                         <MenuItem Header="{loc:Localize DockMenu_Settings}" 
                                   Click="SettingsBtnOnClick"/>
                         
                         <MenuItem Header="{loc:Localize DockMenu_Exit}" 
                                   Click="ExitBtnOnClick"/>
+                    </MenuItem>
+                    
+                    <MenuItem Header="{loc:Localize DockMenu_Tools}">
+                        <MenuItem Header="{loc:Localize DockMenu_ScanFoldersForNewFiles}"
+                                  Click="DeepScanFoldersBtnOnClick"/>
+                        
+                        <MenuItem x:Name="PluginsMenu" 
+                                  Header="{loc:Localize DockMenu_Plugins}" 
+                                  SubmenuOpened="PluginsMenuOnSubmenuOpened">
+                            <MenuItem Header="{loc:Localize DockMenu_ManagePlugins}" 
+                                      Click="ManagePluginsBtnOnClick"/>
+                            <!-- the commands of the plugins go below -->
+                            <Separator x:Name="PluginsMenuSeparator" IsVisible="False" />
+                        </MenuItem>
                     </MenuItem>
                     
                     <MenuItem Header="{loc:Localize DockMenu_Help}">

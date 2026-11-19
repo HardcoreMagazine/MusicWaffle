@@ -9,7 +9,9 @@ using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.ViewModels.Main.Body;
 using MusicWaffle.Plugins;
+using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;
 
 namespace MusicWaffle.Desktop.Services.Plugins;
 
@@ -26,6 +28,12 @@ internal sealed class PluginManager
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Plugins");
     
     /// <summary>
+    /// The version of the application, the same one the "About" window shows. A plugin compares its "minAppVersion" with it.
+    /// ("MusicWaffle.Desktop.App" in full: here "App" is the namespace "MusicWaffle.Desktop.Services.App")
+    /// </summary>
+    public static Version AppVersion { get; } = typeof(MusicWaffle.Desktop.App).Assembly.GetName().Version!;
+    
+    /// <summary>
     /// Plugins found by "StartAsync": the list never changes after that, the plugins themselves do
     /// </summary>
     public IReadOnlyList<PluginHandle> Plugins => _plugins;
@@ -37,12 +45,22 @@ internal sealed class PluginManager
     private readonly SettingsService _settingsService;
     private readonly SemaphoreSlim _gate = new(1, 1); // one operation at a time: start, stop, enable, disable
     private List<PluginHandle> _plugins = [];
+    private PluginHost? _host;
     private bool _started;
     private volatile bool _stopping;
     
     public PluginManager(SettingsService settingsService)
     {
         _settingsService = settingsService;
+    }
+    
+    /// <summary>
+    /// Gives the plugins the parts of the application they work with. Call it once, as soon as the player and the queue exist,
+    /// and before "StartAsync"
+    /// </summary>
+    public void Attach(PlayerService player, QueueViewModel queue)
+    {
+        _host ??= new PluginHost(player, queue, _settingsService);
     }
     
     /// <summary>
@@ -55,20 +73,29 @@ internal sealed class PluginManager
         {
             if (!_started)
             {
-                _started = true;
-                Scan();
-                
-                foreach (var plugin in _plugins)
+                if (_host != null)
                 {
-                    if (_stopping)
+                    _started = true;
+                    Scan();
+                    
+                    foreach (var plugin in _plugins)
                     {
-                        break;
+                        if (!_stopping)
+                        {
+                            if (plugin.IsEnabled && plugin.Status == PluginStatus.Disabled)
+                            {
+                                await StartPluginAsync(plugin).ConfigureAwait(false);
+                            }
+                        }
+                        else
+                        {
+                            break;
+                        }
                     }
-
-                    if (plugin.IsEnabled && plugin.Status == PluginStatus.Disabled)
-                    {
-                        await StartPluginAsync(plugin).ConfigureAwait(false);
-                    }
+                }
+                else
+                {
+                    Log.Write(LogType.ERROR, "Plugins are not started: PluginManager.Attach was not called");
                 }
             }
         }
@@ -188,18 +215,11 @@ internal sealed class PluginManager
                     IsEnabled = enabledIDs.Contains(manifest.ID)
                 };
                 
-                if (manifest.APIVersion != PluginAPI.Version)
+                var incompatibility = FindIncompatibility(manifest);
+                if (incompatibility != null)
                 {
                     plugin.Status = PluginStatus.Incompatible;
-                    plugin.StatusReason = $"Plugin API {manifest.APIVersion}, but the application supports {PluginAPI.Version}";
-                }
-                else
-                {
-                    if (!manifest.SupportsCurrentPlatform())
-                    {
-                        plugin.Status = PluginStatus.Incompatible;
-                        plugin.StatusReason = $"Not built for {PluginPlatform.RID}";
-                    }
+                    plugin.StatusReason = incompatibility;
                 }
                 
                 found.Add(plugin);
@@ -212,6 +232,45 @@ internal sealed class PluginManager
         
         _plugins = found;
         Log.Write(LogType.INFO, $"Plugins found: {found.Count}");
+    }
+    
+    /// <summary>
+    /// The reason the application cannot run the plugin, null when it can
+    /// </summary>
+    private static string? FindIncompatibility(PluginManifest manifest)
+    {
+        string? reason = null;
+        var minVersion = manifest.GetMinAppVersion();
+        var unknownPermission = manifest.FindUnknownPermission();
+        
+        // the API version is the major version of the application: a plugin of another one was built for other windows and menus
+        if (manifest.APIVersion != PluginAPI.Version)
+        {
+            reason = $"Plugin API {manifest.APIVersion}, but the application supports {PluginAPI.Version}";
+        }
+        else
+        {
+            if (minVersion != null && AppVersion < minVersion)
+            {
+                reason = $"Needs application {manifest.MinAppVersion} or newer";
+            }
+            else
+            {
+                if (unknownPermission != null)
+                {
+                    reason = $"Needs a newer application (permission '{unknownPermission}')";
+                }
+                else
+                {
+                    if (!manifest.SupportsCurrentPlatform())
+                    {
+                        reason = $"Not built for {PluginPlatform.RID}";
+                    }
+                }
+            }
+        }
+        
+        return reason;
     }
     
     private async Task StartPluginAsync(PluginHandle plugin)
@@ -229,7 +288,8 @@ internal sealed class PluginManager
             var instance = CreateInstance(plugin.LoadContext.LoadFromAssemblyPath(entryPath));
             plugin.Instance = instance;
             
-            var context = new PluginContext(plugin.Manifest, Path.Combine(DataFolder, id));
+            var context = new PluginContext(plugin.Manifest, plugin.Folder, Path.Combine(DataFolder, id), _host!);
+            plugin.Context = context;
             await RunAsync(token => instance.InitializeAsync(context, token), InitializeTimeout).ConfigureAwait(false);
             
             SetStatus(plugin, PluginStatus.Running);
@@ -268,8 +328,10 @@ internal sealed class PluginManager
     {
         var instance = plugin.Instance;
         var loadContext = plugin.LoadContext;
+        var context = plugin.Context;
         plugin.Instance = null;
         plugin.LoadContext = null;
+        plugin.Context = null;
         
         if (instance != null)
         {
@@ -282,6 +344,16 @@ internal sealed class PluginManager
                 Log.Write(LogType.ERROR, $"Plugin '{plugin.Manifest.ID}' failed to shut down: {ex}");
             }
             instance = null; // the unload waits for the last reference
+        }
+        
+        // whatever the plugin registered goes with it: handlers, menu items, editor buttons, windows
+        try
+        {
+            context?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"Plugin '{plugin.Manifest.ID}' failed to release its context: {ex}");
         }
         
         try

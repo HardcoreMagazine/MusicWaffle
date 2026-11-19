@@ -29,6 +29,7 @@ internal partial class MainViewModel : ViewModelBase
         
         PlayerService = new PlayerService(settingsService);
         Body = new BodyViewModel(PlayerService, settingsService);
+        PluginManager.Attach(PlayerService, Body.Queue);
         PlaybackControls = new PlaybackControlsViewModel(PlayerService, Body.Queue, settingsService);
         BottomStatusBar = new BottomStatusBarViewModel(Body.ContentTable, Body.Queue, PlayerService);
         

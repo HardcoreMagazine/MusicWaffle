@@ -12,6 +12,17 @@
         x:Class="MusicWaffle.Desktop.Views.Dialog.TrackPropertyEditor"
         x:DataType="dialog:TrackPropertyEditorViewModel">
     
+    <Window.Resources>
+        <!-- buttons of plugins: a row of buttons, the same on every tab -->
+        <ItemsPanelTemplate x:Key="PluginEditorActionsPanel">
+            <StackPanel Orientation="Horizontal" Spacing="6" />
+        </ItemsPanelTemplate>
+        <DataTemplate x:Key="PluginEditorActionTemplate" x:DataType="dialog:PluginEditorActionViewModel">
+            <Button Content="{Binding Text}" 
+                    Command="{Binding RunCommand}" />
+        </DataTemplate>
+    </Window.Resources>
+    
     <Grid Classes="track-property-editor-window-grid" RowDefinitions="*,Auto">
         <!-- row=0, content -->
         <TabControl Grid.Row="0">
@@ -129,7 +140,7 @@
                         </Grid.ColumnDefinitions>
                         <!-- I don't think there is a single 'good' way to do this... -->
                         <Grid.RowDefinitions>
-                            Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto
+                            Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto
                         </Grid.RowDefinitions>
                         
                         <TextBlock Grid.Row="0" Grid.Column="0" 
@@ -191,6 +202,12 @@
                                    Text="{loc:Localize Common_Comment}" />
                         <TextBox Grid.Row="10" Grid.Column="1" 
                                  Text="{Binding Track.Data.Comment, Mode=TwoWay}" />
+                        
+                        <!-- buttons of plugins -->
+                        <ItemsControl Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="2" 
+                                      ItemsSource="{Binding PropertiesActions}" 
+                                      ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                      ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
                     </Grid>
                 </Grid>
             </TabItem>
@@ -214,7 +231,13 @@
                                  IsVisible="{Binding !LyricDisplayModeSync, Mode=TwoWay}"
                                  Text="{Binding LyricsUnsynced, Mode=TwoWay}" />
                         
-                        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="15">
+                        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="15">
+                            <!-- buttons of plugins -->
+                            <ItemsControl Grid.Column="2" 
+                                          HorizontalAlignment="Right" 
+                                          ItemsSource="{Binding LyricsActions}" 
+                                          ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                          ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
                             <RadioButton Grid.Column="1" 
                                          GroupName="LyricsMode" 
                                          IsChecked="{Binding LyricDisplayModeSync, Mode=TwoWay}" 
@@ -230,7 +253,12 @@
             <!-- cover art editing -->
             <TabItem Header="{loc:Localize Common_CoverArt}">
                 <Grid>
-                    <Grid Classes="cover-art-editor" RowDefinitions="*,Auto">
+                    <Grid Classes="cover-art-editor" RowDefinitions="*,Auto,Auto">
+                        <!-- buttons of plugins -->
+                        <ItemsControl Grid.Row="2" 
+                                      ItemsSource="{Binding CoverArtActions}" 
+                                      ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                      ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
                         <!--TODO: low: structure-->
                         <!--TODO: low: styling-->
                         <Image Grid.Row="0" 

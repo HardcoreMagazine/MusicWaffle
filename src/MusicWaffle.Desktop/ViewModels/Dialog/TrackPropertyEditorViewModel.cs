@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using ATL;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -11,6 +13,8 @@ using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services.Formatting;
 using MusicWaffle.Desktop.Services.Library;
+using MusicWaffle.Desktop.Services.Plugins;
+using MusicWaffle.Plugins.Models;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
 
 namespace MusicWaffle.Desktop.ViewModels.Dialog;
@@ -31,6 +35,18 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         .Where(x => x != PictureInfo.PIC_TYPE.Unsupported)
         .Select(x => new CoverPictureType(x))
         .ToArray();
+    
+    /// <summary>
+    /// Buttons of plugins on the tabs; refreshed every time a track is shown
+    /// </summary>
+    public ObservableCollection<PluginEditorActionViewModel> PropertiesActions { get; } = [];
+    public ObservableCollection<PluginEditorActionViewModel> LyricsActions { get; } = [];
+    public ObservableCollection<PluginEditorActionViewModel> CoverArtActions { get; } = [];
+    
+    /// <summary>
+    /// True when the window is done with this view model: the sessions of plugins end
+    /// </summary>
+    public bool IsReleased { get; private set; }
     
     [ObservableProperty] private string _title = string.Empty;
     [ObservableProperty] private string _lyricsSynced = string.Empty;
@@ -58,6 +74,8 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     {
         Track = targetTrack;
         AlbumTracks = albumTracks;
+        
+        PluginEditorService.Changed += OnPluginActionsChanged;
     }
     
     partial void OnTrackChanged(Track value)
@@ -73,6 +91,7 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         LyricDisplayModeSync = value.Lyrics.SyncedLyrics is { Count: > 0 };
         
         LoadBaseline(value);
+        RefreshPluginActions(value);
     }
     
     partial void OnSelectedPictureTypeChanged(CoverPictureType? value)
@@ -87,9 +106,52 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     {
         if (SelectedPictureType != null)
         {
-            _pictures[SelectedPictureType.Type] = data;
+            SetPicture(SelectedPictureType.Type, data);
+        }
+    }
+    
+    /// <summary>
+    /// The picture of the type as the editor has it now; null = there is none
+    /// </summary>
+    public byte[]? GetPicture(PictureInfo.PIC_TYPE type)
+    {
+        return _pictures.TryGetValue(type, out var data) ? data : null;
+    }
+    
+    /// <summary>
+    /// Adds the picture to the type, or replaces the one it has; null removes it (written with the other changes)
+    /// </summary>
+    public void SetPicture(PictureInfo.PIC_TYPE type, byte[]? data)
+    {
+        if (type == PictureInfo.PIC_TYPE.Unsupported)
+        {
+            throw new ArgumentException("This picture type can not be written into a file", nameof(type));
+        }
+        
+        var changed = true;
+        if (data != null)
+        {
+            _pictures[type] = data;
+        }
+        else
+        {
+            changed = _pictures.Remove(type);
+        }
+        
+        if (changed)
+        {
+            PictureTypes.First(x => x.Type == type).HasPicture = data != null;
             PicturesChanged();
         }
+    }
+    
+    /// <summary>
+    /// The window is done with this view model: buttons of plugins stop following, running sessions of plugins end
+    /// </summary>
+    public void Release()
+    {
+        IsReleased = true;
+        PluginEditorService.Changed -= OnPluginActionsChanged;
     }
     
     [RelayCommand]
@@ -184,6 +246,51 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     }
     
     private bool CanRemovePicture() => SelectedPicture != null;
+    
+    /// <summary>
+    /// Raised on any thread: a plugin added or removed a button
+    /// </summary>
+    private void OnPluginActionsChanged()
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!IsReleased)
+            {
+                RefreshPluginActions(Track);
+            }
+        });
+    }
+    
+    /// <summary>
+    /// The buttons every plugin has for the shown track: they are asked if they are shown and enabled (the state of the track
+    /// is the one it had when it was shown, before the changes made here)
+    /// </summary>
+    private void RefreshPluginActions(Track track)
+    {
+        // every track of the editor has its data (see the constructor)
+        var info = PluginMapper.ToTrackInfo(track);
+        if (info != null)
+        {
+            var session = new EditorSession(this, track);
+            FillPluginActions(PropertiesActions, EditorSlot.Properties, info, session);
+            FillPluginActions(LyricsActions, EditorSlot.Lyrics, info, session);
+            FillPluginActions(CoverArtActions, EditorSlot.CoverArt, info, session);
+        }
+    }
+    
+    private static void FillPluginActions(ObservableCollection<PluginEditorActionViewModel> target, EditorSlot slot, TrackInfo track, EditorSession session)
+    {
+        target.Clear();
+        
+        var context = new EditorContext { Slot = slot, Track = track, Session = session };
+        foreach (var entry in PluginEditorService.GetEntries(slot))
+        {
+            if (PluginEditorService.IsVisible(entry, context))
+            {
+                target.Add(new PluginEditorActionViewModel(entry, context));
+            }
+        }
+    }
     
     private PictureInfo.PIC_TYPE GetShownType()
     {

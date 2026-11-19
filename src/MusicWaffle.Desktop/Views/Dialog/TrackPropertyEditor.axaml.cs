@@ -11,9 +11,28 @@ namespace MusicWaffle.Desktop.Views.Dialog;
 
 public partial class TrackPropertyEditor : Window
 {
+    private TrackPropertyEditorViewModel? _editor;
+    
     public TrackPropertyEditor()
     {
         InitializeComponent();
+    }
+    
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        
+        // another track list can be shown in the same window: the previous view model is done
+        _editor?.Release();
+        _editor = DataContext as TrackPropertyEditorViewModel;
+    }
+    
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+        
+        _editor?.Release();
+        _editor = null;
     }
 
     private async void ModifyCoverOnClick(object? sender, RoutedEventArgs e)

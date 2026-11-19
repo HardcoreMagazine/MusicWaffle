@@ -129,6 +129,8 @@
                             <MenuItem Header="{loc:Localize Action_Trim}" 
                                       Click="TableTrackTrimOnClick"/>
                         </MenuItem>
+                        <MenuItem x:Name="TableTrackAutoTag" 
+                                  Header="{loc:Localize Action_AutoTag}" />
                         <Separator x:Name="TableTrackEditSeparator" />
                         
                         <MenuItem x:Name="TableTrackAddFavorite"
