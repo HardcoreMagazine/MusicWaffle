@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.Dialog;
@@ -17,6 +18,8 @@ internal partial class MainWindow : Window
     private const int MaxKeyBufferSize = 3; // same as in SettingsWindow (rebind capture)
     private readonly DispatcherTimer _keyBufferTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
     private List<Key> KeyBuffer { get; } = [];
+    private bool _closeConfirmPending; // the question is on screen
+    private bool _closeConfirmed; // the answer was yes: the next close goes through
 
     public MainWindow()
     {
@@ -70,6 +73,24 @@ internal partial class MainWindow : Window
         }
     }
     
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+        
+        if (e.Cancel || _closeConfirmed || !NeedsCloseConfirmation(e))
+        {
+            return;
+        }
+        
+        // the window stays until the answer is yes; a second close request while the question is open just waits
+        e.Cancel = true;
+        if (!_closeConfirmPending)
+        {
+            _closeConfirmPending = true;
+            Dispatcher.UIThread.Post(ConfirmClose); // not from inside the closing of the window
+        }
+    }
+    
     private void PushKey(Key key)
     {
         if (KeyBuffer.Count == MaxKeyBufferSize)
@@ -117,6 +138,42 @@ internal partial class MainWindow : Window
             case HotkeyAction.None:
             default:
                 break;
+        }
+    }
+    
+    private bool NeedsCloseConfirmation(WindowClosingEventArgs e)
+    {
+        // only the user closing the window is asked: the system shutting down, or the app shutting down by itself (restart), is not
+        if (e.CloseReason is not (WindowCloseReason.WindowClosing or WindowCloseReason.Undefined))
+        {
+            return false;
+        }
+        
+        return DataContext is MainViewModel vm 
+               && vm.SettingsService.Live.General.ConfirmAppCloseOnPlaying 
+               && vm.PlayerService.Playing;
+    }
+    
+    private async void ConfirmClose()
+    {
+        try
+        {
+            _closeConfirmed = await new Confirm("Dialog_ConfirmAction", "Message_ConfirmCloseWhenPlaying").ShowDialog<bool>(this);
+        }
+        catch (Exception ex)
+        {
+            // a broken dialog must not keep the app open
+            Log.Write(LogType.ERROR, $"[MainWindow] Close confirmation error: '{ex.Message}'");
+            _closeConfirmed = true;
+        }
+        finally
+        {
+            _closeConfirmPending = false;
+        }
+        
+        if (_closeConfirmed)
+        {
+            Close();
         }
     }
 }

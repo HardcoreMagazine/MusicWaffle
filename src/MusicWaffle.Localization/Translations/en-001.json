@@ -230,6 +230,7 @@
   "Message_PlaylistName": "Playlist Name",
   "Message_PlaylistNotSaved": "Failed to save playlist, see application logs",
   "Message_SearchOpenManyItems": "Too many items are selected. Opening them may take a while. Continue?",
+  "Message_ConfirmCloseWhenPlaying": "Are you sure you want to close the app?",
 
   "Search_AddCondition": "+ Add condition",
   "Search_Builder": "Builder",

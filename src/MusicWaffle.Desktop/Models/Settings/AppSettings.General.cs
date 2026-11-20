@@ -33,10 +33,10 @@ internal partial class AppSettings
         // /// </summary>
         // [ObservableProperty] private bool _confirmMoveOnDragDrop = true;
         
-        // /// <summary>
-        // /// Flag: popup-confirm closing the app when item is playing
-        // /// </summary>
-        // [ObservableProperty] private bool _confirmAppCloseOnPlaying = false;
+        /// <summary>
+        /// Flag: popup-confirm closing the app when item is playing
+        /// </summary>
+        [ObservableProperty] private bool _confirmAppCloseOnPlaying = false;
         
         /// <summary>
         /// Folder the playlist files are listed from and written to

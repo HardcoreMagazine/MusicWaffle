@@ -59,9 +59,9 @@
                     <!--           IsChecked="{Binding Snapshot.General.ConfirmMoveOnDragDrop, Mode=TwoWay}"  -->
                     <!--           Content="{loc:Localize Settings_ConfirmMoveOnDragAndDrop}" /> -->
                     
-                    <!-- <CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"  -->
-                    <!--           IsChecked="{Binding Snapshot.General.ConfirmAppCloseOnPlaying, Mode=TwoWay}"  -->
-                    <!--           Content="{loc:Localize Settings_ConfirmCloseWhenPlaying}" /> -->
+                    <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" 
+                              IsChecked="{Binding Snapshot.General.ConfirmAppCloseOnPlaying, Mode=TwoWay}" 
+                              Content="{loc:Localize Settings_ConfirmCloseWhenPlaying}" />
                 </Grid>
             </TabItem>
             
