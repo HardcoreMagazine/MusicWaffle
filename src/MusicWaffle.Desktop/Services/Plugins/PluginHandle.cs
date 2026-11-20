@@ -17,8 +17,8 @@ internal sealed class PluginHandle
     public string? StatusReason { get; set; }
     
     /// <summary>
-    /// Flag: the user has enabled the plugin. A plugin that fails to start while the application starts is set to false (and saved);
-    /// one that fails after the user switched it on keeps the flag until the next start of the application
+    /// Flag: the user has enabled the plugin. The manager switches it off (and saves that) when the plugin is Incompatible, is not
+    /// found on disk any more or fails to start: it is enabled again by hand once it is fixed
     /// </summary>
     public bool IsEnabled { get; set; }
     

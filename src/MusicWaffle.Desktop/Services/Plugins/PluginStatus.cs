@@ -11,11 +11,11 @@ internal enum PluginStatus
     /// </summary>
     Running,
     /// <summary>
-    /// Failed to load, to initialize, or did not answer in time: see "PluginHandle.StatusReason"
+    /// Failed to load, to initialize, or did not answer in time: see "PluginHandle.StatusReason". The plugin is switched off then
     /// </summary>
     Faulted,
     /// <summary>
-    /// Built for another version of the plugin API or for another platform: never started
+    /// Built for another version of the plugin API or for another platform: never started (and switched off)
     /// </summary>
     Incompatible
 }

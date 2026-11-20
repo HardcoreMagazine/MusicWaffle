@@ -17,9 +17,7 @@ namespace MusicWaffle.Desktop.Services.Plugins;
 
 /// <summary>
 /// Finds the plugins, starts the enabled ones, stops them. A broken plugin is marked Faulted and never takes the application down
-/// (except for an unhandled exception on its own threads: that one is beyond the host's reach). A plugin that was enabled and is
-/// gone from the disk, or that fails to start while the application starts, is disabled (and the choice is saved): it runs again
-/// only after the user switches it on
+/// (except for an unhandled exception on its own threads: that one is beyond the host's reach)
 /// </summary>
 internal sealed class PluginManager
 {
@@ -66,8 +64,7 @@ internal sealed class PluginManager
     }
     
     /// <summary>
-    /// Finds the plugins (once, changes on disk need a restart) and starts the enabled ones. An enabled plugin that is not on the
-    /// disk any more, and one that fails to start, is disabled and saved as disabled
+    /// Finds the plugins (once, changes on disk need a restart) and starts the enabled ones
     /// </summary>
     public async Task StartAsync()
     {
@@ -79,9 +76,7 @@ internal sealed class PluginManager
                 if (_host != null)
                 {
                     _started = true;
-                    
-                    // a scan that failed half way knows nothing about what is missing: nothing is forgotten then
-                    var changed = Scan() && DisableMissingPlugins();
+                    var switchedOff = Scan();
                     
                     foreach (var plugin in _plugins)
                     {
@@ -89,11 +84,9 @@ internal sealed class PluginManager
                         {
                             if (plugin.IsEnabled && plugin.Status == PluginStatus.Disabled)
                             {
-                                await StartPluginAsync(plugin).ConfigureAwait(false);
-                                if (plugin.Status == PluginStatus.Faulted)
+                                if (!await StartPluginAsync(plugin).ConfigureAwait(false))
                                 {
-                                    DisableFailedPlugin(plugin);
-                                    changed = true;
+                                    switchedOff = true;
                                 }
                             }
                         }
@@ -103,9 +96,10 @@ internal sealed class PluginManager
                         }
                     }
                     
-                    if (changed)
+                    if (switchedOff)
                     {
-                        SaveSettings();
+                        // the flags that were taken away must not come back with the next start
+                        _settingsService.Save();
                     }
                 }
                 else
@@ -190,13 +184,11 @@ internal sealed class PluginManager
         }
     }
     
-    /// <summary>
-    /// False when the scan failed before it was done
-    /// </summary>
+    /// <returns>True when a plugin was switched off: the settings are to be saved</returns>
     private bool Scan()
     {
         var found = new List<PluginHandle>();
-        var completed = false;
+        var switchedOff = false;
         try
         {
             Directory.CreateDirectory(PluginsFolder);
@@ -239,12 +231,24 @@ internal sealed class PluginManager
                 {
                     plugin.Status = PluginStatus.Incompatible;
                     plugin.StatusReason = incompatibility;
+                    
+                    // it never starts: a tick on it would only mislead (its checkbox is locked, the tick could not be taken away)
+                    switchedOff |= SwitchOff(plugin, incompatibility);
                 }
                 
                 found.Add(plugin);
             }
             
-            completed = true;
+            // an ID that no plugin has any more (the folder is deleted or renamed, its plugin.json is not usable) would stay in the
+            // settings for good. Not reached when the scan fails half way: a plugin that was not seen is not a plugin that is gone
+            var missing = enabledIDs.Where(id => found.All(x => x.Manifest.ID != id)).Distinct().ToList();
+            foreach (var id in missing)
+            {
+                enabledIDs.RemoveAll(x => x == id);
+                Log.Write(LogType.INFO, $"Plugin '{id}' is not found, switched off");
+            }
+            
+            switchedOff |= missing.Count > 0;
         }
         catch (Exception ex)
         {
@@ -252,48 +256,8 @@ internal sealed class PluginManager
         }
         
         _plugins = found;
-        return completed;
-    }
-    
-    /// <summary>
-    /// Takes the plugins that are saved as enabled and were not found by the scan (the folder is gone, or its "plugin.json" can not
-    /// be read) out of the enabled list. True when the list changed
-    /// </summary>
-    private bool DisableMissingPlugins()
-    {
-        var enabledIDs = _settingsService.Live.Plugins.Enabled;
-        var missing = enabledIDs.Where(id => _plugins.All(x => x.Manifest.ID != id)).Distinct().ToList();
-        foreach (var id in missing)
-        {
-            enabledIDs.RemoveAll(x => x == id);
-        }
-        
-        return missing.Count > 0;
-    }
-    
-    /// <summary>
-    /// The plugin failed to start while the application was starting: it is not tried again on every start, the user switches it on
-    /// again. It stays Faulted so the "Plugins" tab says why
-    /// </summary>
-    private void DisableFailedPlugin(PluginHandle plugin)
-    {
-        plugin.IsEnabled = false;
-        _settingsService.Live.Plugins.Enabled.RemoveAll(x => x == plugin.Manifest.ID);
-        
-        // the row of the tab has to see the cleared flag
-        SetStatus(plugin, plugin.Status, plugin.StatusReason);
-    }
-    
-    private void SaveSettings()
-    {
-        try
-        {
-            _settingsService.Save();
-        }
-        catch (Exception ex)
-        {
-            Log.Write(LogType.ERROR, $"Plugin choices were not saved: {ex.Message}");
-        }
+        Log.Write(LogType.INFO, $"Plugins found: {found.Count}");
+        return switchedOff;
     }
     
     /// <summary>
@@ -335,7 +299,11 @@ internal sealed class PluginManager
         return reason;
     }
     
-    private async Task StartPluginAsync(PluginHandle plugin)
+    /// <summary>
+    /// Starts the plugin. One that fails is switched off: it is not tried again with every start of the application
+    /// </summary>
+    /// <returns>False when the plugin failed to start; the settings are to be saved then</returns>
+    private async Task<bool> StartPluginAsync(PluginHandle plugin)
     {
         var id = plugin.Manifest.ID;
         try
@@ -355,13 +323,20 @@ internal sealed class PluginManager
             await RunAsync(token => instance.InitializeAsync(context, token), InitializeTimeout).ConfigureAwait(false);
             
             SetStatus(plugin, PluginStatus.Running);
+            Log.Write(LogType.INFO, $"Plugin started: {id} {plugin.Manifest.Version}");
+            return true;
         }
         catch (Exception ex)
         {
             Log.Write(LogType.ERROR, $"Plugin '{id}' failed to start: {ex}");
             
             await ReleaseAsync(plugin).ConfigureAwait(false);
-            SetStatus(plugin, PluginStatus.Faulted, ex.Message.Trim());
+            
+            // before the status is announced: the row reads both when it refreshes
+            var reason = ex.Message.Trim();
+            SwitchOff(plugin, reason);
+            SetStatus(plugin, PluginStatus.Faulted, reason);
+            return false;
         }
     }
     
@@ -370,6 +345,25 @@ internal sealed class PluginManager
         await ReleaseAsync(plugin).ConfigureAwait(false);
         
         SetStatus(plugin, PluginStatus.Disabled);
+        Log.Write(LogType.INFO, $"Plugin stopped: {plugin.Manifest.ID}");
+    }
+    
+    /// <summary>
+    /// Takes the plugin out of the enabled ones (the caller saves the settings)
+    /// </summary>
+    /// <returns>True when it was enabled</returns>
+    private bool SwitchOff(PluginHandle plugin, string reason)
+    {
+        var id = plugin.Manifest.ID;
+        var listed = _settingsService.Live.Plugins.Enabled.RemoveAll(x => x == id) > 0;
+        var wasEnabled = plugin.IsEnabled || listed;
+        plugin.IsEnabled = false;
+        
+        if (wasEnabled)
+        {
+            Log.Write(LogType.INFO, $"Plugin '{id}' is switched off: {reason}");
+        }
+        return wasEnabled;
     }
     
     private static void SetStatus(PluginHandle plugin, PluginStatus status, string? reason = null)
