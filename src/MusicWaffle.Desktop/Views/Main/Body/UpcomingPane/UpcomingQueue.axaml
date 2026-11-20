@@ -7,16 +7,41 @@
              x:DataType="body:QueueViewModel">
     
     <Grid Classes="upcoming-tracks-box">
-        <ScrollViewer>
-            <ItemsControl ItemsSource="{Binding Items}"
-                          behaviors:AutoScrollBehavior.ActiveIndex="{Binding ActiveIndex}">
-                <ItemsControl.ItemTemplate>
+        <ScrollViewer x:Name="QueueScroll">
+            <ListBox x:Name="QueueList"
+                     ItemsSource="{Binding Items}"
+                     SelectionMode="Multiple"
+                     DragDrop.AllowDrop="True"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Padding="0"
+                     ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     behaviors:AutoScrollBehavior.ActiveIndex="{Binding ActiveIndex}"
+                     KeyDown="QueueListOnKeyDown">
+                <ListBox.Styles>
+                    <!-- placeholder styles: a queue row is a list item now (selected = the theme's highlight, playing = bold title) -->
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="MinHeight" Value="0" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    </Style>
+                    <Style Selector="Grid.playing TextBlock.queue-item-title">
+                        <Setter Property="FontWeight" Value="Bold" />
+                    </Style>
+                </ListBox.Styles>
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Grid RowDefinitions="Auto,Auto" 
                               ColumnDefinitions="*,Auto" 
+                              Classes.playing="{Binding IsActive}" 
                               DoubleTapped="QueueItemOnDoubleClick">
                             <Grid.ContextMenu>
-                                <ContextMenu Opened="QueueContextMenuOnOpened">
+                                <ContextMenu>
                                     <MenuItem x:Name="QueueItemPlayNow" 
                                               Header="{loc:Localize Action_PlayNow}" 
                                               Click="QueueMenuItemOnClick" />
@@ -30,7 +55,10 @@
                                     <MenuItem x:Name="QueueSaveAsPlaylist" 
                                               Header="{loc:Localize Action_SaveQueueAsPlaylist}" 
                                               Click="QueueMenuItemOnClick" />
-                                    <Separator />
+                                    <MenuItem x:Name="QueueSaveSelectedAsPlaylist" 
+                                              Header="{loc:Localize Action_SaveSelectedAsPlaylist}" 
+                                              Click="QueueMenuItemOnClick" />
+                                    <Separator x:Name="QueueFileSeparator" />
                                     <MenuItem x:Name="QueueItemShowInFileManager" 
                                               Header="{loc:Localize Action_ShowInFileManager}" 
                                               Click="QueueMenuItemOnClick" />
@@ -52,9 +80,16 @@
                                        Text="{Binding SubTitle}" />
                         </Grid>
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                </ListBox.ItemTemplate>
+            </ListBox>
         </ScrollViewer>
+        <!-- placeholder: the line that shows where a drop would insert -->
+        <Border x:Name="QueueDropLine"
+                Height="2"
+                VerticalAlignment="Top"
+                Background="DodgerBlue"
+                IsVisible="False"
+                IsHitTestVisible="False" />
     </Grid>
     
 </UserControl>

@@ -58,8 +58,10 @@
             </TreeView>
             
             <!--Playlists-->
+            <!-- AllowDrop: playlist files from a file manager are dropped onto the playlist explorer (see PlaylistsTreeOnDrop) -->
             <TreeView Grid.Row="1" 
                       x:Name="PlaylistsTree" 
+                      DragDrop.AllowDrop="True"
                       SelectionChanged="TreeViewsOnSelectionChanged">
                 <TreeViewItem Header="{loc:Localize Navigation_Playlists}"
                               IsExpanded="{Binding GUISettings.PlaylistsSectionExpanded, Mode=TwoWay}">
@@ -154,8 +156,10 @@
             </TreeView>
             
             <!--Computer-->
+            <!-- AllowDrop: the rows of the table and track files from a file manager are dropped onto a folder (see ComputerTreeOnDrop) -->
             <TreeView Grid.Row="3"
                       x:Name="ComputerTree"
+                      DragDrop.AllowDrop="True"
                       SelectedItem="{Binding Explorer.SelectedNode, Mode=TwoWay}"
                       KeyDown="ComputerTreeOnKeyDown"
                       SelectionChanged="TreeViewsOnSelectionChanged">

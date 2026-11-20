@@ -8,9 +8,11 @@ using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Files;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
+using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.Library;
 
@@ -23,9 +25,22 @@ internal partial class ContentTableViewModel : ViewModelBase
     public NavigationTarget? Target { get; private set; } = null;
     public ColumnGroup? ColumnGroup { get; private set; } = null;
     public bool TargetIsOnlineRadio => Target == NavigationTarget.OnlineRadio;
+    /// <summary>
+    /// The folder the table lists (the open folder of the "Computer" tree); null when it lists anything else
+    /// </summary>
+    public string? Folder { get; private set; } = null;
+    public bool ConfirmMoveOnDragDrop => SettingsService.Live.General.ConfirmMoveOnDragDrop;
+    public string PlaylistsDirectory => SettingsService.Live.General.PlaylistsDirectory;
     
-    [ObservableProperty] private IReadOnlyList<IMediaItem> _rows = [];
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+    [ObservableProperty] private IReadOnlyList<IMediaItem> _rows = [];
+    
+    private SettingsService SettingsService { get; init; }
+    
+    public ContentTableViewModel(SettingsService settingsService)
+    {
+        SettingsService = settingsService;
+    }
     
     public void RequestRebuild(IReadOnlyList<IMediaItem> ordered, IMediaItem start)
     {
@@ -37,12 +52,19 @@ internal partial class ContentTableViewModel : ViewModelBase
         WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(value, action));
     }
     
-    public void SetContent(NavigationTarget target, ColumnGroup? group, IReadOnlyList<IMediaItem> rows)
+    public void RequestTableToQueueBatch(IReadOnlyList<IMediaItem> items, IMediaItem target, TableAction action)
+    {
+        WeakReferenceMessenger.Default.Send(new Messages.QueueBatchRequest(items, target, action));
+    }
+    
+    /// <param name="folder">The folder the rows are the files of (only for the content of a folder)</param>
+    public void SetContent(NavigationTarget target, ColumnGroup? group, IReadOnlyList<IMediaItem> rows, string? folder = null)
     {
         var updateRequired = Target != target;
         
         ColumnGroup = group;
         Target = target;
+        Folder = folder;
         Rows = rows;
         
         if (updateRequired)
@@ -62,34 +84,44 @@ internal partial class ContentTableViewModel : ViewModelBase
         }
     }
     
-    public void DeleteFile(Track track, bool permanent)
+    public void DeleteFiles(IReadOnlyList<Track> tracks, bool permanent)
     {
-        if (track.Data != null)
+        var deleted = new HashSet<IMediaItem>(ReferenceEqualityComparer.Instance);
+        foreach (var track in tracks)
         {
-            var location = track.Data.Location;
-            
-            // stop playback | clear active | remove from queue: the file has to be released first
-            WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(track));
-            try
+            if (track.Data != null)
             {
-                if (File.Exists(location))
+                var location = track.Data.Location;
+                
+                // stop playback | clear active | remove from queue: the file has to be released first
+                WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(track));
+                try
                 {
-                    if (permanent)
+                    if (File.Exists(location))
                     {
-                        File.Delete(location);
+                        if (permanent)
+                        {
+                            File.Delete(location);
+                        }
+                        else
+                        {
+                            FileToTrashService.Move(location);
+                        }
                     }
-                    else
-                    {
-                        FileToTrashService.Move(location);
-                    }
+                    TrackManagerService.Delete(location);
+                    deleted.Add(track);
                 }
-                TrackManagerService.Delete(location);
-                Rows = Rows.Where(x => !ReferenceEquals(x, track)).ToList();
+                catch (Exception ex)
+                {
+                    Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to delete '{location}', ex: '{ex.Message}'");
+                }
             }
-            catch (Exception ex)
-            {
-                Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to delete '{location}', ex: '{ex.Message}'");
-            }
+        }
+        
+        // the table is rebuilt once, not once per file
+        if (deleted.Count > 0)
+        {
+            Rows = Rows.Where(x => !deleted.Contains(x)).ToList();
         }
     }
     
@@ -116,27 +148,89 @@ internal partial class ContentTableViewModel : ViewModelBase
         }
     }
 
-    public void DeletePlaylist(Playlist playlist, bool permanent)
+    public void DeletePlaylists(IReadOnlyList<Playlist> playlists, bool permanent)
     {
         //TODO: low: unify delete track, delete playlist && make it flexible (expandable)
-        try
+        var deleted = new HashSet<IMediaItem>(ReferenceEqualityComparer.Instance);
+        foreach (var playlist in playlists)
         {
-            if (File.Exists(playlist.Location))
+            try
             {
-                if (permanent)
+                if (File.Exists(playlist.Location))
                 {
-                    File.Delete(playlist.Location);
+                    if (permanent)
+                    {
+                        File.Delete(playlist.Location);
+                    }
+                    else
+                    {
+                        FileToTrashService.Move(playlist.Location);
+                    }
                 }
-                else
-                {
-                    FileToTrashService.Move(playlist.Location);
-                }
+                deleted.Add(playlist);
             }
-            Rows = Rows.Where(x => !ReferenceEquals(x, playlist)).ToList();
+            catch (Exception ex)
+            {
+                Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to delete '{playlist.Location}', ex: '{ex.Message}'");
+            }
         }
-        catch (Exception ex)
+        
+        // the table is rebuilt once, not once per file
+        if (deleted.Count > 0)
         {
-            Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to delete '{playlist.Location}', ex: '{ex.Message}'");
+            Rows = Rows.Where(x => !deleted.Contains(x)).ToList();
         }
+    }
+    
+    /// <summary>
+    /// Appends the tracks among the queue items to the end of the playlist (in the given order, duplicates included)
+    /// </summary>
+    public void AppendToPlaylist(Playlist playlist, IEnumerable<QueueItem> items)
+    {
+        var added = items
+            .Where(x => x.Item is Track)
+            .Select(x => new PlaylistEntry(x.Item.Location, x.Item.Title, x.Item.SubTitle, x.Item.Duration))
+            .ToList();
+        if (added.Count > 0)
+        {
+            try
+            {
+                PlaylistManagerService.Write(playlist.Location, playlist.Title, playlist.Entries.Concat(added));
+                
+                // the file is written: the object follows it (a second drop before the table reloads must not lose these)
+                playlist.Entries.AddRange(added);
+                
+                // the table reloads, so the count and the duration follow
+                WeakReferenceMessenger.Default.Send(new Messages.FolderContentChanged(Path.GetDirectoryName(playlist.Location) ?? string.Empty));
+            }
+            catch (Exception ex)
+            {
+                // silent for the user: logged only
+                Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to append to '{playlist.Location}', ex: '{ex.Message}'");
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Where files dropped from outside onto the table go and what they have to be: the open folder takes tracks, the playlist
+    /// table takes playlists. Null when the table takes no drop
+    /// </summary>
+    public (string Directory, DroppedFileKind Kind)? GetDropFolder()
+    {
+        return Target switch
+        {
+            NavigationTarget.LocalComputer when Folder != null => (Folder, DroppedFileKind.Tracks),
+            NavigationTarget.PlaylistExplorer => (PlaylistsDirectory, DroppedFileKind.Playlists),
+            _ => null
+        };
+    }
+    
+    /// <summary>
+    /// Moves the files dropped from outside into the folder (library, queue and playlists follow the tracks)
+    /// </summary>
+    /// <param name="resolve">Answers what to do with a file name that is taken in the folder (and whether it is so for the rest)</param>
+    public Task<int> MoveFilesAsync(DroppedFiles files, string directory, Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve)
+    {
+        return DroppedFilesMoveService.MoveAsync(files, directory, PlaylistsDirectory, resolve);
     }
 }

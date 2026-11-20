@@ -59,19 +59,30 @@
         </DataTemplate>
     </UserControl.Resources>
     
+    <!-- not read-only on purpose: the grid refuses to start a row drag then. Nothing is editable anyway: every column is read-only
+         (see CreateColumn), editing is off and the grid can not add or delete rows.
+         AllowDrop: the rows of the queue are dropped onto a playlist (see MainTableOnDrop) -->
     <DataGrid x:Name="MainTable"
               ItemsSource="{Binding Rows}"
               AutoGenerateColumns="False"
               UseLogicalScrollable="True"
-              IsReadOnly="True"
+              IsReadOnly="False"
+              EditTriggers="None"
+              CanUserAddRows="False"
+              CanUserDeleteRows="False"
               CanUserReorderColumns="True"
+              CanUserReorderRows="True"
+              RowDragHandle="RowHeaderAndRow"
+              RowDragHandleVisible="False"
+              DragDrop.AllowDrop="True"
               CanUserResizeColumns="True"
               CanUserSortColumns="True"
-              SelectionMode="Single"
+              SelectionMode="Extended"
               SortCycleMode="AscendingDescending"
               IsMultiSortEnabled="False"
               ShowRowNumbers="True"
               ColumnReordered="MainTableOnColumnReordered"
+              RowDragStarting="MainTableOnRowDragStarting"
               HorizontalScrollBarVisibility="Disabled"
               VerticalScrollBarVisibility="Auto"
               KeyDown="MainTableOnKeyDown"
@@ -89,6 +100,7 @@
                 <Setter Property="ContextMenu">
                     <ContextMenu>
                         <MenuItem Header="{loc:Localize Action_PlayNow}" 
+                                  x:Name="ItemPlayNow" 
                                   Tag="{x:Static msg:TableAction.PlayNow}" 
                                   Click="TableMenuItemOnClick"/>
                         <MenuItem Header="{loc:Localize Action_AddNext}" 

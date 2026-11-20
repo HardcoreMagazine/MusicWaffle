@@ -11,7 +11,6 @@ using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Models.UI;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.Services.Library;
 using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;
@@ -23,7 +22,8 @@ internal partial class BodyViewModel : ViewModelBase,
     IRecipient<Messages.RadioStationsChanged>,
     IRecipient<Messages.FolderContentChanged>,
     IRecipient<Messages.QueueRequest>,
-    IRecipient<Messages.AlbumRatingChanged>
+    IRecipient<Messages.AlbumRatingChanged>,
+    IRecipient<Messages.TrackMoved>
 {
     public NavigationViewModel Navigation { get; }
     public ContentTableViewModel ContentTable { get; }
@@ -40,7 +40,7 @@ internal partial class BodyViewModel : ViewModelBase,
         SettingsService = settingsService;
         
         Navigation = new NavigationViewModel(settingsService);
-        ContentTable = new ContentTableViewModel();
+        ContentTable = new ContentTableViewModel(settingsService);
         Queue = new QueueViewModel(playerService, settingsService);
         
         Navigation.Navigated += OnNavigated;
@@ -118,6 +118,20 @@ internal partial class BodyViewModel : ViewModelBase,
         }
     }
     
+    public void Receive(Messages.TrackMoved message)
+    {
+        // the library tables hold objects of their own: a row of the moved file follows it
+        foreach (var row in ContentTable.Rows)
+        {
+            if (row is Track track
+                && !ReferenceEquals(track, message.Track)
+                && string.Equals(track.Data?.Location, message.OldLocation, SCM))
+            {
+                track.CopyFrom(message.Track);
+            }
+        }
+    }
+    
     private async Task LocateAsync(IMediaItem item)
     {
         try
@@ -174,10 +188,12 @@ internal partial class BodyViewModel : ViewModelBase,
     
     private void OnFilesLoaded(FileInfo[] files)
     {
-        _ = ShowAsync(NavigationTarget.LocalComputer, () => TrackManagerService.GetByLocations(files), ++_requestId);
+        // the folder is noted with the request: files dropped onto the table go into it
+        var folder = Navigation.Explorer.SelectedNode?.FullPath;
+        _ = ShowAsync(NavigationTarget.LocalComputer, () => TrackManagerService.GetByLocations(files), ++_requestId, folder);
     }
     
-    private async Task ShowAsync(NavigationTarget target, Func<IReadOnlyList<IMediaItem>> load, int id)
+    private async Task ShowAsync(NavigationTarget target, Func<IReadOnlyList<IMediaItem>> load, int id, string? folder = null)
     {
         try
         {
@@ -185,7 +201,7 @@ internal partial class BodyViewModel : ViewModelBase,
             if (id == _requestId)
             {
                 var group = SettingsService.Live.GUI.ColumnGroups.FirstOrDefault(x => x.Target == target);
-                ContentTable.SetContent(target, group, rows);
+                ContentTable.SetContent(target, group, rows, folder);
                 
                 if (_pendingLocate != null)
                 {

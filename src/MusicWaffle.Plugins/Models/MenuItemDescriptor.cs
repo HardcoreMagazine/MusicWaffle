@@ -42,6 +42,13 @@ public sealed record MenuItemDescriptor
     public int Order { get; init; }
     
     /// <summary>
+    /// Flag: the item can work with several items at once. False (default): the item is not shown when the menu is opened on a selection
+    /// of several items of a table. True: "MenuContext.Items" and "Tracks" hold all of them, in the order of the table.
+    /// The children of an item have a flag of their own
+    /// </summary>
+    public bool AllowMultiple { get; init; }
+    
+    /// <summary>
     /// A submenu: the items of it do not need "Order" (the order of the list is used) and have no children of their own
     /// </summary>
     public IReadOnlyList<MenuItemDescriptor>? Children { get; init; }

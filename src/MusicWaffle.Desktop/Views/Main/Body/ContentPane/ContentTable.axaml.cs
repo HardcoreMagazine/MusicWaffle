@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -13,6 +14,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Files;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
@@ -34,11 +36,19 @@ internal partial class ContentTable : UserControl
     private TrackPropertyEditor? _trackPropertyEditor;
     private RadioStationPropertyEditor? _radioStationPropertyEditor;
     private PlaylistPropertyEditor? _playlistPropertyEditor;
+    private readonly DropFrame _dropFrame;
     
     public ContentTable()
     {
         InitializeComponent();
+        _dropFrame = new DropFrame(MainTable);
         MainTable.AddHandler(ContextRequestedEvent, TableOnContextRequested, RoutingStrategies.Tunnel);
+        MainTable.RowDropHandler = new RejectRowDropHandler();
+        // moving from a cell to the next one is a leave + an enter (not an over), so both show the frame
+        MainTable.AddHandler(DragDrop.DragEnterEvent, MainTableOnDragOver);
+        MainTable.AddHandler(DragDrop.DragOverEvent, MainTableOnDragOver);
+        MainTable.AddHandler(DragDrop.DragLeaveEvent, MainTableOnDragLeave);
+        MainTable.AddHandler(DragDrop.DropEvent, MainTableOnDrop);
     }
     
     protected override void OnDataContextChanged(EventArgs e)
@@ -58,10 +68,13 @@ internal partial class ContentTable : UserControl
     {
         if (_vm != null && sender is MenuItem { Tag: TableAction action, DataContext: IMediaItem value })
         {
+            // the whole selection when the row of the menu belongs to it
+            var targets = GetTargets(value);
+            
             if (action == TableAction.DeleteItem)
             {
                 // not a queue request: confirm first, the queue hears about it through 'ItemDeleted'
-                await DeleteItemAsync(value, false);
+                await DeleteItemsAsync(targets, false);
             }
             else
             {
@@ -72,7 +85,16 @@ internal partial class ContentTable : UserControl
                 }
                 else
                 {
-                    _vm.RequestTableToQueueAction(value, action);
+                    if (value is Track && targets.Count > 1)
+                    {
+                        // one request for the whole selection: the queue puts the rows in as one block
+                        _vm.RequestTableToQueueBatch(targets.OfType<Track>().Cast<IMediaItem>().ToList(), value,
+                            action);
+                    }
+                    else
+                    {
+                        _vm.RequestTableToQueueAction(value, action);
+                    }
                 }
             }
         }
@@ -123,17 +145,175 @@ internal partial class ContentTable : UserControl
         }
     }
     
-    private async void MainTableOnKeyDown(object? sender, KeyEventArgs e)
+    private void MainTableOnRowDragStarting(object? sender, DataGridRowDragStartingEventArgs e)
     {
-        if (e.Key == Key.Delete && MainTable.SelectedItem is IMediaItem selected)
+        // only tracks are dragged out of the table (stations and playlists stay where they are), in the order of the table
+        var dragged = new HashSet<object>(e.Items, ReferenceEqualityComparer.Instance);
+        var tracks = (MainTable.CollectionView is { } view
+            ? view.OfType<Track>().Where(x => dragged.Contains(x))
+            : e.Items.OfType<Track>()).ToList();
+        if (tracks.Count == 0 || tracks.Count != e.Items.Count || e.Data is not DataTransfer data)
         {
-            // Del: trash (only files) || Shift+Del: remove permanently (default for non-files)
-            e.Handled = true; // set to true BEFORE async operation!
-            await DeleteItemAsync(selected, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            e.Cancel = true;
         }
         else
         {
-            if (_vm is { Target: { } target } && MainTable.CollectionView is { } view)
+            // the payload of our own targets (the grid's own one is for its reordering, which is refused)
+            data.Add(DataTransferItem.Create(TableDragData.Format, new TableDragData(tracks)));
+        }
+    }
+    
+    private void MainTableOnDragOver(object? sender, DragEventArgs e)
+    {
+        // only the rows of the queue and the files from outside are dealt with here (the grid itself deals with the drags of its own rows)
+        if (e.DataTransfer.Contains(QueueDragData.Format))
+        {
+            e.Handled = true;
+            if (FindPlaylistDropRow(e, out _) is { } row)
+            {
+                e.DragEffects = DragDropEffects.Move;
+                _dropFrame.Show(row);
+            }
+            else
+            {
+                e.DragEffects = DragDropEffects.None;
+                _dropFrame.Hide();
+            }
+        }
+        else
+        {
+            if (e.DataTransfer.Contains(DataFormat.File))
+            {
+                e.Handled = true;
+                var effect = DroppedFilesService.GetEffect(e.DragEffects);
+                if (effect != DragDropEffects.None && TryGetFilesDrop(e, out _, out _))
+                {
+                    // the whole table is the place the files go into
+                    e.DragEffects = effect;
+                    _dropFrame.Show(MainTable);
+                }
+                else
+                {
+                    e.DragEffects = DragDropEffects.None;
+                    _dropFrame.Hide();
+                }
+            }
+        }
+    }
+    
+    private void MainTableOnDragLeave(object? sender, DragEventArgs e)
+    {
+        // a move to the next cell is a leave + an enter: the enter shows the frame again
+        _dropFrame.Hide();
+    }
+    
+    private void MainTableOnDrop(object? sender, DragEventArgs e)
+    {
+        if (e.DataTransfer.Contains(QueueDragData.Format))
+        {
+            e.Handled = true;
+            _dropFrame.Hide();
+            if (_vm != null && FindPlaylistDropRow(e, out var data) is { DataContext: Playlist playlist } && data != null)
+            {
+                e.DragEffects = DragDropEffects.Move;
+                _vm.AppendToPlaylist(playlist, data.Items);
+            }
+            else
+            {
+                e.DragEffects = DragDropEffects.None;
+            }
+        }
+        else
+        {
+            if (e.DataTransfer.Contains(DataFormat.File))
+            {
+                e.Handled = true;
+                _dropFrame.Hide();
+                var effect = DroppedFilesService.GetEffect(e.DragEffects);
+                if (_vm != null && effect != DragDropEffects.None && TryGetFilesDrop(e, out var files, out var directory))
+                {
+                    e.DragEffects = effect;
+                    
+                    // after the drop is over: a dialog must not be opened from inside of it
+                    var vm = _vm;
+                    Dispatcher.Post(() => _ = MoveDroppedFilesAsync(vm, files, directory));
+                }
+                else
+                {
+                    e.DragEffects = DragDropEffects.None;
+                }
+            }
+        }
+    }
+    
+    /// <summary>
+    /// The row of a playlist under the pointer when the dragged queue rows can be appended to it: the playlist table
+    /// is open, the pointer is over a playlist and at least one of the rows is a track
+    /// </summary>
+    private DataGridRow? FindPlaylistDropRow(DragEventArgs e, out QueueDragData? data)
+    {
+        data = null;
+        if (_vm?.Target == NavigationTarget.PlaylistExplorer
+            && e.DataTransfer.TryGetValue(QueueDragData.Format) is { } dragged
+            && dragged.Items.Any(x => x.Item is Track)
+            && (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: Playlist } row)
+        {
+            data = dragged;
+            return row;
+        }
+        return null;
+    }
+    
+    /// <summary>
+    /// The files dropped from outside and the folder they go into: the table takes a drop now (see "GetDropFolder"), the files
+    /// are of the kind it takes and at least one of them is not in the folder yet
+    /// </summary>
+    private bool TryGetFilesDrop(DragEventArgs e, out DroppedFiles files, out string directory)
+    {
+        files = DroppedFiles.None;
+        directory = string.Empty;
+        if (_vm?.GetDropFolder() is { } folder)
+        {
+            var dropped = DroppedFilesService.Read(e.DataTransfer);
+            if (DroppedFilesService.Accepts(dropped, folder.Kind, folder.Directory))
+            {
+                files = dropped;
+                directory = folder.Directory;
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    private async Task MoveDroppedFilesAsync(ContentTableViewModel vm, DroppedFiles files, string directory)
+    {
+        try
+        {
+            if (!vm.ConfirmMoveOnDragDrop || await MoveDialogService.ConfirmAsync(Root))
+            {
+                await vm.MoveFilesAsync(files, directory, name => MoveDialogService.AskAboutTakenNameAsync(Root, name));
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[ContentTable] Failed to move the dropped files into '{directory}', ex: '{ex.Message}'");
+        }
+    }
+    
+    private async void MainTableOnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete && GetSelection() is { Count: > 0 } selection)
+        {
+            // Del: trash (only files) || Shift+Del: remove permanently (default for non-files)
+            e.Handled = true; // set to true BEFORE async operation!
+            await DeleteItemsAsync(selection, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+        }
+        else
+        {
+            // Ctrl+A and the other shortcuts are not a letter typed
+            var isShortcut = e.KeyModifiers.HasFlag(KeyModifiers.Meta)
+                             || (e.KeyModifiers.HasFlag(KeyModifiers.Control) && !e.KeyModifiers.HasFlag(KeyModifiers.Alt));
+            if (!isShortcut && _vm is { Target: { } target } && MainTable.CollectionView is { } view)
             {
                 var column = MainTable.Columns.FirstOrDefault(c => c.SortDirection != null) 
                              ?? MainTable.Columns.OrderBy(c => c.DisplayIndex).FirstOrDefault();
@@ -205,6 +385,10 @@ internal partial class ContentTable : UserControl
         if ((e.Source as Visual)
             ?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { ContextMenu: { } menu, DataContext: IMediaItem item })
         {
+            // the whole selection when this row belongs to it (as in a file manager), else this row only
+            var targets = GetTargets(item);
+            var multi = targets.Count > 1;
+            
             var isTrack = item is Track;
             var isMusic = _vm?.Target == NavigationTarget.Music;
             
@@ -222,11 +406,12 @@ internal partial class ContentTable : UserControl
             // converting is offered in the folder (local computer) node only
             var canConvert = editable && _vm?.Target == NavigationTarget.LocalComputer;
             
-            // items of plugins: the "Auto-tag" submenu (a track that can be edited) and the items at the end of the menu
+            // items of plugins: the "Auto-tag" submenu (the tracks that can be edited) and the items at the end of the menu
             var autoTagCount = 0;
-            if (editable && menu.Items.OfType<MenuItem>().FirstOrDefault(x => x.Name == nameof(TableTrackAutoTag)) is { } autoTagMenu)
+            var editableTargets = targets.OfType<Track>().Where(IsEditable).Cast<IMediaItem>().ToList();
+            if (editableTargets.Count > 0 && menu.Items.OfType<MenuItem>().FirstOrDefault(x => x.Name == nameof(TableTrackAutoTag)) is { } autoTagMenu)
             {
-                autoTagCount = autoTagMenu.ShowPluginItems(MenuSlot.TrackAutoTag, PluginMapper.ToMenuContext(MenuSlot.TrackAutoTag, item));
+                autoTagCount = autoTagMenu.ShowPluginItems(MenuSlot.TrackAutoTag, PluginMapper.ToMenuContext(MenuSlot.TrackAutoTag, editableTargets));
             }
             
             MenuSlot? slot = item switch
@@ -238,28 +423,32 @@ internal partial class ContentTable : UserControl
             };
             if (slot is { } itemSlot)
             {
-                menu.ShowPluginItems(itemSlot, PluginMapper.ToMenuContext(itemSlot, item));
+                menu.ShowPluginItems(itemSlot, PluginMapper.ToMenuContext(itemSlot, targets));
             }
             else
             {
                 menu.ClearPluginItems();
             }
             
+            // a selection of several rows: only what makes sense for all of them
             foreach (var control in menu.Items.OfType<Control>())
             {
                 control.IsVisible = control.Name switch
                 {
+                    nameof(ItemPlayNow) => !multi || isTrack,
                     nameof(ItemAddNext) or nameof(ItemAddLast) => isTrack,
                     nameof(TableMusicSeparator) => isTrack && isMusic,
-                    nameof(TableStationEdit) or nameof(TableStationAdd) => item is RadioStation,
-                    nameof(TablePlaylistProperties) or nameof(TablePlaylistShowInFileManager) or nameof(TablePlaylistSeparator) => item is Playlist,
-                    nameof(TableTrackPropertiesSeparator) or nameof(TableShowInFileManager) => isTrack,
-                    nameof(TableTrackEdit) => canConvert,
+                    nameof(TableStationEdit) => item is RadioStation && !multi,
+                    nameof(TableStationAdd) => item is RadioStation,
+                    nameof(TablePlaylistProperties) or nameof(TablePlaylistShowInFileManager) or nameof(TablePlaylistSeparator) => item is Playlist && !multi,
+                    nameof(TableTrackPropertiesSeparator) => isTrack && (!multi || autoTagCount > 0),
+                    nameof(TableShowInFileManager) => isTrack && !multi,
+                    nameof(TableTrackEdit) => canConvert && !multi,
                     nameof(TableTrackAutoTag) => autoTagCount > 0,
-                    nameof(TableTrackEditSeparator) => hasFavorite,
-                    nameof(TableTrackAddFavorite) => hasFavorite && !isFavorite,
-                    nameof(TableTrackRemoveFavorite) => isFavorite,
-                    nameof(TableTrackProperties) => hasProperties,
+                    nameof(TableTrackEditSeparator) => hasFavorite && !multi,
+                    nameof(TableTrackAddFavorite) => hasFavorite && !isFavorite && !multi,
+                    nameof(TableTrackRemoveFavorite) => isFavorite && !multi,
+                    nameof(TableTrackProperties) => hasProperties && !multi,
                     _ => true
                 };
             }
@@ -418,6 +607,7 @@ internal partial class ContentTable : UserControl
             {
                 Header = column.Header,
                 ColumnKey = column.Key,
+                IsReadOnly = true,
                 Width = column.Width,
                 CellTemplate = Resources[cell] as IDataTemplate,
                 SortMemberPath = $"{nameof(Track.Data)}.{column.Key}",
@@ -430,6 +620,7 @@ internal partial class ContentTable : UserControl
                 Header = column.Header,
                 ColumnKey = column.Key,
                 Binding = ColumnBinding.Create(column.Key, target),
+                IsReadOnly = true,
                 Width = column.Width,
             };
         }
@@ -455,30 +646,33 @@ internal partial class ContentTable : UserControl
         }
     }
     
-    private async Task DeleteItemAsync(IMediaItem item, bool permanent)
+    private async Task DeleteItemsAsync(IReadOnlyList<IMediaItem> items, bool permanent)
     {
         //TODO: low: this might need to be changed when new features are added
         
         // stations live in the db only: nothing to put into trash
-        permanent = permanent || item is RadioStation;
+        permanent = permanent || items.Any(x => x is RadioStation);
         
         var dialog = new Confirm("Dialog_ConfirmAction", permanent ? "Message_DeletePermanently" : "Message_MoveToTrash");
         if (await dialog.ShowDialog<bool>(Root))
         {
-            switch (item)
+            // files and playlists are deleted in one pass (the table is rebuilt once)
+            var tracks = items.OfType<Track>().ToList();
+            if (tracks.Count > 0)
             {
-                case Track track:
-                    _vm?.DeleteFile(track, permanent);
-                    break;
-                case RadioStation station:
-                    WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(station));
-                    RadioStationManagerService.Delete(station);
-                    break;
-                case Playlist playlist:
-                    _vm?.DeletePlaylist(playlist, permanent);
-                    break;
-                default:
-                    break;
+                _vm?.DeleteFiles(tracks, permanent);
+            }
+            
+            foreach (var station in items.OfType<RadioStation>())
+            {
+                WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(station));
+                RadioStationManagerService.Delete(station);
+            }
+            
+            var playlists = items.OfType<Playlist>().ToList();
+            if (playlists.Count > 0)
+            {
+                _vm?.DeletePlaylists(playlists, permanent);
             }
         }
     }
@@ -550,6 +744,38 @@ internal partial class ContentTable : UserControl
             TrackManagerService.SetFavorite(track, value);
             track.RefreshData();
         }
+    }
+    
+    /// <summary>
+    /// The selected rows in the order of the table (what is seen on screen, sorted)
+    /// </summary>
+    private IReadOnlyList<IMediaItem> GetSelection()
+    {
+        var selected = MainTable.SelectedItems;
+        if (selected == null || selected.Count == 0)
+        {
+            return [];
+        }
+        if (selected.Count == 1)
+        {
+            return selected[0] is IMediaItem single ? [single] : [];
+        }
+        
+        var set = new HashSet<object>(selected.Cast<object>(), ReferenceEqualityComparer.Instance);
+        return MainTable.CollectionView is { } view
+            ? view.OfType<IMediaItem>().Where(x => set.Contains(x)).ToList()
+            : selected.OfType<IMediaItem>().ToList();
+    }
+    
+    /// <summary>
+    /// What a menu action is about: the selection when the row of the menu belongs to it, else this row only
+    /// </summary>
+    private IReadOnlyList<IMediaItem> GetTargets(IMediaItem clicked)
+    {
+        var selection = GetSelection();
+        return selection.Count > 1 && selection.Any(x => ReferenceEquals(x, clicked))
+            ? selection
+            : [clicked];
     }
     
     private static bool IsEditable(Track track) => track is { Inaccessible: false, Data: not null, Lyrics: not null };

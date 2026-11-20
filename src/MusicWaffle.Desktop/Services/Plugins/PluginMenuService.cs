@@ -167,6 +167,12 @@ internal static class PluginMenuService
     
     private static bool IsShown(IPluginLog log, MenuItemDescriptor item, MenuContext context)
     {
+        // a menu opened on a selection of several items: only the items that say they can work with them
+        if (context.Items.Count > 1 && !item.AllowMultiple)
+        {
+            return false;
+        }
+        
         try
         {
             return item.IsVisible?.Invoke(context) ?? true;

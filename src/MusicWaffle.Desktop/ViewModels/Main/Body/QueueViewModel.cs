@@ -15,9 +15,7 @@ using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.Player.Lyrics;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Models.UI;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.App;
-using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.Formatting;
 using MusicWaffle.Desktop.Services.Library;
 using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;
@@ -26,9 +24,11 @@ namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
 internal partial class QueueViewModel : ViewModelBase,
     IRecipient<Messages.QueueRequest>,
+    IRecipient<Messages.QueueBatchRequest>,
     IRecipient<Messages.QueueRebuildRequest>,
     IRecipient<Messages.ItemEnded>,
-    IRecipient<Messages.ItemDeleted>
+    IRecipient<Messages.ItemDeleted>,
+    IRecipient<Messages.TrackMoved>
 {
     public event Action<SyncLyricLine>? ActiveLyricChanged;
     public ObservableCollection<QueueItem> Items { get; } = [];
@@ -247,6 +247,30 @@ internal partial class QueueViewModel : ViewModelBase,
         }
     }
     
+    public void Receive(Messages.QueueBatchRequest message)
+    {
+        // only local tracks go into the queue as a block, and only the ones that can still be played
+        var items = message.Items.Where(x => IsLocalTrack(x) && IsPlayable(x)).ToList();
+        if (items.Count > 0)
+        {
+            switch (message.Action)
+            {
+                case TableAction.PlayNow:
+                    // the row the menu was opened on plays (the first one when it can not be played any more)
+                    MediaPlayNowMany(items, Math.Max(0, items.FindIndex(x => ReferenceEquals(x, message.Target))));
+                    break;
+                case TableAction.AddNext:
+                    MediaAddNextMany(items);
+                    break;
+                case TableAction.AddLast:
+                    AddMediaLastMany(items);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+    
     public void Receive(Messages.QueueRebuildRequest message)
     {
         RebuildQueue(message.Items, message.Start);
@@ -285,12 +309,96 @@ internal partial class QueueViewModel : ViewModelBase,
         }
     }
     
+    public void Receive(Messages.TrackMoved message)
+    {
+        // the entries still hold the old place: they follow the track to the new one
+        MediaUpdated(message.Track, message.OldLocation);
+    }
+    
     public List<PlaylistEntry> GetPlaylistEntries()
     {
-        return Items
+        return GetPlaylistEntries(Items);
+    }
+    
+    /// <summary>
+    /// Playlist entries of the tracks among the given queue items, in the given order
+    /// </summary>
+    public List<PlaylistEntry> GetPlaylistEntries(IEnumerable<QueueItem> source)
+    {
+        return source
             .Where(x => x.Item is Track)
             .Select(x => new PlaylistEntry(x.Item.Location, x.Item.Title, x.Item.SubTitle, x.Item.Duration))
             .ToList();
+    }
+    
+    /// <summary>
+    /// Puts the tracks into the queue in front of the item at "index" (at the end when it is past the last one), in the given order.
+    /// A queue that holds something else than tracks (radio) is replaced, and the first track plays
+    /// </summary>
+    public void InsertItems(IReadOnlyList<IMediaItem> items, int index)
+    {
+        var tracks = items.Where(x => IsLocalTrack(x) && IsPlayable(x)).ToList();
+        if (tracks.Count > 0)
+        {
+            if (CanQueue(tracks[0]))
+            {
+                var at = Math.Clamp(index, 0, Items.Count);
+                foreach (var track in tracks)
+                {
+                    Items.Insert(at++, new QueueItem(track));
+                }
+            }
+            else
+            {
+                MediaPlayNowMany(tracks, 0);
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Moves the items as one block (in the order of the queue) in front of the item at "index" (to the end when it is past the last one).
+    /// While shuffle is on, the block takes the same place in the list that restores the order
+    /// </summary>
+    public void MoveItems(IReadOnlyList<QueueItem> items, int index)
+    {
+        var moving = items.Where(Items.Contains).Distinct().OrderBy(Items.IndexOf).ToList();
+        if (moving.Count > 0)
+        {
+            var set = moving.ToHashSet();
+            // the first item at or after the drop place that does not move: the block goes in front of it
+            var anchor = Items.Skip(Math.Clamp(index, 0, Items.Count)).FirstOrDefault(x => !set.Contains(x));
+            var first = Items.IndexOf(moving[0]);
+            var last = Items.IndexOf(moving[^1]);
+            var end = anchor != null ? Items.IndexOf(anchor) : Items.Count;
+            // a block that is one run right in front of the anchor is there already
+            if (last - first != moving.Count - 1 || last + 1 != end)
+            {
+                foreach (var item in moving)
+                {
+                    var from = Items.IndexOf(item);
+                    var to = anchor != null ? Items.IndexOf(anchor) : Items.Count;
+                    if (from < to)
+                    {
+                        to--;
+                    }
+                    if (from != to)
+                    {
+                        Items.Move(from, to);
+                    }
+                }
+                
+                if (ShuffleEnabled)
+                {
+                    var known = moving.Where(_unshuffledItems.Contains).ToList();
+                    if (known.Count > 0)
+                    {
+                        _unshuffledItems.RemoveAll(known.Contains);
+                        var at = anchor != null ? _unshuffledItems.IndexOf(anchor) : -1;
+                        _unshuffledItems.InsertRange(at >= 0 ? at : _unshuffledItems.Count, known);
+                    }
+                }
+            }
+        }
     }
     
     partial void OnActiveChanged(QueueItem? oldValue, QueueItem? newValue)
@@ -677,13 +785,79 @@ internal partial class QueueViewModel : ViewModelBase,
         }
     }
     
+    /// <summary>
+    /// Inserts the items as one block in place of current active (in the given order, duplicates are allowed)
+    /// and makes the item at "start" active
+    /// </summary>
+    private void MediaPlayNowMany(IReadOnlyList<IMediaItem> items, int start)
+    {
+        // "Track" objects share one queue, anything else phases out existing content
+        if (Items.Count > 0 && !IsLocalTrack(Items[0].Item))
+        {
+            Items.Clear();
+            _unshuffledItems.Clear();
+        }
+        
+        var entries = items.Select(x => new QueueItem(x)).ToList();
+        
+        var idx = ActiveIndex;
+        // active is null -> insert last
+        // else -> insert in place of active
+        var at = idx >= 0 ? idx : Items.Count;
+        foreach (var entry in entries)
+        {
+            Items.Insert(at++, entry);
+        }
+        
+        SetActive(entries[start]);
+        WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
+    }
+    
+    /// <summary>
+    /// Inserts the items as one block in front of current (in the given order, duplicates are allowed) [when supported]
+    /// </summary>
+    private void MediaAddNextMany(IReadOnlyList<IMediaItem> items)
+    {
+        if (CanQueue(items[0]))
+        {
+            var at = ActiveIndex + 1;
+            foreach (var item in items)
+            {
+                Items.Insert(at++, new QueueItem(item));
+            }
+        }
+        else
+        {
+            MediaPlayNowMany(items, 0);
+        }
+    }
+    
+    /// <summary>
+    /// Appends the items to queue (in the given order, duplicates are allowed) [when supported]
+    /// </summary>
+    private void AddMediaLastMany(IReadOnlyList<IMediaItem> items)
+    {
+        if (CanQueue(items[0]))
+        {
+            foreach (var item in items)
+            {
+                Items.Add(new QueueItem(item));
+            }
+        }
+        else
+        {
+            MediaPlayNowMany(items, 0);
+        }
+    }
+    
     #endregion
     
     #region InternalInteractions
     
-    private void MediaUpdated(IMediaItem saved)
+    /// <param name="previousLocation">The place of the item before it was moved, when it was</param>
+    private void MediaUpdated(IMediaItem saved, string? previousLocation = null)
     {
-        foreach (var queued in Items.Where(x => IsSameItem(x.Item, saved)))
+        foreach (var queued in Items.Where(x => IsAffected(x.Item, saved, previousLocation)))
         {
             switch (queued.Item)
             {
@@ -699,7 +873,7 @@ internal partial class QueueViewModel : ViewModelBase,
             queued.Refresh();
         }
         
-        if (Active != null && IsSameItem(Active.Item, saved))
+        if (Active != null && IsAffected(Active.Item, saved, previousLocation))
         {
             OnPropertyChanged(nameof(ActiveItemFullName));
             OnPropertyChanged(nameof(ActiveItemAlbum));
@@ -828,6 +1002,49 @@ internal partial class QueueViewModel : ViewModelBase,
         }
     }
     
+    /// <summary>
+    /// Takes the items out of the queue. When the active item is one of them, the first item that stays after it takes its place
+    /// (from the start of the queue when it repeats), as "QueueSkipItem" does for one item
+    /// </summary>
+    [RelayCommand]
+    private void QueueRemoveItems(IReadOnlyList<QueueItem>? items)
+    {
+        var removed = items?.Where(Items.Contains).ToHashSet();
+        if (removed is { Count: > 0 })
+        {
+            var activeRemoved = Active != null && removed.Contains(Active);
+            QueueItem? followUp = null;
+            if (activeRemoved && RepeatMode != Repeat.One)
+            {
+                followUp = Items.Skip(Items.IndexOf(Active!) + 1).FirstOrDefault(x => !removed.Contains(x));
+                if (followUp == null && RepeatMode == Repeat.All)
+                {
+                    followUp = Items.FirstOrDefault(x => !removed.Contains(x));
+                }
+            }
+            
+            foreach (var queueItem in removed)
+            {
+                Items.Remove(queueItem);
+            }
+            _unshuffledItems.RemoveAll(removed.Contains);
+            
+            if (activeRemoved)
+            {
+                if (followUp != null)
+                {
+                    SetActive(followUp);
+                }
+                else
+                {
+                    // nothing to move on to: the removed entry must not stay "active"
+                    Active = null;
+                    WeakReferenceMessenger.Default.Send(new Messages.ActiveItemChanged(null));
+                }
+            }
+        }
+    }
+    
     [RelayCommand]
     private void QueueStopAfterItem(QueueItem? item)
     {
@@ -896,4 +1113,6 @@ internal partial class QueueViewModel : ViewModelBase,
     private static bool IsSameItem(IMediaItem first, IMediaItem second) => first is RadioStation a && second is RadioStation b
         ? a.ID == b.ID
         : EqualsByLocation(first, second);
+    private static bool IsAffected(IMediaItem item, IMediaItem saved, string? previousLocation) => IsSameItem(item, saved)
+        || (previousLocation != null && string.Equals(item.Location, previousLocation, SCM));
 }

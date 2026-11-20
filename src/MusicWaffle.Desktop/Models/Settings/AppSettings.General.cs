@@ -28,10 +28,10 @@ internal partial class AppSettings
         // /// </summary>
         // [ObservableProperty] private bool _checkForUpdatesOnStartup = false;
         
-        // /// <summary>
-        // /// Flag: popup-confirm move item on drag and drop
-        // /// </summary>
-        // [ObservableProperty] private bool _confirmMoveOnDragDrop = true;
+        /// <summary>
+        /// Flag: popup-confirm move item on drag and drop
+        /// </summary>
+        [ObservableProperty] private bool _confirmMoveOnDragDrop = true;
         
         /// <summary>
         /// Flag: popup-confirm closing the app when item is playing

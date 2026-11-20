@@ -200,6 +200,47 @@ internal partial class Track : ObservableObject, IMediaItem
         return result;
     }
     
+    /// <summary>
+    /// The file was moved: Data follows it with the same tags and statistics.
+    /// Only the place and what the new file tells about itself (name, size, dates) are different
+    /// </summary>
+    public void MoveTo(FileInfo moved)
+    {
+        if (Data is { } old)
+        {
+            Data = new LibraryTrack
+            (
+                location: moved.FullName,
+                title: old.Title,
+                artist: old.SubTitle,
+                duration: old.Duration,
+                filename: moved.Name,
+                album: old.Album,
+                albumArtist: old.AlbumArtist,
+                publisher: old.Publisher,
+                composer: old.Composer,
+                conductor: old.Conductor,
+                genre: old.Genre,
+                comment: old.Comment,
+                number: old.Number,
+                numberTotal: old.NumberOfTotal,
+                year: old.Year,
+                lyrics: old.Lyrics,
+                codec: old.Codec,
+                sampleRate: old.SampleRate,
+                bitrate: old.Bitrate,
+                bitrateMode: old.BitrateMode,
+                encoder: old.Encoder,
+                channelMode: old.ChannelMode,
+                size: moved.Length,
+                dateCreated: moved.CreationTime,
+                dateModified: moved.LastWriteTime
+            );
+            Hydrate(old);
+            RefreshData();
+        }
+    }
+    
     public void Hydrate(LibraryTrack? libraryTrack)
     {
         if (Data != null && libraryTrack != null)

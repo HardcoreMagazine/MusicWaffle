@@ -109,6 +109,20 @@ internal static class PluginMapper
         };
     }
     
+    /// <summary>
+    /// What a menu opened on several items tells the plugins ("MenuContext.Items" holds all of them, "Tracks" the library data
+    /// of the tracks among them, in the same order)
+    /// </summary>
+    public static MenuContext ToMenuContext(MenuSlot slot, IReadOnlyList<IMediaItem> items)
+    {
+        return new MenuContext
+        {
+            Slot = slot,
+            Items = items.Select(x => ToMediaItemInfo(x)).OfType<MediaItemInfo>().ToList(),
+            Tracks = items.OfType<Track>().Select(x => ToTrackInfo(x)).OfType<TrackInfo>().ToList()
+        };
+    }
+    
     public static RadioStationInfo ToRadioStationInfo(RadioStation station)
     {
         return new RadioStationInfo

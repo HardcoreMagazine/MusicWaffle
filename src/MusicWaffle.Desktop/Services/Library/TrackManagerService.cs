@@ -65,7 +65,28 @@ internal static class TrackManagerService
         return result;
     }
     
-    // public static Track? GetByLocation(FileInfo file) => GetByLocations([file]).FirstOrDefault();
+    public static Track? GetByLocation(FileInfo file) => GetByLocations([file]).FirstOrDefault();
+    
+    /// <summary>
+    /// The tracks of the files the library holds a row of (location -> track). A file that is not in the library, that is gone
+    /// or can not be read is not in the result
+    /// </summary>
+    public static Dictionary<string, Track> GetKnown(IEnumerable<string> locations)
+    {
+        var result = new Dictionary<string, Track>(StringComparer.FromComparison(SCM));
+        foreach (var row in Db.GetByPaths(locations))
+        {
+            if (!result.ContainsKey(row.Location))
+            {
+                var track = new Track(row, row.Location);
+                if (!track.Inaccessible)
+                {
+                    result.Add(row.Location, track);
+                }
+            }
+        }
+        return result;
+    }
     
     public static List<Track> GetRecentlyPlayed(int count = 50) => Open(Db.GetRecentlyPlayed(count), count * OverFetch);
     public static List<Track> GetRecentlyAdded(int count = 50) => Open(Db.GetRecentlyAdded(count), count * OverFetch);

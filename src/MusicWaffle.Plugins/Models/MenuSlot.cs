@@ -6,20 +6,20 @@
 public enum MenuSlot
 {
     /// <summary>
-    /// The item of a table (right-click) that is a track. "MenuContext.Items" holds the row
+    /// The item of a table (right-click) that is a track. "MenuContext.Items" holds the row, or the selected rows when several are selected
     /// </summary>
     TrackTable,
     /// <summary>
     /// The "Auto-tag" submenu of the track of a table: the items that fill tags and pictures from the outside.
-    /// The submenu is the host's, the plugin adds its items into it. "MenuContext.Items" holds the row
+    /// The submenu is the host's, the plugin adds its items into it. "MenuContext.Items" holds the row, or the selected rows that can be edited when several are selected
     /// </summary>
     TrackAutoTag,
     /// <summary>
-    /// The item of a table that is a radio station
+    /// The item of a table that is a radio station. "MenuContext.Items" holds the row, or the selected rows when several are selected
     /// </summary>
     StationTable,
     /// <summary>
-    /// The item of a table that is a playlist
+    /// The item of a table that is a playlist. "MenuContext.Items" holds the row, or the selected rows when several are selected
     /// </summary>
     PlaylistTable,
     /// <summary>
