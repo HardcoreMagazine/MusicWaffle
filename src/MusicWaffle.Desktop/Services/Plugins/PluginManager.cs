@@ -17,7 +17,9 @@ namespace MusicWaffle.Desktop.Services.Plugins;
 
 /// <summary>
 /// Finds the plugins, starts the enabled ones, stops them. A broken plugin is marked Faulted and never takes the application down
-/// (except for an unhandled exception on its own threads: that one is beyond the host's reach)
+/// (except for an unhandled exception on its own threads: that one is beyond the host's reach). A plugin that was enabled and is
+/// gone from the disk, or that fails to start while the application starts, is disabled (and the choice is saved): it runs again
+/// only after the user switches it on
 /// </summary>
 internal sealed class PluginManager
 {
@@ -64,7 +66,8 @@ internal sealed class PluginManager
     }
     
     /// <summary>
-    /// Finds the plugins (once, changes on disk need a restart) and starts the enabled ones
+    /// Finds the plugins (once, changes on disk need a restart) and starts the enabled ones. An enabled plugin that is not on the
+    /// disk any more, and one that fails to start, is disabled and saved as disabled
     /// </summary>
     public async Task StartAsync()
     {
@@ -76,7 +79,9 @@ internal sealed class PluginManager
                 if (_host != null)
                 {
                     _started = true;
-                    Scan();
+                    
+                    // a scan that failed half way knows nothing about what is missing: nothing is forgotten then
+                    var changed = Scan() && DisableMissingPlugins();
                     
                     foreach (var plugin in _plugins)
                     {
@@ -85,12 +90,22 @@ internal sealed class PluginManager
                             if (plugin.IsEnabled && plugin.Status == PluginStatus.Disabled)
                             {
                                 await StartPluginAsync(plugin).ConfigureAwait(false);
+                                if (plugin.Status == PluginStatus.Faulted)
+                                {
+                                    DisableFailedPlugin(plugin);
+                                    changed = true;
+                                }
                             }
                         }
                         else
                         {
                             break;
                         }
+                    }
+                    
+                    if (changed)
+                    {
+                        SaveSettings();
                     }
                 }
                 else
@@ -175,9 +190,13 @@ internal sealed class PluginManager
         }
     }
     
-    private void Scan()
+    /// <summary>
+    /// False when the scan failed before it was done
+    /// </summary>
+    private bool Scan()
     {
         var found = new List<PluginHandle>();
+        var completed = false;
         try
         {
             Directory.CreateDirectory(PluginsFolder);
@@ -224,6 +243,8 @@ internal sealed class PluginManager
                 
                 found.Add(plugin);
             }
+            
+            completed = true;
         }
         catch (Exception ex)
         {
@@ -231,7 +252,48 @@ internal sealed class PluginManager
         }
         
         _plugins = found;
-        Log.Write(LogType.INFO, $"Plugins found: {found.Count}");
+        return completed;
+    }
+    
+    /// <summary>
+    /// Takes the plugins that are saved as enabled and were not found by the scan (the folder is gone, or its "plugin.json" can not
+    /// be read) out of the enabled list. True when the list changed
+    /// </summary>
+    private bool DisableMissingPlugins()
+    {
+        var enabledIDs = _settingsService.Live.Plugins.Enabled;
+        var missing = enabledIDs.Where(id => _plugins.All(x => x.Manifest.ID != id)).Distinct().ToList();
+        foreach (var id in missing)
+        {
+            enabledIDs.RemoveAll(x => x == id);
+        }
+        
+        return missing.Count > 0;
+    }
+    
+    /// <summary>
+    /// The plugin failed to start while the application was starting: it is not tried again on every start, the user switches it on
+    /// again. It stays Faulted so the "Plugins" tab says why
+    /// </summary>
+    private void DisableFailedPlugin(PluginHandle plugin)
+    {
+        plugin.IsEnabled = false;
+        _settingsService.Live.Plugins.Enabled.RemoveAll(x => x == plugin.Manifest.ID);
+        
+        // the row of the tab has to see the cleared flag
+        SetStatus(plugin, plugin.Status, plugin.StatusReason);
+    }
+    
+    private void SaveSettings()
+    {
+        try
+        {
+            _settingsService.Save();
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"Plugin choices were not saved: {ex.Message}");
+        }
     }
     
     /// <summary>
@@ -293,7 +355,6 @@ internal sealed class PluginManager
             await RunAsync(token => instance.InitializeAsync(context, token), InitializeTimeout).ConfigureAwait(false);
             
             SetStatus(plugin, PluginStatus.Running);
-            Log.Write(LogType.INFO, $"Plugin started: {id} {plugin.Manifest.Version}");
         }
         catch (Exception ex)
         {
@@ -309,7 +370,6 @@ internal sealed class PluginManager
         await ReleaseAsync(plugin).ConfigureAwait(false);
         
         SetStatus(plugin, PluginStatus.Disabled);
-        Log.Write(LogType.INFO, $"Plugin stopped: {plugin.Manifest.ID}");
     }
     
     private static void SetStatus(PluginHandle plugin, PluginStatus status, string? reason = null)

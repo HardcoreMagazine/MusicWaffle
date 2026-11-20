@@ -133,6 +133,22 @@ internal sealed class PluginTrackService : IPluginTracks
         return PluginUIThread.RunAsync(() => _hub.ActiveItem is Track { Lyrics.IsPreview: true } track && IsAt(track, location));
     }
     
+    public Task<bool> ClearLyricsPreviewAsync(string location)
+    {
+        _permissions.Require(PluginPermission.TracksRead);
+        ArgumentException.ThrowIfNullOrWhiteSpace(location);
+    
+        return PluginUIThread.RunAsync(() =>
+        {
+            if (_hub.ActiveItem is Track { Lyrics: { IsPreview: true } shown } track && IsAt(track, location))
+            {
+                shown.ClearPreview();
+                return true;
+            }
+            return false;
+        });
+    }
+    
     /// <summary>
     /// Reads the file, and takes the values the library keeps (rating, play count...) when the library knows the file.
     /// The track is null when the file does not exist or can not be read. The file is not added to the library

@@ -35,4 +35,10 @@ public interface IPluginTracks
     /// The lyrics view of the track shows a preview (see "SetLyricsPreviewAsync"). Permission: tracks.read
     /// </summary>
     public Task<bool> IsLyricsPreviewAsync(string location);
+    
+    /// <summary>
+    /// Takes the preview of the track out of the lyrics view: it shows what it shows for a track without lyrics.
+    /// Returns false when the view of that track shows no preview. Permission: tracks.read
+    /// </summary>
+    public Task<bool> ClearLyricsPreviewAsync(string location);
 }

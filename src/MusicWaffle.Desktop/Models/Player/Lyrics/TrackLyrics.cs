@@ -78,6 +78,14 @@ internal partial class TrackLyrics : ObservableObject
         _previewText = UnsyncedLyrics;
     }
     
+    public void ClearPreview()
+    {
+        if (IsPreview)
+        {
+            Update(null, LyricsInfo.LyricsFormat.UNSYNCHRONIZED);
+        }
+    }
+    
     public void Update(string? text, LyricsInfo.LyricsFormat? format = null)
     {
         _previewText = null;
