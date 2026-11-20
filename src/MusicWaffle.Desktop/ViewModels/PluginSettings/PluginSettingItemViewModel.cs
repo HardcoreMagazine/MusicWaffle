@@ -5,7 +5,7 @@ using MusicWaffle.Plugins.Models;
 namespace MusicWaffle.Desktop.ViewModels.PluginSettings;
 
 /// <summary>
-/// One line of the settings page a plugin declared (see "SettingsPage"), as the Plugins tab shows it
+/// One line of the settings page a plugin declared (see "SettingsPage"), as the settings window of the plugin shows it
 /// </summary>
 internal abstract class PluginSettingItemViewModel : ViewModelBase, IDisposable
 {

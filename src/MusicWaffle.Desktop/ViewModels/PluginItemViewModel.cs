@@ -16,7 +16,7 @@ namespace MusicWaffle.Desktop.ViewModels;
 
 /// <summary>
 /// One row of the "Plugins" tab: the checkbox starts or stops the plugin at once ("Apply" is not involved).
-/// A running plugin that declared a settings page shows it in its row
+/// A running plugin that declared a settings page gets a Settings button in its row: the page opens in a window of its own
 /// </summary>
 internal partial class PluginItemViewModel : ViewModelBase, IRecipient<Messages.PluginStatusChanged>
 {

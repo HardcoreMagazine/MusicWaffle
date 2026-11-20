@@ -2,16 +2,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
              xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
-             xmlns:ps="clr-namespace:MusicWaffle.Desktop.ViewModels.PluginSettings"
-             xmlns:pm="clr-namespace:MusicWaffle.Plugins.Models;assembly=MusicWaffle.Plugins"
+             xmlns:viewModels="clr-namespace:MusicWaffle.Desktop.ViewModels"
              x:Class="MusicWaffle.Desktop.Views.Components.PluginsTab"
              x:DataType="vm:SettingsViewModel">
     
-    <Grid RowDefinitions="Auto,*,Auto">
-        <!-- row=0, what the tab is for -->
-        <TextBlock Grid.Row="0" 
-                   TextWrapping="Wrap" 
-                   Text="{loc:Localize Settings_PluginsHint}" />
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+        <!-- row=0, what the page is for (the same minimum height as a line of the other pages: the text starts at the same place) -->
+        <Grid Grid.Row="0" MinHeight="32">
+            <TextBlock VerticalAlignment="Center" 
+                       TextWrapping="Wrap" 
+                       Text="{loc:Localize Settings_PluginsHint}" />
+        </Grid>
         
         <!-- row=1, no plugins -->
         <TextBlock Grid.Row="1" 
@@ -24,120 +25,50 @@
                       IsVisible="{Binding HasPlugins}" 
                       VerticalScrollBarVisibility="Auto" 
                       HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Plugins}">
+            <ItemsControl Margin="0,0,12,0" ItemsSource="{Binding Plugins}">
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:PluginItemViewModel">
-                        <Grid Margin="0,0,0,8" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-                            <CheckBox Grid.Row="0" Grid.Column="0" Grid.RowSpan="5" 
+                    <DataTemplate x:DataType="viewModels:PluginItemViewModel">
+                        <!-- on/off (fixed) - the plugin (takes the rest) - settings button (fixed column, so the text 
+                             does not change its width when a plugin starts or stops and the button comes or goes) -->
+                        <Grid Margin="0,0,0,12" ColumnDefinitions="Auto,*,110" ColumnSpacing="8">
+                            <CheckBox Grid.Column="0" 
+                                      VerticalAlignment="Top" 
                                       IsChecked="{Binding IsEnabled, Mode=TwoWay}" 
                                       IsEnabled="{Binding CanToggle}" />
                             
-                            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal">
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Details}" />
+                            <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="2">
+                                <TextBlock TextWrapping="Wrap">
+                                    <Run FontWeight="SemiBold" Text="{Binding Name}" />
+                                    <Run Text="  " />
+                                    <Run Text="{Binding Details}" />
+                                </TextBlock>
+                                
+                                <TextBlock TextWrapping="Wrap" 
+                                           MaxLines="2" 
+                                           TextTrimming="CharacterEllipsis" 
+                                           IsVisible="{Binding HasDescription}" 
+                                           ToolTip.Tip="{Binding Description}" 
+                                           Text="{Binding Description}" />
+                                
+                                <TextBlock TextWrapping="Wrap" 
+                                           MaxLines="2" 
+                                           TextTrimming="CharacterEllipsis" 
+                                           ToolTip.Tip="{Binding StatusText}" 
+                                           Text="{Binding StatusText}" />
+                                
+                                <TextBlock Classes="font-s" 
+                                           TextWrapping="Wrap" 
+                                           Text="{Binding PermissionsText}" />
                             </StackPanel>
                             
-                            <TextBlock Grid.Row="1" Grid.Column="1" 
-                                       TextWrapping="Wrap" 
-                                       IsVisible="{Binding HasDescription}" 
-                                       Text="{Binding Description}" />
-                            
-                            <TextBlock Grid.Row="2" Grid.Column="1" 
-                                       TextWrapping="Wrap" 
-                                       Text="{Binding StatusText}" />
-                            
-                            <TextBlock Grid.Row="3" Grid.Column="1" 
-                                       Classes="font-s" 
-                                       TextWrapping="Wrap" 
-                                       Text="{Binding PermissionsText}" />
-                            
-                            <!-- the settings page the plugin declared (only while it runs) -->
-                            <Expander Grid.Row="4" Grid.Column="1" 
-                                      IsVisible="{Binding HasSettings}" 
-                                      Header="{loc:Localize Plugins_Settings}">
-                                <ItemsControl ItemsSource="{Binding SettingsItems}">
-                                    <ItemsControl.DataTemplates>
-                                        <DataTemplate DataType="ps:PluginHeadingItemViewModel">
-                                            <TextBlock Margin="0,8,0,0" 
-                                                       FontWeight="Bold" 
-                                                       Text="{Binding Label}" />
-                                        </DataTemplate>
-                                        
-                                        <DataTemplate DataType="ps:PluginToggleItemViewModel">
-                                            <StackPanel Margin="0,4">
-                                                <CheckBox Content="{Binding Label}" 
-                                                          IsChecked="{Binding Value, Mode=TwoWay}" />
-                                                <TextBlock Classes="font-s" 
-                                                           TextWrapping="Wrap" 
-                                                           IsVisible="{Binding HasDescription}" 
-                                                           Text="{Binding Description}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                        
-                                        <DataTemplate DataType="ps:PluginTextItemViewModel">
-                                            <StackPanel Margin="0,4">
-                                                <TextBlock Text="{Binding Label}" />
-                                                <TextBox PasswordChar="{Binding PasswordChar}" 
-                                                         PlaceholderText="{Binding Placeholder}" 
-                                                         Text="{Binding Value, Mode=TwoWay}" />
-                                                <TextBlock Classes="font-s" 
-                                                           TextWrapping="Wrap" 
-                                                           IsVisible="{Binding HasDescription}" 
-                                                           Text="{Binding Description}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                        
-                                        <DataTemplate DataType="ps:PluginNumberItemViewModel">
-                                            <StackPanel Margin="0,4">
-                                                <TextBlock Text="{Binding Label}" />
-                                                <NumericUpDown HorizontalAlignment="Left" 
-                                                               MinWidth="140" 
-                                                               Minimum="{Binding Minimum}" 
-                                                               Maximum="{Binding Maximum}" 
-                                                               Increment="{Binding Step}" 
-                                                               FormatString="{Binding Format}" 
-                                                               Value="{Binding Value, Mode=TwoWay}" />
-                                                <TextBlock Classes="font-s" 
-                                                           TextWrapping="Wrap" 
-                                                           IsVisible="{Binding HasDescription}" 
-                                                           Text="{Binding Description}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                        
-                                        <DataTemplate DataType="ps:PluginChoiceItemViewModel">
-                                            <StackPanel Margin="0,4">
-                                                <TextBlock Text="{Binding Label}" />
-                                                <ComboBox HorizontalAlignment="Left" 
-                                                          MinWidth="200" 
-                                                          ItemsSource="{Binding Choices}" 
-                                                          SelectedItem="{Binding Selected, Mode=TwoWay}">
-                                                    <ComboBox.ItemTemplate>
-                                                        <DataTemplate x:DataType="pm:SettingChoice">
-                                                            <TextBlock Text="{Binding Label}" />
-                                                        </DataTemplate>
-                                                    </ComboBox.ItemTemplate>
-                                                </ComboBox>
-                                                <TextBlock Classes="font-s" 
-                                                           TextWrapping="Wrap" 
-                                                           IsVisible="{Binding HasDescription}" 
-                                                           Text="{Binding Description}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                        
-                                        <DataTemplate DataType="ps:PluginButtonItemViewModel">
-                                            <StackPanel Margin="0,4">
-                                                <Button HorizontalAlignment="Left" 
-                                                        Content="{Binding Label}" 
-                                                        Command="{Binding RunCommand}" />
-                                                <TextBlock Classes="font-s" 
-                                                           TextWrapping="Wrap" 
-                                                           IsVisible="{Binding HasDescription}" 
-                                                           Text="{Binding Description}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.DataTemplates>
-                                </ItemsControl>
-                            </Expander>
+                            <!-- opens the settings page the plugin declared in a window of its own (only while it runs) -->
+                            <Button Grid.Column="2" 
+                                    VerticalAlignment="Top" 
+                                    HorizontalAlignment="Stretch" 
+                                    HorizontalContentAlignment="Center" 
+                                    IsVisible="{Binding HasSettings}" 
+                                    Content="{loc:Localize Plugins_Settings}" 
+                                    Click="PluginSettingsBtnOnClick" />
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -146,6 +77,7 @@
         
         <!-- row=2 -->
         <Button Grid.Row="2" 
+                HorizontalAlignment="Left" 
                 Content="{loc:Localize Settings_PluginsOpenFolder}" 
                 Click="OpenPluginsFolderBtnOnClick" />
     </Grid>
