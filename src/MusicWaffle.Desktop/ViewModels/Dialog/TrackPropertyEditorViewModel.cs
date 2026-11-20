@@ -22,11 +22,10 @@ namespace MusicWaffle.Desktop.ViewModels.Dialog;
 internal partial class TrackPropertyEditorViewModel : ViewModelBase
 {
     /// <summary>
-    /// True when anything editable differs from how the track looked when it was shown
+    /// True when anything editable differs from how the track looked when it was shown (a checkbox of a plugin counts too)
     /// </summary>
-    public bool HasChanged => GetPictureChanges().Count > 0 
-                              || Track.Data!.AlbumRating != _baselineAlbumRating 
-                              || Describe(Track) != _baseline;
+    public bool HasChanged => HasFileChanges() 
+                              || GetToggleChanges().Count > 0;
     
     /// <summary>
     /// Every picture type that can be written into a file (a picture ATL could not classify is never listed or touched)
@@ -42,6 +41,13 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     public ObservableCollection<PluginEditorActionViewModel> PropertiesActions { get; } = [];
     public ObservableCollection<PluginEditorActionViewModel> LyricsActions { get; } = [];
     public ObservableCollection<PluginEditorActionViewModel> CoverArtActions { get; } = [];
+    
+    /// <summary>
+    /// Checkboxes of plugins on the tabs; refreshed every time a track is shown. The plugins hear the choices when the track is applied
+    /// </summary>
+    public ObservableCollection<PluginEditorToggleViewModel> PropertiesToggles { get; } = [];
+    public ObservableCollection<PluginEditorToggleViewModel> LyricsToggles { get; } = [];
+    public ObservableCollection<PluginEditorToggleViewModel> CoverArtToggles { get; } = [];
     
     /// <summary>
     /// True when the window is done with this view model: the sessions of plugins end
@@ -188,6 +194,16 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     {
         var t = Track;
         
+        // taken before anything awaits, like the pictures: the shown track (and its checkboxes) can change before the write starts
+        var toggleChanges = GetToggleChanges();
+        
+        // a checkbox of a plugin alone does not touch the file
+        if (!HasFileChanges())
+        {
+            await CommitTogglesAsync(t, toggleChanges);
+            return;
+        }
+        
         // taken before anything awaits: the shown track (and its pictures) can change before the write starts
         var pictureChanges = GetPictureChanges();
         // the album rating goes to the other tracks of the album only when it was changed here
@@ -242,6 +258,9 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
             {
                 LoadBaseline(t);
             }
+            
+            // the plugins hear their checkboxes once the file is written (a file that was not written changes nothing for them either)
+            await CommitTogglesAsync(t, toggleChanges);
         }
     }
     
@@ -275,6 +294,9 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
             FillPluginActions(PropertiesActions, EditorSlot.Properties, info, session);
             FillPluginActions(LyricsActions, EditorSlot.Lyrics, info, session);
             FillPluginActions(CoverArtActions, EditorSlot.CoverArt, info, session);
+            FillPluginToggles(PropertiesToggles, EditorSlot.Properties, info, session);
+            FillPluginToggles(LyricsToggles, EditorSlot.Lyrics, info, session);
+            FillPluginToggles(CoverArtToggles, EditorSlot.CoverArt, info, session);
         }
     }
     
@@ -289,6 +311,37 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
             {
                 target.Add(new PluginEditorActionViewModel(entry, context));
             }
+        }
+    }
+    
+    private static void FillPluginToggles(ObservableCollection<PluginEditorToggleViewModel> target, EditorSlot slot, TrackInfo track, EditorSession session)
+    {
+        target.Clear();
+        
+        var context = new EditorContext { Slot = slot, Track = track, Session = session };
+        foreach (var entry in PluginEditorService.GetToggleEntries(slot))
+        {
+            if (PluginEditorService.IsVisible(entry, context) && PluginEditorService.GetValue(entry, context) is { } value)
+            {
+                target.Add(new PluginEditorToggleViewModel(entry, context, value));
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Tells the plugins what the user chose in their checkboxes (the changed ones), then rebuilds the buttons and checkboxes of
+    /// the track if it is still shown: they follow the new state of the file and of the plugins. Runs when the window is closed too
+    /// </summary>
+    private async Task CommitTogglesAsync(Track track, List<(PluginEditorToggleViewModel Toggle, bool Value)> changes)
+    {
+        if (changes.Count > 0)
+        {
+            await Task.WhenAll(changes.Select(x => x.Toggle.CommitAsync(x.Value)));
+        }
+        
+        if (!IsReleased && ReferenceEquals(track, Track))
+        {
+            RefreshPluginActions(track);
         }
     }
     
@@ -336,6 +389,29 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
                 }
             }
         }
+    }
+    
+    /// <summary>
+    /// True when the tags, the lyrics, the album rating or the pictures differ from how the track looked when it was shown
+    /// </summary>
+    private bool HasFileChanges()
+    {
+        return GetPictureChanges().Count > 0 
+               || Track.Data!.AlbumRating != _baselineAlbumRating 
+               || Describe(Track) != _baseline;
+    }
+    
+    /// <summary>
+    /// The checkboxes of plugins the user changed, each with the state it has now
+    /// </summary>
+    private List<(PluginEditorToggleViewModel Toggle, bool Value)> GetToggleChanges()
+    {
+        return PropertiesToggles
+            .Concat(LyricsToggles)
+            .Concat(CoverArtToggles)
+            .Where(x => x.IsChanged)
+            .Select(x => (x, x.IsChecked))
+            .ToList();
     }
     
     /// <summary>

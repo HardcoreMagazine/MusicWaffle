@@ -5,7 +5,7 @@ using MusicWaffle.Plugins.Services;
 namespace MusicWaffle.Desktop.Services.Plugins;
 
 /// <summary>
-/// Editor buttons of one plugin: what it adds is removed when the plugin is stopped
+/// Editor buttons and checkboxes of one plugin: what it adds is removed when the plugin is stopped
 /// </summary>
 internal sealed class PluginEditor : IPluginEditor, IDisposable
 {
@@ -29,6 +29,18 @@ internal sealed class PluginEditor : IPluginEditor, IDisposable
     public void RemoveAction(string id)
     {
         PluginEditorService.Remove(_pluginID, id);
+    }
+    
+    public void AddToggle(EditorSlot slot, EditorToggleDescriptor toggle)
+    {
+        // the same as for an action: nothing of a stopped plugin may appear again
+        ThrowIfDisposed();
+        PluginEditorService.AddToggle(_pluginID, _log, slot, toggle);
+    }
+    
+    public void RemoveToggle(string id)
+    {
+        PluginEditorService.RemoveToggle(_pluginID, id);
     }
     
     public void Dispose()

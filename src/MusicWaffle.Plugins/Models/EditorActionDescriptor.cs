@@ -6,7 +6,7 @@
 public sealed record EditorActionDescriptor
 {
     /// <summary>
-    /// Unique inside the plugin (all tabs together)
+    /// Unique inside the plugin (all tabs together, buttons and checkboxes together)
     /// </summary>
     public required string ID { get; init; }
     

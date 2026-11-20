@@ -21,6 +21,12 @@
             <Button Content="{Binding Text}" 
                     Command="{Binding RunCommand}" />
         </DataTemplate>
+        <!-- checkboxes of plugins -->
+        <DataTemplate x:Key="PluginEditorToggleTemplate" x:DataType="dialog:PluginEditorToggleViewModel">
+            <CheckBox Content="{Binding Text}" 
+                      IsChecked="{Binding IsChecked, Mode=TwoWay}" 
+                      IsEnabled="{Binding IsEnabled}" />
+        </DataTemplate>
     </Window.Resources>
     
     <Grid Classes="track-property-editor-window-grid" RowDefinitions="*,Auto">
@@ -203,18 +209,25 @@
                         <TextBox Grid.Row="10" Grid.Column="1" 
                                  Text="{Binding Track.Data.Comment, Mode=TwoWay}" />
                         
-                        <!-- buttons of plugins -->
-                        <ItemsControl Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="2" 
-                                      ItemsSource="{Binding PropertiesActions}" 
-                                      ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
-                                      ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
+                        <!-- buttons and checkboxes of plugins -->
+                        <Grid Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <ItemsControl Grid.Column="0" 
+                                          ItemsSource="{Binding PropertiesActions}" 
+                                          ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                          ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
+                            <ItemsControl Grid.Column="1" 
+                                          HorizontalAlignment="Right" 
+                                          ItemsSource="{Binding PropertiesToggles}" 
+                                          ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                          ItemTemplate="{StaticResource PluginEditorToggleTemplate}" />
+                        </Grid>
                     </Grid>
                 </Grid>
             </TabItem>
             <!-- lyric editing -->
             <TabItem Header="{loc:Localize Common_Lyrics}">
                 <Grid>
-                    <Grid RowDefinitions="*,Auto">
+                    <Grid RowDefinitions="*,Auto,Auto">
                         <!-- Synced Text Editor -->
                         <TextBox Grid.Row="0" 
                                  Classes="font-m-s" 
@@ -247,6 +260,12 @@
                                          IsChecked="{Binding !LyricDisplayModeSync, Mode=TwoWay}" 
                                          Content="{loc:Localize Common_LyricsUnsynchronised}" />
                         </Grid>
+                        
+                        <!-- checkboxes of plugins -->
+                        <ItemsControl Grid.Row="2" 
+                                      ItemsSource="{Binding LyricsToggles}" 
+                                      ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                      ItemTemplate="{StaticResource PluginEditorToggleTemplate}" />
                     </Grid>
                 </Grid>
             </TabItem>
@@ -254,11 +273,18 @@
             <TabItem Header="{loc:Localize Common_CoverArt}">
                 <Grid>
                     <Grid Classes="cover-art-editor" RowDefinitions="*,Auto,Auto">
-                        <!-- buttons of plugins -->
-                        <ItemsControl Grid.Row="2" 
-                                      ItemsSource="{Binding CoverArtActions}" 
-                                      ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
-                                      ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
+                        <!-- buttons and checkboxes of plugins -->
+                        <Grid Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <ItemsControl Grid.Column="0" 
+                                          ItemsSource="{Binding CoverArtActions}" 
+                                          ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                          ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
+                            <ItemsControl Grid.Column="1" 
+                                          HorizontalAlignment="Right" 
+                                          ItemsSource="{Binding CoverArtToggles}" 
+                                          ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                          ItemTemplate="{StaticResource PluginEditorToggleTemplate}" />
+                        </Grid>
                         <!--TODO: low: structure-->
                         <!--TODO: low: styling-->
                         <Image Grid.Row="0" 
