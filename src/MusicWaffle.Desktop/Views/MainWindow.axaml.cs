@@ -33,7 +33,6 @@ internal partial class MainWindow : Window
         base.OnLoaded(e);
         if (DataContext is MainViewModel vm)
         {
-            //TODO: in theory this should make app "remember" the last window state (properly)
             WindowState = vm.SettingsService.Live.GUI.WindowState;
             
             if (!vm.SettingsService.Live.General.Initialized)

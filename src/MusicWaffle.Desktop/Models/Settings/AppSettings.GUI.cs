@@ -17,8 +17,6 @@ internal partial class AppSettings
     {
         [ObservableProperty]
         private WindowState _windowState = WindowState.Maximized;
-        //TODO: low: window state is not applied correctly on startup
-        // maybe storing this as a variable is not a good option?
         
         [ObservableProperty]
         private bool _librarySectionExpanded = true;
