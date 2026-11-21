@@ -6,59 +6,81 @@ No personal data is collected.
 
 
 ## 📥 DOWNLOAD
-- [Linux 64-bit](TODO) (QA pending)
-- [Windows 64-bit](TODO) (QA pending)
+
+| Platform       |                  | Status     |
+|----------------|------------------|------------|
+| Linux 64-bit   | [Download](TODO) | QA pending |
+| Windows 64-bit | [Download](TODO) | QA pending |
 
 
 ## 🖥️ System Requirements
-- [.NET 10 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) installed locally (.NET 10 SDK will do too).
-- Screen with resolution of at least 1280 by 720 pixels.
+
+- [.NET 10 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) installed locally (the .NET 10 SDK works too).
+- Screen with a resolution of at least 1280 by 720 pixels.
 - SSD is highly recommended when working with local files (hopefully this is a temporary requirement).
 
 
 ## ✨ Features
 
 ### 🔊 Audio Playback
-@@@ TBA: this paragraph has to be rewritten.
-- Plays local audio files.
-- Supported audio formats: MP3, OGG, WAV, AIFF, AIF, FLAC, OPUS.
-- Displays file info (default) or lyrics during playback - switch between displays in one click.
-- Supports plain text and line-by-line synchronized (LRC) lyrics.
+
+- Plays local audio files: MP3, OGG, WAV, AIFF, AIF, FLAC, OPUS.
+- Plays online radio streams.
+- Playback queue, repeat and shuffle modes, choice of the output device.
+- 10-band equalizer, stereo balance and playback speed (0.2x to 3x) for local tracks.
+- Shows file info (default) or lyrics next to the playing track. Switch between them in one click.
+- Plain text and line-by-line synchronized (LRC) lyrics.
 
 ### 📚 Library Management
+
 - Audio library scanner.
-- Powerful search engine (for known items), with auto-complete and suggestions.
+- Folder view of the library. Move files between folders by drag and drop: the library, queue and playlists follow the files.
+- Multi-select in track tables. Drag and drop to reorder the queue and to add tracks to playlists.
+- Search for known items: tracks, radio stations and playlists. Has a query language support.
 - Metadata editing tools (tags, cover art, lyrics).
-- Audio file converter (with presets).
+- Audio file converter with presets: FLAC, AIFF, WAV, MP3, OGG Vorbis, Opus.
 - Audio file trimmer.
-- Playlists support.
-- Online radio support.
+- Playlists support: reading - M3U8, M3U; creating (M3U8).
+- Online radio stations.
 
 ### 🎨 Personalization
-- **Themes**: change the look of the app, or create your own with simple JSON theme format.
+
+- **Themes**: change the look of the app, or create your own with a simple JSON theme format.
 - **Translations**: JSON-based, any language can be added.
 - Configurable interface, hotkeys, and playback behavior.
 
+### 🧩 Plugins
+
+- Extend the app with plugins: add features, tools and menu items.
+- New plugins are off by default. Enable them in Settings → Plugins.
+- **NOTE**: A plugin has the same access to your files as the app itself, so *install plugins only from authors you trust*.
+
 ### 🚧 Planned & In Development
-- Plugin system.
+
+- Official Plugins: auto-tagger, cover art, unsynced-to-LRC lyrics mapper.
 - SoundCloud and Spotify search.
 - Support for more file formats (audio & playlists).
 - In-app theme generator.
 
 ### ❌ Development Blocked (definition is missing)
+
 - Podcasts support.
 - Audiobooks support.
 
 ### 🔒 Privacy
+
 - Works offline\*.
 - No personal data is collected or sent anywhere.
 - For diagnostics, the app logs its version, your OS name, and OS version.
-- Logs are stored locally, on your machine.
+- Logs are stored locally, in the `Logs` folder of the application data folder.
 - Logs older than 14 days are auto-deleted (on startup).
+- Plugins you install may send data over the network (see Plugins above).
 
 \* - limited functionality (no online features).
 
-## ❗ AI (LLMs) Disclaimer
+
+## ❗ AI Disclaimer
+
 AI was used to generate parts of the code. All changes were reviewed by at least 1 human. 
 
 LLMs are great, but AI-generated code should never be blindly trusted\*\*.
@@ -68,32 +90,45 @@ LLMs are great, but AI-generated code should never be blindly trusted\*\*.
 
 ## 🛠️ Contributions
 
-### Configuration
-Themes and translations are loaded from standard application data folders:
+### [GUIDE: Themes](docs/en/THEMES-GUIDE.md)
 
-| OS      | Path                  |
-|---------|-----------------------|
+### [GUIDE: Translations](docs/en/TRANSLATIONS-GUIDE.md)
+
+### [GUIDE: Report an issue](docs/en/REPORT-ISSUE.md)
+
+#### [GUIDE: Creating a plugin (quick start)](docs/en/PLUGIN-QUICKSTART.md)
+
+#### [GUIDE: Creating a plugin (full reference)](docs/en/PLUGIN-GUIDE.md)
+
+Read [CONTRIBUTING.md](docs/CONTRIBUTING.md) before sending code changes.
+
+### Configuration
+
+Themes, translations and plugins are loaded from standard application data folders:
+
+| OS      | Path                   |
+|---------|------------------------|
 | Windows | `%AppData%/MusicWaffle/` |
 | Linux   | `~/.config/MusicWaffle/` |
 
-#### [GUIDE: Adding and modifying themes](TODO)
 
-#### [GUIDE: Adding your language](TODO)
 
 ### Tech Stack
 
 - .NET 10 (C#).
-- [Avalonia UI](https://avaloniaui.net/) (MVVM/Community).
+- **UI**: [Avalonia UI](https://avaloniaui.net/) 12, MVVM with [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), [ProDataGrid](https://github.com/wieslawsoltes/ProDataGrid).
 - **Audio Engine**: ManagedBass (wrapper) + BASS (native libraries).
+- **Metadata**: [ATL .NET](https://github.com/Zeugma440/atldotnet).
 - **Persistence Layer**: Entity Framework Core & SQLite.
 
 ### Solution Structure
-| Project                    | Purpose                                                            |
-|----------------------------|--------------------------------------------------------------------|
-| `MusicWaffle.Core`         | Backend engine: audio playback, database persistence, diagnostics  |
-| `MusicWaffle.Desktop`      | Main application and GUI layer that ties everything together       |
-| `MusicWaffle.Localization` | JSON-based localization system                                     |
-| `MusicWaffle.Plugins`      | Infrastructure for user plugins                                    |
+
+| Project                  | Purpose                                                                              |
+|--------------------------|--------------------------------------------------------------------------------------|
+| `MusicWaffle.Core`         | Backend engine: audio playback, database persistence, diagnostics                    |
+| `MusicWaffle.Desktop`      | Main application and GUI layer that ties everything together                         |
+| `MusicWaffle.Localization` | JSON-based localization system                                                       |
+| `MusicWaffle.Plugins`      | Infrastructure for user plugins. The plugins themselves live outside this repository |
 
 ### Build
 
@@ -116,6 +151,7 @@ dotnet run --project MusicWaffle.Desktop
 
 
 ## ⚖️ License
-Licensed under [AGPL-3](LICENSE.md). 
 
-BEWARE: Third-party dependencies may have their own licensing requirements.
+Licensed under [AGPL-3](LICENSE.md).
+
+NOTE: Third-party dependencies may have their own licensing requirements.
