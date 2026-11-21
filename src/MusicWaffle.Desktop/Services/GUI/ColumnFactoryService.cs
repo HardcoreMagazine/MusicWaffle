@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Desktop.Models.Player;
@@ -68,13 +69,19 @@ internal static class ColumnFactoryService
     
     public static ColumnGroup CreateColumnGroup(NavigationTarget target, params string[] displayed)
     {
+        return CreateColumnGroup(target, ListSortDirection.Ascending, displayed);
+    }
+    
+    /// <param name="sortDirection">Order of the first column until the user picks another sort</param>
+    public static ColumnGroup CreateColumnGroup(NavigationTarget target, ListSortDirection sortDirection, params string[] displayed)
+    {
         var allColumns = target switch
         {
             NavigationTarget.OnlineRadio => RadioColumnKeys,
             NavigationTarget.PlaylistExplorer => PlaylistColumnKeys,
             _ => TrackColumnKeys
         };
-        return new ColumnGroup(target)
+        return new ColumnGroup(target, sortDirection: sortDirection)
         {
             Displayed = Create(target, displayed),
             Available = Create(target, allColumns.Except(displayed).ToArray()),

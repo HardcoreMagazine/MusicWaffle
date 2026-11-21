@@ -1,12 +1,11 @@
-﻿using System.Text.Json.Serialization;
+﻿using System.ComponentModel;
+using System.Text.Json.Serialization;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Core.Database.Library;
-using MusicWaffle.Desktop.Converters;
 using MusicWaffle.Desktop.Converters.Json;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.GUI;
 
 namespace MusicWaffle.Desktop.Models.Settings;
@@ -64,6 +63,7 @@ internal partial class AppSettings
                 nameof(Track.Data.Album), 
                 nameof(Track.Data.Duration)),
             ColumnFactoryService.CreateColumnGroup(NavigationTarget.RecentlyAdded, 
+                ListSortDirection.Descending,
                 nameof(Track.Data.AddedAt), 
                 nameof(Track.Data.Title),
                 nameof(Track.Data.SubTitle), 
@@ -71,6 +71,7 @@ internal partial class AppSettings
                 nameof(Track.Data.Duration),
                 nameof(Track.Data.DateCreated)),
             ColumnFactoryService.CreateColumnGroup(NavigationTarget.RecentlyModified,
+                ListSortDirection.Descending,
                 nameof(Track.Data.DateModified),
                 nameof(Track.Data.Filename),
                 nameof(Track.Data.Title),
@@ -80,6 +81,7 @@ internal partial class AppSettings
                 nameof(Track.Lyrics.HasLyrics),
                 nameof(Track.Data.Duration)),
             ColumnFactoryService.CreateColumnGroup(NavigationTarget.PlaybackHistory, 
+                ListSortDirection.Descending,
                 nameof(Track.Data.LastPlayedAt),
                 nameof(Track.Data.Title),
                 nameof(Track.Data.SubTitle),
@@ -89,11 +91,12 @@ internal partial class AppSettings
                 nameof(Track.Data.Duration),
                 nameof(Track.Data.DateModified)),
             ColumnFactoryService.CreateColumnGroup(NavigationTarget.MostPlayed, 
+                ListSortDirection.Descending,
+                nameof(Track.Data.PlayCount),
                 nameof(Track.Data.Filename),
                 nameof(Track.Data.Title),
                 nameof(Track.Data.SubTitle),
                 nameof(Track.Data.Album),
-                nameof(Track.Data.PlayCount),
                 nameof(Track.Lyrics.HasLyrics),
                 nameof(Track.Data.Duration),
                 nameof(Track.Data.DateModified)),

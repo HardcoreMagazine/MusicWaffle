@@ -88,9 +88,9 @@ internal static class TrackManagerService
         return result;
     }
     
-    public static List<Track> GetRecentlyPlayed(int count = 50) => Open(Db.GetRecentlyPlayed(count), count * OverFetch);
-    public static List<Track> GetRecentlyAdded(int count = 50) => Open(Db.GetRecentlyAdded(count), count * OverFetch);
-    public static List<Track> GetRecentlyModified(int count = 50) => Open(Db.GetRecentlyModified(count), count * OverFetch);
+    public static List<Track> GetRecentlyPlayed(int count = 100) => Open(Db.GetRecentlyPlayed(count), count * OverFetch);
+    public static List<Track> GetRecentlyAdded(int count = 100) => Open(Db.GetRecentlyAdded(count), count * OverFetch);
+    public static List<Track> GetRecentlyModified(int count = 100) => Open(Db.GetRecentlyModified(count), count * OverFetch);
     public static List<Track> GetMostPlayed(int count = 25) => Open(Db.GetMostPlayed(count), count * OverFetch);
     
     public static void Merge(IEnumerable<Track> tracks) => Db.Merge(tracks.Where(x=>x.Data != null).Select(t => t.Data!));
