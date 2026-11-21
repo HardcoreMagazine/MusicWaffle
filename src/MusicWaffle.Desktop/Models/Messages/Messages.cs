@@ -13,7 +13,7 @@ internal static class Messages
     public sealed record QueueRequest(IMediaItem Item, TableAction Action);
     
     /// <summary>
-    /// Table -> Queue: several rows at once ("Items" in the order of the table, "Target" is the row the menu was opened on)
+    /// Table (multiple) -> Queue
     /// </summary>
     public sealed record QueueBatchRequest(IReadOnlyList<IMediaItem> Items, IMediaItem Target, TableAction Action);
     
@@ -68,12 +68,17 @@ internal static class Messages
     public sealed record RadioStationsChanged;
     
     /// <summary>
+    /// Menu -> Body
+    /// </summary>
+    public sealed record LibraryChanged;
+    
+    /// <summary>
     /// Service -> Queue
     /// </summary>
     public sealed record ItemDeleted(IMediaItem Item);
     
     /// <summary>
-    /// Service -> Queue: the file of the track was moved ("Track" is at its new place already, "OldLocation" is where it was)
+    /// Service -> Queue
     /// </summary>
     public sealed record TrackMoved(string OldLocation, Track Track);
     

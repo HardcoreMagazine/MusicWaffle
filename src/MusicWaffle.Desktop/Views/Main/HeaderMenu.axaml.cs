@@ -1,20 +1,28 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using CommunityToolkit.Mvvm.Messaging;
+using MusicWaffle.Core.Audio;
+using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Services.GUI;
 using MusicWaffle.Desktop.Services.Library;
 using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.Views.Dialog;
+using MusicWaffle.Localization;
 using MusicWaffle.Plugins.Models;
 
 namespace MusicWaffle.Desktop.Views.Main;
 
 internal partial class HeaderMenu : UserControl
 {
+    private const string IssuesUrl = "https://github.com/HardcoreMagazine/MusicWaffle/issues";
     private static readonly string LogsPath = 
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Logs");
     private Window Root => TopLevel.GetTopLevel(this) as Window;
@@ -30,6 +38,48 @@ internal partial class HeaderMenu : UserControl
     public void FocusSearchBox()
     {
         HeaderSearchBox.FocusAndSelectAll();
+    }
+    
+    private async void AddFilesBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem menuItem)
+        {
+            var options = new FilePickerOpenOptions
+            {
+                Title = LocalizationManager.Instance["Dialog_SelectAudioFile"],
+                AllowMultiple = true,
+                FileTypeFilter = 
+                [
+                    new FilePickerFileType(LocalizationManager.Instance["Setting_SupportedFormats"])
+                    {
+                        Patterns = SupportedFormats.Audio.Select(x => $"*{x}").ToArray()
+                    }
+                ]
+            };
+            
+            var files = await Root.StorageProvider.OpenFilePickerAsync(options);
+            if (files.Count > 0)
+            {
+                // no second run while this one works
+                menuItem.IsEnabled = false;
+                try
+                {
+                    var infos = files.Select(x => new FileInfo(x.Path.LocalPath)).ToArray();
+                    
+                    // new files are added, changed files are updated, the files the library holds as they are stay untouched
+                    var tracks = await Task.Run(() => TrackManagerService.GetByLocations(infos));
+                    if (tracks.Count > 0)
+                    {
+                        // the tables on screen are snapshots: ask them to reload
+                        WeakReferenceMessenger.Default.Send(new Messages.LibraryChanged());
+                    }
+                }
+                finally
+                {
+                    menuItem.IsEnabled = true;
+                }
+            }
+        }
     }
     
     private void SettingsBtnOnClick(object? sender, RoutedEventArgs e)
@@ -107,6 +157,21 @@ internal partial class HeaderMenu : UserControl
         if (directory.Exists)
         {
             await Root.Launcher.LaunchDirectoryInfoAsync(directory);
+        }
+    }
+    
+    private async void OnlineHelpBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!await Root.Launcher.LaunchUriAsync(new Uri(IssuesUrl)))
+            {
+                Log.Write(LogType.ERROR, $"[HeaderMenu] Failed to open '{IssuesUrl}'");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[HeaderMenu] Failed to open '{IssuesUrl}': '{ex.Message}'");
         }
     }
     

@@ -20,6 +20,7 @@ namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 internal partial class BodyViewModel : ViewModelBase, 
     IRecipient<Messages.LocateRequest>, 
     IRecipient<Messages.RadioStationsChanged>,
+    IRecipient<Messages.LibraryChanged>,
     IRecipient<Messages.FolderContentChanged>,
     IRecipient<Messages.QueueRequest>,
     IRecipient<Messages.AlbumRatingChanged>,
@@ -61,6 +62,16 @@ internal partial class BodyViewModel : ViewModelBase,
         if (ContentTable.Target == NavigationTarget.OnlineRadio)
         {
             _ = ShowAsync(NavigationTarget.OnlineRadio, () => LoadRows(NavigationTarget.OnlineRadio), ++_requestId);
+        }
+    }
+    
+    public void Receive(Messages.LibraryChanged message)
+    {
+        // only the tables that can list a file that was just added: the others have nothing to refresh
+        if (ContentTable.Target is { } target 
+            && target is NavigationTarget.Music or NavigationTarget.RecentlyAdded or NavigationTarget.RecentlyModified)
+        {
+            _ = ShowAsync(target, () => LoadRows(target), ++_requestId);
         }
     }
     

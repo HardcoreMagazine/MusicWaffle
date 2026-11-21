@@ -26,28 +26,33 @@ internal static class LibraryScannerService
                     .Distinct(PathComparer)
                     .ToList();
                 var files = GetFiles(roots, maxDepth);
-                foreach (var chunk in files.Chunk(BatchSize))
-                {
-                    var tracks = new List<Track>();
-                    foreach (var file in chunk)
-                    {
-                        try
-                        {
-                            tracks.Add(new Track(file));
-                        }
-                        catch (Exception ex)
-                        {
-                            Log.Write(LogType.ERROR, $"[LibraryScannerService] Skipped '{file.FullName}': '{ex.Message}'");
-                        }
-                    }
-                    TrackManagerService.Merge(tracks);
-                }
+                MergeFiles(files);
             }
             catch (Exception ex)
             {
                 Log.Write(LogType.ERROR, $"[LibraryScannerService] Scan stopped: '{ex.Message}'");
             }
         });
+    }
+    
+    private static void MergeFiles(List<FileInfo> files)
+    {
+        foreach (var chunk in files.Chunk(BatchSize))
+        {
+            var tracks = new List<Track>();
+            foreach (var file in chunk)
+            {
+                try
+                {
+                    tracks.Add(new Track(file));
+                }
+                catch (Exception ex)
+                {
+                    Log.Write(LogType.ERROR, $"[LibraryScannerService] Skipped '{file.FullName}': '{ex.Message}'");
+                }
+            }
+            TrackManagerService.Merge(tracks);
+        }
     }
     
     private static List<FileInfo> GetFiles(List<string> roots, int maxDepth)

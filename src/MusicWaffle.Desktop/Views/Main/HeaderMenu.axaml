@@ -11,9 +11,8 @@
                 <!-- Application Menu -->
                 <Menu DockPanel.Dock="Top">
                     <MenuItem Header="{loc:Localize DockMenu_File}">
-                        <!--TEMP DISABLED-->
                         <MenuItem Header="{loc:Localize DockMenu_AddFilesToLibrary}"
-                                  IsEnabled="False"/>
+                                  Click="AddFilesBtnOnClick"/>
                         
                         <MenuItem Header="{loc:Localize DockMenu_Settings}" 
                                   Click="SettingsBtnOnClick"/>
@@ -40,9 +39,8 @@
                         <MenuItem Header="{loc:Localize DockMenu_OpenLogsDirectory}" 
                                   Click="OpenLogsOnClick"/>
                         
-                        <!--TEMP DISABLED-->
                         <MenuItem Header="{loc:Localize DockMenu_OnlineHelp}" 
-                                  IsEnabled="False"/>
+                                  Click="OnlineHelpBtnOnClick"/>
                         
                         <MenuItem Header="{loc:Localize DockMenu_About}" 
                                   Click="AboutBtnOnClick"/>
