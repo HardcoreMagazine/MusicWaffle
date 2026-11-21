@@ -26,7 +26,7 @@ This guide starts off where the [quick start](PLUGIN-QUICKSTART.md) ends: you ha
 - [5. The context](#5-the-context) — IPluginContext: everything the application gives to a plugin.
 - [6. Permissions](#6-permissions) — The seven permissions, what each one allows, and how to check them.
 - [7. Menus](#7-menus) — Where items can go, what they can do, and how they behave.
-- [8. The track editor](#8-the-track-editor) — Buttons in the track editor that change what the user is editing.
+- [8. The track editor](#8-the-track-editor) — Buttons that change what the user is editing, and checkboxes that pass a choice to the plugin.
 - [9. The settings page](#9-the-settings-page) — A settings page without any UI code, and stored values.
 - [10. Messages and questions](#10-messages-and-questions) — Three small windows for a message, a yes/no question and a text.
 - [11. The library](#11-the-library) — Tracks, playlists and radio stations the application knows.
@@ -90,7 +90,7 @@ On Linux the base is `$XDG_CONFIG_HOME` when it is set.
 
 A plugin can:
 
-- add items to menus ([7. Menus](#7-menus)) and buttons to the track editor ([8. The track editor](#8-the-track-editor));
+- add items to menus ([7. Menus](#7-menus)) and buttons and checkboxes to the track editor ([8. The track editor](#8-the-track-editor));
 - have a settings page ([9. The settings page](#9-the-settings-page));
 - show messages and questions ([10. Messages and questions](#10-messages-and-questions));
 - read the library ([11. The library](#11-the-library)), and read and write track files ([12. Track files](#12-track-files));
@@ -167,11 +167,11 @@ The entry library (the one named in `entry`) must contain **exactly one** public
 | `InitializeAsync(context, cancellationToken)` | once, when the plugin starts | 10 seconds. The token is cancelled when they run out |
 | `ShutdownAsync()` | when the plugin stops | 5 seconds |
 
-**InitializeAsync** is where you set things up: add menu items and editor buttons, declare the settings page, subscribe to events, read settings. Keep it quick. Slow work (a first download, a database scan) goes to a task of its own, so that `InitializeAsync` can return.
+**InitializeAsync** is where you set things up: add menu items, editor buttons and checkboxes, declare the settings page, subscribe to events, read settings. Keep it quick. Slow work (a first download, a database scan) goes to a task of its own, so that `InitializeAsync` can return.
 
 If `InitializeAsync` throws, or does not return in time, the plugin is **Faulted** and switched off ([18. Statuses, failures and auto-disable](#18-statuses-failures-and-auto-disable)).
 
-**ShutdownAsync** is where you stop what you started: cancel tasks, close files, stop timers. After it returns, the plugin is unloaded. You do not remove menu items, editor buttons or event handlers yourself: the application does that, closes any window the plugin still has open, and saves its settings.
+**ShutdownAsync** is where you stop what you started: cancel tasks, close files, stop timers. After it returns, the plugin is unloaded. You do not remove menu items, editor buttons, editor checkboxes or event handlers yourself: the application does that, closes any window the plugin still has open, and saves its settings.
 
 `ShutdownAsync` is also called after an `InitializeAsync` that failed or timed out. Fields can still be `null` at that point, so write it with care.
 
@@ -233,7 +233,7 @@ public sealed class LifecyclePlugin : IPlugin
 
 1. The library is loaded in its own context. The class is found and created.
 2. The context is made and `InitializeAsync` runs. The plugin is now **Running**.
-3. When the user unticks the plugin, or the application exits, `ShutdownAsync` runs. Then the context is disposed: handlers, menu items and editor buttons go, open windows close, settings are saved. Then the library is unloaded.
+3. When the user unticks the plugin, or the application exits, `ShutdownAsync` runs. Then the context is disposed: handlers, menu items, editor buttons and checkboxes go, open windows close, settings are saved. Then the library is unloaded.
 
 The next start begins at step 1 with a new instance. Whatever must survive goes to settings ([9. The settings page](#9-the-settings-page)) or to the data folder.
 
@@ -342,7 +342,7 @@ One chapter for each thing a plugin can use. They can be read in any order, so u
 | `Log` | The application log ([The log](#the-log)) | none |
 | `Settings` | Stored values and the settings page ([9. The settings page](#9-the-settings-page)) | none |
 | `Menu` | Menu items ([7. Menus](#7-menus)) | none |
-| `Editor` | Buttons of the track editor ([8. The track editor](#8-the-track-editor)) | none |
+| `Editor` | Buttons and checkboxes of the track editor ([8. The track editor](#8-the-track-editor)) | none |
 | `UI` | Messages and questions ([10. Messages and questions](#10-messages-and-questions)) | none |
 | `HTTP` | Web requests ([15. Web requests](#15-web-requests)) | `network` |
 | `Library` | Tracks, playlists and radio stations ([11. The library](#11-the-library)) | `library.read` |
@@ -525,11 +525,13 @@ context.Menu.Remove("record");
 
 ## 8. The track editor
 
-*In this chapter:* [The button](#the-button) · [The draft](#the-draft)
+*In this chapter:* [The button](#the-button) · [The draft](#the-draft) · [The checkbox](#the-checkbox)
 
-The track editor has three tabs a plugin can put buttons on: `Properties` (the tags), `Lyrics` and `CoverArt` (the pictures). No permission is needed.
+The track editor has three tabs a plugin can put buttons and checkboxes on: `Properties` (the tags), `Lyrics` and `CoverArt` (the pictures). No permission is needed.
 
 An editor button is **not** a menu item. A menu item changes the file. An editor button changes the **draft**, which is what the user sees in the editor right now, typed changes included. Nothing is written until the user presses Apply, or moves to another track. It is treated like text the user typed by hand, so the user keeps control.
+
+An editor checkbox is for a choice that is not a tag, for example "leave this track alone". The plugin hears the choice when the user applies the changes ([The checkbox](#the-checkbox)).
 
 ### The button
 
@@ -537,7 +539,7 @@ An `EditorActionDescriptor` has these properties.
 
 | Property | What it does |
 |---|---|
-| `ID` | Required. Unique inside the plugin, among its editor buttons |
+| `ID` | Required. Unique inside the plugin, among all its editor buttons and checkboxes, on every tab |
 | `Text` | Required. Shown as it is. There is no `GetText`: to change it, remove the button and add it again |
 | `Execute` | Required. Called on a click. The button stays disabled until the task ends |
 | `IsVisible`, `IsEnabled` | Asked every time the editor shows a track. Keep them quick. If one throws, the button is hidden or disabled |
@@ -590,6 +592,57 @@ public static async Task CopyFrontToBackAsync(EditorContext editor)
     }
 }
 ```
+
+### The checkbox
+
+An `EditorToggleDescriptor` puts a checkbox on a tab. Clicking it changes nothing yet: the plugin hears the choice of the user when the editor applies its changes (the Apply button, Previous or Next), after the track was written. If the user cancels, the choice is dropped and the plugin hears nothing.
+
+| Property | What it does |
+|---|---|
+| `ID` | Required. Unique inside the plugin, among all its editor buttons and checkboxes, on every tab |
+| `Text` | Required. Shown as it is. There is no `GetText`: to change it, remove the checkbox and add it again |
+| `GetValue` | Required. The state the checkbox starts with. Asked every time the editor shows a track |
+| `Apply` | Required. Called with the state the user chose, and only if it differs from what `GetValue` said |
+| `IsVisible`, `IsEnabled` | Asked every time the editor shows a track |
+| `Order` | Lowest first, then in the order they were added |
+
+`GetValue`, `IsVisible` and `IsEnabled` must be quick. If `IsVisible` throws, the checkbox is hidden. If `IsEnabled` throws, it is disabled. If `GetValue` throws, it is hidden too, because its state is not known.
+
+`GetValue`, `IsVisible`, `IsEnabled` and `Apply` get the same `EditorContext` as a button. `Apply` gets the state the user chose as well.
+
+```csharp
+context.Editor.AddToggle(EditorSlot.Properties, new EditorToggleDescriptor
+{
+    ID = "leave-alone",
+    Text = "Leave this track alone",
+    // the state the box starts with: asked every time the editor shows a track
+    GetValue = editor => context.Settings.Get(editor.Track.Location, false),
+    // the choice of the user: called once the track is applied, and only when it differs from GetValue
+    Apply = (editor, value) =>
+    {
+        if (value)
+        {
+            context.Settings.Set(editor.Track.Location, true);
+        }
+        else
+        {
+            context.Settings.Remove(editor.Track.Location);
+        }
+        return Task.CompletedTask;
+    }
+});
+```
+
+Here the plugin keeps the choice in its settings, under the location of the file, and `GetValue` reads it from there.
+
+- Only the checkboxes the user changed are called. Checkboxes changed together are applied at the same time.
+- `Apply` runs on a thread pool thread, after the track was written. The Apply button closes the editor, and Previous and Next show another track, so do not use `Session` there. `Track` is still the track as the editor showed it: `Track.Location` tells which file it was.
+- If only checkboxes changed, the file is not written, and `Apply` is called at once. If writing the file fails, `Apply` is not called.
+- A disabled checkbox keeps its state, and `Apply` is never called for it.
+- `GetValue` is asked again the next time the editor shows the track, so it must report what `Apply` stored. Otherwise the checkbox shows the old state again.
+- An exception in `Apply` is logged, nothing more.
+- `AddToggle` throws `ArgumentException` for a missing `ID`, `Text`, `GetValue` or `Apply`, and when the plugin has a button or a checkbox with the same `ID` already. `RemoveToggle(id)` does nothing when there is no such checkbox.
+- Like buttons, checkboxes go away when the plugin stops. You never remove them on shutdown.
 
 ---
 
@@ -1176,7 +1229,7 @@ context.Menu.Add(MenuSlot.PluginsMenu, new MenuItemDescriptor
     Execute = _ => context.UI.ShowMessageAsync(texts["Title_Hello"], texts["Message_Hello"])
 });
 
-// fixed texts (a settings page, an editor button) are built again when the language changes
+// fixed texts (a settings page, an editor button or checkbox) are built again when the language changes
 context.LanguageChanged += language => texts.Load(language);
 ```
 
@@ -1189,6 +1242,7 @@ What follows the language by itself, and what does not:
 | Message and question windows | Yes, you read the text when you show it | Nothing |
 | Settings page | No, it is built when you call `SetPage` | Call `SetPage` again in `LanguageChanged` |
 | Editor button | No, it has no `GetText` | `RemoveAction`, then `AddAction` again in `LanguageChanged` |
+| Editor checkbox | No, it has no `GetText` | `RemoveToggle`, then `AddToggle` again in `LanguageChanged` |
 
 ---
 
@@ -1204,7 +1258,7 @@ How a plugin behaves while it runs, three plugins to learn from, and what to do 
 
 ### Where your code runs
 
-Everything the application calls in your plugin runs on a **thread pool thread**, never on the window's thread: `InitializeAsync` and `ShutdownAsync`, menu actions, editor actions, event handlers, `Changed` handlers and setting buttons. You do not need to move anywhere to call the API. When a call has to touch the window (a message, a menu, a write that updates the tables), the application moves to the right thread by itself.
+Everything the application calls in your plugin runs on a **thread pool thread**, never on the window's thread: `InitializeAsync` and `ShutdownAsync`, menu actions, editor actions, `Apply` of editor checkboxes, event handlers, `Changed` handlers and setting buttons. You do not need to move anywhere to call the API. When a call has to touch the window (a message, a menu, a write that updates the tables), the application moves to the right thread by itself.
 
 Do not block. Use `await`, not `.Result` or `.Wait()`.
 
@@ -1216,6 +1270,7 @@ Do not block. Use `await`, not `.Result` or `.Wait()`.
 | `Changed` handlers ([Reading and writing values](#reading-and-writing-values)) | One at a time, in order |
 | A menu action | Every click starts its own call. Two clicks can overlap |
 | An editor action, a setting button | The button is disabled until its task ends, so it never overlaps itself |
+| `Apply` of an editor checkbox | Checkboxes changed together are applied at the same time, so two calls can overlap |
 
 And any of them can run at the same time as the others: a click while an event handler works, a handler while a `Changed` handler works.
 
@@ -1223,7 +1278,7 @@ So data that is touched from more than one of these needs a `lock` ([Play log](#
 
 ### Exceptions
 
-An exception that leaves your menu action, event handler, `Changed` handler or button is caught and logged by the application, and nothing else happens. Your own background work is different. A task that nobody awaits loses its exception silently, and an exception on a thread you started yourself, in a timer callback, or in `async void` code can **crash the whole application**.
+An exception that leaves your menu action, event handler, `Changed` handler, button or checkbox is caught and logged by the application, and nothing else happens. Your own background work is different. A task that nobody awaits loses its exception silently, and an exception on a thread you started yourself, in a timer callback, or in `async void` code can **crash the whole application**.
 
 So the top of every background loop, thread, timer callback and fire-and-forget task gets a `try` / `catch` that logs ([A full skeleton](#a-full-skeleton) and [Sleep timer](#sleep-timer) do it).
 
@@ -1686,6 +1741,7 @@ The application log is the first place to look. Every line of a plugin starts wi
 | **Faulted: Could not load file or assembly 'X'** | A library is missing in the plugin folder, or the application has an older version of it | Copy all of the build output, including `.deps.json` ([Libraries your plugin needs](#libraries-your-plugin-needs)) |
 | **Faulted: The plugin has no permission 'x' ...** | A call in `InitializeAsync` needs a permission that is not listed | Add it to `permissions` |
 | **Faulted: Menu item 'x' is added already** | Two items with the same `ID` | Make the IDs unique |
+| **Faulted: Editor action 'x' is added already** (or *Editor checkbox 'x'*) | Two buttons or checkboxes of the plugin have the same `ID`, on any tab | Make the IDs unique |
 
 ### Menus, buttons and settings
 
@@ -1697,7 +1753,10 @@ The application log is the first place to look. Every line of a plugin starts wi
 | Clicking does nothing | `Execute` threw. The log says "Menu item 'x' failed" | Fix the cause, and catch what you can handle |
 | The text does not follow the language | A plain `Text` is fixed when the item is added | Add `GetText` ([Using it](#using-it)) |
 | The editor button is missing or grey | Wrong tab, `IsVisible` or `IsEnabled`, or its own task is still running | Check the slot ([8. The track editor](#8-the-track-editor)) |
-| `InvalidOperationException`: "The editor shows another track now" | The user moved to another track while your button worked | Expected. Stop quietly |
+| The editor checkbox is missing or grey | Wrong tab, `IsVisible` or `IsEnabled`, or `GetValue` threw (the log tells) | Check the slot, and the three functions ([The checkbox](#the-checkbox)) |
+| `Apply` of the checkbox is not called | The user cancelled, or did not change the state, or the checkbox is disabled, or the file could not be written | Expected. `Apply` is called only for a choice that was applied and changed ([The checkbox](#the-checkbox)) |
+| The checkbox shows the old state again | `GetValue` still reports the old state | Make `GetValue` report what `Apply` stored |
+| `InvalidOperationException`: "The editor shows another track now" | The user moved to another track while your button worked, or `Apply` of a checkbox used `Session` | Expected for a button: stop quietly. Do not use `Session` in `Apply` |
 | The settings page is missing | The plugin is not Running, or `SetPage` threw (the log tells) | Check the status and the page ([Describing the page](#describing-the-page)) |
 | The code sees another value than the page shows | The `Default` of the page and the default given to `Get` differ | Make them equal |
 | A setting is lost | Settings are saved half a second after the change. A crash in between loses it. An unreadable `settings.json` is replaced by defaults | Nothing to fix, but do not rely on the last half second |
@@ -1735,14 +1794,14 @@ The application log is the first place to look. Every line of a plugin starts wi
 - [ ] `ShutdownAsync` stops everything, in under 5 seconds, also after a half-done start.
 - [ ] Every background task, thread and timer catches its exceptions.
 - [ ] Data touched from several places is behind a lock.
-- [ ] `IsVisible`, `IsEnabled` and `GetText` are quick and never touch files or the network.
+- [ ] `IsVisible`, `IsEnabled`, `GetValue` and `GetText` are quick and never touch files or the network.
 - [ ] Menu items that can work with several rows have `AllowMultiple`, and show one message at the end.
 - [ ] No keys, passwords or personal data in the log.
 
 **Texts**
 
-- [ ] Every shown text comes from your own files: menu items, settings page, editor buttons, windows.
-- [ ] The settings page and the editor buttons are rebuilt when the language changes.
+- [ ] Every shown text comes from your own files: menu items, settings page, editor buttons and checkboxes, windows.
+- [ ] The settings page, the editor buttons and the editor checkboxes are rebuilt when the language changes.
 - [ ] The defaults on the settings page are the defaults given to `Get`.
 
 **Tried**
@@ -1840,6 +1899,8 @@ public interface IPluginEditor
 {
     public void AddAction(EditorSlot slot, EditorActionDescriptor action);
     public void RemoveAction(string id);
+    public void AddToggle(EditorSlot slot, EditorToggleDescriptor toggle);
+    public void RemoveToggle(string id);
 }
 ```
 
@@ -2056,6 +2117,17 @@ public sealed record EditorActionDescriptor
     public required string ID { get; init; }
     public required string Text { get; init; }
     public required Func<EditorContext, Task> Execute { get; init; }
+    public Func<EditorContext, bool>? IsVisible { get; init; }
+    public Func<EditorContext, bool>? IsEnabled { get; init; }
+    public int Order { get; init; }
+}
+
+public sealed record EditorToggleDescriptor
+{
+    public required string ID { get; init; }
+    public required string Text { get; init; }
+    public required Func<EditorContext, bool> GetValue { get; init; }
+    public required Func<EditorContext, bool, Task> Apply { get; init; }
     public Func<EditorContext, bool>? IsVisible { get; init; }
     public Func<EditorContext, bool>? IsEnabled { get; init; }
     public int Order { get; init; }

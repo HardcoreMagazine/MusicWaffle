@@ -1,6 +1,6 @@
 # MusicWaffle plugins: quick start
 
-A plugin is a small .NET library that adds menu items, editor buttons or background work to MusicWaffle. 
+A plugin is a small .NET library that adds menu items, editor buttons, editor checkboxes or background work to MusicWaffle. 
 
 This page takes you from nothing to a working plugin in about 15 minutes.
 
