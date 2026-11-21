@@ -7,6 +7,15 @@ namespace MusicWaffle.Plugins.Models;
 /// </summary>
 public sealed class HTTPResponse
 {
+    /// <summary>
+    /// "Data" as text: in the encoding the server named, UTF-8 when there is none; a BOM is skipped
+    /// </summary>
+    public string Body => _body ??= Decode();
+    public bool IsSuccess => StatusCode is >= 200 and < 300;
+    
+    /// <summary>
+    /// HTTP status code
+    /// </summary>
     public required int StatusCode { get; init; }
     
     /// <summary>
@@ -33,13 +42,6 @@ public sealed class HTTPResponse
     /// Headers of the answer (a header that came twice is joined with ", ")
     /// </summary>
     public IReadOnlyDictionary<string, string> Headers { get; init; } = new Dictionary<string, string>();
-    
-    public bool IsSuccess => StatusCode is >= 200 and < 300;
-    
-    /// <summary>
-    /// "Data" as text: in the encoding the server named, UTF-8 when there is none; a BOM is skipped
-    /// </summary>
-    public string Body => _body ??= Decode();
     
     private string? _body;
     

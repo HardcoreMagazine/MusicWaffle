@@ -17,16 +17,20 @@ namespace MusicWaffle.Desktop.ViewModels.Dialog;
 /// </summary>
 internal partial class EqualizerViewModel : ViewModelBase
 {
-    public IReadOnlyList<EqualizerBandViewModel> Bands { get; }
     public IReadOnlyList<EqualizerPreset> Presets => EqualizerPreset.All;
+    
     public string PreampText => EqualizerBandViewModel.FormatGain(Preamp);
+    
     public string SpeedText => $"{Speed.ToString("0.00", CultureInfo.CurrentCulture)}x";
+    
     public string BalanceText => Math.Round(Balance * 100d) switch
     {
         < 0d and var left => $"{LocalizationManager.Instance["Equalizer_Left"]} {-left:0}%",
         > 0d and var right => $"{LocalizationManager.Instance["Equalizer_Right"]} {right:0}%",
         _ => LocalizationManager.Instance["Equalizer_Center"]
     };
+    
+    public IReadOnlyList<EqualizerBandViewModel> Bands { get; }
     
     [ObservableProperty]
     private bool _isEqualizerEnabled;
@@ -46,7 +50,8 @@ internal partial class EqualizerViewModel : ViewModelBase
     /// <summary>
     /// Speed slider position -1..1 with 1x in the middle: left half 0.2x..1x, right half 1x..3x
     /// </summary>
-    [ObservableProperty] private double _speedPosition;
+    [ObservableProperty]
+    private double _speedPosition;
     
     /// <summary>
     /// Preset that matches the bands, null (shown as "Custom") when none does
@@ -63,7 +68,7 @@ internal partial class EqualizerViewModel : ViewModelBase
         _settingsService = settingsService;
         _player = player;
         
-        Bands = AudioEffects.Frequencies.Select(x => new EqualizerBandViewModel(x, OnBandChanged)).ToList();
+        Bands = AudioEffects.Frequencies.Select(x => new EqualizerBandViewModel(x, UpdateBandChanged)).ToList();
         Load(_settingsService.Live.Effects);
     }
     
@@ -77,17 +82,6 @@ internal partial class EqualizerViewModel : ViewModelBase
         if (!_loading)
         {
             Speed = ToSpeed(value);
-        }
-    }
-    
-    private void OnBandChanged()
-    {
-        if (!_loading)
-        {
-            _loading = true;
-            SelectedPreset = FindPreset();
-            _loading = false;
-            Store();
         }
     }
     
@@ -119,6 +113,17 @@ internal partial class EqualizerViewModel : ViewModelBase
     {
         Load(new AudioEffects());
         Store();
+    }
+    
+    private void UpdateBandChanged()
+    {
+        if (!_loading)
+        {
+            _loading = true;
+            SelectedPreset = FindPreset();
+            _loading = false;
+            Store();
+        }
     }
     
     private void Load(AudioEffects effects)

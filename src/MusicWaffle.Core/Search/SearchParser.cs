@@ -196,15 +196,19 @@ internal class SearchParser
                     Next();
                     return ParseFilter(token, ToOperator(next.Text));
                 }
-                else if (next is { Kind: SearchTokenKind.Word, IsValue: false } 
-                         && IsKnownField(token.Text) && Peek(1) is { Kind: SearchTokenKind.Word or SearchTokenKind.Quoted }
-                         && (next.Text.Equals("contains", StringComparison.OrdinalIgnoreCase) 
-                             || next.Text.Equals("like", StringComparison.OrdinalIgnoreCase)))
+                else
                 {
-                    Next();
-                    return ParseFilter(token, next.Text.Equals("like", StringComparison.OrdinalIgnoreCase) 
-                        ? SearchOperator.Like 
-                        : SearchOperator.Contains);
+                    if (next is { Kind: SearchTokenKind.Word, IsValue: false }
+                        && IsKnownField(token.Text) && Peek(1) is
+                            { Kind: SearchTokenKind.Word or SearchTokenKind.Quoted }
+                        && (next.Text.Equals("contains", StringComparison.OrdinalIgnoreCase)
+                            || next.Text.Equals("like", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        Next();
+                        return ParseFilter(token, next.Text.Equals("like", StringComparison.OrdinalIgnoreCase)
+                            ? SearchOperator.Like
+                            : SearchOperator.Contains);
+                    }
                 }
                 return new WordNode(token.Text, false);
             default:
@@ -289,15 +293,20 @@ internal class SearchParser
                 return null;
             }
         }
-        else if (name.Equals("type", StringComparison.OrdinalIgnoreCase))
+        else
         {
-            if (!SearchSchemas.TryParseTarget(valueToken.Text, out var typed))
+            if (name.Equals("type", StringComparison.OrdinalIgnoreCase))
             {
-                Fail("Search_Error_UnknownType", valueToken.Start, valueToken.End - valueToken.Start, valueToken.Text);
-                return null;
+                if (!SearchSchemas.TryParseTarget(valueToken.Text, out var typed))
+                {
+                    Fail("Search_Error_UnknownType", valueToken.Start, valueToken.End - valueToken.Start,
+                        valueToken.Text);
+                    return null;
+                }
+
+                AddTarget(typed, fieldToken.Start, valueToken.End - fieldToken.Start);
+                return null; // the type is not a condition
             }
-            AddTarget(typed, fieldToken.Start, valueToken.End - fieldToken.Start);
-            return null; // the type is not a condition
         }
         
         var value = valueToken.Text;

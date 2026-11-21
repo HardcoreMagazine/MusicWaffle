@@ -23,14 +23,20 @@ internal partial class FileExplorerViewModel : ViewModelBase
     
     [ObservableProperty] private FileNodeViewModel? _selectedNode;
     
-    private Task _activeLoadTask = Task.CompletedTask;
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() 
         ? StringComparison.Ordinal 
         : StringComparison.OrdinalIgnoreCase; 
     
+    private Task _activeLoadTask = Task.CompletedTask;
+    
     public FileExplorerViewModel()
     {
         LoadNavigationTree();
+    }
+    
+    partial void OnSelectedNodeChanged(FileNodeViewModel? value)
+    {
+        _activeLoadTask = LoadFilesForFolderAsync(value?.FullPath);
     }
     
     public List<DynamicTreeNode> ExportDirectoryNodes()
@@ -218,11 +224,6 @@ internal partial class FileExplorerViewModel : ViewModelBase
         }
         
         return null;
-    }
-    
-    partial void OnSelectedNodeChanged(FileNodeViewModel? value)
-    {
-        _activeLoadTask = LoadFilesForFolderAsync(value?.FullPath);
     }
     
     private async Task LoadFilesForFolderAsync(string? folderPath)

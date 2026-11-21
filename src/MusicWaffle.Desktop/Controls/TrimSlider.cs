@@ -20,48 +20,36 @@ internal class TrimSlider : Control
 {
     public static readonly StyledProperty<double> MaximumProperty = 
         AvaloniaProperty.Register<TrimSlider, double>(nameof(Maximum), 1d);
+    
     public static readonly StyledProperty<double> StartProperty = 
         AvaloniaProperty.Register<TrimSlider, double>(nameof(Start), 0d, defaultBindingMode: BindingMode.TwoWay);
+    
     public static readonly StyledProperty<double> EndProperty = 
         AvaloniaProperty.Register<TrimSlider, double>(nameof(End), 1d, defaultBindingMode: BindingMode.TwoWay);
+    
     public static readonly StyledProperty<double> PositionProperty = 
         AvaloniaProperty.Register<TrimSlider, double>(nameof(Position), 0d, defaultBindingMode: BindingMode.TwoWay);
+    
     public static readonly StyledProperty<double> ViewStartProperty = 
         AvaloniaProperty.Register<TrimSlider, double>(nameof(ViewStart), 0d, defaultBindingMode: BindingMode.TwoWay);
+    
     public static readonly StyledProperty<double> ViewEndProperty = 
         AvaloniaProperty.Register<TrimSlider, double>(nameof(ViewEnd), 1d, defaultBindingMode: BindingMode.TwoWay);
+    
     public static readonly StyledProperty<IBrush?> TrackBrushProperty = 
         AvaloniaProperty.Register<TrimSlider, IBrush?>(nameof(TrackBrush));
+    
     public static readonly StyledProperty<IBrush?> TickBrushProperty = 
         AvaloniaProperty.Register<TrimSlider, IBrush?>(nameof(TickBrush));
+    
     public static readonly StyledProperty<IBrush?> RangeBrushProperty = 
         AvaloniaProperty.Register<TrimSlider, IBrush?>(nameof(RangeBrush));
+    
     public static readonly StyledProperty<IBrush?> MarkerBrushProperty = 
         AvaloniaProperty.Register<TrimSlider, IBrush?>(nameof(MarkerBrush));
+    
     public static readonly StyledProperty<IBrush?> PlayHeadBrushProperty = 
         AvaloniaProperty.Register<TrimSlider, IBrush?>(nameof(PlayHeadBrush));
-    
-    private const double MarkerWidth = 8d;
-    private const double PlayHeadWidth = 6d;
-    private const double EdgeBarWidth = 3d;
-    private const double ScrollHeight = 10d;
-    private const double ScrollGap = 4d;
-    private const double ScrollThumbMinWidth = 12d;
-    private const double GrabDistance = 10d; // px: a press this close to a marker's handle does not move the marker
-    private const double MinGap = 1d; // seconds between the markers
-    private const double MinView = 0.1d; // seconds visible at the maximum zoom
-    private static readonly double[] TickSteps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
-    
-    private SliderSeekTarget _target = SliderSeekTarget.None;
-    private double _grabOffset;
-    
-    static TrimSlider()
-    {
-        // brushes change at runtime (theme): a new brush repaints the control
-        AffectsRender<TrimSlider>(
-            MaximumProperty, StartProperty, EndProperty, PositionProperty, ViewStartProperty, ViewEndProperty,
-            TrackBrushProperty, TickBrushProperty, RangeBrushProperty, MarkerBrushProperty, PlayHeadBrushProperty);
-    }
     
     public double Maximum
     {
@@ -132,9 +120,29 @@ internal class TrimSlider : Control
         set => SetValue(PlayHeadBrushProperty, value);
     }
     
+    private const double MarkerWidth = 8d;
+    private const double PlayHeadWidth = 6d;
+    private const double EdgeBarWidth = 3d;
+    private const double ScrollHeight = 10d;
+    private const double ScrollGap = 4d;
+    private const double ScrollThumbMinWidth = 12d;
+    private const double GrabDistance = 10d; // px: a press this close to a marker's handle does not move the marker
+    private const double MinGap = 1d; // seconds between the markers
+    private const double MinView = 0.1d; // seconds visible at the maximum zoom
+    private static readonly double[] TickSteps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
     private double ViewLength => Math.Max(ViewEnd - ViewStart, MinView);
     private double MainHeight => Math.Max(Bounds.Height - ScrollHeight - ScrollGap, 0d);
     private bool IsZoomed => Maximum > 0d && ViewLength < Maximum - 0.001d;
+    private SliderSeekTarget _target = SliderSeekTarget.None;
+    private double _grabOffset;
+    
+    static TrimSlider()
+    {
+        // brushes change at runtime (theme): a new brush repaints the control
+        AffectsRender<TrimSlider>(
+            MaximumProperty, StartProperty, EndProperty, PositionProperty, ViewStartProperty, ViewEndProperty,
+            TrackBrushProperty, TickBrushProperty, RangeBrushProperty, MarkerBrushProperty, PlayHeadBrushProperty);
+    }
     
     public override void Render(DrawingContext context)
     {

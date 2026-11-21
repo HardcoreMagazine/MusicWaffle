@@ -25,13 +25,14 @@ internal partial class BodyViewModel : ViewModelBase,
     IRecipient<Messages.AlbumRatingChanged>,
     IRecipient<Messages.TrackMoved>
 {
+    public AppSettings.GUISettings GUISettings => SettingsService.Live.GUI;
+    
     public NavigationViewModel Navigation { get; }
     public ContentTableViewModel ContentTable { get; }
     public QueueViewModel Queue { get; }
-    public AppSettings.GUISettings GUISettings => SettingsService.Live.GUI;
     
-    private SettingsService SettingsService { get; init; }
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+    private SettingsService SettingsService { get; init; }
     private int _requestId = 0;
     private IMediaItem? _pendingLocate;
     

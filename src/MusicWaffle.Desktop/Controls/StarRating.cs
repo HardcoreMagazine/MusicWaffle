@@ -15,28 +15,17 @@ namespace MusicWaffle.Desktop.Controls;
 internal class StarRating : Control
 {
     public static readonly StyledProperty<int> ValueProperty = 
-        AvaloniaProperty.Register<StarRating, int>(nameof(Value), 0, defaultBindingMode: BindingMode.TwoWay, coerce: (_, value) => Math.Clamp(value, 0, MaxValue));
+        AvaloniaProperty.Register<StarRating, int>(nameof(Value), 0,
+            defaultBindingMode: BindingMode.TwoWay, coerce: (_, value) => Math.Clamp(value, 0, MaxValue));
+    
     public static readonly StyledProperty<Geometry?> StarGeometryProperty = 
         AvaloniaProperty.Register<StarRating, Geometry?>(nameof(StarGeometry));
+    
     public static readonly StyledProperty<IBrush?> FilledBrushProperty = 
         AvaloniaProperty.Register<StarRating, IBrush?>(nameof(FilledBrush));
+    
     public static readonly StyledProperty<IBrush?> EmptyBrushProperty = 
         AvaloniaProperty.Register<StarRating, IBrush?>(nameof(EmptyBrush));
-    
-    private const int MaxValue = 5;
-    private const double StarSize = 20d;
-    private const double StarSpacing = 5d;
-    private const double EmptyOpacity = 0.3d;
-    
-    private bool _pressed;
-    private int _pressedStar;
-    private int _preview;
-    
-    static StarRating()
-    {
-        // runtime theme changes
-        AffectsRender<StarRating>(ValueProperty, StarGeometryProperty, FilledBrushProperty, EmptyBrushProperty);
-    }
     
     public int Value
     {
@@ -67,6 +56,21 @@ internal class StarRating : Control
         get => GetValue(EmptyBrushProperty);
         set => SetValue(EmptyBrushProperty, value);
     }
+    
+    private const int MaxValue = 5;
+    private const double StarSize = 20d;
+    private const double StarSpacing = 5d;
+    private const double EmptyOpacity = 0.3d;
+    private bool _pressed;
+    private int _pressedStar;
+    private int _preview;
+    
+    static StarRating()
+    {
+        // runtime theme changes
+        AffectsRender<StarRating>(ValueProperty, StarGeometryProperty, FilledBrushProperty, EmptyBrushProperty);
+    }
+
     
     protected override Size MeasureOverride(Size availableSize)
     {

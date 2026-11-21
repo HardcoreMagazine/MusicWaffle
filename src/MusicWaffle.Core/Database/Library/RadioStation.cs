@@ -6,6 +6,11 @@ namespace MusicWaffle.Core.Database.Library;
 public class RadioStation : IMediaItem
 {
     /// <summary>
+    /// Unused / always returns 0 (live stream)
+    /// </summary>
+    public double Duration => 0d;
+    
+    /// <summary>
     /// ID for the database
     /// </summary>
     [Key] public int ID { get; private set; }
@@ -24,11 +29,6 @@ public class RadioStation : IMediaItem
     /// Genre
     /// </summary>
     public string SubTitle { get; set; } = string.Empty;
-    
-    /// <summary>
-    /// Always returns 0 (live stream)
-    /// </summary>
-    public double Duration => 0d;
     
     private RadioStation() {}
     

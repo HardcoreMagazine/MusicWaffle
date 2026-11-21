@@ -60,20 +60,20 @@ internal partial class PluginItemViewModel : ViewModelBase, IRecipient<Messages.
         WeakReferenceMessenger.Default.RegisterAll(this);
     }
     
+    partial void OnIsEnabledChanged(bool value)
+    {
+        if (!_refreshing)
+        {
+            _ = ApplyAsync(value);
+        }
+    }
+    
     public void Receive(Messages.PluginStatusChanged message)
     {
         if (message.Plugin == _plugin)
         {
             // comes from a background thread
             Dispatcher.UIThread.Post(Refresh);
-        }
-    }
-    
-    partial void OnIsEnabledChanged(bool value)
-    {
-        if (!_refreshing)
-        {
-            _ = ApplyAsync(value);
         }
     }
     

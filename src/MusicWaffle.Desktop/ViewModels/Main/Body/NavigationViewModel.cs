@@ -16,11 +16,12 @@ internal partial class NavigationViewModel : ViewModelBase
     public event Action<string?>? TitleChanged;
     public event Action<NavigationTarget>? Navigated;
     public event Action<NavigationTarget>? TargetSelectionRequested;
-    public NavigationTarget? RestoreTarget { get; set; } // item the view selects once it is loaded (set by Restore, used once)
     public FileExplorerViewModel Explorer { get; }
     public AppSettings.GUISettings GUISettings => SettingsService.Live.GUI;
     public bool ConfirmMoveOnDragDrop => SettingsService.Live.General.ConfirmMoveOnDragDrop;
     public string PlaylistsDirectory => SettingsService.Live.General.PlaylistsDirectory;
+    
+    public NavigationTarget? RestoreTarget { get; set; } // item the view selects once it is loaded (set by Restore, used once)
     
     private SettingsService SettingsService { get; init; }
     private NavigationTarget? _currentTarget;

@@ -9,20 +9,19 @@ namespace MusicWaffle.Desktop.ViewModels.Dialog;
 
 internal partial class InitialSetupViewModel : ViewModelBase
 {
-    public readonly AppSettings Settings;
-    
     public bool IsFirstStep => CurrentStep == 1;
     public bool IsSecondStep => CurrentStep == 2;
     public bool IsThirdStep => CurrentStep == 3;
     public bool CanSkip => (IsFirstStep || IsSecondStep) && CanGoNext;
+    public string NextButtonText => IsThirdStep 
+        ? LocalizationManager.Instance["Action_Finish"] 
+        : LocalizationManager.Instance["Action_Next"];
+    
+    public readonly AppSettings Settings;
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanSkip))]
     private bool _canGoNext = true;
-    
-    public string NextButtonText => IsThirdStep 
-        ? LocalizationManager.Instance["Action_Finish"] 
-        : LocalizationManager.Instance["Action_Next"];
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFirstStep))]

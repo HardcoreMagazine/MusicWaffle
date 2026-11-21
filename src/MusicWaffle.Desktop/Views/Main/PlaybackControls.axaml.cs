@@ -20,8 +20,8 @@ namespace MusicWaffle.Desktop.Views.Main;
 
 internal partial class PlaybackControls : UserControl
 {
-    private static Window? _equalizerWindow = null;
     private readonly DispatcherTimer _seekDebounce = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private static Window? _equalizerWindow = null;
     private SliderTrack? _sliderTrack;
     
     public PlaybackControls()

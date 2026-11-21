@@ -22,14 +22,14 @@ internal static class ThemeEngine
     public static ThemeDefinition Current { get; private set; }
     public static IReadOnlyList<ThemeDefinition> AvailableThemes { get; private set; } = Registry.ThemeList;
 
-    private static ResourceDictionary? _liveDictionary;
-    private static ResourceDictionary? _fallbackDictionary;
     private static readonly string ThemesDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Themes");
     private static readonly JsonSerializerOptions DeserializerOptions = new()
     {
         Converters = { new JsonStringEnumConverter() },
         PropertyNameCaseInsensitive = true,
     };
+    private static ResourceDictionary? _liveDictionary;
+    private static ResourceDictionary? _fallbackDictionary;
     
     /// <summary>
     /// Call this method before creating "MainWindow" in "App.axaml.cs"
@@ -49,46 +49,6 @@ internal static class ThemeEngine
 
         var preferredTheme = AvailableThemes.FirstOrDefault(x => x.DisplayName == preferredThemeName);
         ApplyTheme(preferredTheme);
-    }
-    
-    /// <summary>
-    /// Scans "Themes" folder for JSON files
-    /// </summary>
-    /// <returns>A collection of themes when valid themes are found</returns>
-    private static List<ThemeDefinition> GetJsonThemes()
-    {
-        var result = new List<ThemeDefinition>();
-
-        if (Directory.Exists(ThemesDir))
-        {
-            foreach (var file in Directory.EnumerateFiles(ThemesDir, "*.json"))
-            {
-                try
-                {
-                    var jsonString = File.ReadAllText(file);
-                    var theme = JsonSerializer.Deserialize<ThemeDefinition>(jsonString, DeserializerOptions);
-                    if (theme != null && theme.IsValid)
-                    {
-                        result.Add(theme);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    // malformed file — skip, don't block startup
-                    Log.Write(LogType.ERROR, $"[ThemeEngine] Failed to load JSON theme: '{ex.Message}'");
-                }
-            }
-        }
-
-        return result;
-    }
-    
-    /// <summary>
-    /// Loads default hard-coded themes from AXAML
-    /// </summary>
-    private static ResourceDictionary LoadDefaults(Uri uri)
-    {
-        return (ResourceDictionary)AvaloniaXamlLoader.Load(uri);
     }
     
     /// <summary>
@@ -145,6 +105,46 @@ internal static class ThemeEngine
 
             Current = theme;
         }
+    }
+    
+    /// <summary>
+    /// Scans "Themes" folder for JSON files
+    /// </summary>
+    /// <returns>A collection of themes when valid themes are found</returns>
+    private static List<ThemeDefinition> GetJsonThemes()
+    {
+        var result = new List<ThemeDefinition>();
+
+        if (Directory.Exists(ThemesDir))
+        {
+            foreach (var file in Directory.EnumerateFiles(ThemesDir, "*.json"))
+            {
+                try
+                {
+                    var jsonString = File.ReadAllText(file);
+                    var theme = JsonSerializer.Deserialize<ThemeDefinition>(jsonString, DeserializerOptions);
+                    if (theme != null && theme.IsValid)
+                    {
+                        result.Add(theme);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // malformed file — skip, don't block startup
+                    Log.Write(LogType.ERROR, $"[ThemeEngine] Failed to load JSON theme: '{ex.Message}'");
+                }
+            }
+        }
+
+        return result;
+    }
+    
+    /// <summary>
+    /// Loads default hard-coded themes from AXAML
+    /// </summary>
+    private static ResourceDictionary LoadDefaults(Uri uri)
+    {
+        return (ResourceDictionary)AvaloniaXamlLoader.Load(uri);
     }
     
     /// <summary>

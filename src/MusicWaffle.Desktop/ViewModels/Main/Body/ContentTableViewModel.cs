@@ -22,19 +22,20 @@ internal partial class ContentTableViewModel : ViewModelBase
 {
     public event Action? ColumnsChanged;
     public event Action<IMediaItem>? SelectionRequested;
+    public bool TargetIsOnlineRadio => Target == NavigationTarget.OnlineRadio;
+    public bool ConfirmMoveOnDragDrop => SettingsService.Live.General.ConfirmMoveOnDragDrop;
+    public string PlaylistsDirectory => SettingsService.Live.General.PlaylistsDirectory;
     public NavigationTarget? Target { get; private set; } = null;
     public ColumnGroup? ColumnGroup { get; private set; } = null;
-    public bool TargetIsOnlineRadio => Target == NavigationTarget.OnlineRadio;
+    
     /// <summary>
     /// The folder the table lists (the open folder of the "Computer" tree); null when it lists anything else
     /// </summary>
     public string? Folder { get; private set; } = null;
-    public bool ConfirmMoveOnDragDrop => SettingsService.Live.General.ConfirmMoveOnDragDrop;
-    public string PlaylistsDirectory => SettingsService.Live.General.PlaylistsDirectory;
     
-    private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     [ObservableProperty] private IReadOnlyList<IMediaItem> _rows = [];
     
+    private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private SettingsService SettingsService { get; init; }
     
     public ContentTableViewModel(SettingsService settingsService)

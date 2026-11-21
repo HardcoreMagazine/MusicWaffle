@@ -19,6 +19,41 @@ public partial class SettingsWindow
     private List<Key> KeyBuffer { get; } = [];
     private HotkeyBinding? _hotkeyRebind = null;
     
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        
+        // only capture keys when rebinding is in progress
+        if (_hotkeyRebind != null)
+        {
+            // captured keys must not reach the window buttons (Enter -> default button, Escape -> cancel button)
+            e.Handled = true;
+            
+            if (e.Key == Key.Escape) // rebind canceled
+            {
+                _keyCaptureTimer.Stop();
+                ClearRebind();
+                return;
+            }
+            
+            // start the timer if not active
+            if (!_keyCaptureTimer.IsEnabled)
+            {
+                _keyCaptureTimer.Start();
+            }
+            
+            KeyBuffer.Add(e.Key);
+            
+            _hotkeyRebind.TransitionText = string.Join(" + ", KeyBuffer);
+            
+            if (KeyBuffer.Count == MaxKeyBufferSize)
+            {
+                _keyCaptureTimer.Stop();
+                ApplyHotkeyBinding();
+            }
+        }
+    }
+    
     private void KeyCaptureTimeout(object? sender, EventArgs e)
     {
         _keyCaptureTimer.Stop();
@@ -69,41 +104,6 @@ public partial class SettingsWindow
             {
                 // otherwise -> apply keybind update
                 target.Sequence = sequence;
-            }
-        }
-    }
-    
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-        
-        // only capture keys when rebinding is in progress
-        if (_hotkeyRebind != null)
-        {
-            // captured keys must not reach the window buttons (Enter -> default button, Escape -> cancel button)
-            e.Handled = true;
-            
-            if (e.Key == Key.Escape) // rebind canceled
-            {
-                _keyCaptureTimer.Stop();
-                ClearRebind();
-                return;
-            }
-            
-            // start the timer if not active
-            if (!_keyCaptureTimer.IsEnabled)
-            {
-                _keyCaptureTimer.Start();
-            }
-            
-            KeyBuffer.Add(e.Key);
-            
-            _hotkeyRebind.TransitionText = string.Join(" + ", KeyBuffer);
-            
-            if (KeyBuffer.Count == MaxKeyBufferSize)
-            {
-                _keyCaptureTimer.Stop();
-                ApplyHotkeyBinding();
             }
         }
     }

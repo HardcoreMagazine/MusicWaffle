@@ -189,10 +189,10 @@ internal partial class QueueViewModel : ViewModelBase,
     private string _editableLyricsText = string.Empty;
     
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-    private ActiveSession? _restoringSession; // saved session whose queue is/may be loading
     private readonly List<QueueItem> _unshuffledItems = [];
     private readonly PlayerService _playerService;
     private readonly SettingsService _settingsService;
+    private ActiveSession? _restoringSession; // saved session whose queue is/may be loading
     private SyncLyricLine? _activeLyric;
     
     public QueueViewModel(PlayerService playerService, SettingsService settingsService)
@@ -224,6 +224,65 @@ internal partial class QueueViewModel : ViewModelBase,
         };
         
         WeakReferenceMessenger.Default.RegisterAll(this);
+    }
+    
+    partial void OnActiveChanged(QueueItem? oldValue, QueueItem? newValue)
+    {
+        oldValue?.IsActive = false;
+        newValue?.IsActive = true;
+        
+        // lyric state belongs to the previous item
+        _activeLyric?.IsActive = false;
+        _activeLyric = null;
+        LyricEditMode = false;
+    }
+    
+    partial void OnShuffleEnabledChanged(bool value)
+    {
+        // when active is empty OR only 2 items in the queue -> nothing to shuffle
+        if (Items.Count > 2 && Active != null)
+        {
+            List<QueueItem> reorderedItems;
+            if (value)
+            {
+                _unshuffledItems.Clear();
+                _unshuffledItems.AddRange(Items);
+                reorderedItems = [Active, .. Items.Where(q => !q.IsActive).Shuffle()];
+            }
+            else
+            {
+                var current = Items.ToHashSet();
+                var known = _unshuffledItems.Where(current.Contains).ToList();
+                var knownSet = known.ToHashSet();
+                // known items order restored, added items appended to the end of existing list
+                reorderedItems = [.. known, .. Items.Where(q => !knownSet.Contains(q))];
+            }
+            
+            Items.Clear();
+            foreach (var item in reorderedItems)
+            {
+                Items.Add(item);
+            }
+        }
+    }
+
+    partial void OnLyricEditModeChanged(bool value)
+    {
+        if (value)
+        {
+            var lyrics = ActiveItemLyrics;
+            if (lyrics != null)
+            {
+                var sync = lyrics.GetRawText(true);
+                EditableLyricsText = !string.IsNullOrEmpty(sync) 
+                    ? sync 
+                    : lyrics.GetRawText(false);
+            }
+        }
+        else
+        {
+            EditableLyricsText = string.Empty;
+        }
     }
     
     public void Receive(Messages.QueueRequest message)
@@ -401,65 +460,6 @@ internal partial class QueueViewModel : ViewModelBase,
         }
     }
     
-    partial void OnActiveChanged(QueueItem? oldValue, QueueItem? newValue)
-    {
-        oldValue?.IsActive = false;
-        newValue?.IsActive = true;
-        
-        // lyric state belongs to the previous item
-        _activeLyric?.IsActive = false;
-        _activeLyric = null;
-        LyricEditMode = false;
-    }
-    
-    partial void OnShuffleEnabledChanged(bool value)
-    {
-        // when active is empty OR only 2 items in the queue -> nothing to shuffle
-        if (Items.Count > 2 && Active != null)
-        {
-            List<QueueItem> reorderedItems;
-            if (value)
-            {
-                _unshuffledItems.Clear();
-                _unshuffledItems.AddRange(Items);
-                reorderedItems = [Active, .. Items.Where(q => !q.IsActive).Shuffle()];
-            }
-            else
-            {
-                var current = Items.ToHashSet();
-                var known = _unshuffledItems.Where(current.Contains).ToList();
-                var knownSet = known.ToHashSet();
-                // known items order restored, added items appended to the end of existing list
-                reorderedItems = [.. known, .. Items.Where(q => !knownSet.Contains(q))];
-            }
-            
-            Items.Clear();
-            foreach (var item in reorderedItems)
-            {
-                Items.Add(item);
-            }
-        }
-    }
-
-    partial void OnLyricEditModeChanged(bool value)
-    {
-        if (value)
-        {
-            var lyrics = ActiveItemLyrics;
-            if (lyrics != null)
-            {
-                var sync = lyrics.GetRawText(true);
-                EditableLyricsText = !string.IsNullOrEmpty(sync) 
-                    ? sync 
-                    : lyrics.GetRawText(false);
-            }
-        }
-        else
-        {
-            EditableLyricsText = string.Empty;
-        }
-    }
-    
     #region ActiveSession
     
     public void ExportPartial(ActiveSession session)
@@ -590,6 +590,55 @@ internal partial class QueueViewModel : ViewModelBase,
         }
     }
     
+    [RelayCommand]
+    private void SeekToLyric(SyncLyricLine? line)
+    {
+        if (line != null)
+        {
+            _playerService.Seek(line.Timestamp.TotalSeconds);
+        }
+    }
+    
+    [RelayCommand]
+    private async Task UpdateActiveItemLyrics()
+    {
+        if (ActiveItemIsTrack)
+        {
+            if (Active?.Item is Track track && !track.Inaccessible && track.Lyrics != null)
+            {
+                // kept for the failure path: this edit is made on the live object
+                var synced = track.Lyrics.SyncedLyrics;
+                var unsynced = track.Lyrics.UnsyncedLyrics;
+    
+                track.Lyrics.Update(EditableLyricsText);
+                _activeLyric = null; // "Update" replaced the lines -> the old line is gone
+    
+                WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(track, true));
+                try
+                {
+                    await track.SaveChangesAsync();
+                    TrackManagerService.Merge(track);
+                }
+                catch (Exception ex)
+                {
+                    // not written -> not shown
+                    track.Lyrics.SyncedLyrics = synced;
+                    track.Lyrics.UnsyncedLyrics = unsynced;
+                    Log.Write(LogType.ERROR, $"[QueueViewModel] Failed to update lyrics for '{track.Data?.Location}': '{ex.Message}'");
+                }
+                finally
+                {
+                    WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(track, false));
+                }
+    
+                // table rows and other queue entries of the same file follow
+                WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(track, TableAction.UpdateItem));
+                UpdateActiveLyric(_playerService.Position);
+            }
+        }
+        LyricEditMode = false;
+    }
+    
     /// <summary>
     /// Cleans and builds queue from given collection & highlighted (targeted) item
     /// </summary>
@@ -646,55 +695,6 @@ internal partial class QueueViewModel : ViewModelBase,
                 }
             }
         }
-    }
-    
-    [RelayCommand]
-    private void SeekToLyric(SyncLyricLine? line)
-    {
-        if (line != null)
-        {
-            _playerService.Seek(line.Timestamp.TotalSeconds);
-        }
-    }
-    
-    [RelayCommand]
-    private async Task UpdateActiveItemLyrics()
-    {
-        if (ActiveItemIsTrack)
-        {
-            if (Active?.Item is Track track && !track.Inaccessible && track.Lyrics != null)
-            {
-                // kept for the failure path: this edit is made on the live object
-                var synced = track.Lyrics.SyncedLyrics;
-                var unsynced = track.Lyrics.UnsyncedLyrics;
-    
-                track.Lyrics.Update(EditableLyricsText);
-                _activeLyric = null; // "Update" replaced the lines -> the old line is gone
-    
-                WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(track, true));
-                try
-                {
-                    await track.SaveChangesAsync();
-                    TrackManagerService.Merge(track);
-                }
-                catch (Exception ex)
-                {
-                    // not written -> not shown
-                    track.Lyrics.SyncedLyrics = synced;
-                    track.Lyrics.UnsyncedLyrics = unsynced;
-                    Log.Write(LogType.ERROR, $"[QueueViewModel] Failed to update lyrics for '{track.Data?.Location}': '{ex.Message}'");
-                }
-                finally
-                {
-                    WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(track, false));
-                }
-    
-                // table rows and other queue entries of the same file follow
-                WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(track, TableAction.UpdateItem));
-                UpdateActiveLyric(_playerService.Position);
-            }
-        }
-        LyricEditMode = false;
     }
     
     private void UpdateActiveLyric(double seconds)
@@ -853,36 +853,6 @@ internal partial class QueueViewModel : ViewModelBase,
     #endregion
     
     #region InternalInteractions
-    
-    /// <param name="previousLocation">The place of the item before it was moved, when it was</param>
-    private void MediaUpdated(IMediaItem saved, string? previousLocation = null)
-    {
-        foreach (var queued in Items.Where(x => IsAffected(x.Item, saved, previousLocation)))
-        {
-            switch (queued.Item)
-            {
-                case Track track when saved is Track source && !ReferenceEquals(track, source):
-                    track.CopyFrom(source);
-                    break;
-                case RadioStation station when saved is RadioStation source && !ReferenceEquals(station, source):
-                    station.Location = source.Location;
-                    station.Title = source.Title;
-                    station.SubTitle = source.SubTitle;
-                    break;
-            }
-            queued.Refresh();
-        }
-        
-        if (Active != null && IsAffected(Active.Item, saved, previousLocation))
-        {
-            OnPropertyChanged(nameof(ActiveItemFullName));
-            OnPropertyChanged(nameof(ActiveItemAlbum));
-            OnPropertyChanged(nameof(ActiveItemDateCreated));
-            OnPropertyChanged(nameof(ActiveItemDetails));
-            OnPropertyChanged(nameof(ActiveItemCoverArt));
-            OnPropertyChanged(nameof(ActiveItemLyrics));
-        }
-    }
     
     [RelayCommand]
     private void QueueLocateOnDisk(QueueItem? item)
@@ -1058,6 +1028,36 @@ internal partial class QueueViewModel : ViewModelBase,
                     Items.RemoveAt(i);
                 }
             }
+        }
+    }
+    
+    /// <param name="previousLocation">The place of the item before it was moved, when it was</param>
+    private void MediaUpdated(IMediaItem saved, string? previousLocation = null)
+    {
+        foreach (var queued in Items.Where(x => IsAffected(x.Item, saved, previousLocation)))
+        {
+            switch (queued.Item)
+            {
+                case Track track when saved is Track source && !ReferenceEquals(track, source):
+                    track.CopyFrom(source);
+                    break;
+                case RadioStation station when saved is RadioStation source && !ReferenceEquals(station, source):
+                    station.Location = source.Location;
+                    station.Title = source.Title;
+                    station.SubTitle = source.SubTitle;
+                    break;
+            }
+            queued.Refresh();
+        }
+        
+        if (Active != null && IsAffected(Active.Item, saved, previousLocation))
+        {
+            OnPropertyChanged(nameof(ActiveItemFullName));
+            OnPropertyChanged(nameof(ActiveItemAlbum));
+            OnPropertyChanged(nameof(ActiveItemDateCreated));
+            OnPropertyChanged(nameof(ActiveItemDetails));
+            OnPropertyChanged(nameof(ActiveItemCoverArt));
+            OnPropertyChanged(nameof(ActiveItemLyrics));
         }
     }
     

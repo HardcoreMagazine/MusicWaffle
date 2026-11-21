@@ -51,6 +51,69 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         WeakReferenceMessenger.Default.RegisterAll(this);
     }
     
+    partial void OnPlayingChanged(bool value)
+    {
+        if (value) // true -> play|resume
+        {
+            if (_player != null && _activeItem != null)
+            {
+                if (_player.State == PlaybackState.Paused)
+                {
+                    _player.Resume();
+                    _timer.Start();
+                }
+                else
+                {
+                    Start(_player, _activeItem);
+                    UpdatePlayedAt(_activeItem);
+                }
+            }
+            else
+            {
+                // nothing to play -> push the toggle back on the UI thread
+                Dispatcher.UIThread.Post(() => Playing = false);
+            }
+        }
+        else // false -> pause|stop
+        {
+            _timer.Stop();
+            if (_player?.State == PlaybackState.Playing)
+            {
+                _player.Pause();
+            }
+            else
+            {
+                _player?.Stop();
+            }
+        }
+    }
+    
+    partial void OnVolumeChanged(double value)
+    {
+        if (Muted && value > 0d)
+        {
+            // muted: any change is forced back to 0
+            Dispatcher.UIThread.Post(() => Volume = 0d);
+        }
+        else
+        {
+            SetVolume();
+        }
+    }
+
+    partial void OnMutedChanged(bool value)
+    {
+        if (value) // true -> mute
+        {
+            _lastVolume = Volume;
+            Volume = 0d;
+        }
+        else // else -> un-mute
+        {
+            Volume = _lastVolume;
+        }
+    }
+    
     public void Receive(Messages.ActiveItemChanged message)
     {
         SetActiveItem(message.Item);
@@ -132,69 +195,6 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         _activeItem = null;
         ReleasePlayers();
         WeakReferenceMessenger.Default.UnregisterAll(this);
-    }
-    
-    partial void OnPlayingChanged(bool value)
-    {
-        if (value) // true -> play|resume
-        {
-            if (_player != null && _activeItem != null)
-            {
-                if (_player.State == PlaybackState.Paused)
-                {
-                    _player.Resume();
-                    _timer.Start();
-                }
-                else
-                {
-                    Start(_player, _activeItem);
-                    UpdatePlayedAt(_activeItem);
-                }
-            }
-            else
-            {
-                // nothing to play -> push the toggle back on the UI thread
-                Dispatcher.UIThread.Post(() => Playing = false);
-            }
-        }
-        else // false -> pause|stop
-        {
-            _timer.Stop();
-            if (_player?.State == PlaybackState.Playing)
-            {
-                _player.Pause();
-            }
-            else
-            {
-                _player?.Stop();
-            }
-        }
-    }
-    
-    partial void OnVolumeChanged(double value)
-    {
-        if (Muted && value > 0d)
-        {
-            // muted: any change is forced back to 0
-            Dispatcher.UIThread.Post(() => Volume = 0d);
-        }
-        else
-        {
-            SetVolume();
-        }
-    }
-
-    partial void OnMutedChanged(bool value)
-    {
-        if (value) // true -> mute
-        {
-            _lastVolume = Volume;
-            Volume = 0d;
-        }
-        else // else -> un-mute
-        {
-            Volume = _lastVolume;
-        }
     }
     
     public void Seek(double seconds)

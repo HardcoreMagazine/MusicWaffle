@@ -15,27 +15,26 @@ internal sealed class PluginContext : IPluginContext, IDisposable
 {
     public event Action<string>? LanguageChanged;
     
-    public PluginInfo Info { get; }
-    public string PluginFolder { get; }
-    public string DataFolder { get; }
-    public string Language { get; private set; }
-    public IReadOnlySet<string> Permissions => _permissions.Granted;
-    public IPluginLog Log { get; }
-    public IPluginHTTP HTTP { get; }
-    public IPluginEvents Events => _events;
-    public IPluginLibrary Library { get; }
-    public IPluginTracks Tracks { get; }
-    public IPluginPlayback Playback { get; }
-    public IPluginQueue Queue { get; }
-    public IPluginSettings Settings => _settings;
-    public IPluginMenu Menu => _menu;
-    public IPluginEditor Editor => _editor;
-    public IPluginUI UI => _ui;
-    
     /// <summary>
     /// The settings of the plugin as the host sees them: the page the Plugins tab shows
     /// </summary>
     public PluginSettingsService HostSettings => _settings;
+    public IReadOnlySet<string> Permissions => _permissions.Granted;
+    public IPluginEvents Events => _events;
+    public IPluginSettings Settings => _settings;
+    public IPluginMenu Menu => _menu;
+    public IPluginEditor Editor => _editor;
+    public IPluginUI UI => _ui;
+    public PluginInfo Info { get; }
+    public string PluginFolder { get; }
+    public string DataFolder { get; }
+    public IPluginLog Log { get; }
+    public IPluginHTTP HTTP { get; }
+    public IPluginLibrary Library { get; }
+    public IPluginTracks Tracks { get; }
+    public IPluginPlayback Playback { get; }
+    public IPluginQueue Queue { get; }
+    public string Language { get; private set; }
     
     private readonly PluginPermissions _permissions;
     private readonly PluginEvents _events;

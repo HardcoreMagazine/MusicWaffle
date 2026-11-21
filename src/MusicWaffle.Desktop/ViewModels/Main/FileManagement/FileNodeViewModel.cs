@@ -13,8 +13,6 @@ namespace MusicWaffle.Desktop.ViewModels.Main.FileManagement;
 /// </summary>
 internal partial class FileNodeViewModel : ViewModelBase
 {
-    private bool _isLoaded;
-    
     public string Name { get; }
     public string FullPath { get; }
     
@@ -27,6 +25,8 @@ internal partial class FileNodeViewModel : ViewModelBase
     
     [ObservableProperty]
     private bool _isExpanded;
+    
+    private bool _isLoaded;
     
     public FileNodeViewModel(string path, string? displayName = null, bool isDrive = false, bool isMusic = false, bool isDownloads = false)
     {
@@ -52,19 +52,19 @@ internal partial class FileNodeViewModel : ViewModelBase
         Children.Add(null!);
     }
     
-    public async Task EnsureChildrenLoadedAsync()
-    {
-        if (!_isLoaded)
-        {
-            await LoadChildrenAsync();
-        }
-    }
-    
     partial void OnIsExpandedChanged(bool value)
     {
         if (value && !_isLoaded)
         {
             _ = LoadChildrenAsync();
+        }
+    }
+    
+    public async Task EnsureChildrenLoadedAsync()
+    {
+        if (!_isLoaded)
+        {
+            await LoadChildrenAsync();
         }
     }
     

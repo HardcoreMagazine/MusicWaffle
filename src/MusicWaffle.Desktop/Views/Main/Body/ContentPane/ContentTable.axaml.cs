@@ -32,11 +32,11 @@ namespace MusicWaffle.Desktop.Views.Main.Body.ContentPane;
 internal partial class ContentTable : UserControl
 {
     private Window Root => TopLevel.GetTopLevel(this) as Window;
+    private readonly DropFrame _dropFrame;
     private ContentTableViewModel? _vm;
     private TrackPropertyEditor? _trackPropertyEditor;
     private RadioStationPropertyEditor? _radioStationPropertyEditor;
     private PlaylistPropertyEditor? _playlistPropertyEditor;
-    private readonly DropFrame _dropFrame;
     
     public ContentTable()
     {

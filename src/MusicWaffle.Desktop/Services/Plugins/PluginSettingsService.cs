@@ -14,10 +14,6 @@ namespace MusicWaffle.Desktop.Services.Plugins;
 /// </summary>
 internal sealed class PluginSettingsService : IPluginSettings, IDisposable
 {
-    private const string FileName = "settings.json";
-    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
-    
     /// <summary>
     /// For the plugin: raised on a thread pool thread, in order
     /// </summary>
@@ -38,6 +34,12 @@ internal sealed class PluginSettingsService : IPluginSettings, IDisposable
     /// </summary>
     public SettingsPage? Page { get; private set; }
     
+    private const string FileName = "settings.json";
+    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true
+    };
     private readonly string _path;
     private readonly IPluginLog _log;
     private readonly object _gate = new();

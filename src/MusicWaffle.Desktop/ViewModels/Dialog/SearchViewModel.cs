@@ -30,22 +30,18 @@ namespace MusicWaffle.Desktop.ViewModels.Dialog;
 /// </summary>
 internal partial class SearchViewModel : ViewModelBase, IDisposable
 {
-    /// <summary>
-    /// Pause after the last typed character before the search starts
-    /// </summary>
-    private const int TypingDelayMs = 250;
-    
-    public ObservableCollection<SearchConditionViewModel> Conditions { get; } = [];
-    public IReadOnlyList<string> TargetLabels { get; }
-    public IReadOnlyList<SearchHelpItem> Syntax { get; }
-    public IReadOnlyList<SearchHelpItem> Examples { get; }
-    public SearchOptions Options { get; }
     public SearchTarget Target => (SearchTarget)Math.Clamp(TargetIndex, 0, 2);
     
     /// <summary>
     /// Field names of the current target (for the help panel)
     /// </summary>
     public string FieldsText => string.Join(", ", GetFieldNames(Target).Append("type"));
+    
+    public ObservableCollection<SearchConditionViewModel> Conditions { get; } = [];
+    public IReadOnlyList<string> TargetLabels { get; }
+    public IReadOnlyList<SearchHelpItem> Syntax { get; }
+    public IReadOnlyList<SearchHelpItem> Examples { get; }
+    public SearchOptions Options { get; }
     
     [ObservableProperty] private string _queryText = string.Empty;
     [ObservableProperty] private int _targetIndex = 0;
@@ -55,6 +51,11 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private bool _hasError = false;
     [ObservableProperty] private bool _isBuilderOpen = false;
     [ObservableProperty] private bool _isHelpOpen = false;
+    
+    /// <summary>
+    /// Pause after the last typed character before the search starts
+    /// </summary>
+    private const int TypingDelayMs = 250;
     
     private readonly string _playlistsDirectory;
     private SearchSnapshot _snapshot;
@@ -111,6 +112,9 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
             SearchNow();
         }
     }
+    
+    [GeneratedRegex(@"\btype:\S*\s*", RegexOptions.IgnoreCase)]
+    private static partial Regex TypeTokenRegex();
     
     public void SearchNow()
     {
@@ -458,8 +462,6 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     
     private IReadOnlyList<SearchHelpItem> CreateExamples()
     {
-        void Use(string text) => QueryText = text;
-        
         return
         [
             new SearchHelpItem("queen", "Search_Example_Word", Use),
@@ -473,6 +475,8 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
             new SearchHelpItem("type:station jazz", "Search_Example_Station", Use),
             new SearchHelpItem("type:playlist items>=30", "Search_Example_Playlist", Use)
         ];
+        
+        void Use(string text) => QueryText = text;
     }
     
     private static IEnumerable<string> GetFieldNames(SearchTarget target)
@@ -492,9 +496,6 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
             ? LocalizationManager.Instance[error.Key]
             : $"{LocalizationManager.Instance[error.Key]} {string.Join(" ", error.Args)}";
     }
-    
-    [GeneratedRegex(@"\btype:\S*\s*", RegexOptions.IgnoreCase)]
-    private static partial Regex TypeTokenRegex();
     
     private static bool IsEditable(Track track) => track is { Inaccessible: false, Data: not null, Lyrics: not null };
 }

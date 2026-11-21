@@ -16,16 +16,6 @@ namespace MusicWaffle.Desktop.ViewModels.Dialog;
 internal partial class SearchConditionViewModel : ViewModelBase
 {
     public event Action? Changed;
-    public IReadOnlyList<string> FieldLabels { get; }
-    
-    // order of the labels = order of the enums (SearchTextCondition, SearchNumberCondition)
-    public IReadOnlyList<string> TextConditionLabels { get; }
-    public IReadOnlyList<string> NumberConditionLabels { get; }
-    public IReadOnlyList<string> UnitLabels { get; } = ["B", "KB", "MB", "GB"];
-    public IReadOnlyList<string> YesNoLabels { get; }
-    public IReadOnlyList<string> JoinerLabels { get; }
-    public IRelayCommand RemoveCommand { get; }
-    
     public bool ShowTextCondition => Field is { Name: not null, Kind: SearchFieldKind.Text };
     public bool ShowNumberCondition => Field.Kind is SearchFieldKind.Whole or SearchFieldKind.Frequency 
         or SearchFieldKind.Duration or SearchFieldKind.Size or SearchFieldKind.Date;
@@ -35,6 +25,15 @@ internal partial class SearchConditionViewModel : ViewModelBase
     public bool ShowYesNo => Field.Kind == SearchFieldKind.YesNo;
     public string Placeholder => Field.Example;
     public bool IsOr => JoinerIndex == 1;
+    public IReadOnlyList<string> FieldLabels { get; }
+    
+    // order of the labels = order of the enums (SearchTextCondition, SearchNumberCondition)
+    public IReadOnlyList<string> TextConditionLabels { get; }
+    public IReadOnlyList<string> NumberConditionLabels { get; }
+    public IReadOnlyList<string> UnitLabels { get; } = ["B", "KB", "MB", "GB"];
+    public IReadOnlyList<string> YesNoLabels { get; }
+    public IReadOnlyList<string> JoinerLabels { get; }
+    public IRelayCommand RemoveCommand { get; }
     
     [ObservableProperty] private int _fieldIndex = 0;
     [ObservableProperty] private int _textConditionIndex = 0;
@@ -48,6 +47,8 @@ internal partial class SearchConditionViewModel : ViewModelBase
     [ObservableProperty] private bool _isFirst = false;
     
     private static readonly string[] Units = ["b", "kb", "mb", "gb"];
+    
+    private SearchBuilderField Field => _fields[Math.Clamp(FieldIndex, 0, _fields.Count - 1)];
     
     /// <summary>
     /// Properties that change the written text (the rest only change what the row shows)
@@ -67,8 +68,6 @@ internal partial class SearchConditionViewModel : ViewModelBase
     
     private readonly IReadOnlyList<SearchBuilderField> _fields;
     private bool _resetting = false;
-    
-    private SearchBuilderField Field => _fields[Math.Clamp(FieldIndex, 0, _fields.Count - 1)];
     
     public SearchConditionViewModel(IReadOnlyList<SearchBuilderField> fields, Action<SearchConditionViewModel> remove)
     {

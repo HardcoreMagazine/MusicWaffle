@@ -9,6 +9,8 @@ namespace MusicWaffle.Core.Audio.Effects;
 [StructLayout(LayoutKind.Sequential)]
 internal sealed class BfxVolumeParameters : IEffectParameter
 {
+    public EffectType FXType => EffectType.VolumeBfx;
+    
     /// <summary>
     /// Channels the volume applies to
     /// </summary>
@@ -18,6 +20,4 @@ internal sealed class BfxVolumeParameters : IEffectParameter
     /// Linear volume: 0 silent, 1 unchanged, above 1 louder
     /// </summary>
     public float fVolume = 1f;
-
-    public EffectType FXType => EffectType.VolumeBfx;
 }

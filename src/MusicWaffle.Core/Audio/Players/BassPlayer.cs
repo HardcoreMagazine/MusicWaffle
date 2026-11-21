@@ -9,7 +9,6 @@ namespace MusicWaffle.Core.Audio.Players;
 
 public sealed class BassPlayer : IPlayer, IDisposable
 {
-    public PlaybackState State { get; private set; } = PlaybackState.Stopped; 
     public double Duration
     {
         get
@@ -25,6 +24,9 @@ public sealed class BassPlayer : IPlayer, IDisposable
             }
         }
     }
+    
+    public PlaybackState State { get; private set; } = PlaybackState.Stopped; 
+    
     public double Position
     {
         get
@@ -179,6 +181,25 @@ public sealed class BassPlayer : IPlayer, IDisposable
         State = PlaybackState.Stopped;
     }
     
+    public void Dispose() // BASS is written in C and counts as "unmanaged resource"
+    {
+        if (!_isDisposed)
+        {
+            Stop();
+            
+            foreach (var plugin in PluginHandsles.Where(plugin => plugin.Value != 0))
+            {
+                Bass.PluginFree(plugin.Value);
+            }
+            PluginHandsles.Clear();
+            
+            Bass.Free();
+            GC.SuppressFinalize(this);
+            
+            _isDisposed = true;
+        }
+    }
+    
     /// <summary>
     /// Effects live on the stream: every new stream gets its own. A disabled equalizer stays in place with neutral values
     /// </summary>
@@ -249,25 +270,6 @@ public sealed class BassPlayer : IPlayer, IDisposable
         else
         {
             PluginHandsles[targetLib] = pluginHandle;
-        }
-    }
-    
-    public void Dispose() // BASS is written in C and counts as "unmanaged resource"
-    {
-        if (!_isDisposed)
-        {
-            Stop();
-            
-            foreach (var plugin in PluginHandsles.Where(plugin => plugin.Value != 0))
-            {
-                Bass.PluginFree(plugin.Value);
-            }
-            PluginHandsles.Clear();
-            
-            Bass.Free();
-            GC.SuppressFinalize(this);
-            
-            _isDisposed = true;
         }
     }
 }

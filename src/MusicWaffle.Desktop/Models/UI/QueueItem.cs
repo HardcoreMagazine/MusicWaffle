@@ -5,9 +5,9 @@ namespace MusicWaffle.Desktop.Models.UI;
 
 internal partial class QueueItem : ObservableObject
 {
-    public IMediaItem Item { get; private set; }
     public string Title => Item.Title;
     public string SubTitle => Item.SubTitle;
+    public IMediaItem Item { get; private set; }
     
     [ObservableProperty] private bool _isActive = false;
     

@@ -19,6 +19,9 @@ namespace MusicWaffle.Desktop.Views.Components;
 /// </summary>
 internal partial class SearchBox : UserControl
 {
+    public event EventHandler? Submitted;
+    public event EventHandler? Escaped;
+    
     public static readonly StyledProperty<string?> TextProperty = 
         AvaloniaProperty.Register<SearchBox, string?>(nameof(Text), string.Empty, defaultBindingMode: BindingMode.TwoWay);
     public static readonly StyledProperty<SearchOptions?> OptionsProperty = 
@@ -27,9 +30,6 @@ internal partial class SearchBox : UserControl
         AvaloniaProperty.Register<SearchBox, SearchTarget>(nameof(Target), SearchTarget.Track);
     public static readonly StyledProperty<string?> WatermarkProperty = 
         AvaloniaProperty.Register<SearchBox, string?>(nameof(Watermark));
-    
-    public event EventHandler? Submitted;
-    public event EventHandler? Escaped;
     
     public string? Text
     {

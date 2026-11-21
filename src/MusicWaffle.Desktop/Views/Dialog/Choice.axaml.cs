@@ -12,14 +12,14 @@ namespace MusicWaffle.Desktop.Views.Dialog;
 public partial class Choice : Window
 {
     /// <summary>
-    /// Index (0-2) of the chosen option
-    /// </summary>
-    public int Selected { get; private set; }
-    
-    /// <summary>
     /// The box is shown and was checked
     /// </summary>
     public bool ApplyToAll => ApplyToAllBox.IsVisible && ApplyToAllBox.IsChecked == true;
+    
+    /// <summary>
+    /// Index (0-2) of the chosen option
+    /// </summary>
+    public int Selected { get; private set; }
     
     private readonly Button[] _options;
     

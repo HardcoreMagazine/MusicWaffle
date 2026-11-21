@@ -170,10 +170,15 @@ internal static class SearchValueParser
             seconds = double.Parse(parts[0], CultureInfo.InvariantCulture) * 60 + int.Parse(parts[1]);
             return true;
         }
-        else if (parts.Length == 3 && IsDigits(parts[0], 1) && IsDigits(parts[1], 2) && IsDigits(parts[2], 2) && int.Parse(parts[1]) < 60 && int.Parse(parts[2]) < 60)
+        else
         {
-            seconds = double.Parse(parts[0], CultureInfo.InvariantCulture) * 3600 + int.Parse(parts[1]) * 60 + int.Parse(parts[2]);
-            return true;
+            if (parts.Length == 3 && IsDigits(parts[0], 1) && IsDigits(parts[1], 2) && IsDigits(parts[2], 2) &&
+                int.Parse(parts[1]) < 60 && int.Parse(parts[2]) < 60)
+            {
+                seconds = double.Parse(parts[0], CultureInfo.InvariantCulture) * 3600 + int.Parse(parts[1]) * 60 +
+                          int.Parse(parts[2]);
+                return true;
+            }
         }
         
         return false;

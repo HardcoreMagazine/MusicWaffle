@@ -320,9 +320,12 @@ internal partial class UpcomingQueue : UserControl
         {
             QueueScroll.Offset = new Vector(QueueScroll.Offset.X, Math.Max(0, QueueScroll.Offset.Y - 20));
         }
-        else if (y > QueueScroll.Bounds.Height - 24)
+        else
         {
-            QueueScroll.Offset = new Vector(QueueScroll.Offset.X, Math.Min(max, QueueScroll.Offset.Y + 20));
+            if (y > QueueScroll.Bounds.Height - 24)
+            {
+                QueueScroll.Offset = new Vector(QueueScroll.Offset.X, Math.Min(max, QueueScroll.Offset.Y + 20));
+            }
         }
     }
     

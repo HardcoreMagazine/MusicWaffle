@@ -7,7 +7,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Settings;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.Services.Playback;
 using MusicWaffle.Desktop.Services.Plugins;
@@ -26,12 +25,13 @@ internal partial class SettingsViewModel : ViewModelBase
     public IReadOnlyList<PluginItemViewModel> Plugins { get; }
     public bool HasPlugins => Plugins.Count > 0;
     
-    private readonly SettingsService _settingsService;
     [ObservableProperty] private AppSettings _snapshot;
     [ObservableProperty] private PlaybackDevice? _selectedDevice;
     [ObservableProperty] private ThemeDefinition? _selectedTheme;
     [ObservableProperty] private LanguageOption? _selectedLanguage;
     [ObservableProperty] private int _selectedScanPathIndex = -1;
+    
+    private readonly SettingsService _settingsService;
     
     public SettingsViewModel(SettingsService settingsService, PluginManager pluginManager)
     {

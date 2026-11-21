@@ -8,11 +8,11 @@ namespace MusicWaffle.Desktop.Models.UI;
 
 internal partial class ColumnGroup : ObservableObject
 {
-    [JsonConverter(typeof(JsonStringEnumConverter))] // store values in names, not in indexes
-    public NavigationTarget Target { get; init; }
-    
     [JsonIgnore]
     public int SortColumnIndex => Math.Max(0, Displayed.FindIndex(x => x.Key == SortColumnKey));
+    
+    [JsonConverter(typeof(JsonStringEnumConverter))] // store values in names, not in indexes
+    public NavigationTarget Target { get; init; }
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SortColumnIndex))]

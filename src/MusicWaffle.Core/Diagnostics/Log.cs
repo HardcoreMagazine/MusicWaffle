@@ -5,7 +5,8 @@ namespace MusicWaffle.Core.Diagnostics;
 public static class Log
 {
     private static readonly object SyncLock = new();
-    private static readonly string LogsFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Logs");
+    private static readonly string LogsFolder =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Logs");
     
     private static string _logFileName = string.Empty;
     private static string _appVersion = string.Empty;
@@ -49,7 +50,12 @@ public static class Log
         // initialize / write OS name, version
         WriteInternal(LogType.INFO, string.Empty, true);
     }
-
+    
+    public static void Write(LogType type, string msg)
+    {
+        WriteInternal(type, msg);
+    }
+    
     //TODO: low: if this logger version prove to be too restrictive on UI
     // - it needs to be refactored into background queue worker
     private static void WriteInternal(LogType type, string msg, bool init = false)
@@ -72,7 +78,6 @@ public static class Log
                     {
                         WriteHeader(writer);
                     }
-
                     if (!init)
                     {
                         writer.WriteLine($"[{DateTime.Now:O}][{type}] {msg}");
@@ -84,11 +89,6 @@ public static class Log
                 // ignored
             }
         }
-    }
-    
-    public static void Write(LogType type, string msg)
-    {
-        WriteInternal(type, msg);
     }
     
     private static void WriteHeader(StreamWriter writer)
