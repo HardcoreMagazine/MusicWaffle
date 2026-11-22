@@ -7,16 +7,17 @@
         WindowStartupLocation="CenterOwner"
         x:Class="MusicWaffle.Desktop.Views.Dialog.Confirm">
     
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/Dialog.axaml"/>
+    </Window.Styles>
+    
     <Grid RowDefinitions="*,Auto" Classes="dialog">
-        <TextBlock Grid.Row="0" x:Name="Message" />
+        <TextBlock Grid.Row="0" x:Name="Message"/>
         
         <StackPanel Grid.Row="1">
-            <Button x:Name="OptionYes"
-                    Click="OptionYesBtnOnClick" />
+            <Button x:Name="OptionYes" Click="OptionYesBtnOnClick"/>
             
-            <Button x:Name="OptionNo"
-                    IsCancel="True" 
-                    Click="OptionNoBtnOnClick" />
+            <Button x:Name="OptionNo" Click="OptionNoBtnOnClick" IsCancel="True" />
         </StackPanel>
     </Grid>
     

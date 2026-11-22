@@ -30,23 +30,11 @@
     <Application.Styles>
         <FluentTheme />
         
+        <!-- package-brought styles -->
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.v2.xaml" />
         
-        <!-- app own styles -->
+        <!-- app own styles (globally available) -->
         <StyleInclude Source="avares://MusicWaffle/Styles/Global.axaml" />
-        
-        <!--TODO: med: rework all styles and StyleInclude-s (only globally shared styles should be added in App.axaml)-->
-        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Dialog/InitialSetup.axaml" />
-        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Dialog/Dialog.axaml" />
-        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Dialog/CustomizeTableColumns.axaml" />
-        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Dialog/TrackPropertyEditor.axaml" />
-        
-        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Main/LibraryNavigation.axaml" />
-        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Main/StatusBar.axaml" />
-        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Main/PlaybackControls.axaml" />
-        
-        <StyleInclude Source="avares://MusicWaffle/Styles/Window/About.axaml" />
-        <StyleInclude Source="avares://MusicWaffle/Styles/Window/Settings.axaml" />
     </Application.Styles>
     
 </Application>
