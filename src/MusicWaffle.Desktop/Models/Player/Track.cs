@@ -1,263 +1,348 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Desktop.Models.Player.Lyrics;
 
 namespace MusicWaffle.Desktop.Models.Player;
 
-internal partial class Track : ObservableObject
+internal partial class Track : ObservableObject, IMediaItem
 {
-    [ObservableProperty]
-    private bool _isActive = false;
+    #region IgnoreThese
+    // a trick to avoid using "object" instead of "IMediaItem" inside Views & ViewModels when dealing track
+    [Obsolete($"Use {nameof(Data)}.{nameof(Data.Location)}", true)] public string Location => Data?.Location ?? string.Empty;
+    [Obsolete($"Use {nameof(Data)}.{nameof(Data.Title)}", true)] public string Title => Data?.Title ?? string.Empty;
+    [Obsolete($"Use {nameof(Data)}.{nameof(Data.SubTitle)}", true)] public string SubTitle => Data?.SubTitle ?? string.Empty;
+    [Obsolete($"Use {nameof(Data)}.{nameof(Data.Duration)}", true)] public double Duration => Data?.Duration ?? 0d;
+    #endregion
     
-    [ObservableProperty]
-    private string _fullPath = string.Empty;
+    [ObservableProperty] private bool _inaccessible = false;
+    [ObservableProperty] private LibraryTrack? _data = null;
+    [ObservableProperty] private TrackLyrics? _lyrics = null;
+    [ObservableProperty] private byte[]? _coverArt = null;
     
-    [ObservableProperty]
-    private string _filename = string.Empty;
-    
-    [ObservableProperty]
-    private string _title = string.Empty;
-    
-    [ObservableProperty]
-    private string _artist = string.Empty;
-    
-    [ObservableProperty]
-    private string _album = string.Empty;
-    
-    [ObservableProperty]
-    private double _duration = 0d;
-    
-    [ObservableProperty]
-    private Lyrics.TrackLyrics _lyrics = new Lyrics.TrackLyrics();
-    
-    [ObservableProperty]
-    private int _playCount = 0;
-    
-    [ObservableProperty]
-    private bool _isFavorite = false;
-    
-    [ObservableProperty]
-    private int _trackRating = 0;
-    
-    [ObservableProperty]
-    private int _albumRating = 0;
-    
-    [ObservableProperty]
-    private string _dateCreated = string.Empty;
-    
-    [ObservableProperty]
-    private string _dateModified = string.Empty;
-    
-    [ObservableProperty]
-    private long _size = 0L;
-    
-    [ObservableProperty]
-    private string _codec = string.Empty;
-    
-    [ObservableProperty]
-    private string _sampleRate = string.Empty;
-    
-    [ObservableProperty]
-    private string _bitrate = string.Empty;
-    
-    [ObservableProperty]
-    private string _bitrateMode = string.Empty;
-    
-    [ObservableProperty]
-    private string _encoder = string.Empty;
-    
-    [ObservableProperty]
-    private string _channelMode =  string.Empty;
-    
-    [ObservableProperty]
-    private byte[]? _coverArt = null;
-    
-    [ObservableProperty]
-    private string _albumArtist = string.Empty;
-    
-    [ObservableProperty]
-    private string _publisher = string.Empty;
-    
-    [ObservableProperty]
-    private string _composer = string.Empty;
-    
-    [ObservableProperty]
-    private string _conductor = string.Empty;
-    
-    [ObservableProperty]
-    private string _genre = string.Empty;
-    
-    [ObservableProperty]
-    private string _comment = string.Empty;
-    
-    [ObservableProperty]
-    private string _number = string.Empty;
-    
-    [ObservableProperty]
-    private string _numberOfTotal = string.Empty;
-    
-    [ObservableProperty]
-    private string _year = string.Empty;
-    
+    // a line break inside the text of a row, as it is written into the file (see "GetObjectLyrics")
+    private const string LineBreakToken = "\\n";
     private static readonly Regex LrcMetadataRegex = new Regex(@"^\[[a-z]{2,10}:.*\]$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     
-    public Track(string fullFilePath) : this(new FileInfo(fullFilePath))
+    /// <summary>
+    /// Use when LibraryTrack was not modified
+    /// </summary>
+    public Track(LibraryTrack data, string fullPath)
     {
-        // this "mock" constructor is used when restoring items from the last session
-        // or when deep clone is required
+        Data = data;
+        Inaccessible = !File.Exists(fullPath);
+        if (!Inaccessible)
+        {
+            var atlTrack = new ATL.Track(fullPath);
+            Lyrics = GetLyricsFromFile(atlTrack);
+            CoverArt = GetCoverArt(atlTrack);
+            //TODO: low: maybe later - additional safety nets when reading from disk?
+        }
     }
     
-    public Track(FileInfo file)
+    /// <summary>
+    /// Use when LibraryTrack was modified, but change is not reflected in DB
+    /// </summary>
+    public Track(FileInfo fileInfo)
     {
-        var atlTrack = new ATL.Track(file.FullName);
+        var atlTrack = new ATL.Track(fileInfo.FullName);
+        Lyrics = GetLyricsFromFile(atlTrack);
+        CoverArt = GetCoverArt(atlTrack);
         
-        FullPath = file.FullName;
-        Filename = file.Name;
-        Title = atlTrack.Title;
-        Artist = atlTrack.Artist;
-        Album = atlTrack.Album;
-        Duration = atlTrack.DurationMs / 1000d;
-        
-        Lyrics = GetFileLyrics(atlTrack);
-        
-        PlayCount = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
-        IsFavorite = false; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
-        TrackRating = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
-        AlbumRating = 0; //TODO: low: local DB-linked property -- part of the "library DB & library scanner" feature
-        // both settings: 0 - no stars/no highlight; otherwise must range (min=1, max=5)
-        
-        DateCreated = file.CreationTime.ToString("dd/MM/yyyy HH:mm");
-        DateModified = file.LastWriteTime.ToString("dd/MM/yyyy HH:mm");
-        Size = file.Length;
-        Codec = atlTrack.AudioFormat.ShortName;
-        SampleRate = $"{atlTrack.SampleRate/1000d:0.##} kHz";
-        Bitrate = $"{atlTrack.Bitrate} kbps";
-        BitrateMode = atlTrack.IsVBR ? "VBR" : "CBR";
-        ChannelMode = atlTrack.ChannelsArrangement.Description ?? "Unknown";
-        Encoder = atlTrack.Encoder;
-        
-        var frontCover = atlTrack.EmbeddedPictures.FirstOrDefault(p => p.PicType == PictureInfo.PIC_TYPE.Front)?.PictureData;
-        var anyCover = atlTrack.EmbeddedPictures.FirstOrDefault()?.PictureData;
-        CoverArt = frontCover ?? anyCover ?? null;
-        
-        AlbumArtist = atlTrack.AlbumArtist;
-        Publisher = atlTrack.Publisher;
-        Composer = atlTrack.Composer;
-        Conductor = atlTrack.Conductor;
-        Genre = atlTrack.Genre;
-        Comment = atlTrack.Comment;
-        
-        Number = atlTrack.TrackNumber > 0 
-            ? atlTrack.TrackNumber.ToString() ?? string.Empty 
-            : string.Empty;
-        
-        NumberOfTotal = atlTrack.TrackTotal > 0 
-            ? atlTrack.TrackTotal.ToString() ?? string.Empty 
-            : string.Empty;
-        
-        Year = atlTrack.Year > 0 
-            ? atlTrack.Year.ToString() ?? string.Empty
-            : string.Empty;
+        // "Lyrics" must be filled ahead of "Data"!!!
+        Data = Fill(atlTrack, fileInfo);
+    }
+    
+    public Track Clone()
+    {
+        var copy = new Track(new FileInfo(Data.Location));
+        copy.Hydrate(Data);
+        return copy;
+    }
+    
+    /// <summary>
+    /// LibraryTrack does not notify about its own changes: re-publishes Data so bindings re-read its values
+    /// </summary>
+    public void RefreshData()
+    {
+        var data = Data;
+        Data = null;
+        Data = data;
     }
     
     public void CopyFrom(Track incoming)
     {
-        Title = incoming.Title;
-        Artist = incoming.Artist;
-        Album = incoming.Album;
-        
-        // force null when empty:
-        Lyrics.SyncedLyrics = incoming.Lyrics.SyncedLyrics?.Count > 0
-            ? incoming.Lyrics.SyncedLyrics 
-            : null;
-        
-        // force null when empty:
-        Lyrics.UnsyncedLyrics = !string.IsNullOrWhiteSpace(incoming.Lyrics.UnsyncedLyrics) 
-            ? incoming.Lyrics.UnsyncedLyrics 
-            : null;
-        
-        // IsFavorite = incoming.IsFavorite;
-        // PlayCount = incoming.PlayCount;
-        // TrackRating = incoming.TrackRating;
-        // AlbumRating = incoming.AlbumRating;
-        CoverArt = incoming.CoverArt;
-        AlbumArtist = incoming.AlbumArtist;
-        Publisher = incoming.Publisher;
-        Composer = incoming.Composer;
-        Conductor = incoming.Conductor;
-        Genre = incoming.Genre;
-        Comment = incoming.Comment;
-        Number = incoming.Number;
-        NumberOfTotal = incoming.NumberOfTotal;
-        Year = incoming.Year;
+        if (!Inaccessible)
+        {
+            // a suggestion shown here (see "TrackLyrics.IsPreview") survives an update that brings no lyrics of its own
+            var preview = Lyrics is { IsPreview: true } shown ? shown.UnsyncedLyrics : null;
+            
+            Data = incoming.Data;
+            Lyrics = incoming.Lyrics;
+            CoverArt = incoming.CoverArt;
+            
+            if (preview != null && Lyrics is { UnsyncedLyrics: null } current)
+            {
+                current.SetPreview(preview);
+            }
+        }
     }
     
     /// <summary>
-    /// Writes properties, lyrics, cover art into file.
+    /// Writes tags, lyrics and the changed pictures into the file, then re-reads LibraryTrack from it.
     /// Could throw an exception, handle with care.
     /// </summary>
-    public async Task SaveChangesAsync()
+    /// <param name="pictureChanges">
+    /// Picture type -> new picture (added or replaced) or null (removed); types not listed are not changed
+    /// </param>
+    public async Task SaveChangesAsync(IReadOnlyDictionary<PictureInfo.PIC_TYPE, byte[]?>? pictureChanges = null)
     {
         // safety net: if file was deleted, but object still exists in memory -> do nothing
-        if (File.Exists(FullPath))
+        if (!Inaccessible && Data != null && File.Exists(Data.Location) && Lyrics != null)
         {
-            var atlTrack = new ATL.Track(FullPath);
+            var atlTrack = new ATL.Track(Data.Location);
             
-            atlTrack.Title = Title;
-            atlTrack.Artist = Artist;
-            atlTrack.Album = Album;
-            atlTrack.AlbumArtist = AlbumArtist;
-            atlTrack.Publisher = Publisher;
-            atlTrack.Composer = Composer;
-            atlTrack.Conductor = Conductor;
-            atlTrack.Genre = Genre;
-            atlTrack.Comment = Comment;
-            
-            atlTrack.TrackNumber = !string.IsNullOrWhiteSpace(Number)
-                ? int.TryParse(Number, CultureInfo.CurrentCulture, out var number)
+            // update tags
+            atlTrack.Title = Data.Title;
+            atlTrack.Artist = Data.SubTitle;
+            atlTrack.Album = Data.Album;
+            atlTrack.AlbumArtist = Data.AlbumArtist;
+            atlTrack.Publisher = Data.Publisher;
+            atlTrack.Composer = Data.Composer;
+            atlTrack.Conductor = Data.Conductor;
+            atlTrack.Genre = Data.Genre;
+            atlTrack.Comment = Data.Comment;
+            atlTrack.TrackNumber = !string.IsNullOrWhiteSpace(Data.Number)
+                ? int.TryParse(Data.Number, CultureInfo.CurrentCulture, out var number)
                     ? number
                     : null
                 : null;
-            
-            atlTrack.TrackTotal = !string.IsNullOrWhiteSpace(NumberOfTotal)
-                ? int.TryParse(NumberOfTotal, CultureInfo.CurrentCulture, out var numberOfTotal)
-                    ? numberOfTotal
+            atlTrack.TrackTotal = !string.IsNullOrWhiteSpace(Data.NumberOfTotal)
+                ? int.TryParse(Data.NumberOfTotal, CultureInfo.CurrentCulture, out var numberTotal)
+                    ? numberTotal
                     : null
                 : null;
-            
-            atlTrack.Year = !string.IsNullOrWhiteSpace(Year)
-                ? int.TryParse(Year, CultureInfo.CurrentCulture, out var year)
+            atlTrack.Year = !string.IsNullOrWhiteSpace(Data.Year)
+                ? int.TryParse(Data.Year, CultureInfo.CurrentCulture, out var year)
                     ? year
                     : null
                 : null;
             
-            if (CoverArt != null && CoverArt.Length > 0)
+            // update pictures: only the changed types are touched, every other picture stays as ATL read it
+            if (pictureChanges != null)
             {
-                atlTrack.EmbeddedPictures.Clear();
-                
-                var picture = PictureInfo.fromBinaryData(CoverArt, PictureInfo.PIC_TYPE.Front);
-                atlTrack.EmbeddedPictures.Add(picture);
+                foreach (var (type, data) in pictureChanges)
+                {
+                    // all pictures of the type go (the file may hold several), then the new one is written
+                    foreach (var old in atlTrack.EmbeddedPictures.Where(p => p.PicType == type).ToList())
+                    {
+                        atlTrack.EmbeddedPictures.Remove(old);
+                    }
+                    if (data != null)
+                    {
+                        atlTrack.EmbeddedPictures.Add(PictureInfo.fromBinaryData(data, type));
+                    }
+                }
             }
             
+            // a suggestion shown in the lyrics tab is not part of the file: it stays shown, unwritten, after this save
+            var preview = Lyrics.IsPreview ? Lyrics.UnsyncedLyrics : null;
+            
+            // update lyrics
             atlTrack.Lyrics.Clear();
             foreach (var lyricsInfo in GetObjectLyrics())
             {
                 atlTrack.Lyrics.Add(lyricsInfo);
             }
             
-            await atlTrack.SaveAsync();
+            // write to file
+            if (!await atlTrack.SaveAsync())
+            {
+                throw new IOException($"Failed to write file: '{Data.Location}'");
+            }
+            
+            // the file changed on disk -> the whole object follows it
+            var fresh = new Track(new FileInfo(Data.Location));
+            fresh.Hydrate(Data);
+            Data = fresh.Data;
+            if (preview != null && fresh.Lyrics is { UnsyncedLyrics: null } freshLyrics)
+            {
+                freshLyrics.SetPreview(preview);
+            }
+            Lyrics = fresh.Lyrics;
+            CoverArt = fresh.CoverArt;
         }
     }
     
-    private static Lyrics.TrackLyrics GetFileLyrics(ATL.Track atlTrack)
+    /// <summary>
+    /// Reads the pictures from the file: the first one of every type, in the order of the file.
+    /// A picture ATL could not classify is left out.
+    /// </summary>
+    public OrderedDictionary<PictureInfo.PIC_TYPE, byte[]> ReadPictures()
     {
-        var trackLyrics = new Lyrics.TrackLyrics();
+        var result = new OrderedDictionary<PictureInfo.PIC_TYPE, byte[]>();
+        if (!Inaccessible && Data != null && File.Exists(Data.Location))
+        {
+            foreach (var picture in new ATL.Track(Data.Location).EmbeddedPictures)
+            {
+                if (picture.PicType != PictureInfo.PIC_TYPE.Unsupported)
+                {
+                    result.TryAdd(picture.PicType, picture.PictureData);
+                }
+            }
+        }
+        return result;
+    }
+    
+    /// <summary>
+    /// The file was moved: Data follows it with the same tags and statistics.
+    /// Only the place and what the new file tells about itself (name, size, dates) are different
+    /// </summary>
+    public void MoveTo(FileInfo moved)
+    {
+        if (Data is { } old)
+        {
+            Data = new LibraryTrack
+            (
+                location: moved.FullName,
+                title: old.Title,
+                artist: old.SubTitle,
+                duration: old.Duration,
+                filename: moved.Name,
+                album: old.Album,
+                albumArtist: old.AlbumArtist,
+                publisher: old.Publisher,
+                composer: old.Composer,
+                conductor: old.Conductor,
+                genre: old.Genre,
+                comment: old.Comment,
+                number: old.Number,
+                numberTotal: old.NumberOfTotal,
+                year: old.Year,
+                lyrics: old.Lyrics,
+                codec: old.Codec,
+                sampleRate: old.SampleRate,
+                bitrate: old.Bitrate,
+                bitrateMode: old.BitrateMode,
+                encoder: old.Encoder,
+                channelMode: old.ChannelMode,
+                size: moved.Length,
+                dateCreated: moved.CreationTime,
+                dateModified: moved.LastWriteTime
+            );
+            Hydrate(old);
+            RefreshData();
+        }
+    }
+    
+    public void Hydrate(LibraryTrack? libraryTrack)
+    {
+        if (Data != null && libraryTrack != null)
+        {
+            Data.TrackRating = libraryTrack.TrackRating;
+            Data.AlbumRating = libraryTrack.AlbumRating;
+            Data.IsFavorite = libraryTrack.IsFavorite;
+            Data.PlayCount = libraryTrack.PlayCount;
+            Data.LastPlayedAt = libraryTrack.LastPlayedAt;
+            Data.AddedAt = libraryTrack.AddedAt;
+        }
+    }
+    
+    private LibraryTrack Fill(ATL.Track atlTrack, FileInfo fileInfo)
+    {
+        var lyricsSync = Lyrics.GetRawText(true);
+        var lyrics = !string.IsNullOrWhiteSpace(lyricsSync) ? lyricsSync : Lyrics.GetRawText(false);
+        
+        return new LibraryTrack
+        (
+            location: fileInfo.FullName,
+            title: atlTrack.Title,
+            artist: atlTrack.Artist,
+            duration: Convert.ToDouble(atlTrack.Duration),
+            filename: fileInfo.Name,
+            album: atlTrack.Album,
+            albumArtist: atlTrack.AlbumArtist,
+            publisher: atlTrack.Publisher,
+            composer: atlTrack.Composer,
+            conductor: atlTrack.Conductor,
+            genre: atlTrack.Genre,
+            comment: atlTrack.Comment,
+            number: atlTrack.TrackNumber?.ToString() ?? string.Empty,
+            numberTotal: atlTrack.TrackTotal?.ToString() ?? string.Empty,
+            year: atlTrack.Year is > 0 ? atlTrack.Year.Value.ToString() : string.Empty,
+            lyrics: lyrics,
+            codec: atlTrack.AudioFormat.ShortName,
+            sampleRate: $"{atlTrack.SampleRate/1000d:0.##} kHz",
+            bitrate: $"{atlTrack.Bitrate} kbps",
+            bitrateMode: atlTrack.IsVBR ? "VBR" : "CBR",
+            encoder: atlTrack.Encoder,
+            channelMode: atlTrack.ChannelsArrangement.Description,
+            size: fileInfo.Length,
+            dateCreated: fileInfo.CreationTime,
+            dateModified: fileInfo.LastWriteTime
+        );
+    }
+    
+    private static byte[]? GetCoverArt(ATL.Track atlTrack)
+    {
+        var frontCover = atlTrack.EmbeddedPictures.FirstOrDefault(p => p.PicType == PictureInfo.PIC_TYPE.Front)?.PictureData;
+        var anyCover = atlTrack.EmbeddedPictures.FirstOrDefault()?.PictureData;
+        return frontCover ?? anyCover ?? null;
+    }
+    
+    private List<LyricsInfo> GetObjectLyrics()
+    {
+        var result = new List<LyricsInfo>();
+        // try to process SYNCED lyrics
+        if (Lyrics?.SyncedLyrics != null && Lyrics.SyncedLyrics.Count > 0)
+        {
+            var syncInfo = new LyricsInfo
+            {
+                Format = LyricsInfo.LyricsFormat.LRC
+            };
+            foreach (var line in Lyrics.SyncedLyrics)
+            {
+                var timestampMs = (int)line.Timestamp.TotalMilliseconds;
+            
+                // it's dirty, it shouldn't work, but it does (tested writes with 3rd party reader)
+                var normalizedText = line.Text.ReplaceLineEndings("\\n");
+                
+                // var normalizedText = line.Text.ReplaceLineEndings("\u2028");
+                // ^^ this option also works, but this character is invisible, thus might confuse end user
+            
+                syncInfo.SynchronizedLyrics.Add(new LyricsInfo.LyricsPhrase(timestampMs, MarkBlankRow(normalizedText)));
+            }
+            result.Add(syncInfo);
+        }
+        // try to process UNSYNCED lyrics
+        if (!string.IsNullOrWhiteSpace(Lyrics?.UnsyncedLyrics) && Lyrics?.IsPreview != true)
+        {
+            var unSyncInfo = new LyricsInfo
+            {
+                // FLAC, OGG etc. hold one lyrics text and only save an entry marked UNSYNCHRONIZED;
+                // marked so only when there are no synced lyrics, which keep their priority there
+                Format = result.Count == 0 
+                    ? LyricsInfo.LyricsFormat.UNSYNCHRONIZED 
+                    : LyricsInfo.LyricsFormat.LRC,
+                UnsynchronizedLyrics = Lyrics.UnsyncedLyrics.ReplaceLineEndings("\n")
+            };
+            result.Add(unSyncInfo);
+        }
+        return result;
+    }
+    
+    private static TrackLyrics GetLyricsFromFile(ATL.Track atlTrack)
+    {
+        var trackLyrics = new TrackLyrics();
         if (atlTrack.Lyrics != null && atlTrack.Lyrics.Count > 0)
         {
             // try to pull synced lyrics first
@@ -266,7 +351,7 @@ internal partial class Track : ObservableObject
             if (sync != null)
             {
                 var lyricsFormatted = sync.SynchronizedLyrics
-                    .Select(x => new Lyrics.SyncLyricLine(x.TimestampStart, Sanitize(x.Text)))
+                    .Select(x => new SyncLyricLine(x.TimestampStart, UnmarkBlankRow(x.Text)))
                     .Where(y => !IsMetadataTag(y.Text)) // remove metadata tags
                     .ToList();
                 trackLyrics.SyncedLyrics = lyricsFormatted.Count > 0 
@@ -286,42 +371,6 @@ internal partial class Track : ObservableObject
         return trackLyrics;
     }
     
-    private List<LyricsInfo> GetObjectLyrics()
-    {
-        var result = new List<LyricsInfo>();
-        // try to process SYNCED lyrics
-        if (Lyrics.SyncedLyrics != null && Lyrics.SyncedLyrics.Count > 0)
-        {
-            var syncInfo = new LyricsInfo
-            {
-                Format = LyricsInfo.LyricsFormat.LRC
-            };
-            foreach (var line in Lyrics.SyncedLyrics)
-            {
-                var timestampMs = (int)line.Timestamp.TotalMilliseconds;
-                
-                // it's dirty, it shouldn't work, but it does (tested writes with 3rd party reader)
-                var normalizedText = line.Text.ReplaceLineEndings("\\n");
-                // var normalizedText = line.Text.ReplaceLineEndings("\u2028");
-                // ^^ this option also works, but this character is invisible, thus might confuse end user
-                
-                syncInfo.SynchronizedLyrics.Add(new LyricsInfo.LyricsPhrase(timestampMs, normalizedText));
-            }
-            result.Add(syncInfo);
-        }
-        // try to process UNSYNCED lyrics
-        if (!string.IsNullOrWhiteSpace(Lyrics.UnsyncedLyrics))
-        {
-            var unSyncInfo = new LyricsInfo
-            {
-                Format = LyricsInfo.LyricsFormat.LRC,
-                UnsynchronizedLyrics = Lyrics.UnsyncedLyrics.ReplaceLineEndings("\n")
-            };
-            result.Add(unSyncInfo);
-        }
-        return result;
-    }
-    
     private static bool IsMetadataTag(string line)
     {
         if (string.IsNullOrWhiteSpace(line))
@@ -337,6 +386,36 @@ internal partial class Track : ObservableObject
         }
     }
     
+    // ATL trims the text of a row and takes a row without a text ("[00:12.00]") for a metadata tag, so such a row is lost when the file is read.
+    // A row without a text (a pause) is written as one line break, a row that holds only line breaks gets one more:
+    // the first one marks the row, the rest are the line breaks of the user (see "UnmarkBlankRow")
+    private static string MarkBlankRow(string text)
+    {
+        var core = text.Trim();
+        return core.Replace(LineBreakToken, string.Empty).Length == 0 
+            ? core + LineBreakToken 
+            : text;
+    }
+    
+    // the other way around: a row of line breaks only has one less than the file holds, a pause has none
+    private static string UnmarkBlankRow(string text)
+    {
+        var core = text.Trim();
+        if (core.Length > 0 && core.Replace(LineBreakToken, string.Empty).Length == 0)
+        {
+            var lineBreaks = new StringBuilder();
+            for (var i = 1; i < core.Length / LineBreakToken.Length; i++)
+            {
+                lineBreaks.Append(Environment.NewLine);
+            }
+            return lineBreaks.ToString();
+        }
+        else
+        {
+            return Sanitize(text);
+        }
+    }
+    
     private static string Sanitize(string line)
     {
         if (string.IsNullOrEmpty(line))
@@ -347,7 +426,7 @@ internal partial class Track : ObservableObject
         {
             return line
                 .Replace("\\n", "\n")
-                // .Replace("\u2028", "\n") // see comment inside `TrackLyrics` (use code search for "u2028")
+                // .Replace("\u2028", "\n") // see comment inside `TrackLyrics`
                 .Replace("\uFEFF", string.Empty) // ZWNBSP (Zero-Width No-Break Space)
                 .Replace("\u200B", string.Empty) // Zero-Width Space (ZWSP)
                 .Replace("\u00A0", " ") // No-Break Space (NBSP)

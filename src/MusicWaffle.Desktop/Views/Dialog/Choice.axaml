@@ -1,0 +1,31 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="420" 
+        Height="200"
+        CanResize="False"
+        CanMinimize="False"
+        WindowStartupLocation="CenterOwner"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.Choice">
+    
+    <Grid RowDefinitions="*,Auto,Auto,Auto" Classes="dialog">
+        <TextBlock Grid.Row="0" x:Name="Message" />
+        
+        <!-- plain text (a file name), not a localization key -->
+        <TextBlock Grid.Row="1" x:Name="Detail" 
+                   TextTrimming="CharacterEllipsis" />
+        
+        <CheckBox Grid.Row="2" x:Name="ApplyToAllBox" />
+        
+        <StackPanel Grid.Row="3">
+            <Button x:Name="Option1"
+                    Click="OptionBtnOnClick" />
+            
+            <Button x:Name="Option2"
+                    Click="OptionBtnOnClick" />
+            
+            <Button x:Name="Option3"
+                    Click="OptionBtnOnClick" />
+        </StackPanel>
+    </Grid>
+    
+</Window>

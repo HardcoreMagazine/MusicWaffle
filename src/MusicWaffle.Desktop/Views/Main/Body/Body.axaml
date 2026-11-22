@@ -1,0 +1,53 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:libraryPane="clr-namespace:MusicWaffle.Desktop.Views.Main.Body.LibraryPane"
+             xmlns:contentPane="clr-namespace:MusicWaffle.Desktop.Views.Main.Body.ContentPane"
+             xmlns:upcomingPane="clr-namespace:MusicWaffle.Desktop.Views.Main.Body.UpcomingPane"
+             xmlns:body="clr-namespace:MusicWaffle.Desktop.ViewModels.Main.Body"
+             x:Class="MusicWaffle.Desktop.Views.Main.Body.Body"
+             x:DataType="body:BodyViewModel">
+    
+    <Grid RowDefinitions="0.027*, 0.973*">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{Binding GUISettings.NavigationPaneWidth, Mode=TwoWay}" 
+                              MinWidth="220" 
+                              MaxWidth="800"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="0.6*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="{Binding GUISettings.UpcomingPaneWidth, Mode=TwoWay}" 
+                              MinWidth="280" 
+                              MaxWidth="800"/>
+        </Grid.ColumnDefinitions>
+        
+        <libraryPane:LibraryTopBar Grid.Row="0" Grid.Column="0"/>
+        <libraryPane:LibraryNavigation Grid.Row="1" Grid.Column="0" DataContext="{Binding Navigation}"/>
+        
+        <!-- vertical -->
+        <GridSplitter Grid.Row="0" Grid.RowSpan="2" Grid.Column="1"/>
+        
+        <contentPane:ContentTopBar Grid.Row="0" Grid.Column="2"/>
+        <contentPane:ContentTable Grid.Row="1" Grid.Column="2" DataContext="{Binding ContentTable}"/>
+        
+        <!-- vertical -->
+        <GridSplitter Grid.Row="0" Grid.RowSpan="2" Grid.Column="3"/>
+        
+        <upcomingPane:UpcomingTopBar Grid.Row="0" Grid.Column="4"/>
+        <Grid Grid.Row="1" Grid.Column="4" SizeChanged="UpcomingPaneOnSizeChanged">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="{Binding GUISettings.UpcomingQueueHeight, Mode=TwoWay}" 
+                               MinHeight="58"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition MinHeight="160"/>
+            </Grid.RowDefinitions>
+            
+            <upcomingPane:UpcomingQueue Grid.Row="0" DataContext="{Binding Queue}"/>
+            
+            <!-- horizontal-->
+            <GridSplitter Grid.Row="1"/>
+            
+            <upcomingPane:CurrentItemDetails Grid.Row="2" DataContext="{Binding Queue}"/>
+        </Grid>
+    </Grid>
+    
+</UserControl>

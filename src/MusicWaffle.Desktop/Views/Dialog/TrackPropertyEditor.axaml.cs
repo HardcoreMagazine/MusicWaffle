@@ -4,26 +4,37 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using MusicWaffle.Core.Diagnostics;
-using MusicWaffle.Desktop.Models;
-using MusicWaffle.Desktop.ViewModels;
+using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Localization;
-using Track = MusicWaffle.Desktop.Models.Player.Track;
-using TrackPropertyEditorViewModel = MusicWaffle.Desktop.ViewModels.Popup.TrackPropertyEditorViewModel;
 
 namespace MusicWaffle.Desktop.Views.Dialog;
 
-internal partial class TrackPropertyEditor : Window
+public partial class TrackPropertyEditor : Window
 {
-    private TrackPropertyEditor()
+    private TrackPropertyEditorViewModel? _editor;
+    
+    public TrackPropertyEditor()
     {
         InitializeComponent();
     }
     
-    public TrackPropertyEditor(Track[] albumTracks, Track targetTrack) : this()
+    protected override void OnDataContextChanged(EventArgs e)
     {
-        DataContext = new TrackPropertyEditorViewModel(albumTracks, targetTrack);
+        base.OnDataContextChanged(e);
+        
+        // another track list can be shown in the same window: the previous view model is done
+        _editor?.Release();
+        _editor = DataContext as TrackPropertyEditorViewModel;
     }
     
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+        
+        _editor?.Release();
+        _editor = null;
+    }
+
     private async void ModifyCoverOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is TrackPropertyEditorViewModel vm)
@@ -47,7 +58,7 @@ internal partial class TrackPropertyEditor : Window
                     await using var stream = await files[0].OpenReadAsync();
                     using var memoryStream = new MemoryStream();
                     await stream.CopyToAsync(memoryStream);
-                    vm.Track.CoverArt = memoryStream.ToArray();
+                    vm.SetPicture(memoryStream.ToArray());
                 }
                 catch (Exception ex)
                 {
@@ -56,38 +67,48 @@ internal partial class TrackPropertyEditor : Window
             }
         }
     }
-    
+
     private void PreviousTrackBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is TrackPropertyEditorViewModel vm)
         {
-            // save changes
-            vm.UpdateTrackCommand.Execute(null);
+            // save changes (if any)
+            if (vm.HasChanged)
+            {
+                vm.UpdateTrackCommand.Execute(null);
+            }
             // shift index
             vm.PreviousTrackCommand.Execute(null);
         }
     }
-    
+
     private void NextTrackBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is TrackPropertyEditorViewModel vm)
         {
-            // save changes
-            vm.UpdateTrackCommand.Execute(null);
+            // save changes (if any)
+            if (vm.HasChanged)
+            {
+                vm.UpdateTrackCommand.Execute(null);
+            }
             // shift index
             vm.NextTrackCommand.Execute(null);
         }
     }
-    
+
     private void ApplyBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is TrackPropertyEditorViewModel vm)
         {
-            vm.UpdateTrackCommand.Execute(null);
+            // save changes (if any)
+            if (vm.HasChanged)
+            {
+                vm.UpdateTrackCommand.Execute(null);
+            }
         }
         Close();
     }
-    
+
     private void CancelBtnOnClick(object? sender, RoutedEventArgs e)
     {
         Close();

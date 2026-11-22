@@ -1,32 +1,38 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using MusicWaffle.Desktop.Models;
+using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views.Dialog;
 using MusicWaffle.Localization;
-using HotkeyBinding = MusicWaffle.Desktop.Models.Settings.HotkeyBinding;
 
 namespace MusicWaffle.Desktop.Views;
 
-internal partial class SettingsWindow : Window
+public partial class SettingsWindow
 {
-    private DispatcherTimer _keyCaptureTimer;
+    private const int MaxKeyBufferSize = 3;
+    private readonly DispatcherTimer _keyCaptureTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+    private List<Key> KeyBuffer { get; } = [];
+    private HotkeyBinding? _hotkeyRebind = null;
     
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         
         // only capture keys when rebinding is in progress
-        if (DataContext is SettingsViewModel vm && vm.HotkeyRebind != null)
+        if (_hotkeyRebind != null)
         {
+            // captured keys must not reach the window buttons (Enter -> default button, Escape -> cancel button)
+            e.Handled = true;
+            
             if (e.Key == Key.Escape) // rebind canceled
             {
                 _keyCaptureTimer.Stop();
-                vm.ClearRebind();
-                e.Handled = true;
+                ClearRebind();
                 return;
             }
             
@@ -36,42 +42,14 @@ internal partial class SettingsWindow : Window
                 _keyCaptureTimer.Start();
             }
             
-            vm.KeyBuffer.Add(e.Key);
+            KeyBuffer.Add(e.Key);
             
-            vm.HotkeyRebind.TransitionText = string.Join(" + ", vm.KeyBuffer);
+            _hotkeyRebind.TransitionText = string.Join(" + ", KeyBuffer);
             
-            if (vm.IsKeyBufferFull())
+            if (KeyBuffer.Count == MaxKeyBufferSize)
             {
                 _keyCaptureTimer.Stop();
-                ApplyHotkeyBinding(vm);
-                e.Handled = true;
-            }
-        }
-    }
-    
-    private void HotkeyItemOnDoubleClick(object? sender, TappedEventArgs e)
-    {
-        if (sender is Control control && control.Tag is HotkeyBinding binding)
-        {
-            if (DataContext is SettingsViewModel vm)
-            {
-                ApplyHotkeyBinding(vm);
-                
-                vm.HotkeyRebind = binding;
-                vm.HotkeyRebind.TransitionText = LocalizationManager.Instance["Message_PressKey"];
-                
-                _keyCaptureTimer.Start();
-            }
-        }
-    }
-    
-    private void ClearHotkeyOnClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control ctrl && ctrl.Tag is HotkeyBinding binding)
-        {
-            if (DataContext is SettingsViewModel vm)
-            {
-                vm.ClearBindingCommand.Execute(binding.Action);
+                ApplyHotkeyBinding();
             }
         }
     }
@@ -80,43 +58,75 @@ internal partial class SettingsWindow : Window
     {
         _keyCaptureTimer.Stop();
         
-        if (DataContext is SettingsViewModel vm)
+        if (_hotkeyRebind != null && KeyBuffer.Count > 0)
         {
-            if (vm.HotkeyRebind != null && vm.KeyBuffer.Count > 0)
-            {
-                // captured any keys -> apply
-                ApplyHotkeyBinding(vm);
-            }
-            else
-            {
-                // captured no keys -> cancel operation
-                vm.ClearRebind();
-            }
+            // captured any keys -> apply
+            ApplyHotkeyBinding();
+        }
+        else
+        {
+            // captured no keys -> cancel operation
+            ClearRebind();
         }
     }
     
-    private async void ApplyHotkeyBinding(SettingsViewModel vm)
+    private void ClearRebind()
     {
-        if (vm.HotkeyRebind != null)
+        _hotkeyRebind?.TransitionText = null;
+        _hotkeyRebind = null;
+        KeyBuffer.Clear();
+    }
+    
+    private async void ApplyHotkeyBinding()
+    {
+        if (_hotkeyRebind != null && DataContext is SettingsViewModel vm)
         {
-            var conflictingBind = vm.FindConflictingBinding();
+            var target = _hotkeyRebind;
+            var sequence = KeyBuffer.ToList();
+            ClearRebind();
+            
+            // same sequence as it already has is not a conflict
+            var conflictingBind = target.Sequence.SequenceEqual(sequence)
+                ? null
+                : vm.Snapshot.General.Hotkeys.FirstOrDefault(x => x.Sequence.SequenceEqual(sequence));
+            
             if (conflictingBind != null)
             {
                 // if conflicting binding exists -> confirm override
                 var dialog = new Confirm("Dialog_ConfirmAction", "Message_ConfirmHotkeyOverride");
                 if (await dialog.ShowDialog<bool>(this))
                 {
-                    vm.ClearBindingCommand.Execute(conflictingBind.Action);
-                    vm.ApplyBinding();
+                    conflictingBind.Sequence = [];
+                    target.Sequence = sequence;
                 }
             }
             else
             {
                 // otherwise -> apply keybind update
-                vm.ApplyBinding();
+                target.Sequence = sequence;
             }
+        }
+    }
+
+    private void HotkeyItemOnDoubleClick(object? sender, TappedEventArgs e)
+    {
+        if (sender is Control control && control.Tag is HotkeyBinding binding)
+        {
+            // finish the previous rebind first: apply it if any keys were captured, cancel otherwise
+            KeyCaptureTimeout(null, EventArgs.Empty);
             
-            vm.ClearRebind();
+            _hotkeyRebind = binding;
+            _hotkeyRebind.TransitionText = LocalizationManager.Instance["Message_PressKey"];
+            
+            _keyCaptureTimer.Start();
+        }
+    }
+
+    private void ClearHotkeyOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control ctrl && ctrl.Tag is HotkeyBinding binding)
+        {
+            binding.Sequence = [];
         }
     }
 }

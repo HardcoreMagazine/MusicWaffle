@@ -1,0 +1,31 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="400" 
+        SizeToContent="Height"
+        CanResize="False"
+        CanMinimize="False"
+        WindowStartupLocation="CenterOwner"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.PluginDialog">
+    
+    <Grid RowDefinitions="Auto,Auto,Auto" Classes="dialog">
+        <TextBlock Grid.Row="0" 
+                   x:Name="Message" 
+                   TextWrapping="Wrap" />
+        
+        <!-- only when the plugin asks for a text -->
+        <TextBox Grid.Row="1" 
+                 x:Name="InputBox" 
+                 IsVisible="False" />
+        
+        <StackPanel Grid.Row="2">
+            <Button x:Name="OptionYes"
+                    IsDefault="True"
+                    Click="OptionYesBtnOnClick" />
+            
+            <Button x:Name="OptionNo"
+                    IsCancel="True" 
+                    Click="OptionNoBtnOnClick" />
+        </StackPanel>
+    </Grid>
+    
+</Window>

@@ -1,15 +1,15 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
-        xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
         Width="600" 
-        Height="450"
-        CanResize="False"
-        CanMinimize="True"
+        Height="450" 
+        CanResize="False" 
+        CanMinimize="True" 
         WindowStartupLocation="CenterOwner" 
-        Title="{loc:Localize Dialog_InitialSetup}"
+        Title="{loc:Localize Dialog_InitialSetup}" 
         x:Class="MusicWaffle.Desktop.Views.Dialog.InitialSetup"
-        x:DataType="vm:InitialSetupViewModel">
+        x:DataType="dialog:InitialSetupViewModel">
     
     <Grid Classes="initial-setup-grid">
         <Grid RowDefinitions="*,Auto">
@@ -20,7 +20,7 @@
                       ColumnDefinitions="Auto,*" 
                       IsVisible="{Binding IsFirstStep}">
                     <Image Grid.Column="0" 
-                           Source="avares://MusicWaffle.Desktop/Assets/MusicWaffle-logo-full.png" />
+                           Source="avares://MusicWaffle/Assets/MusicWaffle-logo-full.png" />
                     
                     <Grid Grid.Column="1"
                           RowDefinitions="Auto,Auto">
@@ -51,13 +51,16 @@
                              SelectedIndex="{Binding SelectedIndex}" />
                     
                     <StackPanel Grid.Row="3">
-                        <Button Content="{loc:Localize Action_Add}" 
+                        <Button x:Name="AddLocationBtn" 
+                                Content="{loc:Localize Action_Add}" 
                                 Click="AddBtnOnClick" />
                         
-                        <Button Content="{loc:Localize Action_Edit}" 
+                        <Button x:Name="EditLocationBtn" 
+                                Content="{loc:Localize Action_Edit}" 
                                 Click="EditBtnOnClick" />
                         
-                        <Button Content="{loc:Localize Action_Remove}" 
+                        <Button x:Name="RemoveLocationBtn" 
+                                Content="{loc:Localize Action_Remove}" 
                                 Click="RemoveBtnOnClick" />
                     </StackPanel>
                 </Grid>
@@ -79,12 +82,17 @@
             
             <!-- Navigation Footer -->
             <StackPanel Grid.Row="1">
-                <Button Content="{Binding NextButtonText}" 
+                <Button HorizontalAlignment="Left" 
+                        Content="{loc:Localize Action_SkipConfiguration}" 
+                        IsVisible="{Binding CanSkip}"
+                        Click="SkipBtnOnClick" />
+                
+                <Button HorizontalAlignment="Right" 
+                        Content="{Binding NextButtonText}" 
                         IsEnabled="{Binding CanGoNext}"
                         Click="NextBtnOnClick" />
             </StackPanel>
         </Grid>
     </Grid>
-    
     
 </Window>

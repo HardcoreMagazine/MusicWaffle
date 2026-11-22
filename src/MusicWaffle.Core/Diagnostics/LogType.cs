@@ -3,17 +3,9 @@
 public enum LogType
 {
     /// <summary>
-    /// Debug Messages (dev/pre-release builds only)
-    /// </summary>
-    DEBUG,
-    /// <summary>
     /// General information messages
     /// </summary>
     INFO,
-    /// <summary>
-    /// Warning messages
-    /// </summary>
-    WARNING,
     /// <summary>
     /// General errors
     /// </summary>

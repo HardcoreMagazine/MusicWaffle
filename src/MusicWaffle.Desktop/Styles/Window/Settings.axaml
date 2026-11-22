@@ -35,7 +35,7 @@
                             <Setter Property="CornerRadius" Value="5" />
                             <Setter Property="Padding" Value="10" />
                             <Setter Property="Margin" Value="5" />
-                            <Setter Property="Background" Value="{DynamicResource InterBarBackground}" />
+                            <Setter Property="Background" Value="{DynamicResource StatusBarBackground}" />
                             
                             <Style Selector="^ > Grid > StackPanel">
                                 <Setter Property="Orientation" Value="Horizontal" />

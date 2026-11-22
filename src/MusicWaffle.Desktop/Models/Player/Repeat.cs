@@ -2,7 +2,7 @@
 
 internal enum Repeat
 {
-    OFF,
-    ONE,
-    ALL
+    Off,
+    One,
+    All
 }

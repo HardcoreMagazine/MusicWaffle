@@ -1,0 +1,95 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="clr-namespace:MusicWaffle.Desktop.Behaviors"
+             xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+             xmlns:body="clr-namespace:MusicWaffle.Desktop.ViewModels.Main.Body"
+             x:Class="MusicWaffle.Desktop.Views.Main.Body.UpcomingPane.UpcomingQueue"
+             x:DataType="body:QueueViewModel">
+    
+    <Grid Classes="upcoming-tracks-box">
+        <ScrollViewer x:Name="QueueScroll">
+            <ListBox x:Name="QueueList"
+                     ItemsSource="{Binding Items}"
+                     SelectionMode="Multiple"
+                     DragDrop.AllowDrop="True"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Padding="0"
+                     ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     behaviors:AutoScrollBehavior.ActiveIndex="{Binding ActiveIndex}"
+                     KeyDown="QueueListOnKeyDown">
+                <ListBox.Styles>
+                    <!-- placeholder styles: a queue row is a list item now (selected = the theme's highlight, playing = bold title) -->
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="MinHeight" Value="0" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    </Style>
+                    <Style Selector="Grid.playing TextBlock.queue-item-title">
+                        <Setter Property="FontWeight" Value="Bold" />
+                    </Style>
+                </ListBox.Styles>
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid RowDefinitions="Auto,Auto" 
+                              ColumnDefinitions="*,Auto" 
+                              Classes.playing="{Binding IsActive}" 
+                              DoubleTapped="QueueItemOnDoubleClick">
+                            <Grid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem x:Name="QueueItemPlayNow" 
+                                              Header="{loc:Localize Action_PlayNow}" 
+                                              Click="QueueMenuItemOnClick" />
+                                    <MenuItem x:Name="QueueItemSkip" 
+                                              Header="{loc:Localize Action_SkipItem}" 
+                                              Click="QueueMenuItemOnClick" />
+                                    <MenuItem x:Name="QueueItemStopAfter" 
+                                              Header="{loc:Localize Action_StopAfterThisItem}" 
+                                              Click="QueueMenuItemOnClick" />
+                                    <Separator x:Name="QueueSavePlaylistSeparator" />
+                                    <MenuItem x:Name="QueueSaveAsPlaylist" 
+                                              Header="{loc:Localize Action_SaveQueueAsPlaylist}" 
+                                              Click="QueueMenuItemOnClick" />
+                                    <MenuItem x:Name="QueueSaveSelectedAsPlaylist" 
+                                              Header="{loc:Localize Action_SaveSelectedAsPlaylist}" 
+                                              Click="QueueMenuItemOnClick" />
+                                    <Separator x:Name="QueueFileSeparator" />
+                                    <MenuItem x:Name="QueueItemShowInFileManager" 
+                                              Header="{loc:Localize Action_ShowInFileManager}" 
+                                              Click="QueueMenuItemOnClick" />
+                                    <MenuItem x:Name="QueueItemLocateInSource" 
+                                              Header="{loc:Localize Action_LocateInSource}" 
+                                              Click="QueueMenuItemOnClick" />
+                                </ContextMenu>
+                            </Grid.ContextMenu>
+                            <TextBlock Grid.Column="0" Grid.Row="0" 
+                                       Classes="queue-item-title font-m-s" 
+                                       ToolTip.Tip="{Binding Title}" 
+                                       Text="{Binding Title}" />
+                            <TextBlock Grid.Column="1" Grid.Row="0" 
+                                       Classes="queue-item-duration font-m-s" 
+                                       Text="{Binding Item.Duration, Converter={StaticResource TimeFormatConverter}}" />
+                            <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" 
+                                       Classes="queue-item-artist font-m-s"
+                                       ToolTip.Tip="{Binding SubTitle}" 
+                                       Text="{Binding SubTitle}" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </ScrollViewer>
+        <!-- placeholder: the line that shows where a drop would insert -->
+        <Border x:Name="QueueDropLine"
+                Height="2"
+                VerticalAlignment="Top"
+                Background="DodgerBlue"
+                IsVisible="False"
+                IsHitTestVisible="False" />
+    </Grid>
+    
+</UserControl>

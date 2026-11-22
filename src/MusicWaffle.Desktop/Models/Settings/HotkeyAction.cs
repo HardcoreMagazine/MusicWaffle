@@ -2,12 +2,11 @@ namespace MusicWaffle.Desktop.Models.Settings;
 
 internal enum HotkeyAction
 {
-    // DEFAULT
-    None,
+    None, // DEFAULT
     
     TogglePlay,
-    NextTrack,
-    PreviousTrack,
+    NextItem,
+    PreviousItem,
     
     ToggleMute,
     ToggleShuffle,

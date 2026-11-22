@@ -1,15 +1,33 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
-        xmlns:popup="clr-namespace:MusicWaffle.Desktop.ViewModels.Popup"
+        xmlns:controls="clr-namespace:MusicWaffle.Desktop.Controls"
+        xmlns:ui="clr-namespace:MusicWaffle.Desktop.Models.UI"
         Width="600" 
         Height="550"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
         Title="{Binding Title}"
         x:Class="MusicWaffle.Desktop.Views.Dialog.TrackPropertyEditor"
-        x:DataType="popup:TrackPropertyEditorViewModel">
+        x:DataType="dialog:TrackPropertyEditorViewModel">
+    
+    <Window.Resources>
+        <!-- buttons of plugins: a row of buttons, the same on every tab -->
+        <ItemsPanelTemplate x:Key="PluginEditorActionsPanel">
+            <StackPanel Orientation="Horizontal" Spacing="6" />
+        </ItemsPanelTemplate>
+        <DataTemplate x:Key="PluginEditorActionTemplate" x:DataType="dialog:PluginEditorActionViewModel">
+            <Button Content="{Binding Text}" 
+                    Command="{Binding RunCommand}" />
+        </DataTemplate>
+        <!-- checkboxes of plugins -->
+        <DataTemplate x:Key="PluginEditorToggleTemplate" x:DataType="dialog:PluginEditorToggleViewModel">
+            <CheckBox Content="{Binding Text}" 
+                      IsChecked="{Binding IsChecked, Mode=TwoWay}" 
+                      IsEnabled="{Binding IsEnabled}" />
+        </DataTemplate>
+    </Window.Resources>
     
     <Grid Classes="track-property-editor-window-grid" RowDefinitions="*,Auto">
         <!-- row=0, content -->
@@ -31,16 +49,16 @@
                         <TextBlock Grid.Row="0" Grid.Column="0" 
                                    Text="{loc:Localize Common_Codec}" /> 
                         <TextBox Grid.Row="0" Grid.Column="1" 
-                                 Text="{Binding Track.Codec, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Codec, Mode=TwoWay}" />
                         <TextBlock Grid.Row="0" Grid.Column="2" 
                                    Text="{loc:Localize Common_Encoder}" /> 
                         <TextBox Grid.Row="0" Grid.Column="3" 
-                                 Text="{Binding Track.Encoder, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Encoder, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="1" Grid.Column="0" 
                                    Text="{loc:Localize Common_Duration}" /> 
                         <TextBox Grid.Row="1" Grid.Column="1" 
-                                 Text="{Binding Track.Duration, Converter={StaticResource TimeFormatConverter}, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Duration, Converter={StaticResource TimeFormatConverter}, Mode=TwoWay}" />
                         <TextBlock Grid.Row="1" Grid.Column="2" 
                                    Text="{loc:Localize Common_Size}" /> 
                         <TextBox Grid.Row="1" Grid.Column="3" 
@@ -49,31 +67,31 @@
                         <TextBlock Grid.Row="2" Grid.Column="0" 
                                    Text="{loc:Localize Common_SampleRate}" /> 
                         <TextBox Grid.Row="2" Grid.Column="1" 
-                                 Text="{Binding Track.SampleRate, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.SampleRate, Mode=TwoWay}" />
                         <TextBlock Grid.Row="2" Grid.Column="2" 
                                    Text="{loc:Localize Common_ChannelMode}" /> 
                         <TextBox Grid.Row="2" Grid.Column="3" 
-                                 Text="{Binding Track.ChannelMode, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.ChannelMode, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="3" Grid.Column="0" 
                                    Text="{loc:Localize Common_Bitrate}" /> 
                         <TextBox Grid.Row="3" Grid.Column="1" 
-                                 Text="{Binding Track.Bitrate, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Bitrate, Mode=TwoWay}" />
                         <TextBlock Grid.Row="3" Grid.Column="2" 
                                    Text="{loc:Localize Common_BitrateMode}" /> 
                         <TextBox Grid.Row="3" Grid.Column="3" 
-                                 Text="{Binding Track.BitrateMode, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.BitrateMode, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="4" Grid.Column="0" 
                                    Text="{loc:Localize Common_DateCreated}" /> 
                         <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" 
-                                 Text="{Binding Track.DateCreated, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.DateCreated, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="5" Grid.Column="0" 
                                    Text="{loc:Localize Common_FullPath}" /> 
                         <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3" 
-                                 ToolTip.Tip="{Binding Track.FullPath}" 
-                                 Text="{Binding Track.FullPath, Mode=TwoWay}" />
+                                 ToolTip.Tip="{Binding Track.Data.Location}" 
+                                 Text="{Binding Track.Data.Location, Mode=TwoWay}" />
                     </Grid>
                 </Grid>
             </TabItem>
@@ -86,23 +104,37 @@
                             <Image Source="{Binding Track.CoverArt, Converter={StaticResource CoverArtConverter}, Mode=TwoWay}" />
                             
                             <TextBlock Text="{loc:Localize Common_TrackRating}" />
-                            <Slider Value="{Binding Track.TrackRating, Mode=TwoWay}" 
-                                    ToolTip.Tip="{Binding $self.Value}" 
-                                    Minimum="0" 
-                                    Maximum="5" 
-                                    TickFrequency="1" 
-                                    IsSnapToTickEnabled="True" 
-                                    TickPlacement="Outside" />
-                            <!--TODO: low: figure out way to display ratings, using stars for example-->
+                            <controls:StarRating HorizontalAlignment="Left" 
+                                                 Cursor="Hand" 
+                                                 ToolTip.Tip="{Binding $self.Value}" 
+                                                 StarGeometry="{StaticResource StarIcon}" 
+                                                 FilledBrush="{DynamicResource TextHighlightForeground}" 
+                                                 EmptyBrush="{DynamicResource TextForeground}" 
+                                                 Value="{Binding Track.Data.TrackRating, Mode=TwoWay}" />
                             
                             <TextBlock Text="{loc:Localize Common_AlbumRating}" />
-                            <Slider Value="{Binding Track.AlbumRating, Mode=TwoWay}" 
-                                    ToolTip.Tip="{Binding $self.Value}" 
-                                    Minimum="0" 
-                                    Maximum="5" 
-                                    TickFrequency="1" 
-                                    IsSnapToTickEnabled="True" 
-                                    TickPlacement="Outside" />
+                            <controls:StarRating HorizontalAlignment="Left" 
+                                                 Cursor="Hand" 
+                                                 ToolTip.Tip="{Binding $self.Value}" 
+                                                 StarGeometry="{StaticResource StarIcon}" 
+                                                 FilledBrush="{DynamicResource TextHighlightForeground}" 
+                                                 EmptyBrush="{DynamicResource TextForeground}" 
+                                                 Value="{Binding Track.Data.AlbumRating, Mode=TwoWay}" />
+                            
+                            <TextBlock Text="{loc:Localize Common_IsFavorite}" />
+                            <ToggleButton HorizontalAlignment="Left" 
+                                          IsChecked="{Binding Track.Data.IsFavorite, Mode=TwoWay}">
+                                <Panel>
+                                    <PathIcon Width="16" 
+                                              Height="16" 
+                                              IsVisible="{Binding !$parent[ToggleButton].IsChecked}" 
+                                              Data="{StaticResource NonFavoriteIcon}" />
+                                    <PathIcon Width="16" 
+                                              Height="16" 
+                                              IsVisible="{Binding $parent[ToggleButton].IsChecked}" 
+                                              Data="{StaticResource FavoriteIcon}" />
+                                </Panel>
+                            </ToggleButton>
                         </StackPanel>
                     </Grid>
                     
@@ -114,75 +146,88 @@
                         </Grid.ColumnDefinitions>
                         <!-- I don't think there is a single 'good' way to do this... -->
                         <Grid.RowDefinitions>
-                            Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto
+                            Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto
                         </Grid.RowDefinitions>
                         
                         <TextBlock Grid.Row="0" Grid.Column="0" 
                                    Text="{loc:Localize Common_Title}" />
                         <TextBox Grid.Row="0" Grid.Column="1" 
-                                 Text="{Binding Track.Title, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Title, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="1" Grid.Column="0" 
                                    Text="{loc:Localize Common_Artist}"/>
                         <TextBox Grid.Row="1" Grid.Column="1" 
-                                 Text="{Binding Track.Artist, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.SubTitle, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="2" Grid.Column="0" 
                                    Text="{loc:Localize Common_AlbumArtist}" />
                         <TextBox Grid.Row="2" Grid.Column="1" 
-                                 Text="{Binding Track.AlbumArtist, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.AlbumArtist, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="3" Grid.Column="0" 
                                    Text="{loc:Localize Common_Album}" />
                         <TextBox Grid.Row="3" Grid.Column="1" 
-                                 Text="{Binding Track.Album, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Album, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="4" Grid.Column="0" 
                                    Text="{loc:Localize Common_Publisher}" />
                         <TextBox Grid.Row="4" Grid.Column="1" 
-                                 Text="{Binding Track.Publisher, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Publisher, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="5" Grid.Column="0" 
                                    Text="{loc:Localize Common_Composer}" />
                         <TextBox Grid.Row="5" Grid.Column="1" 
-                                 Text="{Binding Track.Composer, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Composer, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="6" Grid.Column="0" 
                                    Text="{loc:Localize Common_Conductor}" />
                         <TextBox Grid.Row="6" Grid.Column="1" 
-                                 Text="{Binding Track.Conductor, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Conductor, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="7" Grid.Column="0" 
                                    Text="{loc:Localize Common_Genre}" />
                         <TextBox Grid.Row="7" Grid.Column="1" 
-                                 Text="{Binding Track.Genre, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Genre, Mode=TwoWay}" />
                         
                         <TextBlock Grid.Row="8" Grid.Column="0" Text="{loc:Localize Common_Number}" />
                         <Grid Grid.Row="8" Grid.Column="1" ColumnDefinitions="*,Auto,*,Auto,*" ColumnSpacing="10">
-                            <TextBox Grid.Column="0" Text="{Binding Track.Number, Mode=TwoWay}" />
+                            <TextBox Grid.Column="0" Text="{Binding Track.Data.Number, Mode=TwoWay}" />
                             
                             <TextBlock Grid.Column="1" MaxWidth="100" 
                                        Text="{loc:Localize Common_NumberOfTotal}" />
                             <TextBox Grid.Column="2" 
-                                     Text="{Binding Track.NumberOfTotal, Mode=TwoWay}" />
+                                     Text="{Binding Track.Data.NumberOfTotal, Mode=TwoWay}" />
                             
                             <TextBlock Grid.Column="3" MaxWidth="100" 
                                        Text="{loc:Localize Common_Year}" />
                             <TextBox Grid.Column="4" 
-                                     Text="{Binding Track.Year, Mode=TwoWay}" />
+                                     Text="{Binding Track.Data.Year, Mode=TwoWay}" />
                         </Grid>
                         
                         <TextBlock Grid.Row="10" Grid.Column="0" 
                                    Text="{loc:Localize Common_Comment}" />
                         <TextBox Grid.Row="10" Grid.Column="1" 
-                                 Text="{Binding Track.Comment, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Comment, Mode=TwoWay}" />
+                        
+                        <!-- buttons and checkboxes of plugins -->
+                        <Grid Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <ItemsControl Grid.Column="0" 
+                                          ItemsSource="{Binding PropertiesActions}" 
+                                          ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                          ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
+                            <ItemsControl Grid.Column="1" 
+                                          HorizontalAlignment="Right" 
+                                          ItemsSource="{Binding PropertiesToggles}" 
+                                          ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                          ItemTemplate="{StaticResource PluginEditorToggleTemplate}" />
+                        </Grid>
                     </Grid>
                 </Grid>
             </TabItem>
             <!-- lyric editing -->
             <TabItem Header="{loc:Localize Common_Lyrics}">
                 <Grid>
-                    <Grid RowDefinitions="*,Auto">
+                    <Grid RowDefinitions="*,Auto,Auto">
                         <!-- Synced Text Editor -->
                         <TextBox Grid.Row="0" 
                                  Classes="font-m-s" 
@@ -199,7 +244,13 @@
                                  IsVisible="{Binding !LyricDisplayModeSync, Mode=TwoWay}"
                                  Text="{Binding LyricsUnsynced, Mode=TwoWay}" />
                         
-                        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="15">
+                        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="15">
+                            <!-- buttons of plugins -->
+                            <ItemsControl Grid.Column="2" 
+                                          HorizontalAlignment="Right" 
+                                          ItemsSource="{Binding LyricsActions}" 
+                                          ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                          ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
                             <RadioButton Grid.Column="1" 
                                          GroupName="LyricsMode" 
                                          IsChecked="{Binding LyricDisplayModeSync, Mode=TwoWay}" 
@@ -209,20 +260,61 @@
                                          IsChecked="{Binding !LyricDisplayModeSync, Mode=TwoWay}" 
                                          Content="{loc:Localize Common_LyricsUnsynchronised}" />
                         </Grid>
+                        
+                        <!-- checkboxes of plugins -->
+                        <ItemsControl Grid.Row="2" 
+                                      ItemsSource="{Binding LyricsToggles}" 
+                                      ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                      ItemTemplate="{StaticResource PluginEditorToggleTemplate}" />
                     </Grid>
                 </Grid>
             </TabItem>
             <!-- cover art editing -->
             <TabItem Header="{loc:Localize Common_CoverArt}">
                 <Grid>
-                    <Grid Classes="cover-art-editor" RowDefinitions="*,Auto">
-                        <!--TODO: low: full-scale cover art editor: edit and display all embedded images; change embedded image type -->
+                    <Grid Classes="cover-art-editor" RowDefinitions="*,Auto,Auto">
+                        <!-- buttons and checkboxes of plugins -->
+                        <Grid Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <ItemsControl Grid.Column="0" 
+                                          ItemsSource="{Binding CoverArtActions}" 
+                                          ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                          ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
+                            <ItemsControl Grid.Column="1" 
+                                          HorizontalAlignment="Right" 
+                                          ItemsSource="{Binding CoverArtToggles}" 
+                                          ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
+                                          ItemTemplate="{StaticResource PluginEditorToggleTemplate}" />
+                        </Grid>
+                        <!--TODO: low: structure-->
+                        <!--TODO: low: styling-->
                         <Image Grid.Row="0" 
-                               Source="{Binding Track.CoverArt, Converter={StaticResource CoverArtConverter}, Mode=TwoWay}" />
+                               Source="{Binding SelectedPicture, Converter={StaticResource CoverArtConverter}}" />
                         
-                        <Button Grid.Row="1" 
-                                Content="{loc:Localize Action_Edit}" 
-                                Click="ModifyCoverOnClick" />
+                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                            <ComboBox Grid.Column="0" 
+                                      HorizontalAlignment="Stretch" 
+                                      ItemsSource="{Binding PictureTypes}" 
+                                      SelectedItem="{Binding SelectedPictureType, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="ui:CoverPictureType">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}" />
+                                            <!-- the type has a picture -->
+                                            <TextBlock Grid.Column="1" 
+                                                       Text="●" 
+                                                       IsVisible="{Binding HasPicture}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            
+                            <Button Grid.Column="1" 
+                                    Content="{loc:Localize Action_Edit}" 
+                                    Click="ModifyCoverOnClick" />
+                            <Button Grid.Column="2" 
+                                    Content="{loc:Localize Action_Remove}" 
+                                    Command="{Binding RemovePictureCommand}" />
+                        </Grid>
                     </Grid>
                 </Grid>
             </TabItem>
@@ -257,7 +349,6 @@
                         Click="ApplyBtnOnClick" />
                 <Button Content="{loc:Localize Action_Cancel}" 
                         Click="CancelBtnOnClick" 
-                        IsDefault="True" 
                         IsCancel="True" />
             </StackPanel>
         </Grid>

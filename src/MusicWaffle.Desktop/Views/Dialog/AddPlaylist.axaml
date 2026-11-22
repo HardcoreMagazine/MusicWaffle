@@ -1,0 +1,38 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
+        Width="450" 
+        Height="150"
+        CanResize="False"
+        CanMinimize="False"
+        WindowStartupLocation="CenterOwner"
+        Title="{loc:Localize Dialog_SavePlaylist}"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.AddPlaylist"
+        x:DataType="dialog:AddPlaylistViewModel">
+    
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" RowDefinitions="Auto,Auto">
+            <TextBox Grid.Row="0" 
+                     x:Name="NameBox" 
+                     PlaceholderText="{loc:Localize Message_PlaylistName}"
+                     Text="{Binding Name, Mode=TwoWay}" />
+            
+            <!-- validation occurs in the view model -->
+            <TextBlock Grid.Row="1" 
+                       TextWrapping="Wrap" 
+                       IsVisible="{Binding SaveFailed}" 
+                       Text="{loc:Localize Message_PlaylistNotSaved}" />
+        </Grid>
+        
+        <StackPanel Grid.Row="1">
+            <Button Content="{loc:Localize Action_Confirm}"
+                    Click="ApplyBtnOnClick" />
+            
+            <Button Content="{loc:Localize Action_Cancel}"
+                    IsCancel="True"
+                    Click="CancelBtnOnClick" />
+        </StackPanel>
+    </Grid>
+    
+</Window>

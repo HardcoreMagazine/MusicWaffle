@@ -1,0 +1,166 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:body="clr-namespace:MusicWaffle.Desktop.ViewModels.Main.Body"
+             xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+             xmlns:msg="clr-namespace:MusicWaffle.Desktop.Models.Messages"
+             xmlns:player="clr-namespace:MusicWaffle.Desktop.Models.Player"
+             x:Class="MusicWaffle.Desktop.Views.Main.Body.ContentPane.ContentTable"
+             x:DataType="body:ContentTableViewModel">
+    
+    <UserControl.Resources>
+        <!-- 'OnlineRadio' only: the list can be empty, so there may be no row to right-click -->
+        <ContextMenu x:Key="TableEmptyAreaMenu">
+            <!--NOTE: "Key" is used in code-behind, do not remove!! -->
+            <MenuItem Header="{loc:Localize Action_AddStation}" 
+                      Click="TableStationAddOnClick"/>
+        </ContextMenu>
+        <DataTemplate x:Key="TableFavoriteCell" x:DataType="player:Track">
+            <Border HorizontalAlignment="Center" 
+                    Background="Transparent" 
+                    Cursor="Hand" 
+                    IsVisible="{Binding !Inaccessible}" 
+                    Tapped="ItemFavoriteOnClick">
+                <Panel>
+                    <PathIcon Width="14" 
+                              Height="14" 
+                              IsVisible="{Binding !Data.IsFavorite}" 
+                              Data="{StaticResource NonFavoriteIcon}" />
+                    <PathIcon Width="14" 
+                              Height="14" 
+                              IsVisible="{Binding Data.IsFavorite}" 
+                              Data="{StaticResource FavoriteIcon}" />
+                </Panel>
+            </Border>
+        </DataTemplate>
+        <!-- rating cells: the number and one star, nothing at 0 -->
+        <DataTemplate x:Key="TableTrackRatingCell" x:DataType="player:Track">
+            <StackPanel HorizontalAlignment="Center" 
+                        Orientation="Horizontal" 
+                        Spacing="5" 
+                        IsVisible="{Binding Data.TrackRating, Converter={StaticResource IsPositiveConverter}}">
+                <TextBlock VerticalAlignment="Center" 
+                           Text="{Binding Data.TrackRating}" />
+                <PathIcon Width="14" 
+                          Height="14" 
+                          Data="{StaticResource StarIcon}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="TableAlbumRatingCell" x:DataType="player:Track">
+            <StackPanel HorizontalAlignment="Center" 
+                        Orientation="Horizontal" 
+                        Spacing="5" 
+                        IsVisible="{Binding Data.AlbumRating, Converter={StaticResource IsPositiveConverter}}">
+                <TextBlock VerticalAlignment="Center" 
+                           Text="{Binding Data.AlbumRating}" />
+                <PathIcon Width="14" 
+                          Height="14" 
+                          Data="{StaticResource StarIcon}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    
+    <!-- not read-only on purpose: the grid refuses to start a row drag then. Nothing is editable anyway: every column is read-only
+         (see CreateColumn), editing is off and the grid can not add or delete rows.
+         AllowDrop: the rows of the queue are dropped onto a playlist (see MainTableOnDrop) -->
+    <DataGrid x:Name="MainTable"
+              ItemsSource="{Binding Rows}"
+              AutoGenerateColumns="False"
+              UseLogicalScrollable="True"
+              IsReadOnly="False"
+              EditTriggers="None"
+              CanUserAddRows="False"
+              CanUserDeleteRows="False"
+              CanUserReorderColumns="True"
+              CanUserReorderRows="True"
+              RowDragHandle="RowHeaderAndRow"
+              RowDragHandleVisible="False"
+              DragDrop.AllowDrop="True"
+              CanUserResizeColumns="True"
+              CanUserSortColumns="True"
+              SelectionMode="Extended"
+              SortCycleMode="AscendingDescending"
+              IsMultiSortEnabled="False"
+              ShowRowNumbers="True"
+              ColumnReordered="MainTableOnColumnReordered"
+              RowDragStarting="MainTableOnRowDragStarting"
+              HorizontalScrollBarVisibility="Disabled"
+              VerticalScrollBarVisibility="Auto"
+              KeyDown="MainTableOnKeyDown"
+              DoubleTapped="MainTableOnDoubleClick">
+        <DataGrid.Styles>
+            <Style Selector="DataGridColumnHeader">
+                <Setter Property="ContextMenu">
+                    <ContextMenu>
+                        <MenuItem Header="{loc:Localize Action_ChangeDisplayedColumns}" 
+                                  Click="CustomizeColumnsMenuItemOnClick"/>
+                    </ContextMenu>
+                </Setter>
+            </Style>
+            <Style Selector="DataGridRow">
+                <Setter Property="ContextMenu">
+                    <ContextMenu>
+                        <MenuItem Header="{loc:Localize Action_PlayNow}" 
+                                  x:Name="ItemPlayNow" 
+                                  Tag="{x:Static msg:TableAction.PlayNow}" 
+                                  Click="TableMenuItemOnClick"/>
+                        <MenuItem Header="{loc:Localize Action_AddNext}" 
+                                  x:Name="ItemAddNext" 
+                                  Tag="{x:Static msg:TableAction.AddNext}" 
+                                  Click="TableMenuItemOnClick"/>
+                        <MenuItem Header="{loc:Localize Action_AddLast}" 
+                                  x:Name="ItemAddLast" 
+                                  Tag="{x:Static msg:TableAction.AddLast}" 
+                                  Click="TableMenuItemOnClick"/>
+                        <Separator x:Name="TableMusicSeparator" />
+                        <MenuItem x:Name="TableStationEdit" 
+                                  Header="{loc:Localize Common_Properties}" 
+                                  Click="TableStationEditOnClick"/>
+                        <MenuItem x:Name="TableStationAdd" 
+                                  Header="{loc:Localize Action_AddStation}" 
+                                  Click="TableStationAddOnClick"/>
+                        <MenuItem x:Name="TablePlaylistProperties" 
+                                  Header="{loc:Localize Common_Properties}" 
+                                  Click="TablePlaylistPropertiesOnClick"/>
+                        <MenuItem x:Name="TablePlaylistShowInFileManager" 
+                                  Header="{loc:Localize Action_ShowInFileManager}" 
+                                  Click="TableShowInFileManagerOnClick"/>
+                        <Separator x:Name="TablePlaylistSeparator" />
+                        <MenuItem x:Name="TableDelete" 
+                                  Header="{loc:Localize Action_Delete}" 
+                                  Tag="{x:Static msg:TableAction.DeleteItem}" 
+                                  Click="TableMenuItemOnClick"/>
+                        <Separator x:Name="TableTrackPropertiesSeparator" />
+                        
+                        <MenuItem x:Name="TableShowInFileManager" 
+                                  Header="{loc:Localize Action_ShowInFileManager}" 
+                                  Click="TableShowInFileManagerOnClick"/>
+                        <MenuItem x:Name="TableTrackEdit" 
+                                  Header="{loc:Localize Action_Edit}">
+                            <MenuItem Header="{loc:Localize Action_ConvertTo}" 
+                                      Click="TableTrackConvertOnClick"/>
+                            <MenuItem Header="{loc:Localize Action_Trim}" 
+                                      Click="TableTrackTrimOnClick"/>
+                            <MenuItem x:Name="TableTrackMapLyrics" 
+                                      Header="{loc:Localize Action_MapLyrics}" 
+                                      Click="TableTrackMapLyricsOnClick"/>
+                        </MenuItem>
+                        <MenuItem x:Name="TableTrackAutoTag" 
+                                  Header="{loc:Localize Action_AutoTag}" />
+                        <Separator x:Name="TableTrackEditSeparator" />
+                        
+                        <MenuItem x:Name="TableTrackAddFavorite"
+                                  Header="{loc:Localize Action_AddToFavorites}"
+                                  Click="TableTrackAddFavoriteOnClick"/>
+                        <MenuItem x:Name="TableTrackRemoveFavorite"
+                                  Header="{loc:Localize Action_RemoveFromFavorites}"
+                                  Click="TableTrackRemoveFavoriteOnClick"/>
+                        <MenuItem x:Name="TableTrackProperties" 
+                                  Header="{loc:Localize Common_Properties}" 
+                                  Click="TableTrackPropertiesOnClick"/>
+                    </ContextMenu>
+                </Setter>
+            </Style>
+        </DataGrid.Styles>
+    </DataGrid>
+    
+</UserControl>

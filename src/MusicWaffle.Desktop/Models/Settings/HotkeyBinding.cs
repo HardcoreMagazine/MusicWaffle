@@ -1,12 +1,17 @@
 ﻿using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Newtonsoft.Json;
 
 namespace MusicWaffle.Desktop.Models.Settings;
 
 internal partial class HotkeyBinding : ObservableObject
 {
+    [JsonIgnore]
+    public string DisplayText => !string.IsNullOrEmpty(TransitionText) 
+        ? TransitionText 
+        : Sequence.Count > 0 ? string.Join(" + ", Sequence) : string.Empty;
+    
     public HotkeyAction Action { get; set; }
     
     [ObservableProperty]
@@ -17,12 +22,6 @@ internal partial class HotkeyBinding : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DisplayText))]
     private string? _transitionText = null;
-    
-    [JsonIgnore]
-    public string DisplayText 
-        => !string.IsNullOrEmpty(TransitionText) 
-            ? TransitionText 
-            : Sequence.Count > 0 ? string.Join<Key>(" + ", Sequence) : string.Empty;
     
     public HotkeyBinding(HotkeyAction action, List<Key> sequence)
     {

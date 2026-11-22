@@ -3,76 +3,77 @@ using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Settings;
-using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Playback;
+using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 using MusicWaffle.Localization;
-using AppSettings = MusicWaffle.Desktop.Models.Settings.AppSettings;
 
 namespace MusicWaffle.Desktop.ViewModels;
 
 internal partial class SettingsViewModel : ViewModelBase
 {
     public event Action? RestartRequested;
-    
-    public IReadOnlyList<ThemeDefinition> Themes => ThemeEngine.AvailableThemes;
     public IReadOnlyList<LanguageOption> Languages => LocalizationManager.Instance.AvailableLanguages;
-    public IReadOnlyList<PlaybackDevice> AvailableDevices { get; }
-
-    [ObservableProperty]
-    private ThemeDefinition? _theme = ThemeEngine.Current;
+    public IReadOnlyList<ThemeDefinition> Themes => ThemeEngine.AvailableThemes;
+    public IReadOnlyList<PlaybackDevice> AvailableDevices => AudioDeviceService.GetAvailableDevices();
+    public IReadOnlyList<PluginItemViewModel> Plugins { get; }
+    public bool HasPlugins => Plugins.Count > 0;
     
-    [ObservableProperty]
-    private LanguageOption? _language = LocalizationManager.Instance.AvailableLanguages
-        .FirstOrDefault(x => x.Code == LocalizationManager.Instance.CurrentCulture);
+    [ObservableProperty] private AppSettings _snapshot;
+    [ObservableProperty] private PlaybackDevice? _selectedDevice;
+    [ObservableProperty] private ThemeDefinition? _selectedTheme;
+    [ObservableProperty] private LanguageOption? _selectedLanguage;
+    [ObservableProperty] private int _selectedScanPathIndex = -1;
     
-    [ObservableProperty]
-    private AppSettings _snapshot;
+    private readonly SettingsService _settingsService;
     
-    [ObservableProperty]
-    private PlaybackDevice? _selectedDevice;
-    
-    [ObservableProperty]
-    private int _selectedScanPathIndex = -1;
-    
-    private readonly AppSettingsService _appSettingsService;
-    
-    public SettingsViewModel(AppSettingsService appSettingsService)
+    public SettingsViewModel(SettingsService settingsService, PluginManager pluginManager)
     {
-        _appSettingsService = appSettingsService;
+        _settingsService = settingsService;
         
-        AvailableDevices = AudioDeviceService.GetAvailableDevices();
+        Plugins = pluginManager.Plugins.Select(x => new PluginItemViewModel(x, pluginManager)).ToList();
+        Snapshot = settingsService.GetLiveSnapshot();
+        SelectedTheme = ThemeEngine.Current;
+        SelectedLanguage = LocalizationManager.Instance.CurrentLanguageOption;
         
-        Snapshot = _appSettingsService.GetSnapshot();
-        
-        var device = AvailableDevices.FirstOrDefault(d => d.Index == Snapshot.General.PlaybackDeviceIndex);
+        var device = AvailableDevices.FirstOrDefault(d => d.Index == Snapshot.Player.PlaybackDeviceIndex);
         if (device != null)
         {
             SelectedDevice = device;
         }
         else
         {
-            // something has gone wrong: device was lost/disconnected/etc
-            // reset index to "none"
-            Snapshot.General.PlaybackDeviceIndex = 0;
-            // set selection to "none"
-            SelectedDevice = AvailableDevices.First(x => x.Index == 0);
-            // log incident
-            Log.Write(LogType.WARNING, "Unable to locate last used playback device, falling back to 'none'");
+            // something has gone wrong, device was lost -> reset to "none"
+            Snapshot.Player.PlaybackDeviceIndex = 0;
+            SelectedDevice = AvailableDevices.FirstOrDefault(x => x.Index == 0);
+            
+            Log.Write(LogType.INFO, "[SettingsViewModel] Unable to locate last used playback device, falling back to 'none'");
         }
     }
-    
-    partial void OnLanguageChanged(LanguageOption? value)
+
+    partial void OnSelectedDeviceChanged(PlaybackDevice? value)
+    {
+        if (Snapshot != null && value != null)
+        {
+            Snapshot.Player.PlaybackDeviceIndex = value.Index;
+        }
+    }
+
+    partial void OnSelectedLanguageChanged(LanguageOption? value)
     {
         if (Snapshot != null && value != null && Snapshot.General.LocaleCode != value.Code)
         {
             Snapshot.General.LocaleCode = value.Code;
         }
     }
-    
-    partial void OnThemeChanged(ThemeDefinition? value)
+
+    partial void OnSelectedThemeChanged(ThemeDefinition? value)
     {
         if (Snapshot != null && value != null && Snapshot.General.ThemeName != value.DisplayName)
         {
@@ -80,51 +81,64 @@ internal partial class SettingsViewModel : ViewModelBase
         }
     }
     
-    partial void OnSelectedDeviceChanged(PlaybackDevice? value)
-    {
-        if (Snapshot != null && value != null)
-        {
-            Snapshot.General.PlaybackDeviceIndex = value.Index;
-        }
-    }
-    
     [RelayCommand]
     private void ApplySnapshot()
     {
-        _appSettingsService.Apply(Snapshot);
+        // we can't send 'Messages.PlaybackDeviceChanged' right away as the backend logic relies on "Live" value
+        var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceIndex != Snapshot.Player.PlaybackDeviceIndex;
         
-        if (_appSettingsService.IsRestartRequired)
+        _settingsService.Apply(Snapshot, true, true, false);
+        _settingsService.Save();
+        
+        // refresh current value (in case user keeps the window open)
+        Snapshot = _settingsService.GetLiveSnapshot();
+        
+        if (playDeviceChanged)
         {
-            // we use dumb-firing mechanism in this case because either change will require restart
-            if (Theme != null)
-            {
-                ThemeEngine.ApplyTheme(Theme);
-            }
-            
-            if (Language != null)
-            {
-                LocalizationManager.Instance.LoadCulture(Language.Code);
-            }
-            
+            WeakReferenceMessenger.Default.Send(new Messages.PlaybackDeviceChanged());
+        }
+        if (_settingsService.IsRestartRequired)
+        {
             RestartRequested?.Invoke();
         }
     }
     
     [RelayCommand]
-    private void ResetToDefaults()
+    private void ResetBasicToDefaults()
     {
         var defaults = new AppSettings();
         
         Snapshot.General = defaults.General;
         Snapshot.Player = defaults.Player;
         
-        ApplySnapshot();
+        // we can't send 'Messages.PlaybackDeviceChanged' right away as the backend logic relies on "Live" value
+        var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceIndex != Snapshot.Player.PlaybackDeviceIndex;
+        
+        _settingsService.Apply(defaults, true, true, false);
+        _settingsService.Save();
+        
+        Snapshot = _settingsService.GetLiveSnapshot();
+        SelectedTheme = Themes.FirstOrDefault(x => x.DisplayName == Snapshot.General.ThemeName);
+        SelectedLanguage = Languages.FirstOrDefault(x => x.Code == Snapshot.General.LocaleCode);
+        SelectedDevice = AvailableDevices.FirstOrDefault(x => x.Index == Snapshot.Player.PlaybackDeviceIndex);
+        
+        if (playDeviceChanged)
+        {
+            WeakReferenceMessenger.Default.Send(new Messages.PlaybackDeviceChanged());
+        }
+        RestartRequested?.Invoke();
     }
     
     [RelayCommand]
-    private void ResetInterfaceToDefaults()
+    private void ResetGUIToDefaults()
     {
         var defaults = new AppSettings();
-        _appSettingsService.ApplyInterface(defaults);
+        
+        Snapshot.GUI = defaults.GUI;
+        
+        _settingsService.Apply(defaults, false, false, true);
+        _settingsService.Save();
+        
+        RestartRequested?.Invoke();
     }
 }

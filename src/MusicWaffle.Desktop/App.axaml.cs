@@ -1,21 +1,29 @@
+using System;
+using System.Diagnostics;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using MusicWaffle.Core.Database;
+using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Database.Preferences;
+using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services;
+using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views;
 using MusicWaffle.Localization;
-using System;
-using MusicWaffle.Core.Diagnostics;
-using MusicWaffle.Desktop.Models.Player;
 
 namespace MusicWaffle.Desktop;
 
-public partial class App : Application
+internal partial class App : Application
 {
-    private static AppSettingsService AppSettings { get; set; }
+    public static bool RestartOnExit { get; set; }
+    
+    private static SettingsService SettingsService;
+    private static PluginManager PluginManager;
     
     public override void Initialize()
     {
@@ -24,93 +32,110 @@ public partial class App : Application
     
     public override void OnFrameworkInitializationCompleted()
     {
-        // initialize logger service
+        // initialize logger service first
+        Log.Init(typeof(App).Assembly.GetName().Version!.ToString(3));
         
-        //TODO: low: this option seem to give inconsistent results: one time I get correct Ver., others - version of Avalonia (12.1.1)
-        // var appVersion = System.Reflection.Assembly.GetEntryAssembly()!.GetName().Version!.ToString(3);
-        // so maybe this can fix it [further testing is required]
-        var appVersion = typeof(App).Assembly.GetName().Version!.ToString(3);
-        Log.Init(appVersion);
-        
-        // then copy app assets to special %appdata% folder (if asset folder exists it won't be copied)
+        // seed application assets to [appdata system folder]
         DynamicAssetsManagementService.SeedDefaultAssets();
         
-        // initialize settings service BEFORE initializing localization && theme engine
-        AppSettings = new AppSettingsService();
+        // initialize settings service
+        SettingsService = new SettingsService();
         
-        // initialize localization && save locale setting
-        AppSettings.Current.General.LocaleCode = LocalizationManager.Instance.Initialize(AppSettings.Current.General.LocaleCode);
-        AppSettings.Apply(AppSettings.Current);
+        // load localizations && refresh preferred locale
+        var localeChange = SettingsService.GetLiveSnapshot();
+        localeChange.General.LocaleCode = LocalizationManager.Instance.Initialize(SettingsService.Live.General.LocaleCode);
+        if (localeChange.General.LocaleCode != SettingsService.Live.General.LocaleCode)
+        {
+            SettingsService.Apply(localeChange, true, false, false);
+            SettingsService.Save();
+        }
         
-        // initialize theme engine
-        // ThemeEngine must be initialized BEFORE the app renders, and AFTER the app itself is initialized
-        ThemeEngine.Initialize(AppSettings.Current.General.ThemeName);
+        // load themes
+        ThemeEngine.Initialize(SettingsService.Live.General.ThemeName);
         
-        //TODO: med: 'no image found' cover art placeholder instead of just plain app logo 
+        // warmup SQLite service for faster access (otherwise - cold-reading may seem like a system lag)
+        Task.Run(() => LibraryManager.Instance);
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // force-reset last player session [debug|testing only]
-            //PreferencesManager.Instance.Set("PlayerSession", new PlayerSession());
+            PluginManager = new PluginManager(SettingsService);
             
-            // PlayerSession is loaded on boot && saved on shutdown
-            var previousSession = PreferencesManager.Instance.Get("PlayerSession", new PlayerSession());
-            desktop.MainWindow = new MainWindow(previousSession, AppSettings);
+            var lastSession = PreferencesManager.Instance.Get("PlayerSession", new ActiveSession());
+            desktop.MainWindow = new MainWindow
+            {
+                DataContext = new MainViewModel(SettingsService, PluginManager, lastSession),
+            };
+            
+            // plugins load in the background: the window does not wait for them
+            Task.Run(() => PluginManager.StartAsync());
             
             desktop.ShutdownRequested += (_, _) =>
             {
-                //TODO: low: add popup here giving instructions on how to report the issue
-                PerformSafeShutdown();
+                PerformSafeShutdown(desktop);
             };
             
-            // handle all unexpected / unhandled exceptions
-            //TODO: low: collect info on which exceptions should be ignored and which should trigger shutdown
-            //--right now most severe exceptions are handled inside methods/classes that call/use them,
-            //--but in case of unexpected events a proper categorization is needed
+            TaskScheduler.UnobservedTaskException += (_, e) =>
+            {
+                Log.Write(LogType.ERROR, $"Unobserved task exception: {e.Exception}");
+                e.SetObserved();
+            };
+            
+            Dispatcher.UnhandledException += (_, e) =>
+            {
+                Log.Write(LogType.ERROR, $"Unhandled UI exception: {e.Exception}");
+                e.Handled = true;
+            };
+            
             AppDomain.CurrentDomain.UnhandledException += (s, e) => 
             {
+                //TODO: low: add popup here giving instructions on how to report the issue
                 Log.Write(LogType.FATAL, $"Unhandled Exception: {e.ExceptionObject}");
-                PerformSafeShutdown();
+                PerformSafeShutdown(desktop, 1);
             };
-            
-#if DEBUG
-            // access dev tools by clicking F12
-            desktop.MainWindow.AttachDevTools();
-#endif
         }
         
         base.OnFrameworkInitializationCompleted();
+
+#if DEBUG
+        this.AttachDevTools();
+#endif
     }
     
-    private void PerformSafeShutdown()
+    private void PerformSafeShutdown(IClassicDesktopStyleApplicationLifetime desktop, int exitCode = 0)
     {
         try
         {
-            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop 
-                && desktop.MainWindow?.DataContext is MainViewModel vm)
+            if (desktop.MainWindow?.DataContext is MainViewModel vm)
             {
-                vm.Player.DisposeBassPlayer();
-                
-                AppSettings.Save();
-                
-                var currentSession = vm.ExportPlayerSession();
+                var currentSession = vm.ExportActiveSession();
                 PreferencesManager.Instance.Set("PlayerSession", currentSession);
+                
+                SettingsService.Save();
+                
+                // plugins stop first: they may still use the player
+                Task.Run(() => PluginManager.StopAsync()).GetAwaiter().GetResult();
+                
+                vm.PlayerService.Dispose(); // DISPOSE NOT OPTIONAL, BASS RUNS ON C/C++
             }
         }
         catch (Exception ex)
         {
-            try
-            {
-                Log.Write(LogType.ERROR, $"Error during safe shutdown cleanup: {ex.Message}");
-            }
-            catch
-            {
-                // ignored
-            }
+            Log.Write(LogType.ERROR, $"Error during safe shutdown cleanup: {ex.Message}");
         }
         finally
         {
-            Environment.Exit(0);
+            try
+            {
+                // restart: the new instance starts only after everything is saved
+                if (RestartOnExit && !string.IsNullOrEmpty(Environment.ProcessPath))
+                {
+                    Process.Start(Environment.ProcessPath);
+                }
+            }
+            finally
+            {
+                Environment.Exit(exitCode);
+            }
         }
     }
 }

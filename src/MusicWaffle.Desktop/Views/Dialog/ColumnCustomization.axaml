@@ -1,14 +1,14 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels.Popup"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
         Width="600" 
         Height="450"
         CanResize="False"
         WindowStartupLocation="CenterOwner" 
         Title="{loc:Localize Dialog_ChangeActiveColumns}"
-        x:DataType="vm:ColumnCustomizationViewModel" 
-        x:Class="MusicWaffle.Desktop.Views.Dialog.ColumnCustomization">
+        x:Class="MusicWaffle.Desktop.Views.Dialog.ColumnCustomization"
+        x:DataType="vm:ColumnCustomizationViewModel">
     
     <Grid RowDefinitions="*,Auto" Classes="main-table-column-customization-dialog">
         <!-- Column lists, actions block -->
@@ -94,7 +94,6 @@
                     Click="OnApplyClick" />
             <Button Content="{loc:Localize Action_Cancel}" 
                     Click="OnCancelClick" 
-                    IsDefault="True" 
                     IsCancel="True" />
         </StackPanel>
     </Grid>

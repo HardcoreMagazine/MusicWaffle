@@ -4,117 +4,175 @@ using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using MusicWaffle.Desktop.Models.Player;
+using Avalonia.Threading;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Settings;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.ViewModels;
+using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.Views.Dialog;
 
 namespace MusicWaffle.Desktop.Views;
 
 internal partial class MainWindow : Window
 {
-    /// <summary>
-    /// Max supported shortcut length 
-    /// </summary>
-    private const int MaxBufferSize = 3;
-    
-    /// <summary>
-    /// Key press buffer
-    /// </summary>
-    private readonly List<Key> _keyBuffer = [];
-    
-    /// <summary>
-    /// Timestamp: when was the last key press
-    /// </summary>
-    private DateTime _lastKeyPressTime = DateTime.Now;
-    
-    /// <summary>
-    /// Key press timeout
-    /// </summary>
-    private const int KeyPressTimeout = 1000; // in milliseconds
-    
-    public MainWindow(PlayerSession playerSession, AppSettingsService settingsService)
+    private const int MaxKeyBufferSize = 3; // same as in SettingsWindow (rebind capture)
+    private readonly DispatcherTimer _keyBufferTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+    private List<Key> KeyBuffer { get; } = [];
+    private bool _closeConfirmPending; // the question is on screen
+    private bool _closeConfirmed; // the answer was yes: the next close goes through
+
+    public MainWindow()
     {
         InitializeComponent();
-        DataContext = new MainViewModel(playerSession, settingsService);
+        _keyBufferTimer.Tick += (_, _) => ClearKeyBuffer();
+        Deactivated += (_, _) => ClearKeyBuffer();
     }
     
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
-        if (DataContext is MainViewModel vm && !vm.AppSettingsService.Current.General.Initialized)
+        if (DataContext is MainViewModel vm)
         {
-            // first launch -> display welcome window
-            new InitialSetup
-            {
-                DataContext = new InitialSetupViewModel(vm.AppSettingsService.Current)
-            }.ShowDialog(this);
+            WindowState = vm.SettingsService.Live.GUI.WindowState;
             
-            // quick-save settings 
-            vm.AppSettingsService.Apply(vm.AppSettingsService.Current);
+            if (!vm.SettingsService.Live.General.Initialized)
+            {
+                // first launch -> display welcome window
+                new InitialSetup
+                {
+                    DataContext = new InitialSetupViewModel(vm.SettingsService.Live)
+                }.ShowDialog(this);
+            }
         }
     }
-    
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         
-        // if currently editing lyrics -> ignore hotkey inputs
-        if (DataContext is MainViewModel vm && !vm.LyricEditMode)
+        if (e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control)
         {
-            var hotkeys = vm.AppSettingsService.Current.General.Hotkeys;
-            // when time difference exceeds timeout -> reset buffer, save current timestamp
-            if (DateTime.Now is var now && (now - _lastKeyPressTime).TotalMilliseconds > KeyPressTimeout && _keyBuffer.Count > 0)
-            {
-                _keyBuffer.Clear();
-                _lastKeyPressTime = now;
-            }
+            e.Handled = true;
+            HeaderMenuView.FocusSearchBox();
+            return;
+        }
+        
+        if (DataContext is MainViewModel vm && FocusManager?.GetFocusedElement() is not TextBox)
+        {
+            PushKey(e.Key);
             
-            _keyBuffer.Add(e.Key);
-            
-            // if we somehow managed to get past the timer and hit 4+ keys instead of 'MaxBufferSize' -> remove first element
-            if (_keyBuffer.Count >= MaxBufferSize)
+            // try find existing keybind
+            var binding = vm.SettingsService.Live.General.Hotkeys.FirstOrDefault(x => x.Sequence.SequenceEqual(KeyBuffer));
+            if (binding != null)
             {
-                _keyBuffer.RemoveAt(0);
-            }
-            
-            // try to find action matching key sequence
-            var match = hotkeys.FirstOrDefault(x => x.Sequence.SequenceEqual(_keyBuffer));
-            if (match != null)
-            {
-                ExecuteHotkeyAction(match.Action, vm);
-                _keyBuffer.Clear();
+                ClearKeyBuffer();
                 e.Handled = true;
+                ExecuteHotkeyAction(vm, binding.Action);
             }
         }
     }
     
-    private void ExecuteHotkeyAction(HotkeyAction action, MainViewModel vm)
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+        
+        if (e.Cancel || _closeConfirmed || !NeedsCloseConfirmation(e))
+        {
+            return;
+        }
+        
+        // the window stays until the answer is yes; a second close request while the question is open just waits
+        e.Cancel = true;
+        if (!_closeConfirmPending)
+        {
+            _closeConfirmPending = true;
+            Dispatcher.UIThread.Post(ConfirmClose); // not from inside the closing of the window
+        }
+    }
+    
+    private void PushKey(Key key)
+    {
+        if (KeyBuffer.Count == MaxKeyBufferSize)
+        {
+            // [A, B, C] + D -> [B, C, D]
+            KeyBuffer.RemoveAt(0);
+        }
+        KeyBuffer.Add(key);
+        
+        // start the timer if not active
+        if (!_keyBufferTimer.IsEnabled)
+        {
+            _keyBufferTimer.Start();
+        }
+    }
+    
+    private void ClearKeyBuffer()
+    {
+        _keyBufferTimer.Stop();
+        KeyBuffer.Clear();
+    }
+    
+    private static void ExecuteHotkeyAction(MainViewModel vm, HotkeyAction action)
     {
         switch (action)
         {
             case HotkeyAction.TogglePlay:
-                vm.Player.Playing = !vm.Player.Playing;
+                vm.PlayerService.Playing = !vm.PlayerService.Playing;
                 break;
-            case HotkeyAction.NextTrack:
-                vm.Player.NextTrackCommand.Execute(null);
+            case HotkeyAction.NextItem:
+                vm.PlaybackControls.Queue.NextItemCommand.Execute(null);
                 break;
-            case HotkeyAction.PreviousTrack:
-                vm.Player.PreviousTrackCommand.Execute(null);
+            case HotkeyAction.PreviousItem:
+                vm.PlaybackControls.PreviousCommand.Execute(null);
                 break;
             case HotkeyAction.ToggleMute:
-                vm.Player.Muted = !vm.Player.Muted;
+                vm.PlayerService.Muted = !vm.PlayerService.Muted;
                 break;
             case HotkeyAction.ToggleShuffle:
-                vm.Player.ShuffleEnabled = !vm.Player.ShuffleEnabled;
+                vm.PlaybackControls.Queue.ShuffleEnabled = !vm.PlaybackControls.Queue.ShuffleEnabled;
                 break;
             case HotkeyAction.ToggleRepeat:
-                vm.Player.ToggleRepeatModeCommand.Execute(null);
+                vm.PlaybackControls.ToggleRepeatModeCommand.Execute(null);
                 break;
             case HotkeyAction.None:
             default:
                 break;
+        }
+    }
+    
+    private bool NeedsCloseConfirmation(WindowClosingEventArgs e)
+    {
+        // only the user closing the window is asked: the system shutting down, or the app shutting down by itself (restart), is not
+        if (e.CloseReason is not (WindowCloseReason.WindowClosing or WindowCloseReason.Undefined))
+        {
+            return false;
+        }
+        
+        return DataContext is MainViewModel vm 
+               && vm.SettingsService.Live.General.ConfirmAppCloseOnPlaying 
+               && vm.PlayerService.Playing;
+    }
+    
+    private async void ConfirmClose()
+    {
+        try
+        {
+            _closeConfirmed = await new Confirm("Dialog_ConfirmAction", "Message_ConfirmCloseWhenPlaying").ShowDialog<bool>(this);
+        }
+        catch (Exception ex)
+        {
+            // a broken dialog must not keep the app open
+            Log.Write(LogType.ERROR, $"[MainWindow] Close confirmation error: '{ex.Message}'");
+            _closeConfirmed = true;
+        }
+        finally
+        {
+            _closeConfirmPending = false;
+        }
+        
+        if (_closeConfirmed)
+        {
+            Close();
         }
     }
 }

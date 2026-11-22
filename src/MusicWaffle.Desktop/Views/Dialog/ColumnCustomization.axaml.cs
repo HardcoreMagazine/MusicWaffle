@@ -1,18 +1,17 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using MusicWaffle.Desktop.ViewModels.Popup;
+using MusicWaffle.Desktop.ViewModels.Dialog;
 
 namespace MusicWaffle.Desktop.Views.Dialog;
 
-internal partial class ColumnCustomization : Window
+public partial class ColumnCustomization : Window
 {
-    public ColumnCustomization(ColumnCustomizationViewModel viewModel)
+    public ColumnCustomization()
     {
         InitializeComponent();
-        DataContext = viewModel;
     }
-    
+
     private void AvailableListOnDoubleClick(object? sender, TappedEventArgs e)
     {
         if (DataContext is ColumnCustomizationViewModel vm && vm.MoveToActiveCommand.CanExecute(null))
@@ -28,7 +27,7 @@ internal partial class ColumnCustomization : Window
             vm.MoveToAvailableCommand.Execute(null);
         }
     }
-    
+
     private void OnApplyClick(object? sender, RoutedEventArgs e)
     {
         Close(true);

@@ -5,7 +5,7 @@
     <SolidColorBrush x:Key="WindowBackground">#F2EFEA</SolidColorBrush>
     <SolidColorBrush x:Key="NavPanelBackground">#E5E0D8</SolidColorBrush>
     <SolidColorBrush x:Key="CentralTableBackground">#FAF8F5</SolidColorBrush>
-    <SolidColorBrush x:Key="InterBarBackground">#EBE6DF</SolidColorBrush>
+    <SolidColorBrush x:Key="StatusBarBackground">#EBE6DF</SolidColorBrush>
     <SolidColorBrush x:Key="ActiveItemBackground">#D98026</SolidColorBrush>
     <SolidColorBrush x:Key="SelectedItemBackground">#BA6818</SolidColorBrush>
 </ResourceDictionary>

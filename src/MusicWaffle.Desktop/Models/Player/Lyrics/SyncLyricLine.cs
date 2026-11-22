@@ -16,11 +16,8 @@ internal partial class SyncLyricLine : ObservableObject
         Timestamp = ts;
         Text = text;
     }
-
-    public SyncLyricLine(int ms, string text) : this(TimeSpan.FromMilliseconds(ms), text)
-    {
-        // nothing
-    }
+    
+    public SyncLyricLine(int ms, string text) : this(TimeSpan.FromMilliseconds(ms), text) {}
     
     public override string ToString()
     {

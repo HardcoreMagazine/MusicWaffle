@@ -1,0 +1,48 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
+        Width="450" 
+        Height="200"
+        CanResize="False"
+        CanMinimize="False"
+        WindowStartupLocation="CenterOwner"
+        Title="{loc:Localize Dialog_AddStation}"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.AddRadioStation"
+        x:DataType="dialog:AddRadioStationViewModel">
+    
+    <!--TODO: med: styling-->
+    <!--TODO: med: localization-->
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto,Auto">
+            <TextBox Grid.Row="0" 
+                     x:Name="UrlBox" 
+                     PlaceholderText="{loc:Localize Common_Url}"
+                     Text="{Binding Url, Mode=TwoWay}" />
+            
+            <TextBox Grid.Row="1" 
+                     PlaceholderText="{loc:Localize Common_Title}"
+                     Text="{Binding Title, Mode=TwoWay}" />
+            
+            <TextBox Grid.Row="2" 
+                     PlaceholderText="{loc:Localize Common_Genre}"
+                     Text="{Binding Genre, Mode=TwoWay}" />
+            
+            <!-- validation occurs on backend -->
+            <TextBlock Grid.Row="3" 
+                       TextWrapping="Wrap" 
+                       IsVisible="{Binding InsertFailed}" 
+                       Text="{loc:Localize Message_StationNotAdded}" />
+        </Grid>
+        
+        <StackPanel Grid.Row="1">
+            <Button Content="{loc:Localize Action_Confirm}" 
+                    Click="ApplyBtnOnClick" />
+            
+            <Button Content="{loc:Localize Action_Cancel}" 
+                    IsCancel="True" 
+                    Click="CancelBtnOnClick" />
+        </StackPanel>
+    </Grid>
+    
+</Window>

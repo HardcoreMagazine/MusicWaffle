@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 32 32"
+   fill="none"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="heart-checked.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#111111"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="26.28125"
+     inkscape:cx="15.980975"
+     inkscape:cy="16"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <path
+     id="path13"
+     style="clip-rule:evenodd;fill:currentColor;fill-rule:evenodd"
+     d="M 10.642578 5.3339844 C 8.9482329 5.3339844 7.2539799 5.9804001 5.9609375 7.2734375 C 5.9455095 7.2888656 5.9312594 7.3047704 5.9160156 7.3203125 C 5.68203 7.5146728 5.4681391 7.7243743 5.2910156 7.9472656 C 4.9083643 8.4287915 4.5218663 9.2137024 4.3789062 9.8027344 C 4.3741256 9.8224318 4.3716691 9.8433946 4.3671875 9.8632812 C 3.6028656 12.165382 4.1295634 14.803412 5.9609375 16.634766 L 15.900391 26.572266 C 15.952391 26.624366 16.035891 26.624366 16.087891 26.572266 L 20.609375 22.048828 C 20.631575 22.028528 20.651628 22.008528 20.673828 21.986328 L 25.355469 17.302734 L 26.037109 16.636719 C 27.869082 14.804817 28.396353 12.168912 27.632812 9.8671875 C 27.628481 9.8479604 27.625705 9.8276429 27.621094 9.8085938 C 27.382974 8.824953 26.81925 7.9414498 26.058594 7.296875 C 26.051079 7.2892882 26.044669 7.2809969 26.037109 7.2734375 C 23.452915 4.6892127 19.259977 4.6892127 16.675781 7.2734375 L 16.095703 7.8535156 C 16.043703 7.9055356 15.95835 7.9054656 15.90625 7.8535156 L 15.324219 7.2734375 C 14.031171 5.9804001 12.336923 5.3339844 10.642578 5.3339844 z " />
+</svg>

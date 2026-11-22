@@ -1,41 +1,20 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:main="clr-namespace:MusicWaffle.Desktop.Views.Main"
         xmlns:vm="using:MusicWaffle.Desktop.ViewModels"
-        xmlns:services="clr-namespace:MusicWaffle.Desktop.Services"
-        WindowState="{Binding GraphicSettings.WindowState}"
+        xmlns:main="clr-namespace:MusicWaffle.Desktop.Views.Main"
+        xmlns:body="clr-namespace:MusicWaffle.Desktop.Views.Main.Body"
         MinWidth="1280"
         MinHeight="720"
-        Title="{Binding WindowTitle}"
+        WindowState="{Binding SettingsService.Live.GUI.WindowState, Mode=TwoWay}"
+        Title="{Binding MainWindowTitle}"
         x:Class="MusicWaffle.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel">
     
-    <Grid RowDefinitions="0.026*, 0.856*, 0.018*, 0.100*" 
-          ColumnDefinitions="{services:MainWindowColumnsExtension}">
-        <!--
-            Layout specs: 
-            
-            COLUMNS: core definition are inside "{services:MainWindowColumnsExtension}"; 
-                     dynamic resizing is only enabled for specific elements inside 'MainContent'
-            
-            left column:    20% window width, fixed / partially user-adjustable, min = 215px, max = 800px 
-            central column: 60% window width, fixed / partially size-adaptive
-            right column:   20% window width, fixed / partially user-adjustable, min = 280px, max = 800px
-            
-            top row (application menu):                                  2.6% window height, fixed;
-            mid top row (top inter bar) + middle row (primary content): 85.6% window height, fixed;
-            mid bottom row (bottom inter bar):                           1.8% window height, fixed;
-            bottom row (playback controls):                             10.0% window height, fixed;
-        -->
-        
-        <main:Header Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" />
-        
-        <main:MainContent Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" />
-
-        <main:BottomInterBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" />
-        
-        <main:PlaybackControls Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" />
-        
+    <Grid RowDefinitions="0.026*, 0.856*, 0.018*, 0.100*">
+        <main:HeaderMenu x:Name="HeaderMenuView" Grid.Row="0"/>
+        <body:Body Grid.Row="1" DataContext="{Binding Body}"/>
+        <main:BottomStatusBar Grid.Row="2"/>
+        <main:PlaybackControls Grid.Row="3" DataContext="{Binding PlaybackControls}"/>
     </Grid>
     
 </Window>

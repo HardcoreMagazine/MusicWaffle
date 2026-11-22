@@ -1,0 +1,190 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+             xmlns:vmf="clr-namespace:MusicWaffle.Desktop.ViewModels.Main.FileManagement"
+             xmlns:body="clr-namespace:MusicWaffle.Desktop.ViewModels.Main.Body"
+             xmlns:ui="clr-namespace:MusicWaffle.Desktop.Models.UI"
+             x:Class="MusicWaffle.Desktop.Views.Main.Body.LibraryPane.LibraryNavigation"
+             x:DataType="body:NavigationViewModel">
+    
+    <Grid Classes="navigation-panel tree-navigation-grid">
+        <Grid RowDefinitions="Auto,Auto,Auto,*">
+            <!--Library-->
+            <TreeView Grid.Row="0" 
+                      x:Name="LibraryTree"
+                      SelectionChanged="TreeViewsOnSelectionChanged">
+                <TreeViewItem Header="{loc:Localize Navigation_All}"
+                              IsExpanded="{Binding GUISettings.LibrarySectionExpanded, Mode=TwoWay}">
+                    <!--Music (global library)-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.Music}">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource MusicIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Common_Music}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    
+                    <!--Podcasts-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.Podcasts}" IsEnabled="False">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource ChromeCast}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_Podcasts}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    
+                    <!--Audiobooks-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.Audiobooks}" IsEnabled="False">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource ChaptersIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_Audiobooks}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    
+                    <!--Online Radio-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.OnlineRadio}">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource OnlineRadioIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_OnlineRadio}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                </TreeViewItem>
+            </TreeView>
+            
+            <!--Playlists-->
+            <!-- AllowDrop: playlist files from a file manager are dropped onto the playlist explorer (see PlaylistsTreeOnDrop) -->
+            <TreeView Grid.Row="1" 
+                      x:Name="PlaylistsTree" 
+                      DragDrop.AllowDrop="True"
+                      SelectionChanged="TreeViewsOnSelectionChanged">
+                <TreeViewItem Header="{loc:Localize Navigation_Playlists}"
+                              IsExpanded="{Binding GUISettings.PlaylistsSectionExpanded, Mode=TwoWay}">
+                    <!--Playlist Explorer (view actual playlists)-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaylistExplorer}">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource PlaylistIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_PlaylistExplorer}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.FavoriteMusic}">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource FavoriteIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_Favorites}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    
+                    <!--Recently Added (global library, top 50 rows, sort by AddedAt DESC-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.RecentlyAdded}">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource PlaylistRecentIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_RecentlyAdded}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    
+                    <!--Recently Modified (global library, top 50 rows, sort by ModifyDate DESC-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.RecentlyModified}">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource PlaylistRecentIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_RecentlyModified}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    
+                    <!--Top 25 Most Played (global library, top 25 rows, sort by PlayCount DESC-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.MostPlayed}">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource PlaylistRecentIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_MostPlayed}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    
+                    <!--Playback History (global library, top 50 rows, sort by last played DESC-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaybackHistory}">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource ReplayIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_PlaybackHistory}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                </TreeViewItem>
+            </TreeView>
+            
+            <!--Services-->
+            <!-- temporarily disabled -->
+            <TreeView Grid.Row="2" 
+                      x:Name="ServicesTree"
+                      SelectionChanged="TreeViewsOnSelectionChanged">
+                <TreeViewItem Header="{loc:Localize Navigation_Services}"
+                              IsExpanded="{Binding GUISettings.ServicesSectionExpanded, Mode=TwoWay}">
+                    <!--SoundCloud Search-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.SoundCloudSearch}" IsEnabled="False">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource CloudIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_SoundCloudSearch}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    
+                    <!--Spotify Search-->
+                    <TreeViewItem Tag="{x:Static ui:NavigationTarget.SpotifySearch}" IsEnabled="False">
+                        <TreeViewItem.Header>
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Grid.Column="0" Classes="icon-xxs" Data="{StaticResource RssFeedIcon}"/>
+                                <TextBlock Grid.Column="1" Classes="font-m-s" Text="{loc:Localize Navigation_SpotifySearch}"/>
+                            </Grid>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                </TreeViewItem>
+            </TreeView>
+            
+            <!--Computer-->
+            <!-- AllowDrop: the rows of the table and track files from a file manager are dropped onto a folder (see ComputerTreeOnDrop) -->
+            <TreeView Grid.Row="3"
+                      x:Name="ComputerTree"
+                      DragDrop.AllowDrop="True"
+                      SelectedItem="{Binding Explorer.SelectedNode, Mode=TwoWay}"
+                      KeyDown="ComputerTreeOnKeyDown"
+                      SelectionChanged="TreeViewsOnSelectionChanged">
+                <!-- Custom template for FileNodeViewModel items -->
+                <TreeView.DataTemplates>
+                    <TreeDataTemplate DataType="vmf:FileNodeViewModel"
+                                      ItemsSource="{Binding Children}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <!-- special icon for (music|downloads|disk) items -->
+                            <PathIcon Grid.Column="0"
+                                      Classes="icon-xxs"
+                                      IsVisible="{Binding HasIcon}"
+                                      Classes.drive="{Binding IsDrive}"
+                                      Classes.music="{Binding IsMusic}"
+                                      Classes.downloads="{Binding IsDownloads}"/>
+                            <TextBlock Grid.Column="1" Classes="font-m-s" Text="{Binding Name}"/>
+                        </Grid>
+                    </TreeDataTemplate>
+                </TreeView.DataTemplates>
+                <!-- root -->
+                <TreeViewItem ItemsSource="{Binding Explorer.DirectoryTree}" 
+                              Header="{loc:Localize Navigation_Computer}"
+                              IsExpanded="{Binding GUISettings.ComputerSectionExpanded, Mode=TwoWay}"/>
+            </TreeView>
+        </Grid>
+    </Grid>
+    
+</UserControl>

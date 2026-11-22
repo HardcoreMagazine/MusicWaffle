@@ -1,28 +1,59 @@
 ﻿using Avalonia.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using MusicWaffle.Desktop.Services.Library;
 
 namespace MusicWaffle.Desktop.Models.Settings;
 
 internal partial class AppSettings
 {
-    public class GeneralSettings
+    public partial class GeneralSettings : ObservableObject
     {
-        public bool Initialized { get; set; } = false; // first run init complete
-        public string LocaleCode { get; set; } = "en-001";
-        public string ThemeName { get; set; } = "Night (Default)";
-        public bool CheckForUpdatesOnStartup { get; set; } = false;
-        public bool ConfirmMoveOnDragDrop { get; set; } = true;
-        public bool ConfirmPermanentDelete { get; set; } = true;
-        public bool ConfirmAppCloseOnPlaying { get; set; } = false;
-        public int PlaybackDeviceIndex { get; set; } = 1;
+        /// <summary>
+        /// Flag: first-run setup is complete
+        /// </summary>
+        [ObservableProperty] private bool _initialized = false;
         
-        public HotkeyBinding[] Hotkeys { get; set; } = 
+        /// <summary>
+        /// Language code in "IETF BCP 47" standard
+        /// </summary>
+        [ObservableProperty] private string _localeCode = "en-001";
+        
+        /// <summary>
+        /// Exact theme name (case-sensitive)
+        /// </summary>
+        [ObservableProperty] private string _themeName = "Night (Default)";
+        
+        // /// <summary>
+        // /// Flag: automatically check for updates on app startup (every startup)
+        // /// </summary>
+        // [ObservableProperty] private bool _checkForUpdatesOnStartup = false;
+        
+        /// <summary>
+        /// Flag: popup-confirm move item on drag and drop
+        /// </summary>
+        [ObservableProperty] private bool _confirmMoveOnDragDrop = true;
+        
+        /// <summary>
+        /// Flag: popup-confirm closing the app when item is playing
+        /// </summary>
+        [ObservableProperty] private bool _confirmAppCloseOnPlaying = false;
+        
+        /// <summary>
+        /// Folder the playlist files are listed from and written to
+        /// </summary>
+        [ObservableProperty] private string _playlistsDirectory = PlaylistManagerService.DefaultDirectory;
+        
+        /// <summary>
+        /// List of all active hotkeys
+        /// </summary>
+        [ObservableProperty] private HotkeyBinding[] _hotkeys = 
         [
             new HotkeyBinding(HotkeyAction.TogglePlay, [Key.Space]),
-            new HotkeyBinding(HotkeyAction.PreviousTrack, [Key.LeftAlt, Key.A]),
-            new HotkeyBinding(HotkeyAction.NextTrack, [Key.LeftAlt, Key.D]),
+            new HotkeyBinding(HotkeyAction.PreviousItem, [Key.LeftAlt, Key.A]),
+            new HotkeyBinding(HotkeyAction.NextItem, [Key.LeftAlt, Key.D]),
             new HotkeyBinding(HotkeyAction.ToggleMute, [Key.LeftAlt, Key.M]),
-            new HotkeyBinding(HotkeyAction.ToggleShuffle, [Key.LeftAlt, Key.S]),
-            new HotkeyBinding(HotkeyAction.ToggleRepeat, [Key.LeftAlt, Key.R]),
+            new HotkeyBinding(HotkeyAction.ToggleShuffle, []), // unbound by default
+            new HotkeyBinding(HotkeyAction.ToggleRepeat, []),
         ];
     }
 }

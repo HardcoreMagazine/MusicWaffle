@@ -1,0 +1,73 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:models="clr-namespace:MusicWaffle.Core.Audio.Models;assembly=MusicWaffle.Core"
+        Width="600" 
+        Height="450"
+        CanMinimize="False"
+        WindowStartupLocation="CenterOwner"
+        Title="{loc:Localize Common_Properties}"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.PlaylistPropertyEditor"
+        x:DataType="dialog:PlaylistPropertyEditorViewModel">
+    
+    <!--TODO: low: structure-->
+    <!--TODO: low: styling-->
+    <!--TODO: low: localizations-->
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" Margin="15">
+        <TextBox Grid.Row="0" 
+                 PlaceholderText="{loc:Localize Common_Title}"
+                 Text="{Binding Title, Mode=TwoWay}" />
+        
+        <TextBox Grid.Row="1" 
+                 IsReadOnly="True"
+                 Text="{Binding Location, Mode=OneWay}" />
+        
+        <ListBox Grid.Row="2" 
+                 x:Name="EntriesList" 
+                 SelectionMode="Multiple"
+                 ItemsSource="{Binding Entries}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:PlaylistEntry">
+                    <Grid ColumnDefinitions="2*,2*,Auto,3*" ColumnSpacing="5">
+                        <TextBlock Grid.Column="0" 
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding Title}" />
+                        
+                        <TextBlock Grid.Column="1" 
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding SubTitle}" />
+                        
+                        <TextBlock Grid.Column="2" 
+                                   Text="{Binding Duration, Converter={StaticResource TimeFormatConverter}}" />
+                        
+                        <TextBlock Grid.Column="3" 
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding Location}"
+                                   Text="{Binding Location}" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+            <Button Grid.Column="0" 
+                    Content="{loc:Localize Action_Add}" 
+                    Click="AddBtnOnClick" />
+            
+            <Button Grid.Column="1" 
+                    Content="{loc:Localize Action_Remove}" 
+                    Click="RemoveBtnOnClick" />
+            
+            <Button Grid.Column="3" 
+                    Content="{loc:Localize Action_Apply}" 
+                    Click="ApplyBtnOnClick" />
+            
+            <Button Grid.Column="4" 
+                    Content="{loc:Localize Action_Cancel}" 
+                    IsCancel="True" 
+                    Click="CancelBtnOnClick" />
+        </Grid>
+    </Grid>
+    
+</Window>

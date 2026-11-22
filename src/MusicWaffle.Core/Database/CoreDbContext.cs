@@ -1,27 +1,28 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MusicWaffle.Core.Database.Models;
+using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Database.Preferences;
 
 namespace MusicWaffle.Core.Database;
 
 public class CoreDbContext : DbContext
 {
-    public DbSet<UserPreference> Preferences { get; set; } = null!;
-    public DbSet<LibraryTrack> TracksLibrary { get; set; } = null!;
+    public DbSet<UserPreference> Preferences { get; private set; } = null!;
+    public DbSet<LibraryTrack> TracksLibrary { get; private set; } = null!;
+    public DbSet<RadioStation> RadioStations { get; private set; } = null!;
     
-    public CoreDbContext() { }
+    public CoreDbContext() {}
     
-    public CoreDbContext(DbContextOptions<CoreDbContext> options) : base(options) { }
+    public CoreDbContext(DbContextOptions<CoreDbContext> options) : base(options) {}
     
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)
         {
-            var mwAppData = 
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "config");
+            var mwAppData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Data");
             
             Directory.CreateDirectory(mwAppData);
             
-            var dbPath = Path.Combine(mwAppData, "data.sqlite");
+            var dbPath = Path.Combine(mwAppData, "everything.sqlite");
             optionsBuilder
                 .UseSqlite($"Data Source={dbPath}")
                 .AddInterceptors(new PathCollationInterceptor());
@@ -34,20 +35,19 @@ public class CoreDbContext : DbContext
         pref.HasKey(p => p.Key);
         pref.ToTable("Preferences");
         
-        //TODO: crit: bump version when feature is ready
         var tracksLib = modelBuilder.Entity<LibraryTrack>();
         tracksLib.ToTable("TracksLibrary");
-        tracksLib.Property(x => x.FullPath).UseCollation(OperatingSystem.IsLinux() ? "BINARY" : PathCollationInterceptor.Name);
+        tracksLib.Property(x => x.Location).UseCollation(OperatingSystem.IsLinux() ? "BINARY" : PathCollationInterceptor.Name);
+        
+        var radios = modelBuilder.Entity<RadioStation>();
+        radios.ToTable("RadioStations");
         
         // --- Indexes --- //
         
-        // Used by the surface scan to find a row by fingerprint
-        tracksLib.HasIndex(x => x.FileFingerprint);
-        
         // Used by the "last played" sub-menu
-        // tracksLib.HasIndex(x => x.LastPlayedAt);
+        tracksLib.HasIndex(x => x.LastPlayedAt);
         
         // Used by the "recently added" sub-menu
-        // tracksLib.HasIndex(x => x.AddedAt);
+        tracksLib.HasIndex(x => x.AddedAt);
     }
 }

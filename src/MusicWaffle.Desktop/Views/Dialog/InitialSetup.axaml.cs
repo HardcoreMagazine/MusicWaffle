@@ -6,12 +6,13 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using MusicWaffle.Desktop.Services;
-using MusicWaffle.Desktop.ViewModels;
+using MusicWaffle.Desktop.Services.Library;
+using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Views.Dialog;
 
-internal partial class InitialSetup : Window
+public partial class InitialSetup : Window
 {
     private readonly string _homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     private readonly StringComparer _scm = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
@@ -21,43 +22,17 @@ internal partial class InitialSetup : Window
         InitializeComponent();
     }
     
-    private async void NextBtnOnClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is InitialSetupViewModel vm)
-        {
-            if (vm.IsThirdStep)
-            {
-                CompleteSetup(vm);
-                Close();
-            }
-            else
-            {
-                // if on a 2nd step && clicked "Next" -> run a deep scan, then increment step
-                if (vm.CurrentStep + 1 == 3)
-                {
-                    vm.CanGoNext = false; // temporarily disable "next" button so the user doesn't panic / clicks more
-                    await LibraryScannerService.DeepScanDirectories(vm.Directories.ToArray());
-                    vm.CanGoNext = true; // enable button again
-                }
-                vm.CurrentStep += 1;
-            }
-        }
-    }
-    
     protected override void OnClosing(WindowClosingEventArgs e)
     {
         if (DataContext is InitialSetupViewModel vm)
         {
-            if (!vm.IsThirdStep)
+            if (vm.IsSecondStep || vm.IsThirdStep)
             {
-                e.Cancel = true;
+                vm.Settings.Player.DeepScanPaths = vm.Directories.ToList();
             }
-            else
-            {
-                CompleteSetup(vm);
-                base.OnClosing(e);
-            }
+            vm.Settings.General.Initialized = true;
         }
+        base.OnClosing(e);
     }
     
     private async void AddBtnOnClick(object? sender, RoutedEventArgs e)
@@ -72,7 +47,7 @@ internal partial class InitialSetup : Window
             }
         }
     }
-    
+
     private async void EditBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is InitialSetupViewModel vm)
@@ -81,10 +56,7 @@ internal partial class InitialSetup : Window
             if (index >= 0 && index < vm.Directories.Count)
             {
                 var currentPath = vm.Directories[index];
-                var startFolder = Directory.Exists(currentPath)
-                    ? currentPath
-                    : _homeDirectory;
-                
+                var startFolder = Directory.Exists(currentPath) ? currentPath : _homeDirectory;
                 var folderPath = await PickFolderAsync(startFolder);
                 if (!string.IsNullOrWhiteSpace(folderPath) && !vm.Directories.Contains(folderPath, _scm))
                 {
@@ -93,7 +65,7 @@ internal partial class InitialSetup : Window
             }
         }
     }
-    
+
     private void RemoveBtnOnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is InitialSetupViewModel vm)
@@ -109,23 +81,55 @@ internal partial class InitialSetup : Window
         }
     }
     
+    private void SkipBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is InitialSetupViewModel vm)
+        {
+            vm.Settings.General.Initialized = true;
+        }
+        Close();
+    }
+    
+    private async void NextBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is InitialSetupViewModel vm)
+        {
+            if (vm.IsThirdStep)
+            {
+                Close(); // CompleteSetup(...) is called inside 'OnClosing'
+            }
+            else
+            {
+                // if on a 2nd step && clicked "Next" -> run a deep scan, then increment step
+                if (vm.CurrentStep + 1 == 3)
+                {
+                    // temporarily disable control buttons
+                    AddLocationBtn.IsEnabled = false;
+                    EditLocationBtn.IsEnabled = false;
+                    RemoveLocationBtn.IsEnabled = false;
+                    // temporarily disable "next" button so the user doesn't panic / clicks more
+                    vm.CanGoNext = false;
+                    
+                    await LibraryScannerService.DeepScanDirectories(vm.Directories.ToArray());
+                    
+                    // restore functionality
+                    vm.CanGoNext = true;
+                    // don't bother with other buttons - there is no 'go back' option
+                }
+                vm.CurrentStep += 1;
+            }
+        }
+    }
+    
     private async Task<string?> PickFolderAsync(string defaultPath)
     {
         var options = new FolderPickerOpenOptions
         {
-            Title = LocalizationManager.Instance["Message_SelectFolder"],
+            Title = LocalizationManager.Instance["Dialog_SelectFolder"],
             AllowMultiple = false,
             SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(defaultPath)
         };
         var results = await StorageProvider.OpenFolderPickerAsync(options);
-        return results.Count > 0 
-            ? results[0].Path.LocalPath 
-            : null;
-    }
-    
-    private void CompleteSetup(InitialSetupViewModel context)
-    {
-        context.Settings.Player.DeepScanPaths = context.Directories.ToArray();
-        context.Settings.General.Initialized = true;
+        return results.Count > 0 ? results[0].Path.LocalPath : null;
     }
 }

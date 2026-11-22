@@ -1,5 +1,5 @@
 ﻿using System;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 
@@ -8,25 +8,6 @@ namespace MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
 /// </summary>
 internal class ThemeDefinition
 {
-    public ThemeType Type { get; set; }
-    public string DisplayName { get; set; } = string.Empty;
-
-    public string? TextForeground { get; set; }
-    public string? TextHighlightForeground { get; set; }
-    public string? WindowBackground { get; set; }
-    public string? NavPanelBackground { get; set; }
-    public string? CentralTableBackground { get; set; }
-    public string? InterBarBackground { get; set; }
-    public string? ActiveItemBackground { get; set; }
-    public string? SelectedItemBackground { get; set; }
-
-    /// <summary>
-    /// Used only for themes from "Default" folder.
-    /// If set - color strings are ignored, data loaded from XAML instead.
-    /// </summary>
-    [JsonIgnore]
-    public Uri? CompiledSource { get; set; }
-
     /// <summary>
     /// Checks if JSON theme has all fields set
     /// </summary>
@@ -38,7 +19,26 @@ internal class ThemeDefinition
         && !string.IsNullOrWhiteSpace(WindowBackground)
         && !string.IsNullOrWhiteSpace(NavPanelBackground)
         && !string.IsNullOrWhiteSpace(CentralTableBackground)
-        && !string.IsNullOrWhiteSpace(InterBarBackground)
+        && !string.IsNullOrWhiteSpace(StatusBarBackground)
         && !string.IsNullOrWhiteSpace(ActiveItemBackground)
         && !string.IsNullOrWhiteSpace(SelectedItemBackground);
+    
+    /// <summary>
+    /// Used only for themes from "Default" folder.
+    /// If set - color strings are ignored, data loaded from XAML instead.
+    /// </summary>
+    [JsonIgnore]
+    public Uri? CompiledSource { get; set; }
+    public ThemeType Type { get; set; }
+    public string DisplayName { get; set; } = string.Empty;
+    public string? TextForeground { get; set; }
+    public string? TextHighlightForeground { get; set; }
+    public string? WindowBackground { get; set; }
+    public string? NavPanelBackground { get; set; }
+    public string? CentralTableBackground { get; set; }
+    public string? StatusBarBackground { get; set; }
+    public string? ActiveItemBackground { get; set; }
+    public string? SelectedItemBackground { get; set; }
+    
+    public ThemeDefinition() {} // DO NOT REMOVE; REQUIRED FOR JSON SERIALIZER
 }

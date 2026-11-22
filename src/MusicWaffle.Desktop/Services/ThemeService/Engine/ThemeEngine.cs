@@ -2,15 +2,15 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
-using MusicWaffle.Core.Database;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Services.ThemeService.Engine.Models;
-using Newtonsoft.Json;
 
 namespace MusicWaffle.Desktop.Services.ThemeService.Engine;
 
@@ -22,11 +22,14 @@ internal static class ThemeEngine
     public static ThemeDefinition Current { get; private set; }
     public static IReadOnlyList<ThemeDefinition> AvailableThemes { get; private set; } = Registry.ThemeList;
 
+    private static readonly string ThemesDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Themes");
+    private static readonly JsonSerializerOptions DeserializerOptions = new()
+    {
+        Converters = { new JsonStringEnumConverter() },
+        PropertyNameCaseInsensitive = true,
+    };
     private static ResourceDictionary? _liveDictionary;
     private static ResourceDictionary? _fallbackDictionary;
-
-    private static readonly string _themesDir = 
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Themes");
     
     /// <summary>
     /// Call this method before creating "MainWindow" in "App.axaml.cs"
@@ -49,50 +52,11 @@ internal static class ThemeEngine
     }
     
     /// <summary>
-    /// Scans "Themes" folder for JSON files
-    /// </summary>
-    /// <returns>A collection of themes when valid themes are found</returns>
-    private static List<ThemeDefinition> GetJsonThemes()
-    {
-        var result = new List<ThemeDefinition>();
-
-        if (Directory.Exists(_themesDir))
-        {
-            foreach (var file in Directory.EnumerateFiles(_themesDir, "*.json"))
-            {
-                try
-                {
-                    var theme = JsonConvert.DeserializeObject<ThemeDefinition>(File.ReadAllText(file));
-                    if (theme != null && theme.IsValid)
-                    {
-                        result.Add(theme);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    // malformed file — skip, don't block startup
-                    Log.Write(LogType.WARNING, $"[ThemeEngine] Failed to load JSON theme: '{ex.Message}'");
-                }
-            }
-        }
-
-        return result;
-    }
-    
-    /// <summary>
-    /// Loads default hard-coded themes from AXAML
-    /// </summary>
-    private static ResourceDictionary LoadDefaults(Uri uri)
-    {
-        return (ResourceDictionary)AvaloniaXamlLoader.Load(uri);
-    }
-    
-    /// <summary>
     /// Applies selected theme onto the app
     /// </summary>
     public static void ApplyTheme(ThemeDefinition? theme)
     {
-        if (Application.Current != null || _liveDictionary != null)
+        if (Application.Current != null && _liveDictionary != null)
         {
             if (theme == null)
             {
@@ -111,7 +75,7 @@ internal static class ThemeEngine
                 theme = Registry.FallbackTheme;
                 resolved = _fallbackDictionary;
                 
-                Log.Write(LogType.WARNING, $"[ThemeEngine] Failed to apply Theme: '{ex.Message}'");
+                Log.Write(LogType.ERROR, $"[ThemeEngine] Failed to apply Theme: '{ex.Message}'");
             }
 
             // Update application resources on runtime
@@ -144,6 +108,46 @@ internal static class ThemeEngine
     }
     
     /// <summary>
+    /// Scans "Themes" folder for JSON files
+    /// </summary>
+    /// <returns>A collection of themes when valid themes are found</returns>
+    private static List<ThemeDefinition> GetJsonThemes()
+    {
+        var result = new List<ThemeDefinition>();
+
+        if (Directory.Exists(ThemesDir))
+        {
+            foreach (var file in Directory.EnumerateFiles(ThemesDir, "*.json"))
+            {
+                try
+                {
+                    var jsonString = File.ReadAllText(file);
+                    var theme = JsonSerializer.Deserialize<ThemeDefinition>(jsonString, DeserializerOptions);
+                    if (theme != null && theme.IsValid)
+                    {
+                        result.Add(theme);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // malformed file — skip, don't block startup
+                    Log.Write(LogType.ERROR, $"[ThemeEngine] Failed to load JSON theme: '{ex.Message}'");
+                }
+            }
+        }
+
+        return result;
+    }
+    
+    /// <summary>
+    /// Loads default hard-coded themes from AXAML
+    /// </summary>
+    private static ResourceDictionary LoadDefaults(Uri uri)
+    {
+        return (ResourceDictionary)AvaloniaXamlLoader.Load(uri);
+    }
+    
+    /// <summary>
     /// Converts JSON theme into a ResourceDictionary
     /// </summary>
     private static ResourceDictionary BuildFromColors(ThemeDefinition theme)
@@ -155,7 +159,7 @@ internal static class ThemeEngine
             [nameof(theme.WindowBackground)] = ParseBrush(theme.WindowBackground),
             [nameof(theme.NavPanelBackground)] = ParseBrush(theme.NavPanelBackground),
             [nameof(theme.CentralTableBackground)] = ParseBrush(theme.CentralTableBackground),
-            [nameof(theme.InterBarBackground)] = ParseBrush(theme.InterBarBackground),
+            [nameof(theme.StatusBarBackground)] = ParseBrush(theme.StatusBarBackground),
             [nameof(theme.ActiveItemBackground)] = ParseBrush(theme.ActiveItemBackground),
             [nameof(theme.SelectedItemBackground)] = ParseBrush(theme.SelectedItemBackground),
         };
@@ -172,7 +176,7 @@ internal static class ThemeEngine
         }
         catch (Exception ex)
         {
-            Log.Write(LogType.WARNING, $"[ThemeEngine] Failed to parse Color into SolidColorBrush: '{ex.Message}'");
+            Log.Write(LogType.ERROR, $"[ThemeEngine] Failed to parse Color into SolidColorBrush: '{ex.Message}'");
             
             return Brushes.Transparent;
         }

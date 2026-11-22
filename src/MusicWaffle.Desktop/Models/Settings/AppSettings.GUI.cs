@@ -1,11 +1,12 @@
 ﻿using System.ComponentModel;
-using System.Linq;
+using System.Text.Json.Serialization;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MusicWaffle.Desktop.Converters;
+using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Desktop.Converters.Json;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
-using Newtonsoft.Json;
+using MusicWaffle.Desktop.Services.GUI;
 
 namespace MusicWaffle.Desktop.Models.Settings;
 
@@ -14,88 +15,108 @@ internal partial class AppSettings
     public partial class GUISettings : ObservableObject
     {
         [ObservableProperty]
-        private WindowState _windowState = WindowState.Maximized; //TODO: low: window state is not applied correctly on startup
+        private WindowState _windowState = WindowState.Maximized;
         
         [ObservableProperty]
         private bool _librarySectionExpanded = true;
-
+        
         [ObservableProperty]
         private bool _playlistsSectionExpanded = true;
         
         [ObservableProperty]
-        private bool _servicesSectionExpanded = true;
+        private bool _servicesSectionExpanded = false; //TODO: high: set default to TRUE when implemented
         
         [ObservableProperty]
         private bool _computerSectionExpanded = true;
         
         [ObservableProperty]
-        [property: JsonConverter(typeof(GridLengthJsonConverter))] // special de/-serialization logic is not optional
-        private GridLength _mainContentLeftColumnWidth = new GridLength(380d, GridUnitType.Pixel); // 0.2* -> ~380px
+        [property: JsonConverter(typeof(GridLengthJsonConverter))]
+        private GridLength _navigationPaneWidth = new GridLength(400d, GridUnitType.Pixel);
         
         [ObservableProperty]
         [property: JsonConverter(typeof(GridLengthJsonConverter))]
-        private GridLength _mainContentRightColumnWidth = new GridLength(380d, GridUnitType.Pixel); // 0.2* -> ~380px
+        private GridLength _upcomingPaneWidth = new GridLength(400d, GridUnitType.Pixel);
         
         [ObservableProperty]
         [property: JsonConverter(typeof(GridLengthJsonConverter))]
-        private GridLength _upcomingTracksRowHeight = new GridLength(325d, GridUnitType.Pixel); // 0.385* -> ~325px
+        private GridLength _upcomingQueueHeight = new GridLength(400d, GridUnitType.Pixel);
         
         [ObservableProperty]
-        private int _selectedInfoTabIndex = 0;
+        private int _selectedInfoTabIndex = 0; // 0 - media info; 1 - lyrics
         
         [ObservableProperty]
-        private ColumnItem[] _availableColumns = 
+        private ColumnGroup[] _columnGroups = 
         [
-            new ColumnItem(nameof(Track.FullPath)),
-            new ColumnItem(nameof(Track.Size)),
-            new ColumnItem(nameof(Track.DateCreated)),
-            new ColumnItem(nameof(Track.DateModified)),
-            new ColumnItem(nameof(Track.AlbumArtist)),
-            new ColumnItem(nameof(Track.Publisher)),
-            new ColumnItem(nameof(Track.Composer)),
-            new ColumnItem(nameof(Track.Conductor)),
-            new ColumnItem(nameof(Track.Genre)),
-            // new ColumnItem(nameof(Track.TrackRating)),
-            // new ColumnItem(nameof(Track.AlbumRating)),
-            new ColumnItem(nameof(Track.Number)),
-            new ColumnItem(nameof(Track.NumberOfTotal)),
-            new ColumnItem(nameof(Track.Year)),
-            new ColumnItem(nameof(Track.PlayCount)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.LocalComputer,
+                nameof(Track.Data.Filename), 
+                nameof(Track.Data.Title), 
+                nameof(Track.Data.SubTitle), 
+                nameof(Track.Data.Album), 
+                nameof(Track.Data.PlayCount), 
+                nameof(Track.Lyrics.HasLyrics), 
+                nameof(Track.Data.Duration), 
+                nameof(Track.Data.DateModified)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.Music, 
+                nameof(Track.Data.Location), 
+                nameof(Track.Data.Title), 
+                nameof(Track.Data.SubTitle), 
+                nameof(Track.Data.Album), 
+                nameof(Track.Data.Duration)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.RecentlyAdded, 
+                ListSortDirection.Descending,
+                nameof(Track.Data.AddedAt), 
+                nameof(Track.Data.Title),
+                nameof(Track.Data.SubTitle), 
+                nameof(Track.Data.Album), 
+                nameof(Track.Data.Duration),
+                nameof(Track.Data.DateCreated)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.RecentlyModified,
+                ListSortDirection.Descending,
+                nameof(Track.Data.DateModified),
+                nameof(Track.Data.Filename),
+                nameof(Track.Data.Title),
+                nameof(Track.Data.SubTitle),
+                nameof(Track.Data.Album),
+                nameof(Track.Data.PlayCount),
+                nameof(Track.Lyrics.HasLyrics),
+                nameof(Track.Data.Duration)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.PlaybackHistory, 
+                ListSortDirection.Descending,
+                nameof(Track.Data.LastPlayedAt),
+                nameof(Track.Data.Title),
+                nameof(Track.Data.SubTitle),
+                nameof(Track.Data.Album),
+                nameof(Track.Data.PlayCount),
+                nameof(Track.Lyrics.HasLyrics),
+                nameof(Track.Data.Duration),
+                nameof(Track.Data.DateModified)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.MostPlayed, 
+                ListSortDirection.Descending,
+                nameof(Track.Data.PlayCount),
+                nameof(Track.Data.Filename),
+                nameof(Track.Data.Title),
+                nameof(Track.Data.SubTitle),
+                nameof(Track.Data.Album),
+                nameof(Track.Lyrics.HasLyrics),
+                nameof(Track.Data.Duration),
+                nameof(Track.Data.DateModified)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.FavoriteMusic, 
+                nameof(Track.Data.Location), 
+                nameof(Track.Data.Title), 
+                nameof(Track.Data.SubTitle), 
+                nameof(Track.Data.Album), 
+                nameof(Track.Data.Duration),
+                nameof(Track.Data.IsFavorite)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.OnlineRadio,
+                nameof(RadioStation.Location),
+                nameof(RadioStation.Title),
+                nameof(RadioStation.SubTitle)),
+            ColumnFactoryService.CreateColumnGroup(NavigationTarget.PlaylistExplorer,
+                nameof(Playlist.Title),
+                nameof(Playlist.ItemCount),
+                nameof(Playlist.Duration),
+                nameof(Playlist.DateModified),
+                nameof(Playlist.Location)),
         ];
-        
-        [ObservableProperty]
-        private ColumnItem[] _activeColumns = 
-        [
-            new ColumnItem(nameof(Track.Filename)),
-            new ColumnItem(nameof(Track.Title)),
-            new ColumnItem(nameof(Track.Artist)),
-            new ColumnItem(nameof(Track.Album)),
-            new ColumnItem(nameof(Track.Duration)),
-            new ColumnItem(nameof(Track.Lyrics.HasLyrics)),
-        ];
-        
-        [ObservableProperty]
-        private ListSortDirection _tableSortDirection = ListSortDirection.Ascending;
-        
-        [ObservableProperty]
-        private ColumnItem _tableSortColumn = new ColumnItem(nameof(Track.Filename));
-        
-        [JsonIgnore]
-        public int TableSortColumnIndex => Enumerable.ToList<ColumnItem>(ActiveColumns).FindIndex(x => x.Key == TableSortColumn?.Key);
-        
-        public void UpdateAll(GUISettings values)
-        {
-            WindowState = values.WindowState;
-            LibrarySectionExpanded = values.LibrarySectionExpanded;
-            PlaylistsSectionExpanded = values.PlaylistsSectionExpanded;
-            ServicesSectionExpanded = values.ServicesSectionExpanded;
-            ComputerSectionExpanded = values.ComputerSectionExpanded;
-            MainContentLeftColumnWidth = values.MainContentLeftColumnWidth;
-            MainContentRightColumnWidth = values.MainContentRightColumnWidth;
-            UpcomingTracksRowHeight = values.UpcomingTracksRowHeight;
-            SelectedInfoTabIndex = values.SelectedInfoTabIndex;
-            AvailableColumns = values.AvailableColumns;
-            ActiveColumns = values.ActiveColumns;
-        }
     }
 }
