@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using ATL;
@@ -28,6 +29,8 @@ internal partial class Track : ObservableObject, IMediaItem
     [ObservableProperty] private TrackLyrics? _lyrics = null;
     [ObservableProperty] private byte[]? _coverArt = null;
     
+    // a line break inside the text of a row, as it is written into the file (see "GetObjectLyrics")
+    private const string LineBreakToken = "\\n";
     private static readonly Regex LrcMetadataRegex = new Regex(@"^\[[a-z]{2,10}:.*\]$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     
     /// <summary>
@@ -312,10 +315,11 @@ internal partial class Track : ObservableObject, IMediaItem
             
                 // it's dirty, it shouldn't work, but it does (tested writes with 3rd party reader)
                 var normalizedText = line.Text.ReplaceLineEndings("\\n");
+                
                 // var normalizedText = line.Text.ReplaceLineEndings("\u2028");
                 // ^^ this option also works, but this character is invisible, thus might confuse end user
             
-                syncInfo.SynchronizedLyrics.Add(new LyricsInfo.LyricsPhrase(timestampMs, normalizedText));
+                syncInfo.SynchronizedLyrics.Add(new LyricsInfo.LyricsPhrase(timestampMs, MarkBlankRow(normalizedText)));
             }
             result.Add(syncInfo);
         }
@@ -347,7 +351,7 @@ internal partial class Track : ObservableObject, IMediaItem
             if (sync != null)
             {
                 var lyricsFormatted = sync.SynchronizedLyrics
-                    .Select(x => new SyncLyricLine(x.TimestampStart, Sanitize(x.Text)))
+                    .Select(x => new SyncLyricLine(x.TimestampStart, UnmarkBlankRow(x.Text)))
                     .Where(y => !IsMetadataTag(y.Text)) // remove metadata tags
                     .ToList();
                 trackLyrics.SyncedLyrics = lyricsFormatted.Count > 0 
@@ -379,6 +383,36 @@ internal partial class Track : ObservableObject, IMediaItem
                 .ReplaceLineEndings("\n")
                 .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Any(l => LrcMetadataRegex.IsMatch(l));
+        }
+    }
+    
+    // ATL trims the text of a row and takes a row without a text ("[00:12.00]") for a metadata tag, so such a row is lost when the file is read.
+    // A row without a text (a pause) is written as one line break, a row that holds only line breaks gets one more:
+    // the first one marks the row, the rest are the line breaks of the user (see "UnmarkBlankRow")
+    private static string MarkBlankRow(string text)
+    {
+        var core = text.Trim();
+        return core.Replace(LineBreakToken, string.Empty).Length == 0 
+            ? core + LineBreakToken 
+            : text;
+    }
+    
+    // the other way around: a row of line breaks only has one less than the file holds, a pause has none
+    private static string UnmarkBlankRow(string text)
+    {
+        var core = text.Trim();
+        if (core.Length > 0 && core.Replace(LineBreakToken, string.Empty).Length == 0)
+        {
+            var lineBreaks = new StringBuilder();
+            for (var i = 1; i < core.Length / LineBreakToken.Length; i++)
+            {
+                lineBreaks.Append(Environment.NewLine);
+            }
+            return lineBreaks.ToString();
+        }
+        else
+        {
+            return Sanitize(text);
         }
     }
     

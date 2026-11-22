@@ -140,6 +140,9 @@
                                       Click="TableTrackConvertOnClick"/>
                             <MenuItem Header="{loc:Localize Action_Trim}" 
                                       Click="TableTrackTrimOnClick"/>
+                            <MenuItem x:Name="TableTrackMapLyrics" 
+                                      Header="{loc:Localize Action_MapLyrics}" 
+                                      Click="TableTrackMapLyricsOnClick"/>
                         </MenuItem>
                         <MenuItem x:Name="TableTrackAutoTag" 
                                   Header="{loc:Localize Action_AutoTag}" />

@@ -41,6 +41,11 @@ internal partial class TrackLyrics : ObservableObject
     /// Any "Update" ends this, what it sets is a decision of the user
     /// </summary>
     public bool IsPreview => _previewText != null && _previewText == UnsyncedLyrics;
+    
+    /// <summary>
+    /// The file has unsynchronized lyrics of its own (not a suggestion, see "IsPreview")
+    /// </summary>
+    public bool HasEmbeddedUnsynced => UnsyncedLyrics != null && !IsPreview;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLyrics))]

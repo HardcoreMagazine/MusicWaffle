@@ -147,6 +147,7 @@
   "Settings_PluginsHint": "Changes on this tab apply at once. \nA plugin copied into the plugins folder shows up after a restart.",
   "Settings_PluginsNone": "No plugins found",
   "Settings_PluginsOpenFolder": "Open plugins folder",
+  "Setting_ToleranceMs": "Tolerance (ms)",
   
   "Dialog_InitialSetup": "Configuration Wizard",
   "Dialog_ConfirmAction": "Confirm Action",
@@ -164,6 +165,7 @@
   "Dialog_Search": "Search",
   "Dialog_Equalizer": "Equalizer",
   "Dialog_FileExists": "File already exists",
+  "Dialog_LyricsMapper": "Lyrics mapper (USYNC to LRC)",
   
   "Action_SkipConfiguration": "Skip configuration",
   "Action_Confirm": "Confirm",
@@ -204,6 +206,12 @@
   "Action_Replace": "Replace",
   "Action_Skip": "Skip",
   "Action_KeepBoth": "Keep both",
+  "Action_MapEmpty": "Empty stamp",
+  "Action_MapLine": "Stamp line",
+  "Action_MapLyrics": "Map lyrics to timings",
+  "Action_Undo": "Undo",
+  "Action_MapReset": "Reset",
+  "Action_MapToLastStamp": "To last stamp",
   
   "Message_RestartRequired": "Application restart is required to apply all changes. This action will interrupt playback.",
   "Message_ResetInterface": "Are you sure you want to reset user interface settings to default?",
@@ -239,7 +247,11 @@
   "Message_MoveItemsToFolder": "Move the dragged items to this folder?",
   "Message_FileExistsInFolder": "A file with this name already exists in the destination folder:",
   "Message_ApplyToAllConflicts": "Do this for all remaining conflicts",
-
+  "Message_MapFailed": "The lyrics could not be written to the file, check the application logs for details",
+  "Message_MapReplacesSynced": "The file has synchronized lyrics: Apply replaces them",
+  "Message_MapBehind": "The play head is before the last stamp. Nothing is stamped until it gets there: play on, or go to the last stamp.",
+  "Message_MapHelp": "Space: insert timed lyric. Enter: insert empty timing (nothing is sung). Backspace: undo. Left/Right: jump 5 s. Tolerance is your reaction time, it is taken off every stamp. Apply needs every line stamped. Only some formats (e.g. MP3) keep synced and unsynced lyrics together; FLAC keeps one, so Apply replaces its unsynced text.",
+  
   "Search_AddCondition": "+ Add condition",
   "Search_Builder": "Builder",
   "Search_Cond_AtLeast": "at least",

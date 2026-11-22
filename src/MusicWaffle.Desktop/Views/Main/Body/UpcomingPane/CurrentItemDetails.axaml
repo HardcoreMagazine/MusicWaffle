@@ -41,6 +41,11 @@
                                           Header="{loc:Localize Action_Edit}" 
                                           Click="LyricGridMenuItemOnClick" 
                                           IsVisible="{Binding !LyricEditMode, Mode=TwoWay}" />
+                                <!-- shown by the code: the file needs unsynchronized lyrics of its own -->
+                                <MenuItem x:Name="LyricGridMapLyrics" 
+                                          Header="{loc:Localize Action_MapLyrics}" 
+                                          Click="LyricGridMenuItemOnClick" 
+                                          IsVisible="False" />
                             </ContextMenu>
                         </Grid.ContextMenu>
                         
@@ -74,7 +79,7 @@
                                      LostFocus="LyricsEditBoxOnLostFocus"
                                      Text="{Binding EditableLyricsText, Mode=TwoWay}">
                                 <TextBox.ContextMenu>
-                                    <ContextMenu x:Name="LyricsEditModeContextMenu">
+                                    <ContextMenu x:Name="LyricsEditModeContextMenu" Closed="LyricsEditModeContextMenuOnClosed">
                                         <!-- Edit Mode Menu -->
                                         <MenuItem x:Name="LyricsGridSaveChange" 
                                                   Header="{loc:Localize Action_Apply}" 

@@ -406,6 +406,13 @@ internal partial class ContentTable : UserControl
             // converting is offered in the folder (local computer) node only
             var canConvert = editable && _vm?.Target == NavigationTarget.LocalComputer;
             
+            // mapping the lyrics to timings is a part of the "Edit" submenu, it needs the unsynchronized lyrics the file has
+            if (menu.Items.OfType<MenuItem>().FirstOrDefault(x => x.Name == nameof(TableTrackEdit)) is { } editMenu
+                && editMenu.Items.OfType<MenuItem>().FirstOrDefault(x => x.Name == nameof(TableTrackMapLyrics)) is { } mapLyricsItem)
+            {
+                mapLyricsItem.IsVisible = editable && item is Track { Lyrics.HasEmbeddedUnsynced: true };
+            }
+            
             // items of plugins: the "Auto-tag" submenu (the tracks that can be edited) and the items at the end of the menu
             var autoTagCount = 0;
             var editableTargets = targets.OfType<Track>().Where(IsEditable).Cast<IMediaItem>().ToList();
@@ -724,6 +731,17 @@ internal partial class ContentTable : UserControl
                 // too short to trim: either button just closes the dialog
                 await new Confirm("Action_Trim", "Message_TrackTooShortToTrim").ShowDialog<bool>(Root);
             }
+        }
+    }
+    
+    private void TableTrackMapLyricsOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: Track { Lyrics.HasEmbeddedUnsynced: true } track } && IsEditable(track))
+        {
+            new LyricsMapper
+            {
+                DataContext = new LyricsMapperViewModel(track)
+            }.Show(Root);
         }
     }
     

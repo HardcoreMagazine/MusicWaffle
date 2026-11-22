@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -7,8 +8,11 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Plugins.Models;
+using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.Player.Lyrics;
+using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
+using MusicWaffle.Desktop.Views.Dialog;
 
 namespace MusicWaffle.Desktop.Views.Main.Body.UpcomingPane;
 
@@ -94,6 +98,9 @@ internal partial class CurrentItemDetails : UserControl
                 case nameof(LyricGridEnableEdit):
                     vm.LyricEditMode = true;
                     break;
+                case nameof(LyricGridMapLyrics):
+                    OpenLyricsMapper(vm);
+                    break;
                 case nameof(LyricsGridSaveChange):
                     vm.UpdateActiveItemLyricsCommand.Execute(null);
                     break;
@@ -127,6 +134,8 @@ internal partial class CurrentItemDetails : UserControl
     {
         if (DataContext is QueueViewModel vm && LyricsGrid.ContextMenu is { } menu)
         {
+            ShowMapLyrics(menu, vm);
+            
             // plugins get no say while the lyrics are edited
             if (vm.LyricEditMode)
             {
@@ -137,6 +146,33 @@ internal partial class CurrentItemDetails : UserControl
                 menu.ShowPluginItems(MenuSlot.Lyrics, PluginMapper.ToMenuContext(MenuSlot.Lyrics, vm.Active?.Item));
             }
         }
+    }
+
+    private static void ShowMapLyrics(ContextMenu menu, QueueViewModel vm)
+    {
+        if (menu.Items.OfType<MenuItem>().FirstOrDefault(x => x.Name == nameof(LyricGridMapLyrics)) is { } item)
+        {
+            item.IsVisible = !vm.LyricEditMode && GetMappableTrack(vm) != null;
+        }
+    }
+    
+    private void OpenLyricsMapper(QueueViewModel vm)
+    {
+        if (GetMappableTrack(vm) is { } track && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            new LyricsMapper
+            {
+                DataContext = new LyricsMapperViewModel(track)
+            }.Show(owner);
+        }
+    }
+    
+    /// <summary>
+    /// The playing track when it can be written and its file has unsynchronized lyrics of its own
+    /// </summary>
+    private static Track? GetMappableTrack(QueueViewModel vm)
+    {
+        return vm.Active?.Item is Track { Inaccessible: false, Data: not null, Lyrics.HasEmbeddedUnsynced: true } track ? track : null;
     }
 
     private void LyricsEditBoxOnKeyDown(object? sender, KeyEventArgs e)
@@ -161,9 +197,19 @@ internal partial class CurrentItemDetails : UserControl
 
     private void LyricsEditBoxOnLostFocus(object? sender, FocusChangedEventArgs e)
     {
-        if (DataContext is QueueViewModel vm)
+        // the menu of the box (right-click) takes the focus while it is open: the edit goes on, the menu decides
+        if (DataContext is QueueViewModel vm && LyricsEditBox.ContextMenu is not { IsOpen: true })
         {
             vm.LyricEditMode = false;
+        }
+    }
+    
+    private void LyricsEditModeContextMenuOnClosed(object? sender, RoutedEventArgs e)
+    {
+        // the menu does not give the focus back: the edit goes on in the box
+        if (DataContext is QueueViewModel { LyricEditMode: true })
+        {
+            LyricsEditBox.Focus();
         }
     }
     
