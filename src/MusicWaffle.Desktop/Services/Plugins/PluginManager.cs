@@ -38,6 +38,17 @@ internal sealed class PluginManager
     /// </summary>
     public IReadOnlyList<PluginHandle> Plugins => _plugins;
     
+    private bool IsStopping
+    {
+        get
+        {
+            lock (_stoppingLock)
+            {
+                return _stopping;
+            }
+        }
+    }
+    
     private static readonly string DataFolder = 
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "PluginData");
     private static readonly TimeSpan InitializeTimeout = TimeSpan.FromSeconds(10);
@@ -46,8 +57,9 @@ internal sealed class PluginManager
     private readonly SemaphoreSlim _gate = new(1, 1); // one operation at a time: start, stop, enable, disable
     private List<PluginHandle> _plugins = [];
     private PluginHost? _host;
+    private readonly object _stoppingLock = new();
     private bool _started;
-    private volatile bool _stopping;
+    private bool _stopping;
     
     public PluginManager(SettingsService settingsService)
     {
@@ -80,7 +92,7 @@ internal sealed class PluginManager
                     
                     foreach (var plugin in _plugins)
                     {
-                        if (!_stopping)
+                        if (!IsStopping)
                         {
                             if (plugin.IsEnabled && plugin.Status == PluginStatus.Disabled)
                             {
@@ -119,7 +131,11 @@ internal sealed class PluginManager
     /// </summary>
     public async Task StopAsync()
     {
-        _stopping = true; // a start in progress does not begin the next plugin
+        // a start in progress does not begin the next plugin
+        lock (_stoppingLock)
+        {
+            _stopping = true;
+        }
         
         await _gate.WaitAsync().ConfigureAwait(false);
         try
@@ -147,7 +163,7 @@ internal sealed class PluginManager
         try
         {
             var plugin = _plugins.FirstOrDefault(x => x.Manifest.ID == id);
-            if (plugin != null && plugin.Status != PluginStatus.Incompatible && !_stopping)
+            if (plugin != null && plugin.Status != PluginStatus.Incompatible && !IsStopping)
             {
                 var enabledIDs = _settingsService.Live.Plugins.Enabled;
                 if (enabled)

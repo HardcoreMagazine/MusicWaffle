@@ -11,7 +11,8 @@ internal sealed class PluginMenu : IPluginMenu, IDisposable
 {
     private readonly string _pluginID;
     private readonly IPluginLog _log;
-    private volatile bool _disposed;
+    private readonly object _gate = new();
+    private bool _disposed;
     
     public PluginMenu(string pluginID, IPluginLog log)
     {
@@ -33,12 +34,19 @@ internal sealed class PluginMenu : IPluginMenu, IDisposable
     
     public void Dispose()
     {
-        _disposed = true;
+        lock (_gate)
+        {
+            _disposed = true;
+        }
+        
         PluginMenuService.RemoveAll(_pluginID);
     }
     
     private void ThrowIfDisposed()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+        }
     }
 }

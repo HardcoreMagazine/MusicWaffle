@@ -11,7 +11,8 @@ internal sealed class PluginEditor : IPluginEditor, IDisposable
 {
     private readonly string _pluginID;
     private readonly IPluginLog _log;
-    private volatile bool _disposed;
+    private readonly object _gate = new();
+    private bool _disposed;
     
     public PluginEditor(string pluginID, IPluginLog log)
     {
@@ -45,12 +46,19 @@ internal sealed class PluginEditor : IPluginEditor, IDisposable
     
     public void Dispose()
     {
-        _disposed = true;
+        lock (_gate)
+        {
+            _disposed = true;
+        }
+        
         PluginEditorService.RemoveAll(_pluginID);
     }
     
     private void ThrowIfDisposed()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+        }
     }
 }

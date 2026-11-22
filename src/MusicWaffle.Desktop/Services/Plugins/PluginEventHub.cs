@@ -29,10 +29,20 @@ internal sealed class PluginEventHub :
     /// <summary>
     /// Null when nothing is selected for playback
     /// </summary>
-    public IMediaItem? ActiveItem => _activeItem;
+    public IMediaItem? ActiveItem
+    {
+        get
+        {
+            lock (_activeItemLock)
+            {
+                return _activeItem;
+            }
+        }
+    }
     
     private readonly PlayerService _player;
-    private volatile IMediaItem? _activeItem;
+    private readonly object _activeItemLock = new();
+    private IMediaItem? _activeItem;
     
     public PluginEventHub(PlayerService player, QueueViewModel queue)
     {
@@ -61,7 +71,11 @@ internal sealed class PluginEventHub :
     
     public void Receive(Messages.ActiveItemChanged message)
     {
-        _activeItem = message.Item;
+        lock (_activeItemLock)
+        {
+            _activeItem = message.Item;
+        }
+        
         ActiveItemChanged?.Invoke(message.Item);
     }
     
