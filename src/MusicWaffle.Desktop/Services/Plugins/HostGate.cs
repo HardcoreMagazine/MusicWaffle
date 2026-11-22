@@ -1,5 +1,4 @@
-﻿using System;
-using System.Threading;
+﻿using System.Threading;
 
 namespace MusicWaffle.Desktop.Services.Plugins;
 
@@ -9,5 +8,10 @@ namespace MusicWaffle.Desktop.Services.Plugins;
 internal sealed class HostGate
 {
     public SemaphoreSlim Lock { get; } = new(1, 1);
-    public DateTime NextStart { get; set; } = DateTime.MinValue;
+    
+    /// <summary>
+    /// When the next request may start, in milliseconds of "Environment.TickCount64": that clock does not jump when the
+    /// date or the time of the computer is changed
+    /// </summary>
+    public long NextStart { get; set; }
 }

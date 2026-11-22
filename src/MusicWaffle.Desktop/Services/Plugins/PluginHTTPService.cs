@@ -138,12 +138,12 @@ internal sealed class PluginHTTPService : IPluginHTTP
         await gate.Lock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            var wait = gate.NextStart - DateTime.UtcNow;
-            if (wait > TimeSpan.Zero)
+            var wait = gate.NextStart - Environment.TickCount64;
+            if (wait > 0)
             {
-                await Task.Delay(wait, cancellationToken).ConfigureAwait(false);
+                await Task.Delay(TimeSpan.FromMilliseconds(wait), cancellationToken).ConfigureAwait(false);
             }
-            gate.NextStart = DateTime.UtcNow + Interval;
+            gate.NextStart = Environment.TickCount64 + (long)Interval.TotalMilliseconds;
         }
         finally
         {

@@ -17,12 +17,19 @@ public class BassRadioPlayer : IPlayer
     {
         get
         {
-            if (_connecting)
+            bool connecting;
+            int stream;
+            lock (_lock)
+            {
+                connecting = _connecting;
+                stream = _stream;
+            }
+            
+            if (connecting)
             {
                 return PlaybackState.Playing; // "still connecting" must not look like "stopped" to the owner
             }
             
-            var stream = _stream;
             if (stream == 0)
             {
                 return PlaybackState.Stopped;
@@ -48,8 +55,8 @@ public class BassRadioPlayer : IPlayer
     private readonly BassPlayer _bassDependency;
     private readonly object _lock = new();
     private readonly SyncProcedure _onMetadata; // field: BASS keeps calling it, the GC must not collect it
-    private volatile int _stream;
-    private volatile bool _connecting;
+    private int _stream;
+    private bool _connecting;
     private int _generation; // bumped by every Play()/Stop(): a connection finishing under an old number is discarded
     private string? _nowPlaying;
     private string? _stationName;
@@ -179,7 +186,7 @@ public class BassRadioPlayer : IPlayer
     {
         try
         {
-            if (channel == _stream) // stale stream (stopped / replaced) is ignored
+            if (IsCurrent(channel)) // stale stream (stopped / replaced) is ignored
             {
                 UpdateNowPlaying(channel);
             }
@@ -187,6 +194,14 @@ public class BassRadioPlayer : IPlayer
         catch (Exception ex)
         {
             Log.Write(LogType.ERROR, $"[RadioPlayer] Error while reading stream metadata: '{ex.Message}'");
+        }
+    }
+    
+    private bool IsCurrent(int stream)
+    {
+        lock (_lock)
+        {
+            return stream == _stream;
         }
     }
     
