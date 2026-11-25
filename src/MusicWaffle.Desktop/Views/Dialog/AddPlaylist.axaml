@@ -11,27 +11,33 @@
         x:Class="MusicWaffle.Desktop.Views.Dialog.AddPlaylist"
         x:DataType="dialog:AddPlaylistViewModel">
     
-    <Grid RowDefinitions="*,Auto">
-        <Grid Grid.Row="0" RowDefinitions="Auto,Auto">
-            <TextBox Grid.Row="0" 
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/AddPlaylist.axaml"/>
+    </Window.Styles>
+    
+    <Grid Classes="add-playlist-grid" RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Grid.Row="0"
+                       Text="{loc:Localize Message_PlaylistName, StringFormat='{}{0}:'}"/>
+            
+            <TextBox Grid.Row="1" 
                      x:Name="NameBox" 
                      PlaceholderText="{loc:Localize Message_PlaylistName}"
-                     Text="{Binding Name, Mode=TwoWay}" />
+                     Text="{Binding Name, Mode=TwoWay}"/>
             
             <!-- validation occurs in the view model -->
-            <TextBlock Grid.Row="1" 
-                       TextWrapping="Wrap" 
+            <TextBlock Grid.Row="2" 
                        IsVisible="{Binding SaveFailed}" 
-                       Text="{loc:Localize Message_PlaylistNotSaved}" />
+                       Text="{loc:Localize Message_PlaylistNotSaved}"/>
         </Grid>
         
         <StackPanel Grid.Row="1">
             <Button Content="{loc:Localize Action_Confirm}"
-                    Click="ApplyBtnOnClick" />
+                    Click="ApplyBtnOnClick"/>
             
             <Button Content="{loc:Localize Action_Cancel}"
                     IsCancel="True"
-                    Click="CancelBtnOnClick" />
+                    Click="CancelBtnOnClick"/>
         </StackPanel>
     </Grid>
     

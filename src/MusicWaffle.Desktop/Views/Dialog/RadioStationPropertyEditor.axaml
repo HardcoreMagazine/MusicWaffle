@@ -10,55 +10,57 @@
         x:Class="MusicWaffle.Desktop.Views.Dialog.RadioStationPropertyEditor"
         x:DataType="dialog:RadioStationPropertyEditorViewModel">
     
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/RadioStationPropertyEditor.axaml"/>
+    </Window.Styles>
+    
     <!--TODO: med: structure-->
     <!--TODO: med: styling-->
     <!--TODO: med: localization-->
-    <Grid RowDefinitions="*,Auto">
+    <Grid Classes="radio-station-editor-grid" RowDefinitions="*,Auto">
         <!-- Content -->
-        <Grid Grid.Row="0">
+        <Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" MaxWidth="150" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" MaxWidth="150"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                Auto,Auto,Auto,Auto,Auto
-            </Grid.RowDefinitions>
             
             <TextBlock Grid.Row="0" Grid.Column="0" 
-                       Text="{loc:Localize Common_ID}" />
+                       Text="{loc:Localize Common_ID}"/>
             <TextBox Grid.Row="0" Grid.Column="1" 
-                     IsReadOnly="True" 
-                     Text="{Binding Id, Mode=OneWay}" />
+                     Text="{Binding Id, Mode=OneWay}" 
+                     Opacity="0.7" 
+                     IsReadOnly="True"/>
             
             <TextBlock Grid.Row="1" Grid.Column="0" 
-                       Text="{loc:Localize Common_Url}" />
+                       Text="{loc:Localize Common_Url}"/>
             <TextBox Grid.Row="1" Grid.Column="1" 
-                     Text="{Binding Url, Mode=TwoWay}" />
+                     ToolTip.Tip="{Binding $self.Text}"
+                     Text="{Binding Url, Mode=TwoWay}"/>
             
             <TextBlock Grid.Row="2" Grid.Column="0" 
-                       Text="{loc:Localize Common_Title}" />
+                       Text="{loc:Localize Common_Title}"/>
             <TextBox Grid.Row="2" Grid.Column="1" 
-                     Text="{Binding Title, Mode=TwoWay}" />
+                     Text="{Binding Title, Mode=TwoWay}"/>
             
             <TextBlock Grid.Row="3" Grid.Column="0" 
-                       Text="{loc:Localize Common_Genre}" />
+                       Text="{loc:Localize Common_Genre}"/>
             <TextBox Grid.Row="3" Grid.Column="1" 
-                     Text="{Binding Genre, Mode=TwoWay}" />
+                     Text="{Binding Genre, Mode=TwoWay}"/>
             
             <!-- validation occurs on backend -->
             <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
                        TextWrapping="Wrap" 
-                       IsVisible="{Binding UpdateFailed}" 
-                       Text="{loc:Localize Message_StationNotSaved}" />
+                       ToolTip.Tip="{Binding $self.Text}" 
+                       IsVisible="{Binding !UpdateFailed}" 
+                       Text="{loc:Localize Message_StationNotSaved}"/>
         </Grid>
         
         <!-- Control buttons -->
-        <StackPanel Grid.Row="1" HorizontalAlignment="Right">
-            <Button Content="{loc:Localize Action_Apply}" 
-                    Click="ApplyBtnOnClick" />
-            <Button Content="{loc:Localize Action_Cancel}" 
-                    Click="CancelBtnOnClick" 
-                    IsCancel="True" />
+        <StackPanel Grid.Row="1">
+            <Button Content="{loc:Localize Action_Apply}" Click="ApplyBtnOnClick"/>
+            
+            <Button Content="{loc:Localize Action_Cancel}" Click="CancelBtnOnClick" IsCancel="True"/>
         </StackPanel>
     </Grid>
     

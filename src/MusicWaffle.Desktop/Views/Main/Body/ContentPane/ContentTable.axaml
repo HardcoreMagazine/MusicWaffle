@@ -14,6 +14,7 @@
             <MenuItem Header="{loc:Localize Action_AddStation}" 
                       Click="TableStationAddOnClick"/>
         </ContextMenu>
+        
         <DataTemplate x:Key="TableFavoriteCell" x:DataType="player:Track">
             <Border HorizontalAlignment="Center" 
                     Background="Transparent" 
@@ -32,6 +33,7 @@
                 </Panel>
             </Border>
         </DataTemplate>
+        
         <!-- rating cells: the number and one star, nothing at 0 -->
         <DataTemplate x:Key="TableTrackRatingCell" x:DataType="player:Track">
             <StackPanel HorizontalAlignment="Center" 
@@ -45,6 +47,7 @@
                           Data="{StaticResource StarIcon}" />
             </StackPanel>
         </DataTemplate>
+        
         <DataTemplate x:Key="TableAlbumRatingCell" x:DataType="player:Track">
             <StackPanel HorizontalAlignment="Center" 
                         Orientation="Horizontal" 
@@ -59,10 +62,15 @@
         </DataTemplate>
     </UserControl.Resources>
     
+    <UserControl.Styles>
+        <StyleInclude Source="../../../../Styles/Window/Main/Body/ContentTable.axaml"/>
+    </UserControl.Styles>
+    
     <!-- not read-only on purpose: the grid refuses to start a row drag then. Nothing is editable anyway: every column is read-only
          (see CreateColumn), editing is off and the grid can not add or delete rows.
          AllowDrop: the rows of the queue are dropped onto a playlist (see MainTableOnDrop) -->
     <DataGrid x:Name="MainTable"
+              Classes="main-table-dg" 
               ItemsSource="{Binding Rows}"
               AutoGenerateColumns="False"
               UseLogicalScrollable="True"
@@ -83,11 +91,10 @@
               ShowRowNumbers="True"
               ColumnReordered="MainTableOnColumnReordered"
               RowDragStarting="MainTableOnRowDragStarting"
-              HorizontalScrollBarVisibility="Disabled"
-              VerticalScrollBarVisibility="Auto"
               KeyDown="MainTableOnKeyDown"
               DoubleTapped="MainTableOnDoubleClick">
         <DataGrid.Styles>
+            <!-- column/header context menu -->
             <Style Selector="DataGridColumnHeader">
                 <Setter Property="ContextMenu">
                     <ContextMenu>
@@ -96,6 +103,8 @@
                     </ContextMenu>
                 </Setter>
             </Style>
+            
+            <!-- row context menu -->
             <Style Selector="DataGridRow">
                 <Setter Property="ContextMenu">
                     <ContextMenu>

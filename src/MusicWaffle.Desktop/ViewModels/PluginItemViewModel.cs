@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -21,8 +23,23 @@ namespace MusicWaffle.Desktop.ViewModels;
 internal partial class PluginItemViewModel : ViewModelBase, IRecipient<Messages.PluginStatusChanged>
 {
     public string Name => _plugin.Manifest.Name;
-    public string Details => string.Join(" · ", new[] { _plugin.Manifest.Version, _plugin.Manifest.Author }
-        .Where(x => !string.IsNullOrWhiteSpace(x)));
+    public string Details
+    {
+        get
+        {
+            var parts = new List<string>(2);
+            if (!string.IsNullOrWhiteSpace(_plugin.Manifest.Version))
+            {
+                parts.Add(_plugin.Manifest.Version);
+            }
+            if (!string.IsNullOrWhiteSpace(_plugin.Manifest.Author))
+            {
+                parts.Add($"{LocalizationManager.Instance["Data_Author"]}: {_plugin.Manifest.Author}");
+            }
+            return string.Join(" - ", parts);
+        }
+    }
+    public bool HasNameAndDetails => !string.IsNullOrWhiteSpace(Name) && !string.IsNullOrWhiteSpace(Details);
     public string Description => _plugin.Manifest.Description;
     public bool HasDescription => !string.IsNullOrWhiteSpace(_plugin.Manifest.Description);
     public string PermissionsText { get; }

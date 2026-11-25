@@ -244,6 +244,7 @@ internal partial class LyricsMapperViewModel : ViewModelBase
     /// </summary>
     public void Reset()
     {
+        StopPreview();
         Seek(0d);
     }
     

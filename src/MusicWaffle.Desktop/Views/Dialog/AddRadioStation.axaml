@@ -3,7 +3,7 @@
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
         xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
         Width="450" 
-        Height="200"
+        Height="220"
         CanResize="False"
         CanMinimize="False"
         WindowStartupLocation="CenterOwner"
@@ -11,9 +11,12 @@
         x:Class="MusicWaffle.Desktop.Views.Dialog.AddRadioStation"
         x:DataType="dialog:AddRadioStationViewModel">
     
-    <!--TODO: med: styling-->
-    <!--TODO: med: localization-->
-    <Grid RowDefinitions="*,Auto">
+    <Window.Styles>
+        <!-- reusing styles is not ideal, but structurally 'AddPlaylist' and 'AddRadioStation' are identical -->
+        <StyleInclude Source="../../Styles/Window/Dialog/AddPlaylist.axaml"/>
+    </Window.Styles>
+    
+    <Grid Classes="add-playlist-grid" RowDefinitions="*,Auto">
         <Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto,Auto">
             <TextBox Grid.Row="0" 
                      x:Name="UrlBox" 

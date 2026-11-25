@@ -32,7 +32,7 @@ internal static class ColumnFactoryService
         nameof(Track.Data.Number),
         nameof(Track.Data.NumberOfTotal),
         nameof(Track.Data.Year),
-        nameof(Track.Data.Lyrics),
+        // nameof(Track.Data.Lyrics), // keep commented: causes column duplication; binds to "HasLyrics"
         nameof(Track.Data.Codec),
         nameof(Track.Data.SampleRate),
         nameof(Track.Data.Bitrate),

@@ -52,10 +52,12 @@ internal sealed class DropFrame
     {
         if (_adorner == null && AdornerLayer.GetAdornerLayer(_host) is { } layer)
         {
-            // the colour of the grid's own drop indicator (a placeholder when the theme has none)
-            IBrush stroke = _host.TryFindResource("DataGridRowDropIndicatorBrush", out var resource) && resource is IBrush brush
-                ? brush
-                : Brushes.DodgerBlue;
+            // the color of the grid's own drop indicator (a placeholder when the theme has none)
+            // var stroke = _host.TryFindResource("TextHighlightForeground", _host.ActualThemeVariant, out var resource) 
+            //              && resource is IBrush brush
+            //     ? brush
+            //     : Brushes.White;
+            var stroke = (IBrush)_host.FindResource("TextHighlightForeground");
             _frame = new Rectangle
             {
                 Stroke = stroke,

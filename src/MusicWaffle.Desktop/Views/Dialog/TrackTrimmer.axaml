@@ -3,101 +3,160 @@
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
         xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
         xmlns:controls="clr-namespace:MusicWaffle.Desktop.Controls"
-        Width="640"
-        MinWidth="480"
-        SizeToContent="Height"
-        CanMinimize="False"
+        Width="600"
+        Height="375"
+        CanMaximize="False"
         WindowStartupLocation="CenterOwner"
         Title="{loc:Localize Dialog_AudioFileTrimmer}"
         x:Class="MusicWaffle.Desktop.Views.Dialog.TrackTrimmer"
         x:DataType="dialog:TrackTrimmerViewModel">
     
-    <!--TODO: low: structure-->
-    <!--TODO: low: styling-->
-    <!--TODO: low: localization-->
-    <StackPanel Margin="15" Spacing="8" IsEnabled="{Binding !IsBusy}">
-        <TextBlock Text="{Binding SourceName}" 
-                   ToolTip.Tip="{Binding SourceName}"
-                   TextTrimming="CharacterEllipsis" />
-        
-        <!-- brushes come from the theme engine keys: they follow runtime theme changes -->
-        <controls:TrimSlider Height="72"
-                             ToolTip.Tip="{loc:Localize Message_TrimHelp}"
-                             Maximum="{Binding Duration}"
-                             Start="{Binding Start, Mode=TwoWay}"
-                             End="{Binding End, Mode=TwoWay}"
-                             Position="{Binding PlayHead, Mode=TwoWay}"
-                             ViewStart="{Binding ViewStart, Mode=TwoWay}"
-                             ViewEnd="{Binding ViewEnd, Mode=TwoWay}"
-                             TrackBrush="{DynamicResource NavPanelBackground}"
-                             TickBrush="{DynamicResource TextForeground}"
-                             RangeBrush="{DynamicResource SelectedItemBackground}"
-                             MarkerBrush="{DynamicResource TextHighlightForeground}"
-                             PlayHeadBrush="{DynamicResource ActiveItemBackground}" />
-        
-        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
-            <Button Grid.Column="0" 
-                    Content="{loc:Localize Action_PlayPreview}"
-                    IsVisible="{Binding !IsPreviewing}"
-                    Click="PreviewBtnOnClick" />
-            <Button Grid.Column="0" 
-                    Content="{loc:Localize Action_Stop}"
-                    IsVisible="{Binding IsPreviewing}"
-                    Click="PreviewBtnOnClick" />
-            <TextBlock Grid.Column="1" 
-                       VerticalAlignment="Center" 
-                       Text="{Binding PlayHeadText}" />
-            <TextBlock Grid.Column="2" 
-                       HorizontalAlignment="Right"
-                       VerticalAlignment="Center" 
-                       Text="{Binding ViewText}" />
-            <Button Grid.Column="3" 
-                    Content="{loc:Localize Action_ZoomToSelection}" 
-                    Command="{Binding ZoomToSelectionCommand}" />
-            <Button Grid.Column="4" 
-                    Content="{loc:Localize Action_ZoomOut}" 
-                    Command="{Binding ZoomOutCommand}" />
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/TrackTrimmer.axaml"/>
+    </Window.Styles>
+    
+    <Grid Classes="track-trimmer-grid" RowDefinitions="*,Auto" IsEnabled="{Binding !IsBusy}">
+        <Grid Grid.Row="0">
+            <Grid.RowDefinitions>
+                <!-- source-->
+                <RowDefinition Height="Auto"/>
+                <!-- custom slider -->
+                <RowDefinition Height="*" MaxHeight="75"/>
+                <!-- actions -->
+                <RowDefinition Height="*"/>
+                <!-- separator -->
+                <RowDefinition Height="Auto"/>
+                <!-- output -->
+                <RowDefinition Height="Auto"/>
+                <!-- error messages -->
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            
+            <!-- 'source' text -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+                <TextBlock Grid.Column="0" 
+                           Text="{loc:Localize Settings_Source}"/>
+                
+                <TextBox Grid.Column="1" 
+                         IsReadOnly="True" 
+                         Opacity="0.7" 
+                         ToolTip.Tip="{Binding SourceName}" 
+                         Text="{Binding SourceName}"/>
+            </Grid>
+            
+            <!-- custom sliding element -->
+            <controls:TrimSlider Grid.Row="1" 
+                                 Maximum="{Binding Duration}" 
+                                 Start="{Binding Start, Mode=TwoWay}" 
+                                 End="{Binding End, Mode=TwoWay}" 
+                                 Position="{Binding PlayHead, Mode=TwoWay}" 
+                                 ViewStart="{Binding ViewStart, Mode=TwoWay}" 
+                                 ViewEnd="{Binding ViewEnd, Mode=TwoWay}" 
+                                 TrackBrush="{DynamicResource NavPanelBackground}" 
+                                 TickBrush="{DynamicResource TextForeground}" 
+                                 RangeBrush="{DynamicResource SelectedItemBackground}" 
+                                 MarkerBrush="{DynamicResource TextHighlightForeground}" 
+                                 PlayHeadBrush="{DynamicResource ActiveItemBackground}"/>
+            
+            <!-- trimmer actions -->
+            <Grid Grid.Row="2" RowDefinitions="Auto,Auto">
+                <!-- play-preview, current playtime, cut-window, zoom buttons -->
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                    <Button Grid.Column="0" Click="PreviewBtnOnClick">
+                        <Grid>
+                            <!-- play preview -->
+                            <PathIcon Classes="icon-button-height"
+                                      Data="{StaticResource PlayIcon}"
+                                      IsVisible="{Binding !IsPreviewing}"
+                                      ToolTip.Tip="{loc:Localize Action_PlayPreview}"/>
+                            
+                            <!-- pause-->
+                            <PathIcon Classes="icon-button-height"
+                                      Data="{StaticResource PauseIcon}"
+                                      IsVisible="{Binding IsPreviewing}"
+                                      ToolTip.Tip="{loc:Localize Action_Stop}"/>
+                        </Grid>
+                    </Button>
+                    
+                    <TextBlock Grid.Column="1" 
+                               Text="{Binding PlayHeadText}"/>
+                    
+                    <TextBlock Grid.Column="2" 
+                               HorizontalAlignment="Right" 
+                               Text="{Binding ViewText}"/>
+                    
+                    <Button Grid.Column="3" 
+                            Content="{loc:Localize Action_ZoomToSelection}" 
+                            Command="{Binding ZoomToSelectionCommand}"/>
+                    
+                    <Button Grid.Column="4" 
+                            Content="{loc:Localize Action_ZoomOut}" 
+                            Command="{Binding ZoomOutCommand}"/>
+                </Grid>
+                
+                <!-- start, end, total time -->
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,*,Auto">
+                    <TextBlock Grid.Column="0" 
+                               Text="{loc:Localize Setting_Start}"/>
+                    
+                    <TextBox Grid.Column="1" 
+                             LostFocus="TimeBoxOnLostFocus" 
+                             Text="{Binding StartText, Mode=TwoWay}"/>
+                    
+                    <TextBlock Grid.Column="2" 
+                               Text="{loc:Localize Setting_End}"/>
+                    
+                    <TextBox Grid.Column="3" 
+                             LostFocus="TimeBoxOnLostFocus" 
+                             Text="{Binding EndText, Mode=TwoWay}"/>
+                    
+                    <TextBlock Grid.Column="4" 
+                               Text="{Binding LengthText}"/>
+                </Grid>
+            </Grid>
+            
+            <Separator Grid.Row="3"/>
+            
+            <!-- output controls -->
+            <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Grid.Column="0" 
+                           Text="{loc:Localize Settings_OutputDirectory}"/>
+                
+                <TextBox Grid.Column="1" 
+                         ToolTip.Tip="{Binding $self.Text}"
+                         Text="{Binding OutputDirectory, Mode=TwoWay}"
+                         IsEnabled="{Binding !IsBusy}"/>
+                
+                <Button Grid.Column="2" 
+                        Content="{loc:Localize Action_Browse}" 
+                        IsEnabled="{Binding !IsBusy}"
+                        Click="BrowseBtnOnClick"/>
+            </Grid>
+            
+            <!-- error messages (only 1 can be shown at the time, so we stack them) -->
+            <Grid Grid.Row="5">
+                <TextBlock Text="{loc:Localize Message_BadOutputDirectory}"
+                           IsVisible="{Binding BadPath}"/>
+                
+                <TextBlock Text="{loc:Localize Message_TrimFailed}"
+                           IsVisible="{Binding Failed}"/>
+            </Grid>
         </Grid>
         
-        <Grid ColumnDefinitions="Auto,*,Auto,*,Auto" ColumnSpacing="8">
-            <TextBlock Grid.Column="0" 
-                       VerticalAlignment="Center" 
-                       Text="{loc:Localize Setting_Start}" />
-            <TextBox Grid.Column="1" 
-                     Text="{Binding StartText, Mode=TwoWay}" 
-                     LostFocus="TimeBoxOnLostFocus" />
-            <TextBlock Grid.Column="2" 
-                       VerticalAlignment="Center" 
-                       Text="{loc:Localize Setting_End}" />
-            <TextBox Grid.Column="3" 
-                     Text="{Binding EndText, Mode=TwoWay}" 
-                     LostFocus="TimeBoxOnLostFocus" />
-            <TextBlock Grid.Column="4" 
-                       VerticalAlignment="Center" 
-                       Text="{Binding LengthText}" />
+        <Grid Grid.Row="1" x:Name="ControlsGrid" ColumnDefinitions="Auto,*">
+            <!-- information -->
+            <PathIcon Grid.Column="0" 
+                      Classes="icon-m" 
+                      HorizontalAlignment="Left" 
+                      ToolTip.Tip="{loc:Localize Message_TrimHelp}" 
+                      Data="{StaticResource InfoIcon}"/>
+            
+            <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                <Button Content="{loc:Localize Action_Trim}" Click="TrimBtnOnClick"/>
+                
+                <Button Content="{loc:Localize Action_Cancel}" Click="CancelBtnOnClick" IsCancel="True"/>
+            </StackPanel>
         </Grid>
-        
-        <TextBlock Text="{loc:Localize Settings_OutputDirectory}" />
-        <TextBox Text="{Binding OutputDirectory}" />
-        
-        <Grid>
-            <TextBlock Text="{loc:Localize Message_BadOutputDirectory}"
-                       Foreground="Red"
-                       IsVisible="{Binding BadPath}" />
-            <TextBlock Text="{loc:Localize Message_TrimFailed}"
-                       Foreground="Red"
-                       IsVisible="{Binding Failed}" />
-        </Grid>
-        
-        <StackPanel Orientation="Horizontal" 
-                    HorizontalAlignment="Right" 
-                    Spacing="10">
-            <Button Content="{loc:Localize Action_Apply}"
-                    Click="ApplyBtnOnClick" />
-            <Button Content="{loc:Localize Action_Cancel}"
-                    IsCancel="True"
-                    Click="CancelBtnOnClick" />
-        </StackPanel>
-    </StackPanel>
+    </Grid>
     
 </Window>

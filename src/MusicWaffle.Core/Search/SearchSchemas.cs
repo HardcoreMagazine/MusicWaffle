@@ -41,7 +41,7 @@ public static class SearchSchemas
                 SearchField<LibraryTrack>.Whole("number", x => SearchValueParser.ReadWhole(x.Number), "3"),
                 SearchField<LibraryTrack>.Whole("bitrate", x => SearchValueParser.ReadWhole(x.Bitrate), "320", unit: "kbps"),
                 SearchField<LibraryTrack>.Frequency("samplerate", x => SearchValueParser.ReadDecimal(x.SampleRate)),
-                SearchField<LibraryTrack>.Whole("plays", x => x.PlayCount, "10"),
+                SearchField<LibraryTrack>.Whole("playcount", x => x.PlayCount, "10"),
                 SearchField<LibraryTrack>.Whole("rating", x => x.TrackRating, "4", min: 0, max: 5),
                 SearchField<LibraryTrack>.Whole("albumrating", x => x.AlbumRating, "4", min: 0, max: 5),
                 SearchField<LibraryTrack>.Duration("duration", x => x.Duration),

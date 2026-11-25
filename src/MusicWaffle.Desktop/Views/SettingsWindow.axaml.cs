@@ -16,7 +16,7 @@ namespace MusicWaffle.Desktop.Views;
 
 public partial class SettingsWindow : Window
 {
-    private readonly string _homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private static readonly string HomeDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     private readonly StringComparer _scm = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
     private Window ParentWindow => GetTopLevel(this) as Window;
     
@@ -114,7 +114,7 @@ public partial class SettingsWindow : Window
     {
         if (DataContext is SettingsViewModel vm)
         {
-            var folderPath = await PickFolderAsync(_homeDirectory);
+            var folderPath = await PickFolderAsync(HomeDir);
             if (!string.IsNullOrWhiteSpace(folderPath) && !vm.Snapshot.Player.DeepScanPaths.Contains(folderPath, _scm))
             {
                 vm.Snapshot.Player.DeepScanPaths = [.. vm.Snapshot.Player.DeepScanPaths, folderPath];
@@ -133,7 +133,7 @@ public partial class SettingsWindow : Window
                 var currentPath = vm.Snapshot.Player.DeepScanPaths[idx];
                 var startFolder = Directory.Exists(currentPath)
                     ? currentPath
-                    : _homeDirectory;
+                    : HomeDir;
                 
                 var folderPath = await PickFolderAsync(startFolder);
                 if (!string.IsNullOrWhiteSpace(folderPath) && !vm.Snapshot.Player.DeepScanPaths.Contains(folderPath, _scm))
@@ -171,7 +171,7 @@ public partial class SettingsWindow : Window
         if (DataContext is SettingsViewModel vm)
         {
             var current = vm.Snapshot.General.PlaylistsDirectory;
-            var folderPath = await PickFolderAsync(Directory.Exists(current) ? current : _homeDirectory);
+            var folderPath = await PickFolderAsync(Directory.Exists(current) ? current : HomeDir);
             if (!string.IsNullOrWhiteSpace(folderPath))
             {
                 vm.Snapshot.General.PlaylistsDirectory = folderPath;

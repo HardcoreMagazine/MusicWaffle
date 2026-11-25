@@ -7,7 +7,12 @@
              x:Class="MusicWaffle.Desktop.Views.Main.Body.Body"
              x:DataType="body:BodyViewModel">
     
-    <Grid RowDefinitions="0.027*, 0.973*">
+    <UserControl.Styles>
+        <StyleInclude Source="/Styles/Window/Main/Body/Body.axaml"/>
+        <StyleInclude Source="/Styles/Window/Main/Body/NavigationPanel.axaml"/>
+    </UserControl.Styles>
+    
+    <Grid RowDefinitions="0.027*, 0.973*" Classes="main-body-grid">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="{Binding GUISettings.NavigationPaneWidth, Mode=TwoWay}" 
                               MinWidth="220" 
@@ -24,16 +29,16 @@
         <libraryPane:LibraryNavigation Grid.Row="1" Grid.Column="0" DataContext="{Binding Navigation}"/>
         
         <!-- vertical -->
-        <GridSplitter Grid.Row="0" Grid.RowSpan="2" Grid.Column="1"/>
+        <GridSplitter Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Classes="grid-splitter-vertical"/>
         
         <contentPane:ContentTopBar Grid.Row="0" Grid.Column="2"/>
         <contentPane:ContentTable Grid.Row="1" Grid.Column="2" DataContext="{Binding ContentTable}"/>
         
         <!-- vertical -->
-        <GridSplitter Grid.Row="0" Grid.RowSpan="2" Grid.Column="3"/>
+        <GridSplitter Grid.Row="0" Grid.RowSpan="2" Grid.Column="3" Classes="grid-splitter-vertical"/>
         
         <upcomingPane:UpcomingTopBar Grid.Row="0" Grid.Column="4"/>
-        <Grid Grid.Row="1" Grid.Column="4" SizeChanged="UpcomingPaneOnSizeChanged">
+        <Grid Grid.Row="1" Grid.Column="4" Classes="navigation-panel" SizeChanged="UpcomingPaneOnSizeChanged">
             <Grid.RowDefinitions>
                 <RowDefinition Height="{Binding GUISettings.UpcomingQueueHeight, Mode=TwoWay}" 
                                MinHeight="58"/>
@@ -43,8 +48,10 @@
             
             <upcomingPane:UpcomingQueue Grid.Row="0" DataContext="{Binding Queue}"/>
             
-            <!-- horizontal-->
-            <GridSplitter Grid.Row="1"/>
+            <!-- because nav-panel grid adds own background, we improvise window background BEHIND the element: -->
+            <Border Grid.Row="1" Background="{DynamicResource WindowBackground}" IsHitTestVisible="False"/>
+            <!-- horizontal -->
+            <GridSplitter Grid.Row="1" Classes="grid-splitter-horizontal"/>
             
             <upcomingPane:CurrentItemDetails Grid.Row="2" DataContext="{Binding Queue}"/>
         </Grid>

@@ -230,7 +230,7 @@ internal partial class HeaderMenu : UserControl
         {
             if (Root.DataContext is MainViewModel vm)
             {
-                _searchWindow = new SearchWindow
+                _searchWindow = new Search
                 {
                     DataContext = new SearchViewModel(vm.SettingsService, text)
                 };

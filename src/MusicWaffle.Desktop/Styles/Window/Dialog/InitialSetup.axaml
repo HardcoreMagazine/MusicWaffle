@@ -3,57 +3,55 @@
     
     <Style Selector="Grid.initial-setup-grid">
         <!-- background for the entire welcome window -->
-        <Setter Property="Background" Value="{DynamicResource CentralTableBackground}" />
+        <!-- <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/> -->
         
         <!-- anything else inside -->
         <Style Selector="^ > Grid">
-            <Setter Property="Margin" Value="15" />
-            <Setter Property="RowSpacing" Value="15" />
+            <Setter Property="Margin" Value="15"/>
+            <Setter Property="RowSpacing" Value="15"/>
             
             <!-- pages -->
             <Style Selector="^ > Grid">
                 <!-- all text blocks -->
                 <Style Selector="^ TextBlock">
-                    <Setter Property="TextWrapping" Value="Wrap" />
+                    <Setter Property="TextWrapping" Value="Wrap"/>
                 </Style>
                 
                 <Style Selector="^ Grid.initial-setup-page-one-grid">
-                    <Setter Property="ColumnSpacing" Value="15" />
-                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="ColumnSpacing" Value="15"/>
+                    <Setter Property="VerticalAlignment" Value="Center"/>
                     
                     <Style Selector="^ Image">
-                        <Setter Property="MaxWidth" Value="175" />
-                        <Setter Property="MaxHeight" Value="175" />
+                        <Setter Property="MaxWidth" Value="175"/>
+                        <Setter Property="MaxHeight" Value="175"/>
                     </Style>
                     
                     <Style Selector="^ > Grid">
-                        <Setter Property="RowSpacing" Value="15" />
+                        <Setter Property="RowSpacing" Value="15"/>
                     </Style>
                 </Style>
                 
                 <Style Selector="^ Grid.initial-setup-page-two-grid">
-                    <Setter Property="RowSpacing" Value="15" />
+                    <Setter Property="RowSpacing" Value="15"/>
                     
                     <Style Selector="^ ListBox">
-                        <Setter Property="SelectionMode" Value="Single" />
+                        <Setter Property="SelectionMode" Value="Single"/>
+                        <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
+                        <Setter Property="CornerRadius" Value="5"/>
                         
                         <Style Selector="^ ListBoxItem:selected /template/ ContentPresenter">
-                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}" />
+                            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}"/>
                         </Style>
                     </Style>
                     
-                    <Style Selector="^ > StackPanel">
-                        <Setter Property="Orientation" Value="Horizontal" />
-                        <Setter Property="Spacing" Value="15" />
+                    <Style Selector="^ > Grid">
+                        <Setter Property="ColumnSpacing" Value="15"/>
+                        
+                        <Style Selector="^ Button">
+                            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                        </Style>
                     </Style>
                 </Style>
-            </Style>
-            
-            <!-- buttons -->
-            <Style Selector="^ > StackPanel">
-                <Setter Property="Orientation" Value="Horizontal" />
-                <Setter Property="HorizontalAlignment" Value="Right" />
-                <Setter Property="Spacing" Value="15" />
             </Style>
         </Style>
     </Style>

@@ -2,9 +2,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="MusicWaffle.Desktop.Views.Main.Body.ContentPane.ContentTopBar">
     
-    <Grid>
-        <TextBlock Classes="status-bar-text" 
-                   x:Name="ContentText"/>
+    <UserControl.Styles>
+        <StyleInclude Source="/Styles/Window/Main/StatusBar.axaml"/>
+    </UserControl.Styles>
+    
+    <Grid Classes="status-bar-grid">
+        <TextBlock x:Name="ContentText"/>
     </Grid>
     
 </UserControl>

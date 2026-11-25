@@ -2,145 +2,196 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
         xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
-        Width="820"
+        Width="800"
         Height="600"
-        MinWidth="700"
-        MinHeight="460"
+        MinWidth="800"
+        MinHeight="600"
         CanMinimize="False"
         WindowStartupLocation="CenterOwner"
         Title="{loc:Localize Dialog_LyricsMapper}"
         x:Class="MusicWaffle.Desktop.Views.Dialog.LyricsMapper"
         x:DataType="dialog:LyricsMapperViewModel">
     
-    <Grid Margin="15" 
-          RowDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto,Auto" 
-          RowSpacing="8" 
-          IsEnabled="{Binding !IsBusy}">
-        <TextBlock Grid.Row="0" 
-                   Text="{Binding SourceName}" 
-                   ToolTip.Tip="{Binding SourceName}"
-                   TextTrimming="CharacterEllipsis" />
-        
-        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
-            <TextBlock Grid.Column="0" Text="{loc:Localize Common_LyricsUnsynchronised}" />
-            <TextBlock Grid.Column="1" Text="{loc:Localize Common_LyricsSynchronised}" />
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/LyricsMapper.axaml"/>
+    </Window.Styles>
+    
+    <Grid Classes="lyrics-mapper-grid" RowDefinitions="*,Auto" IsEnabled="{Binding !IsBusy}">
+        <!-- content -->
+        <Grid Grid.Row="0" RowDefinitions="Auto,*,Auto,Auto">
+            <!-- 'source' text -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+                <TextBlock Grid.Column="0" 
+                           VerticalAlignment="Center"
+                           Text="{loc:Localize Settings_Source}"/>
+                
+                <TextBox Grid.Column="1" 
+                         IsReadOnly="True" 
+                         Opacity="0.7" 
+                         ToolTip.Tip="{Binding SourceName}" 
+                         Text="{Binding SourceName}"/>
+            </Grid>
+            
+            <!-- lyric boxes, lines, line count (current/total) -->
+            <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,*">
+                <!-- box title (unsync, sync) -->
+                <TextBlock Grid.Row="0" Grid.Column="0" 
+                           VerticalAlignment="Center" 
+                           Text="{loc:Localize Common_LyricsUnsynchronised}"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" 
+                           VerticalAlignment="Center" 
+                           Text="{loc:Localize Common_LyricsSynchronised}"/>
+                
+                <!-- lyric boxes (unsync, sync) -->
+                <TextBox Grid.Row="1" Grid.Column="0" 
+                         Classes="font-m-s lyrics-box" 
+                         Text="{Binding UnsyncedText, Mode=OneWay}"/>
+                <TextBox Grid.Row="1" Grid.Column="1" 
+                         x:Name="SyncedBox" 
+                         Classes="font-m-s lyrics-box" 
+                         TextChanged="SyncedBoxOnTextChanged" 
+                         Text="{Binding SyncedText, Mode=TwoWay}"/>
+                
+                <!-- current line, line count (current/total) -->
+                <TextBlock Grid.Row="2" Grid.Column="0" 
+                           FontWeight="Medium" 
+                           HorizontalAlignment="Left" 
+                           TextTrimming="CharacterEllipsis" 
+                           ToolTip.Tip="{Binding $self.Text}"
+                           Text="{Binding NextLineText}"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" 
+                           FontWeight="Medium" 
+                           HorizontalAlignment="Right" 
+                           Text="{Binding ProgressText}"/>
+            </Grid>
+            
+            <!-- action buttons -->
+            <Grid Grid.Row="2" RowDefinitions="Auto,Auto">
+                <!-- the preview and the position of it -->
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,150" ColumnSpacing="10">
+                    <!-- preview play, reset (stop), last timestamp-->
+                    <Grid Column="0" ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="10">
+                        <Button Grid.Column="0" Click="PreviewBtnOnClick">
+                            <Grid>
+                                <PathIcon Classes="icon-button-height"
+                                          Data="{StaticResource PlayIcon}"
+                                          IsVisible="{Binding !IsPreviewing}"
+                                          ToolTip.Tip="{loc:Localize Action_PlayPreview}"/>
+                                <PathIcon Classes="icon-button-height"
+                                          Data="{StaticResource PauseIcon}"
+                                          IsVisible="{Binding IsPreviewing}"
+                                          ToolTip.Tip="{loc:Localize Action_Stop}"/>
+                            </Grid>
+                        </Button>
+                        
+                        <Button Grid.Column="1" 
+                                IsEnabled="{Binding CanReset}" 
+                                Click="ResetBtnOnClick" 
+                                ToolTip.Tip="{loc:Localize Action_MapReset}">
+                            <PathIcon Classes="icon-button-height" 
+                                      Data="{StaticResource StopIcon}"/>
+                        </Button>
+                        
+                        <Button Grid.Column="2" 
+                                Content="{loc:Localize Action_MapToLastStamp}"
+                                IsEnabled="{Binding CanGoToLastStamp}"
+                                Click="LastStampBtnOnClick"/>
+                    </Grid>
+                    
+                    <!-- preview progress slider -->
+                    <Slider Grid.Column="1" 
+                            VerticalAlignment="Center" 
+                            Minimum="0" 
+                            Maximum="{Binding SeekMaximum}" 
+                            Value="{Binding PlayHead, Mode=TwoWay}"/>
+                    
+                    <!-- timestamp -->
+                    <TextBox Grid.Column="2" 
+                             IsReadOnly="True"
+                             Opacity="0.7"
+                             VerticalAlignment="Center" 
+                             Text="{Binding PlayHeadText}"/>
+                </Grid>
+                
+                <!-- analog controls and tolerance -->
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <!-- analog controls (space, enter, backspace) -->
+                    <Grid Grid.Column="0" ColumnDefinitions="Auto,Auto,Auto">
+                        <Button Grid.Column="0" 
+                                IsEnabled="{Binding CanMapLine}"
+                                Content="{loc:Localize Action_MapLine}"
+                                Click="MapLineBtnOnClick"/>
+                        
+                        <Button Grid.Column="1" 
+                                IsEnabled="{Binding CanMapEmpty}"
+                                Content="{loc:Localize Action_MapEmpty}"
+                                Click="MapEmptyBtnOnClick"/>
+                        
+                        <Button Grid.Column="2" 
+                                IsEnabled="{Binding CanUndo}"
+                                Content="{loc:Localize Action_Undo}"
+                                Click="UndoBtnOnClick"/>
+                    </Grid>
+                    
+                    <Grid Grid.Column="1"/>
+                    
+                    <!-- tolerance -->
+                    <Grid Grid.Column="2" ColumnDefinitions="Auto,Auto">
+                        <TextBlock Grid.Column="0" 
+                                   VerticalAlignment="Center" 
+                                   Text="{loc:Localize Setting_ToleranceMs}"/>
+                        
+                        <NumericUpDown Grid.Column="1" 
+                                       FormatString="0" 
+                                       ClipValueToMinMax="True" 
+                                       Minimum="{Binding ToleranceMinimum}" 
+                                       Maximum="{Binding ToleranceMaximum}" 
+                                       Increment="{Binding ToleranceStep}" 
+                                       Value="{Binding Tolerance, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+            </Grid>
+            
+            <!-- info/error messages -->
+            <StackPanel Grid.Row="3" Orientation="Vertical" Spacing="5">
+                <TextBlock TextWrapping="Wrap" 
+                           ToolTip.Tip="{Binding $self.Text}" 
+                           IsVisible="{Binding IsBehind}" 
+                           Text="{loc:Localize Message_MapBehind}"/>
+                
+                <TextBlock TextWrapping="Wrap" 
+                           ToolTip.Tip="{Binding $self.Text}" 
+                           IsVisible="{Binding ReplacesSynced}" 
+                           Text="{loc:Localize Message_MapReplacesSynced}"/>
+                
+                <TextBlock FontWeight="Bold" 
+                           TextWrapping="Wrap" 
+                           ToolTip.Tip="{Binding $self.Text}" 
+                           IsVisible="{Binding Failed}" 
+                           Text="{Binding FailedText}"/>
+            </StackPanel>
         </Grid>
         
-        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="8">
-            <TextBox Grid.Column="0" 
-                     Classes="font-m-s" 
-                     TextWrapping="Wrap" 
-                     AcceptsReturn="True" 
-                     IsReadOnly="True"
-                     Text="{Binding UnsyncedText, Mode=OneWay}" />
-            <TextBox x:Name="SyncedBox" 
-                     Grid.Column="1" 
-                     Classes="font-m-s" 
-                     TextWrapping="Wrap" 
-                     AcceptsReturn="True" 
-                     IsReadOnly="True"
-                     TextChanged="SyncedBoxOnTextChanged"
-                     Text="{Binding SyncedText, Mode=OneWay}" />
+        <!-- info && control buttons -->
+        <Grid Grid.Row="1" x:Name="ControlsGrid" ColumnDefinitions="Auto,*">
+            <!-- information  -->
+            <PathIcon Grid.Column="0" 
+                      Classes="icon-m" 
+                      HorizontalAlignment="Left" 
+                      ToolTip.Tip="{loc:Localize Message_MapHelp}" 
+                      Data="{StaticResource InfoIcon}"/>
+            
+            <!-- control buttons-->
+            <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                <Button Content="{loc:Localize Action_Apply}"
+                        IsEnabled="{Binding CanApply}"
+                        Click="ApplyBtnOnClick"/>
+                
+                <Button Content="{loc:Localize Action_Cancel}"
+                        IsCancel="True"
+                        Click="CancelBtnOnClick"/>
+            </StackPanel>
         </Grid>
-        
-        <!-- the line the next press is for -->
-        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBlock Grid.Column="0" 
-                       MinHeight="24"
-                       FontWeight="Bold" 
-                       TextTrimming="CharacterEllipsis"
-                       Text="{Binding NextLineText}" />
-            <TextBlock Grid.Column="1" 
-                       VerticalAlignment="Center" 
-                       Text="{Binding ProgressText}" />
-        </Grid>
-        
-        <!-- the preview and the position of it -->
-        <Grid Grid.Row="4" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="8">
-            <Button Grid.Column="0" 
-                    Content="{loc:Localize Action_PlayPreview}"
-                    IsVisible="{Binding !IsPreviewing}"
-                    Click="PreviewBtnOnClick" />
-            <Button Grid.Column="0" 
-                    Content="{loc:Localize Action_Stop}"
-                    IsVisible="{Binding IsPreviewing}"
-                    Click="PreviewBtnOnClick" />
-            <Button Grid.Column="1" 
-                    Content="{loc:Localize Action_MapReset}"
-                    IsEnabled="{Binding CanReset}"
-                    Click="ResetBtnOnClick" />
-            <Button Grid.Column="2" 
-                    Content="{loc:Localize Action_MapToLastStamp}"
-                    IsEnabled="{Binding CanGoToLastStamp}"
-                    Click="LastStampBtnOnClick" />
-            <Slider Grid.Column="3" 
-                    VerticalAlignment="Center" 
-                    Minimum="0"
-                    Maximum="{Binding SeekMaximum}" 
-                    Value="{Binding PlayHead, Mode=TwoWay}" />
-            <TextBlock Grid.Column="4" 
-                       MinWidth="84"
-                       VerticalAlignment="Center" 
-                       TextAlignment="Right"
-                       Text="{Binding PlayHeadText}" />
-        </Grid>
-        
-        <!-- the same as the keys: space, enter, backspace -->
-        <Grid Grid.Row="5" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
-            <Button Grid.Column="0" 
-                    Content="{loc:Localize Action_MapLine}"
-                    IsEnabled="{Binding CanMapLine}"
-                    Click="MapLineBtnOnClick" />
-            <Button Grid.Column="1" 
-                    Content="{loc:Localize Action_MapEmpty}"
-                    IsEnabled="{Binding CanMapEmpty}"
-                    Click="MapEmptyBtnOnClick" />
-            <Button Grid.Column="2" 
-                    Content="{loc:Localize Action_Undo}"
-                    IsEnabled="{Binding CanUndo}"
-                    Click="UndoBtnOnClick" />
-            <TextBlock Grid.Column="4" 
-                       VerticalAlignment="Center" 
-                       Text="{loc:Localize Setting_ToleranceMs}" />
-            <NumericUpDown Grid.Column="5" 
-                           MinWidth="140" 
-                           FormatString="0"
-                           ClipValueToMinMax="True"
-                           Minimum="{Binding ToleranceMinimum}" 
-                           Maximum="{Binding ToleranceMaximum}" 
-                           Increment="{Binding ToleranceStep}" 
-                           Value="{Binding Tolerance, Mode=TwoWay}" />
-        </Grid>
-        
-        <TextBlock Grid.Row="6" 
-                   Classes="font-s" 
-                   TextWrapping="Wrap" 
-                   Text="{loc:Localize Message_MapHelp}" />
-        
-        <StackPanel Grid.Row="7" Spacing="4">
-            <TextBlock Text="{loc:Localize Message_MapBehind}"
-                       TextWrapping="Wrap"
-                       IsVisible="{Binding IsBehind}" />
-            <TextBlock Text="{loc:Localize Message_MapReplacesSynced}"
-                       TextWrapping="Wrap"
-                       IsVisible="{Binding ReplacesSynced}" />
-            <TextBlock Text="{Binding FailedText}"
-                       Foreground="Red"
-                       TextWrapping="Wrap"
-                       IsVisible="{Binding Failed}" />
-        </StackPanel>
-        
-        <StackPanel Grid.Row="8" 
-                    Orientation="Horizontal" 
-                    HorizontalAlignment="Right" 
-                    Spacing="10">
-            <Button Content="{loc:Localize Action_Apply}"
-                    IsEnabled="{Binding CanApply}"
-                    Click="ApplyBtnOnClick" />
-            <Button Content="{loc:Localize Action_Cancel}"
-                    IsCancel="True"
-                    Click="CancelBtnOnClick" />
-        </StackPanel>
     </Grid>
-
+    
 </Window>

@@ -1,0 +1,70 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!-- Main content table -->
+    <Style Selector="DataGrid.main-table-dg">
+        <Setter Property="ScrollViewer.AllowAutoHide" Value="False"/>
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Visible"/>
+        <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
+        
+        <!-- table header -->
+        <Style Selector="^ DataGridColumnHeader">
+            <!-- tooltip for every column header: the header text -->
+            <Setter Property="ToolTip.Tip" 
+                    Value="{ReflectionBinding Content, RelativeSource={RelativeSource Self}}"/>
+            
+            <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            
+            <!-- use 2px border for header separators, otherwise every 2nd separator is invisible: -->
+            <Setter Property="BorderThickness" Value="2,0"/>
+        </Style>
+        
+        <Style Selector="^ /template/ ScrollViewer#PART_ScrollViewer /template/ ScrollContentPresenter#PART_ContentPresenter">
+            <!-- text color for all table rows -->
+            <Setter Property="Foreground" Value="{DynamicResource TextForeground}"/>
+        </Style>
+        
+        <Style Selector="^ DataGridCell">
+            <!-- tooltip for every text cell -->
+            <Setter Property="ToolTip.Tip" 
+                    Value="{ReflectionBinding Content?.Text, RelativeSource={RelativeSource Self}}"/>
+            
+            <!-- disable black/white border around cell on select/focus -->
+            <Style Selector="^:focus /template/ Grid#FocusVisual">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+        </Style>
+        
+        <!-- rows: -->
+        <Style Selector="^ DataGridRow">
+            <Setter Property="Height" Value="25"/>
+            <Setter Property="FontWeight" Value="SemiLight"/>
+            
+            <!-- selected row(s): -->
+            <Style Selector="^:selected /template/ Rectangle#BackgroundRectangle">
+                <Setter Property="Fill" Value="{DynamicResource SelectedItemBackground}"/>
+            </Style>
+            
+            <!-- row on pointerover -->
+            <Style Selector="^:pointerover /template/ Rectangle#BackgroundRectangle">
+                <Setter Property="Fill" Value="{DynamicResource StatusBarBackground}"/>
+            </Style>
+            
+            <!-- row on select (after pointerover: selected wins) -->
+            <Style Selector="^:selected">
+                <Style Selector="^ /template/ Rectangle#BackgroundRectangle">
+                    <Setter Property="Fill" Value="{DynamicResource SelectedItemBackground}"/>
+                    <Setter Property="Opacity" Value="1"/>
+                </Style>
+                
+                <!-- text color of the cells only -->
+                <Style Selector="^ /template/ DataGridCellsPresenter#PART_CellsPresenter">
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource TextHighlightForeground}"/>
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
+</Styles>

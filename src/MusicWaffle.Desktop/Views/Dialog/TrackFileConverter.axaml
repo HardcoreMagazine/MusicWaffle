@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
         xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
-        Width="400"
+        Width="500"
         Height="200"
         CanResize="False"
         CanMinimize="False"
@@ -11,46 +11,66 @@
         x:Class="MusicWaffle.Desktop.Views.Dialog.TrackFileConverter"
         x:DataType="dialog:TrackFileConverterViewModel">
     
-    <!--TODO: low: structure-->
-    <!--TODO: low: styling-->
-    <!--TODO: low: localization-->
-    <StackPanel Margin="15" Spacing="5">
-        <TextBlock Text="{Binding SourceName}" 
-                   ToolTip.Tip="{Binding SourceName}"
-                   TextTrimming="CharacterEllipsis" />
-        
-        <TextBlock Text="{loc:Localize Settings_Preset}" />
-        <ComboBox HorizontalAlignment="Stretch"
-                  ItemsSource="{Binding Presets}"
-                  SelectedItem="{Binding SelectedPreset}"
-                  DisplayMemberBinding="{Binding Name}"
-                  IsEnabled="{Binding !IsBusy}" />
-        
-        <TextBlock Text="{loc:Localize Settings_OutputDirectory}" />
-        <TextBox Text="{Binding OutputDirectory}"
-                 IsEnabled="{Binding !IsBusy}" />
-        
-        <Grid>
-            <TextBlock Text="{loc:Localize Message_BadOutputDirectory}"
-                       Foreground="Red"
-                       IsVisible="{Binding BadPath}" />
-            <TextBlock Text="{loc:Localize Message_ConversionFailed}"
-                       Foreground="Red"
-                       IsVisible="{Binding Failed}" />
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/TrackFileConverter.axaml"/>
+    </Window.Styles>
+    
+    <Grid Classes="track-converter-grid" RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" RowDefinitions="*,*,*,Auto">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" MaxWidth="150"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            
+            <TextBlock Grid.Row="0" Grid.Column="0" 
+                       Text="{loc:Localize Settings_Source}"/>
+            <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" 
+                     IsReadOnly="True" 
+                     Opacity="0.7"
+                     ToolTip.Tip="{Binding $self.Text}" 
+                     Text="{Binding SourceName}"/>
+            
+            <TextBlock Grid.Row="1" Grid.Column="0" 
+                       Text="{loc:Localize Settings_Preset}"/>
+            <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                      ItemsSource="{Binding Presets}"
+                      SelectedItem="{Binding SelectedPreset}"
+                      DisplayMemberBinding="{Binding Name}"
+                      IsEnabled="{Binding !IsBusy}"/>
+            
+            <TextBlock Grid.Row="2" Grid.Column="0" 
+                       Text="{loc:Localize Settings_OutputDirectory}"/>
+            <TextBox Grid.Row="2" Grid.Column="1" 
+                     ToolTip.Tip="{Binding $self.Text}"
+                     Text="{Binding OutputDirectory, Mode=TwoWay}"
+                     IsEnabled="{Binding !IsBusy}"/>
+            <Button Grid.Row="2" Grid.Column="2" 
+                    Content="{loc:Localize Action_Browse}" 
+                    IsEnabled="{Binding !IsBusy}"
+                    Click="BrowseBtnOnClick"/>
+            
+            <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3">
+                <!-- only 1 error can be displayed at the time, so we can stack them on top of each other -->
+                <TextBlock Text="{loc:Localize Message_BadOutputDirectory}"
+                           IsVisible="{Binding BadPath}"/>
+                
+                <TextBlock Text="{loc:Localize Message_ConversionFailed}"
+                           IsVisible="{Binding Failed}"/>
+            </Grid>
         </Grid>
         
-        <StackPanel Orientation="Horizontal" 
-                    HorizontalAlignment="Right" 
-                    Spacing="10">
-            <Button Content="{loc:Localize Action_Apply}"
+        <!-- control buttons -->
+        <StackPanel Grid.Row="1">
+            <Button Content="{loc:Localize Action_Convert}"
                     IsEnabled="{Binding !IsBusy}"
-                    Click="ApplyBtnOnClick" />
+                    Click="ConvertBtnOnClick"/>
             
-            <Button Content="{loc:Localize Action_Cancel}"
-                    IsCancel="True"
-                    IsEnabled="{Binding !IsBusy}"
-                    Click="CancelBtnOnClick" />
+            <Button Content="{loc:Localize Action_Cancel}" 
+                    IsEnabled="{Binding !IsBusy}" 
+                    Click="CancelBtnOnClick" 
+                    IsCancel="True"/>
         </StackPanel>
-    </StackPanel>
+    </Grid>
     
 </Window>

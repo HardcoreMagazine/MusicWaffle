@@ -10,8 +10,8 @@
         x:Class="MusicWaffle.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel">
     
-    <Grid RowDefinitions="0.026*, 0.856*, 0.018*, 0.100*">
-        <main:HeaderMenu x:Name="HeaderMenuView" Grid.Row="0"/>
+    <Grid RowDefinitions="0.030*, 0.852*, 0.018*, 0.100*">
+        <main:HeaderMenu Grid.Row="0" x:Name="HeaderMenuView"/>
         <body:Body Grid.Row="1" DataContext="{Binding Body}"/>
         <main:BottomStatusBar Grid.Row="2"/>
         <main:PlaybackControls Grid.Row="3" DataContext="{Binding PlaybackControls}"/>

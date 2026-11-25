@@ -11,6 +11,10 @@
         x:Class="MusicWaffle.Desktop.Views.Dialog.InitialSetup"
         x:DataType="dialog:InitialSetupViewModel">
     
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/InitialSetup.axaml"/>
+    </Window.Styles>
+    
     <Grid Classes="initial-setup-grid">
         <Grid RowDefinitions="*,Auto">
             <!-- Page Content Area -->
@@ -37,7 +41,7 @@
                 <!-- Step 2: Configuration -->
                 <Grid Classes="initial-setup-page-two-grid" 
                       IsVisible="{Binding IsSecondStep}"
-                      RowDefinitions="Auto,Auto,*,Auto">
+                      RowDefinitions="Auto,Auto,Auto,*">
                     <TextBlock Grid.Row="0" 
                                Classes="font-g" 
                                FontWeight="Bold" 
@@ -46,23 +50,26 @@
                     <TextBlock Grid.Row="1" 
                                Text="{loc:Localize Message_SelectWatchedFoldersText}" />
                     
-                    <ListBox Grid.Row="2" 
-                             ItemsSource="{Binding Directories}" 
-                             SelectedIndex="{Binding SelectedIndex}" />
-                    
-                    <StackPanel Grid.Row="3">
-                        <Button x:Name="AddLocationBtn" 
+                    <Grid Grid.Row="2" ColumnDefinitions="*,*,*">
+                        <Button Grid.Column="0" 
+                                x:Name="AddLocationBtn" 
                                 Content="{loc:Localize Action_Add}" 
                                 Click="AddBtnOnClick" />
                         
-                        <Button x:Name="EditLocationBtn" 
+                        <Button Grid.Column="1" 
+                                x:Name="EditLocationBtn" 
                                 Content="{loc:Localize Action_Edit}" 
                                 Click="EditBtnOnClick" />
                         
-                        <Button x:Name="RemoveLocationBtn" 
+                        <Button Grid.Column="2" 
+                                x:Name="RemoveLocationBtn" 
                                 Content="{loc:Localize Action_Remove}" 
                                 Click="RemoveBtnOnClick" />
-                    </StackPanel>
+                    </Grid>
+                    
+                    <ListBox Grid.Row="3" 
+                             ItemsSource="{Binding Directories}" 
+                             SelectedIndex="{Binding SelectedIndex}" />
                 </Grid>
                 
                 <!-- Page 3: All done screen -->
@@ -81,7 +88,7 @@
             </Grid>
             
             <!-- Navigation Footer -->
-            <StackPanel Grid.Row="1">
+            <Grid Grid.Row="1">
                 <Button HorizontalAlignment="Left" 
                         Content="{loc:Localize Action_SkipConfiguration}" 
                         IsVisible="{Binding CanSkip}"
@@ -91,7 +98,7 @@
                         Content="{Binding NextButtonText}" 
                         IsEnabled="{Binding CanGoNext}"
                         Click="NextBtnOnClick" />
-            </StackPanel>
+            </Grid>
         </Grid>
     </Grid>
     

@@ -6,13 +6,14 @@
              x:Class="MusicWaffle.Desktop.Views.Main.PlaybackControls"
              x:DataType="main:PlaybackControlsViewModel">
     
+    <UserControl.Styles>
+        <StyleInclude Source="../../Styles/Window/Main/PlaybackControls.axaml"/>
+    </UserControl.Styles>
+    
     <Grid ColumnDefinitions="0.2*,0.6*,0.2*">
         <!-- Playback controls (previous, play|pause|resume, next) -->
-        <Grid Grid.Column="0">
-            <StackPanel Orientation="Horizontal" 
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Spacing="20">
+        <Grid Grid.Column="0" Classes="playback-controls-grid">
+            <StackPanel>
                 <!-- previous -->
                 <!-- binding to local -->
                 <Button Classes="btn-playback-ctrl" 
@@ -38,15 +39,15 @@
         
         <!-- Progress bar & 'currently playing' information -->
         <Grid Grid.Column="1" 
-              x:Name="ProgressArea"
-              RowDefinitions="Auto,Auto,*" 
-              Margin="10" 
-              Background="Transparent">
+              x:Name="ProgressArea" 
+              RowDefinitions="Auto,Auto,*"
+              Classes="playback-progress-info-grid">
             <Grid.ContextMenu>
                 <ContextMenu>
                     <MenuItem x:Name="ActiveItemLocateInSource" 
                               Header="{loc:Localize Action_LocateInSource}" 
                               Click="ProgressMenuItemOnClick"/>
+                    
                     <MenuItem x:Name="ActiveItemShowInFileManager" 
                               Header="{loc:Localize Action_ShowInFileManager}" 
                               Click="ProgressMenuItemOnClick"/>
@@ -58,46 +59,47 @@
                        TextAlignment="Left" 
                        FontWeight="Bold" 
                        Text="{Binding Queue.ActiveItemFullName}"/>
+            
             <!-- Active track: 'current playtime' / 'total playtime' -->
-            <TextBlock Grid.Row="0" 
-                       TextAlignment="Right">
+            <TextBlock Grid.Row="0" TextAlignment="Right">
                 <TextBlock.Text>
                     <!-- playtime m:ss / total_playtime m:ss -->
                     <MultiBinding StringFormat="{}{0} / {1}">
                         <Binding Converter="{StaticResource TimeFormatConverter}"
                                  Path="#ProgressBarSlider.Value"/>
+                        
                         <Binding Converter="{StaticResource TimeFormatConverter}"
                                  Path="Queue.ActiveItemDuration"/>
                     </MultiBinding>
                 </TextBlock.Text>
             </TextBlock>
+            
             <!-- Active track: album -->
             <TextBlock Grid.Row="1" 
                        TextAlignment="Left" 
                        Opacity="0.4" 
                        Classes="font-m-s"
                        Text="{Binding Queue.ActiveItemAlbum}"/>
+            
             <!-- Progress bar -->
             <Grid Grid.Row="2">
                 <!--'Maximum' must be set before 'Value' for 'session restore playtime' function to work properly!-->
                 <Slider x:Name="ProgressBarSlider" 
-                        Classes="progress-bar-slider" 
                         Maximum="{Binding Queue.Active?.Item.Duration, FallbackValue=0.0001, Mode=OneWay}" 
                         Value="{Binding SliderPosition, Mode=TwoWay}" 
                         SmallChange="5" 
                         LargeChange="30" 
                         behaviors:SliderWheelBehavior.Step="5" 
                         PointerMoved="ProgressBarSliderOnPointerMoved"/>
-                <Popup x:Name="SeekPopup"
-                       Placement="Top"
-                       PlacementTarget="{Binding #ProgressBarSlider}">
+                
+                <Popup x:Name="SeekPopup" PlacementTarget="{Binding #ProgressBarSlider}">
                     <Popup.IsOpen>
                         <MultiBinding Mode="OneWay" Converter="{x:Static BoolConverters.And}">
                             <Binding Path="#ProgressBarSlider.IsPointerOver" />
                             <Binding Path="Queue.ActiveItemIsSeekable" />
                         </MultiBinding>
                     </Popup.IsOpen>
-                    <!-- IsOpen="{Binding #ProgressBarSlider.IsPointerOver}" -->
+                    
                     <Border>
                         <TextBlock x:Name="SeekPopupText"/>
                     </Border>
@@ -106,11 +108,8 @@
         </Grid>
         
         <!-- Playback settings -->
-        <Grid Grid.Column="2">
-            <StackPanel Spacing="5"
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center">
+        <Grid Grid.Column="2" Classes="playback-settings-grid">
+            <StackPanel>
                 <!--Mute/Unmute btn-->
                 <ToggleButton IsChecked="{Binding Player.Muted, Mode=TwoWay}">
                     <!-- grid allows to stack PathIcon-s "on top of each other" -->
@@ -121,27 +120,29 @@
                         <PathIcon Classes="icon-m on-icon" Data="{StaticResource MuteOnIcon}"/>
                     </Grid>
                 </ToggleButton>
+                
                 <!--Volume slider-->
-                <StackPanel Orientation="Horizontal">
+                <StackPanel>
                     <Slider x:Name="VolumeSlider"
-                            Classes="play-volume-slider"
                             Value="{Binding Player.Volume}"
                             SmallChange="1" 
                             LargeChange="10"
                             behaviors:SliderWheelBehavior.Step="1"/>
-                    <Popup Placement="Top"
-                           PlacementTarget="{Binding #VolumeSlider}"
+                    
+                    <Popup PlacementTarget="{Binding #VolumeSlider}" 
                            IsOpen="{Binding #VolumeSlider.IsPointerOver}">
                         <Border>
                             <TextBlock Text="{Binding #VolumeSlider.Value, StringFormat={}{0:F0}%}"/>
                         </Border>
                     </Popup>
                 </StackPanel>
+                
                 <!--Equalizer btn-->
                 <Button Classes="btn-playback-ctrl"
                         Click="EqualizerBtnOnClick">
                     <PathIcon Classes="icon-m" Data="{StaticResource EqualizerIcon}"/>
                 </Button>
+                
                 <!--Repeat btn-->
                 <ToggleButton Classes="toggle-btn-triple" 
                               Command="{Binding ToggleRepeatModeCommand}"
@@ -155,6 +156,7 @@
                         <PathIcon Classes="icon-m indeterminate-icon" Data="{StaticResource RepeatQueueIcon}"/>
                     </Grid>
                 </ToggleButton>
+                
                 <!--Shuffle btn-->
                 <ToggleButton IsChecked="{Binding Queue.ShuffleEnabled, Mode=TwoWay}">
                     <Grid>

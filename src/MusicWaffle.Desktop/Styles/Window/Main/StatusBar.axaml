@@ -1,11 +1,14 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     
-    <Style Selector="TextBlock.status-bar-text">
-        <Setter Property="Background" Value="{DynamicResource StatusBarBackground}" />
-        <Setter Property="Opacity" Value="0.5" />
-        <Setter Property="Padding" Value="10,0" />
-        <Setter Property="TextAlignment" Value="Left" />
+    <Style Selector="Grid.status-bar-grid">
+        <Setter Property="Background" Value="{DynamicResource StatusBarBackground}"/>
+        <Setter Property="Opacity" Value="0.5"/>
+        
+        <Style Selector="^ > TextBlock">
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="TextAlignment" Value="Left"/>
+        </Style>
     </Style>
     
 </Styles>

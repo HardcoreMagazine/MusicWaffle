@@ -12,15 +12,21 @@
         x:Class="MusicWaffle.Desktop.Views.Dialog.TrackPropertyEditor"
         x:DataType="dialog:TrackPropertyEditorViewModel">
     
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/TrackPropertyEditor.axaml"/>
+    </Window.Styles>
+    
     <Window.Resources>
         <!-- buttons of plugins: a row of buttons, the same on every tab -->
         <ItemsPanelTemplate x:Key="PluginEditorActionsPanel">
-            <StackPanel Orientation="Horizontal" Spacing="6" />
+            <StackPanel Orientation="Horizontal" Spacing="5" />
         </ItemsPanelTemplate>
+        
         <DataTemplate x:Key="PluginEditorActionTemplate" x:DataType="dialog:PluginEditorActionViewModel">
             <Button Content="{Binding Text}" 
                     Command="{Binding RunCommand}" />
         </DataTemplate>
+        
         <!-- checkboxes of plugins -->
         <DataTemplate x:Key="PluginEditorToggleTemplate" x:DataType="dialog:PluginEditorToggleViewModel">
             <CheckBox Content="{Binding Text}" 
@@ -95,8 +101,9 @@
                     </Grid>
                 </Grid>
             </TabItem>
+            
             <!-- tags -->
-            <TabItem IsSelected="True" Header="{loc:Localize Common_Tags}">
+            <TabItem IsSelected="True" Header="{loc:Localize Common_Tags}"> 
                 <Grid ColumnDefinitions="Auto,*">
                     <!-- Cover & Ratings -->
                     <Grid Grid.Column="0" Classes="cover-ratings-grid">
@@ -125,12 +132,10 @@
                             <ToggleButton HorizontalAlignment="Left" 
                                           IsChecked="{Binding Track.Data.IsFavorite, Mode=TwoWay}">
                                 <Panel>
-                                    <PathIcon Width="16" 
-                                              Height="16" 
+                                    <PathIcon Classes="icon-s" 
                                               IsVisible="{Binding !$parent[ToggleButton].IsChecked}" 
                                               Data="{StaticResource NonFavoriteIcon}" />
-                                    <PathIcon Width="16" 
-                                              Height="16" 
+                                    <PathIcon Classes="icon-s" 
                                               IsVisible="{Binding $parent[ToggleButton].IsChecked}" 
                                               Data="{StaticResource FavoriteIcon}" />
                                 </Panel>
@@ -191,7 +196,8 @@
                         
                         <TextBlock Grid.Row="8" Grid.Column="0" Text="{loc:Localize Common_Number}" />
                         <Grid Grid.Row="8" Grid.Column="1" ColumnDefinitions="*,Auto,*,Auto,*" ColumnSpacing="10">
-                            <TextBox Grid.Column="0" Text="{Binding Track.Data.Number, Mode=TwoWay}" />
+                            <TextBox Grid.Column="0" 
+                                     Text="{Binding Track.Data.Number, Mode=TwoWay}" />
                             
                             <TextBlock Grid.Column="1" MaxWidth="100" 
                                        Text="{loc:Localize Common_NumberOfTotal}" />
@@ -279,14 +285,14 @@
                                           ItemsSource="{Binding CoverArtActions}" 
                                           ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
                                           ItemTemplate="{StaticResource PluginEditorActionTemplate}" />
+                            
                             <ItemsControl Grid.Column="1" 
                                           HorizontalAlignment="Right" 
                                           ItemsSource="{Binding CoverArtToggles}" 
                                           ItemsPanel="{StaticResource PluginEditorActionsPanel}" 
                                           ItemTemplate="{StaticResource PluginEditorToggleTemplate}" />
                         </Grid>
-                        <!--TODO: low: structure-->
-                        <!--TODO: low: styling-->
+                        
                         <Image Grid.Row="0" 
                                Source="{Binding SelectedPicture, Converter={StaticResource CoverArtConverter}}" />
                         
@@ -299,10 +305,12 @@
                                     <DataTemplate x:DataType="ui:CoverPictureType">
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                             <TextBlock Grid.Column="0" Text="{Binding Name}" />
-                                            <!-- the type has a picture -->
-                                            <TextBlock Grid.Column="1" 
-                                                       Text="●" 
-                                                       IsVisible="{Binding HasPicture}" />
+                                            
+                                            <!-- mark: the type has a picture -->
+                                            <PathIcon Grid.Column="1" 
+                                                      Classes="icon-xxs"
+                                                      IsVisible="{Binding HasPicture}"
+                                                      Data="{StaticResource CircleFilledIcon}"/>
                                         </Grid>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
@@ -311,6 +319,7 @@
                             <Button Grid.Column="1" 
                                     Content="{loc:Localize Action_Edit}" 
                                     Click="ModifyCoverOnClick" />
+                            
                             <Button Grid.Column="2" 
                                     Content="{loc:Localize Action_Remove}" 
                                     Command="{Binding RemovePictureCommand}" />

@@ -25,7 +25,7 @@ namespace MusicWaffle.Desktop.Views.Dialog;
 /// <summary>
 /// Search results in a window of their own (it stays open next to the main window)
 /// </summary>
-internal partial class SearchWindow : Window
+internal partial class Search : Window
 {
     /// <summary>
     /// Opening this many files at once takes a while: ask first
@@ -41,7 +41,7 @@ internal partial class SearchWindow : Window
     private RadioStationPropertyEditor? _radioStationPropertyEditor;
     private PlaylistPropertyEditor? _playlistPropertyEditor;
     
-    public SearchWindow()
+    public Search()
     {
         InitializeComponent();
         ResultsTable.AddHandler(ContextRequestedEvent, TableOnContextRequested, RoutingStrategies.Tunnel);

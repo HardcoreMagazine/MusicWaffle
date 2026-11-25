@@ -4,17 +4,19 @@
              x:Class="MusicWaffle.Desktop.Views.Main.BottomStatusBar"
              x:DataType="vm:MainViewModel">
     
+    <UserControl.Styles>
+        <StyleInclude Source="../../Styles/Window/Main/StatusBar.axaml"/>
+    </UserControl.Styles>
+    
     <Grid ColumnDefinitions="0.5*,0.5*">
-        <Grid Grid.Column="0">
-            <TextBlock Classes="status-bar-text font-s"
-                       TextAlignment="Left"/>
-            <!--TODO: low: add something here later-->
+        <!--TODO: low: add something here later-->
+        <Grid Grid.Column="0" Classes="status-bar-grid">
+            <TextBlock Classes="font-s" TextAlignment="Left"/>
         </Grid>
+        
         <!-- Album & Query playback info -->
-        <Grid Grid.Column="1">
-            <TextBlock Classes="status-bar-text font-s"
-                       TextAlignment="Right"
-                       Text="{Binding BottomStatusBar.Text}">
+        <Grid Grid.Column="1" Classes="status-bar-grid">
+            <TextBlock Classes="font-s" TextAlignment="Right" Text="{Binding BottomStatusBar.Text}">
             </TextBlock>
         </Grid>
     </Grid>

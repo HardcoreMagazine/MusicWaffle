@@ -6,80 +6,85 @@
              x:Class="MusicWaffle.Desktop.Views.Components.PluginsTab"
              x:DataType="vm:SettingsViewModel">
     
-    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
-        <!-- row=0, what the page is for (the same minimum height as a line of the other pages: the text starts at the same place) -->
-        <Grid Grid.Row="0" MinHeight="32">
-            <TextBlock VerticalAlignment="Center" 
-                       TextWrapping="Wrap" 
-                       Text="{loc:Localize Settings_PluginsHint}" />
-        </Grid>
+    <UserControl.Styles>
+        <StyleInclude Source="../../Styles/Window/Component/PluginsTab.axaml"/>
+    </UserControl.Styles>
+    
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Classes="plugins-tab-grid">
+        <!-- page description -->
+        <TextBlock Grid.Row="0" 
+                   VerticalAlignment="Center" 
+                   Text="{loc:Localize Settings_PluginsHint}" />
         
-        <!-- row=1, no plugins -->
+        <!-- no plugins msg -->
         <TextBlock Grid.Row="1" 
-                   TextWrapping="Wrap" 
-                   IsVisible="{Binding !HasPlugins}" 
+                   IsVisible="{Binding !HasPlugins}"
                    Text="{loc:Localize Settings_PluginsNone}" />
         
-        <!-- row=1, the plugins -->
-        <ScrollViewer Grid.Row="1" 
-                      IsVisible="{Binding HasPlugins}" 
-                      VerticalScrollBarVisibility="Auto" 
-                      HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl Margin="0,0,12,0" ItemsSource="{Binding Plugins}">
+        <Button Grid.Row="2" 
+                Content="{loc:Localize Settings_PluginsOpenFolder}" 
+                Click="OpenPluginsFolderBtnOnClick" />
+        
+        <!-- plugins list -->
+        <ScrollViewer Grid.Row="3" IsVisible="{Binding HasPlugins}">
+            <ItemsControl ItemsSource="{Binding Plugins}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="viewModels:PluginItemViewModel">
-                        <!-- on/off (fixed) - the plugin (takes the rest) - settings button (fixed column, so the text 
-                             does not change its width when a plugin starts or stops and the button comes or goes) -->
-                        <Grid Margin="0,0,0,12" ColumnDefinitions="Auto,*,110" ColumnSpacing="8">
+                        <!-- Layout: on/off - the plugin - settings button -->
+                        <Grid ColumnDefinitions="Auto,*,Auto">
                             <CheckBox Grid.Column="0" 
-                                      VerticalAlignment="Top" 
                                       IsChecked="{Binding IsEnabled, Mode=TwoWay}" 
                                       IsEnabled="{Binding CanToggle}" />
                             
-                            <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="2">
-                                <TextBlock TextWrapping="Wrap">
-                                    <Run FontWeight="SemiBold" Text="{Binding Name}" />
-                                    <Run Text="  " />
-                                    <Run Text="{Binding Details}" />
+                            <StackPanel Grid.Column="1">
+                                <Grid ColumnDefinitions="Auto,Auto,Auto">
+                                    <TextBlock Grid.Column="0" 
+                                               Text="{Binding Name}" 
+                                               ToolTip.Tip="{Binding Name}" 
+                                               FontWeight="SemiBold"/>
+                                    
+                                    <TextBlock Grid.Column="1"
+                                               IsVisible="{Binding HasNameAndDetails}"
+                                               Text=" - "/>
+                                    
+                                    <TextBlock Grid.Column="2" 
+                                               Text="{Binding Details}"
+                                               ToolTip.Tip="{Binding Details}"/>
+                                </Grid>
+                                
+                                <TextBlock MaxLines="2"
+                                           TextTrimming="CharacterEllipsis"
+                                           IsVisible="{Binding HasDescription}"
+                                           Text="{Binding Description}">
+                                    <ToolTip.Tip>
+                                        <TextBlock Text="{Binding Description}"
+                                                   TextTrimming="None"
+                                                   TextWrapping="Wrap"
+                                                   MaxLines="0" />
+                                    </ToolTip.Tip>
                                 </TextBlock>
                                 
-                                <TextBlock TextWrapping="Wrap" 
-                                           MaxLines="2" 
-                                           TextTrimming="CharacterEllipsis" 
-                                           IsVisible="{Binding HasDescription}" 
-                                           ToolTip.Tip="{Binding Description}" 
-                                           Text="{Binding Description}" />
-                                
-                                <TextBlock TextWrapping="Wrap" 
-                                           MaxLines="2" 
+                                <TextBlock MaxLines="2" 
                                            TextTrimming="CharacterEllipsis" 
                                            ToolTip.Tip="{Binding StatusText}" 
                                            Text="{Binding StatusText}" />
                                 
                                 <TextBlock Classes="font-s" 
-                                           TextWrapping="Wrap" 
+                                           ToolTip.Tip="{Binding PermissionsText}" 
                                            Text="{Binding PermissionsText}" />
                             </StackPanel>
                             
                             <!-- opens the settings page the plugin declared in a window of its own (only while it runs) -->
                             <Button Grid.Column="2" 
-                                    VerticalAlignment="Top" 
                                     HorizontalAlignment="Stretch" 
-                                    HorizontalContentAlignment="Center" 
                                     IsVisible="{Binding HasSettings}" 
-                                    Content="{loc:Localize Plugins_Settings}" 
+                                    Content="{loc:Localize Common_Settings}" 
                                     Click="PluginSettingsBtnOnClick" />
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
-        
-        <!-- row=2 -->
-        <Button Grid.Row="2" 
-                HorizontalAlignment="Left" 
-                Content="{loc:Localize Settings_PluginsOpenFolder}" 
-                Click="OpenPluginsFolderBtnOnClick" />
     </Grid>
     
 </UserControl>

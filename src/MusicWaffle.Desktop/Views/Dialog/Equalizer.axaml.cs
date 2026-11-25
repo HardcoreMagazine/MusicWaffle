@@ -1,12 +1,13 @@
 ﻿using System;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 
 namespace MusicWaffle.Desktop.Views.Dialog;
 
-public partial class EqualizerWindow : Window
+public partial class Equalizer : Window
 {
-    public EqualizerWindow()
+    public Equalizer()
     {
         InitializeComponent();
     }
@@ -19,5 +20,10 @@ public partial class EqualizerWindow : Window
         {
             vm.Save();
         }
+    }
+    
+    private void ApplyBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        Close();
     }
 }

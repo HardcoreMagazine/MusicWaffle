@@ -8,7 +8,6 @@ using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Database.Preferences;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;

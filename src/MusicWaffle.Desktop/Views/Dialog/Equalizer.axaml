@@ -1,0 +1,146 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialog="clr-namespace:MusicWaffle.Desktop.ViewModels.Dialog"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
+        xmlns:player="clr-namespace:MusicWaffle.Desktop.Models.Player"
+        xmlns:behaviors="clr-namespace:MusicWaffle.Desktop.Behaviors"
+        CanResize="False"
+        Width="600"
+        Height="500"
+        WindowStartupLocation="CenterOwner"
+        Title="{loc:Localize Dialog_Equalizer}"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.Equalizer"
+        x:DataType="dialog:EqualizerViewModel">
+    
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/Equalizer.axaml"/>
+    </Window.Styles>
+    
+    <Grid Classes="equalizer-main-grid" RowDefinitions="Auto,*,Auto">
+        <!-- on/off toggle, presets box -->
+        <Grid Grid.Row="0" Classes="equalizer-controls-grid" ColumnDefinitions="Auto,*,Auto,Auto">
+            <!-- on/off toggle -->
+            <CheckBox Grid.Column="0"
+                      Content="{loc:Localize Equalizer_On}"
+                      IsChecked="{Binding IsEqualizerEnabled}"/>
+            
+            <!-- blank space -->
+            <TextBlock Grid.Column="1"/>
+            
+            <!-- "preset" text -->
+            <TextBlock Grid.Column="2"
+                       Text="{loc:Localize Equalizer_Preset}"/>
+            
+            <!-- presets -->
+            <ComboBox Grid.Column="3"
+                      PlaceholderText="{loc:Localize Equalizer_Custom}"
+                      IsEnabled="{Binding IsEqualizerEnabled}"
+                      ItemsSource="{Binding Presets}"
+                      SelectedItem="{Binding SelectedPreset}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="player:EqualizerPreset">
+                        <TextBlock Text="{Binding Name}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </Grid>
+        
+        <!-- preamp, bands, L-R balance, playback speed settings -->
+        <Grid Grid.Row="1" Classes="equalizer-settings-grid" RowDefinitions="*,Auto,Auto">
+            <!-- preamp, bands -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*" IsEnabled="{Binding IsEqualizerEnabled}">
+                <!-- preamp -->
+                <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto">
+                    <TextBlock Grid.Row="0" Text="{Binding PreampText}"/>
+                    
+                    <Slider Grid.Row="1" 
+                            Minimum="-12" 
+                            Maximum="12" 
+                            TickFrequency="0.5" 
+                            SmallChange="0.5" 
+                            LargeChange="3" 
+                            behaviors:SliderWheelBehavior.Step="0.5" 
+                            Value="{Binding Preamp}"/>
+                    
+                    <TextBlock Grid.Row="2" Text="{loc:Localize Equalizer_Preamp}"/>
+                </Grid>
+                
+                <!-- bands -->
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Bands}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <!-- <StackPanel Orientation="Horizontal" Spacing="5"/> -->
+                            <UniformGrid Rows="1"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="dialog:EqualizerBandViewModel">
+                            <Grid RowDefinitions="Auto,*,Auto">
+                                <TextBlock Grid.Row="0" Text="{Binding GainText}"/>
+                                
+                                <Slider Grid.Row="1"
+                                        Minimum="-12"
+                                        Maximum="12"
+                                        TickFrequency="0.5"
+                                        SmallChange="0.5"
+                                        LargeChange="3"
+                                        behaviors:SliderWheelBehavior.Step="0.5"
+                                        Value="{Binding Gain}"/>
+                                
+                                <TextBlock Grid.Row="2" Text="{Binding Label}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+            
+            <Separator Grid.Row="1"/>
+            
+            <!-- L-R balance, playback speed -->
+            <!-- column #3 has absolute width because element binding is mutable (changeable) -->
+            <Grid Grid.Row="2" RowDefinitions="*,*" ColumnDefinitions="Auto,*,75">
+                <!-- L-R (ear) balance -->
+                <TextBlock Grid.Column="0" Grid.Row="0" Text="{loc:Localize Equalizer_Balance}"/>
+                <Slider Grid.Column="1" Grid.Row="0" 
+                        VerticalAlignment="Center" 
+                        IsSnapToTickEnabled="True" 
+                        Minimum="-1" 
+                        Maximum="1" 
+                        TickFrequency="0.05" 
+                        SmallChange="0.05" 
+                        LargeChange="0.25" 
+                        behaviors:SliderWheelBehavior.Step="0.05" 
+                        Value="{Binding Balance}"/>
+                <TextBlock Grid.Column="2" Grid.Row="0" Text="{Binding BalanceText}"/>
+                
+                <!-- playback speed-->
+                <TextBlock Grid.Column="0" Grid.Row="1" Text="{loc:Localize Equalizer_Speed}"/>
+                <Slider Grid.Column="1" Grid.Row="1" 
+                        VerticalAlignment="Center" 
+                        IsSnapToTickEnabled="True" 
+                        Minimum="-1" 
+                        Maximum="1" 
+                        TickFrequency="0.01" 
+                        SmallChange="0.01" 
+                        LargeChange="0.1" 
+                        behaviors:SliderWheelBehavior.Step="0.05" 
+                        Value="{Binding SpeedPosition}"/>
+                <TextBlock Grid.Column="2" Grid.Row="1" Text="{Binding SpeedText}"/>
+            </Grid>
+        </Grid>
+        
+        <!-- control buttons -->
+        <Grid Grid.Row="2">
+            <Button HorizontalAlignment="Left"
+                    Content="{loc:Localize Action_Reset}"
+                    Command="{Binding ResetAllCommand}"/>
+            
+            <Button HorizontalAlignment="Right"
+                    Content="{loc:Localize Action_Apply}"
+                    Click="ApplyBtnOnClick"/>
+        </Grid>
+    </Grid>
+    
+    
+</Window>

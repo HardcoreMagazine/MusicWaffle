@@ -1,0 +1,32 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:components="clr-namespace:MusicWaffle.Desktop.Views.Components">
+    
+    <Style Selector="Grid.header-search-grid > Grid">
+        <Setter Property="MaxWidth" Value="600"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="ColumnSpacing" Value="10"/>
+        
+        <Style Selector="^ > components|SearchBox">
+            <!-- matches "font-s" -->
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        
+        <Style Selector="^ > Button">
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            
+            <!-- matches "font-s" -->
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </Style>
+    
+    <Style Selector="Grid.header-shortcuts-grid">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        
+        <Style Selector="^ > Button">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+    </Style>
+    
+</Styles>

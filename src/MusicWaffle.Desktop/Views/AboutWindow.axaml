@@ -8,9 +8,11 @@
         Title="{loc:Localize Dialog_AboutApp, StringFormat='MusicWaffle - {0}'}" 
         x:Class="MusicWaffle.Desktop.Views.AboutWindow">
     
-    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" 
-          Classes="about-window-grid">
-        
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/About.axaml"/>
+    </Window.Styles>
+    
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Classes="about-window-grid">
         <TextBlock Grid.Row="0" 
                    Classes="font-l" 
                    Text="MusicWaffle" />

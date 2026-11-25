@@ -1,31 +1,65 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     
-    <!-- Special sliders -->
-    <Style Selector="Slider">
-        <!-- Progress bar -->
-        <Style Selector="^.progress-bar-slider">
-            <Setter Property="Orientation" Value="Horizontal" />
-            <Setter Property="Minimum" Value="0" /> <!-- in <double> seconds -->
-            <Setter Property="Maximum" Value="0" /> <!-- in <double> seconds -->
-            <Setter Property="TickFrequency" Value="1" /> <!-- in <double> seconds -->
-            <Setter Property="IsSnapToTickEnabled" Value="True" />
-            <Setter Property="VerticalAlignment" Value="Top"/>
-            <Setter Property="Padding" Value="0,0,0,10" /> <!-- forces slider to be on top -->
-        </Style>
+    <Style Selector="Grid.playback-controls-grid > StackPanel">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Spacing" Value="20"/>
+    </Style>
+    
+    <Style Selector="Grid.playback-progress-info-grid">
+        <Setter Property="Margin" Value="10"/>
+        <Setter Property="Background" Value="Transparent"/>
         
-        <!-- Volume -->
-        <Style Selector="^.play-volume-slider">
-            <Setter Property="Minimum" Value="0" />
-            <Setter Property="Maximum" Value="100" />
-            <Setter Property="TickFrequency" Value="1" />
-            <Setter Property="IsSnapToTickEnabled" Value="True" /> <!-- trying to avoid floating point errors -->
-            <Setter Property="Width" Value="70" />
+        <!-- Progress bar -->
+        <Style Selector="^ > Grid">
+            <Style Selector="^ Slider">
+                <Setter Property="Orientation" Value="Horizontal" />
+                <!-- in <double> seconds: -->
+                <Setter Property="Minimum" Value="0" />
+                <!-- in <double> seconds: -->
+                <Setter Property="Maximum" Value="0" />
+                <!-- in <double> seconds: -->
+                <Setter Property="TickFrequency" Value="1" />
+                <Setter Property="IsSnapToTickEnabled" Value="True" />
+                <Setter Property="VerticalAlignment" Value="Top"/>
+                <!-- forces slider to be on top (inside the main window border): -->
+                <Setter Property="Padding" Value="0,0,0,10" />
+            </Style>
             
-            <!-- special (smaller) thumb size -->
-            <Style Selector="^ /template/ Thumb">
-                <Setter Property="Width" Value="11" />
-                <Setter Property="Height" Value="11" />
+            <Style Selector="^ Popup">
+                <Setter Property="Placement" Value="Top" />
+            </Style>
+        </Style>
+    </Style>
+    
+    <Style Selector="Grid.playback-settings-grid > StackPanel">
+        <Setter Property="Spacing" Value="5"/>
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        
+        <!-- Volume slider -->
+        <Style Selector="^ > StackPanel">
+            <Setter Property="Orientation" Value="Horizontal" />
+            
+            <Style Selector="^ > Slider">
+                <Setter Property="Minimum" Value="0" />
+                <Setter Property="Maximum" Value="100" />
+                <Setter Property="TickFrequency" Value="1" />
+                <Setter Property="IsSnapToTickEnabled" Value="True" />
+                <Setter Property="Width" Value="70" />
+                
+                <!-- special (smaller) thumb size -->
+                <Style Selector="^ > /template/ Thumb">
+                    <Setter Property="Width" Value="11" />
+                    <Setter Property="Height" Value="11" />
+                </Style>
+            </Style>
+            
+            <Style Selector="^ Popup">
+                <Setter Property="Placement" Value="Top" />
             </Style>
         </Style>
     </Style>

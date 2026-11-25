@@ -1,0 +1,20 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <Style Selector="Grid.choice-grid">
+        <Setter Property="Margin" Value="15"/>
+        <Setter Property="RowSpacing" Value="10"/>
+        
+        <Style Selector="^ Grid TextBlock#Detail">
+            <Setter Property="ToolTip.Tip" 
+                    Value="{ReflectionBinding Text, RelativeSource={RelativeSource Self}}"/>
+        </Style>
+        
+        <Style Selector="^ StackPanel">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Spacing" Value="10"/>
+        </Style>
+    </Style>
+    
+</Styles>

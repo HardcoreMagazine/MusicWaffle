@@ -12,6 +12,10 @@
         x:Class="MusicWaffle.Desktop.Views.SettingsWindow"
         x:DataType="vm:SettingsViewModel">
     
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Settings.axaml"/>
+    </Window.Styles>
+    
     <Grid RowDefinitions="*,Auto" Classes="settings-window-grid">
         <TabControl Grid.Row="0" 
                     SelectionChanged="OnTabSelectionChanged">
@@ -25,43 +29,47 @@
                     </Grid.ColumnDefinitions>
                     
                     <TextBlock Grid.Row="0" Grid.Column="0" 
-                               Text="{loc:Localize Settings_Language}" />
+                               Text="{loc:Localize Settings_Language}"/>
                     
                     <ComboBox Grid.Row="0" Grid.Column="1" 
                               ItemsSource="{Binding Languages}"
                               DisplayMemberBinding="{Binding DisplayName}"
-                              SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}" />
+                              SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"/>
                     
                     <TextBlock Grid.Row="1" Grid.Column="0"
-                               Text="{loc:Localize Settings_Theme}" />
+                               Text="{loc:Localize Settings_Theme}"/>
                     
                     <ComboBox Grid.Row="1" Grid.Column="1" 
                               ItemsSource="{Binding Themes}"
                               DisplayMemberBinding="{Binding DisplayName}" 
-                              SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" />
+                              SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"/>
                     
                     <TextBlock Grid.Row="2" Grid.Column="0"
-                               Text="{loc:Localize Settings_PlaylistsDirectory}" />
+                               Text="{loc:Localize Settings_PlaylistsDirectory}"/>
                     
-                    <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto">
-                        <TextBox Grid.Column="0" 
-                                 Text="{Binding Snapshot.General.PlaylistsDirectory}" />
-                        <Button Grid.Column="1" 
+                    <Grid Grid.Row="2" Grid.Column="1" RowDefinitions="*,Auto">
+                        <TextBox Grid.Row="0" 
+                                 Text="{Binding Snapshot.General.PlaylistsDirectory, Mode=TwoWay}"/>
+                        
+                        <Button Grid.Row="1" 
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
                                 Content="{loc:Localize Action_Browse}" 
-                                Click="PlaylistsDirectoryBtnOnClick" />
+                                Click="PlaylistsDirectoryBtnOnClick"/>
                     </Grid>
-                    
-                    <!-- <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"  -->
-                    <!--           IsChecked="{Binding Snapshot.General.CheckForUpdatesOnStartup, Mode=TwoWay}"  -->
-                    <!--           Content="{loc:Localize Settings_CheckForUpdatesOnStartup}" /> -->
                     
                     <CheckBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" 
                               IsChecked="{Binding Snapshot.General.ConfirmMoveOnDragDrop, Mode=TwoWay}" 
-                              Content="{loc:Localize Settings_ConfirmMoveOnDragAndDrop}" />
+                              Content="{loc:Localize Settings_ConfirmMoveOnDragAndDrop}"/>
                     
                     <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
                               IsChecked="{Binding Snapshot.General.ConfirmAppCloseOnPlaying, Mode=TwoWay}" 
-                              Content="{loc:Localize Settings_ConfirmCloseWhenPlaying}" />
+                              Content="{loc:Localize Settings_ConfirmCloseWhenPlaying}"/>
+                    
+                    <!--TODO: high: auto update service TBA prior public release -->
+                    <!--<CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
+                              IsChecked="{Binding Snapshot.General.CheckForUpdatesOnStartup, Mode=TwoWay}"
+                              Content="{loc:Localize Settings_CheckForUpdatesOnStartup}"/>-->
                 </Grid>
             </TabItem>
             
@@ -74,19 +82,19 @@
                                 <DataTemplate DataType="settings:HotkeyBinding">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Grid.Column="0" 
-                                                   Text="{Binding Action, Converter={StaticResource HotkeyActionConverter}}" />
+                                                   Text="{Binding Action, Converter={StaticResource HotkeyActionConverter}}"/>
                                         
                                         <StackPanel Grid.Column="1">
                                             <Border Tag="{Binding}" 
                                                     DoubleTapped="HotkeyItemOnDoubleClick" >
-                                                <TextBlock Text="{Binding DisplayText}" />
+                                                <TextBlock Text="{Binding DisplayText}"/>
                                             </Border>
                                             
                                             <Button Focusable="False" 
                                                     Tag="{Binding}" 
                                                     ToolTip.Tip="{loc:Localize Message_ClearHotkey}" 
                                                     Click="ClearHotkeyOnClick">
-                                                <PathIcon Classes="icon-xxs" Data="{StaticResource CloseIcon}" />
+                                                <PathIcon Classes="icon-xxs" Data="{StaticResource CloseIcon}"/>
                                             </Button>
                                         </StackPanel>
                                     </Grid>
@@ -102,49 +110,54 @@
                 <Grid RowDefinitions="Auto,Auto,Auto">
                     <CheckBox Grid.Row="0" 
                               Content="{loc:Localize Settings_SaveTimeOnShutdown}"
-                              IsChecked="{Binding Snapshot.Player.SaveActiveTrackPlaytime, Mode=TwoWay}" />
+                              IsChecked="{Binding Snapshot.Player.SaveActiveTrackPlaytime, Mode=TwoWay}"/>
                     
                     <CheckBox Grid.Row="1" 
                               Content="{loc:Localize Settings_BeginPlaybackOnDPC}" 
-                              IsChecked="{Binding Snapshot.Player.BeginPlayOnDoubleClick, Mode=TwoWay}" />
+                              IsChecked="{Binding Snapshot.Player.BeginPlayOnDoubleClick, Mode=TwoWay}"/>
                     
                     <CheckBox Grid.Row="2" 
                               Content="{loc:Localize Settings_RestartOnPreviousAfterX}" 
-                              IsChecked="{Binding Snapshot.Player.RestartOnPreviousAfterXSeconds, Mode=TwoWay}" />
+                              IsChecked="{Binding Snapshot.Player.RestartOnPreviousAfterXSeconds, Mode=TwoWay}"/>
                 </Grid>
             </TabItem>
             
             <!-- INTERFACE SETTINGS -->
             <TabItem Header="{loc:Localize Settings_Interface}">
-                <Grid RowDefinitions="Auto">
-                    <Button Content="{loc:Localize Settings_ResetGUIPreferences}" Click="ResetInterfaceBtnOnClick" />
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
+                    <TextBlock Grid.Row="0" 
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextHighlightForeground}"
+                               HorizontalAlignment="Center"
+                               Text="{loc:Localize Settings_ResetGUIPreferences}"/>
+                    
+                    <Button Grid.Row="1" 
+                            HorizontalAlignment="Center"
+                            Content="{loc:Localize Action_Reset}" 
+                            Click="ResetInterfaceBtnOnClick"/>
                 </Grid>
             </TabItem>
             
             <!-- SCANNER SETTINGS -->
             <TabItem Header="{loc:Localize Settings_Scanner}">
-                <Grid RowDefinitions="Auto,*,Auto">
+                <Grid RowDefinitions="Auto,Auto,*">
                     <TextBlock Grid.Row="0" 
-                               Text="{loc:Localize Settings_FoldersToScan}" />
+                               Text="{loc:Localize Settings_FoldersToScan}"/>
                     
-                    <ListBox Grid.Row="1" 
+                    <Grid Grid.Row="1" ColumnDefinitions="*,*,*" Classes="scan-settings-btn-grid">
+                        <Button Grid.Column="0" Content="{loc:Localize Action_Add}" Click="AddScanPathBtnOnClick"/>
+                        <Button Grid.Column="1" Content="{loc:Localize Action_Edit}" Click="EditScanPathBtnOnClick"/>
+                        <Button Grid.Column="2" Content="{loc:Localize Action_Remove}" Click="RemoveScanPathBtnOnClick"/>
+                    </Grid>
+                    
+                    <ListBox Grid.Row="2" 
+                             Classes="scan-settings-listbox"
                              ItemsSource="{Binding Snapshot.Player.DeepScanPaths}" 
-                             SelectedIndex="{Binding SelectedScanPathIndex}" />
-                    
-                    <StackPanel Grid.Row="2">
-                        <Button Content="{loc:Localize Action_Add}" 
-                                Click="AddScanPathBtnOnClick" />
-                        
-                        <Button Content="{loc:Localize Action_Edit}" 
-                                Click="EditScanPathBtnOnClick" />
-                        
-                        <Button Content="{loc:Localize Action_Remove}" 
-                                Click="RemoveScanPathBtnOnClick" />
-                    </StackPanel>
+                             SelectedIndex="{Binding SelectedScanPathIndex}"/>
                 </Grid>
             </TabItem>
             
-            <!-- Devices: playback device; audio streaming devices -->
+            <!-- DEVICES -->
             <TabItem Header="{loc:Localize Settings_Devices}">
                 <Grid RowDefinitions="Auto">
                     <Grid.ColumnDefinitions>
@@ -153,25 +166,27 @@
                     </Grid.ColumnDefinitions>
                     
                     <TextBlock Grid.Column="0" 
-                               Text="{loc:Localize Settings_PlaybackDevice}" />
+                               Text="{loc:Localize Settings_PlaybackDevice}"/>
                     
                     <ComboBox Grid.Column="1" 
                               ItemsSource="{Binding AvailableDevices}" 
                               SelectedItem="{Binding SelectedDevice}" 
-                              DisplayMemberBinding="{Binding Name}" />
+                              DisplayMemberBinding="{Binding Name}"/>
                 </Grid>
             </TabItem>
             
-            <!-- Plugins -->
+            <!-- PLUGINS -->
             <TabItem x:Name="PluginsTabItem" Header="{loc:Localize Settings_Plugins}">
-                <components:PluginsTab />
+                <components:PluginsTab/>
             </TabItem>
         </TabControl>
         
+        <!-- CONTROL BUTTONS-->
         <StackPanel Grid.Row="1">
-            <Button Content="{loc:Localize Action_Reset}" Click="ResetBtnOnClick" />
-            <Button Content="{loc:Localize Action_Apply}" Click="ApplyBtnOnClick" />
-            <Button Content="{loc:Localize Action_Cancel}" Click="CancelBtnOnClick" IsCancel="True" />
+            <!--TODO: med: question remains - what does the reset button reset?-->
+            <Button Content="{loc:Localize Action_Reset}" Click="ResetBtnOnClick"/>
+            <Button Content="{loc:Localize Action_Apply}" Click="ApplyBtnOnClick"/>
+            <Button Content="{loc:Localize Action_Cancel}" Click="CancelBtnOnClick" IsCancel="True"/>
         </StackPanel>
     </Grid>
     

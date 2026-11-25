@@ -1,0 +1,50 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <Style Selector="Grid.plugins-tab-grid">
+        <Setter Property="RowSpacing" Value="10"/>
+        <Setter Property="Margin" Value="10"/>
+        
+        <Style Selector="^ > Button">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        
+        <!-- all text blocks -->
+        <Style Selector="^ TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        
+        <Style Selector="^ > ScrollViewer">
+            <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+            
+            <Style Selector="^ /template/ ScrollContentPresenter#PART_ContentPresenter">
+                <Setter Property="CornerRadius" Value="5"/>
+            </Style>
+            
+            <Style Selector="^ > ItemsControl > ContentPresenter">
+                <Setter Property="Margin" Value="10"/>
+                
+                <Style Selector="^ > Grid">
+                    <Setter Property="ColumnSpacing" Value="5"/>
+                    
+                    <Style Selector="^ > StackPanel">
+                        <Setter Property="Orientation" Value="Vertical"/>
+                        <Setter Property="Spacing" Value="5"/>
+                    </Style>
+                    
+                    <Style Selector="^ > CheckBox">
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                    </Style>
+                    
+                    <Style Selector="^ > Button">
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
+</Styles>

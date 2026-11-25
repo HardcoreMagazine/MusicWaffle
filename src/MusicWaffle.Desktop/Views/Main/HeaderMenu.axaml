@@ -4,6 +4,10 @@
              xmlns:components="clr-namespace:MusicWaffle.Desktop.Views.Components"
              x:Class="MusicWaffle.Desktop.Views.Main.HeaderMenu">
     
+    <UserControl.Styles>
+        <StyleInclude Source="../../Styles/Window/Main/HeaderMenu.axaml"/>
+    </UserControl.Styles>
+    
     <Grid ColumnDefinitions="0.2*,0.6*,0.2*">
         <!-- Window Title Bar & Menu-->
         <Grid Grid.Column="0">
@@ -31,7 +35,7 @@
                             <MenuItem Header="{loc:Localize DockMenu_ManagePlugins}" 
                                       Click="ManagePluginsBtnOnClick"/>
                             <!-- the commands of the plugins go below -->
-                            <Separator x:Name="PluginsMenuSeparator" IsVisible="False" />
+                            <Separator x:Name="PluginsMenuSeparator" IsVisible="False"/>
                         </MenuItem>
                     </MenuItem>
                     
@@ -49,32 +53,27 @@
             </DockPanel>
         </Grid>
         
-        <Grid Grid.Column="1">
+        <Grid Grid.Column="1" Classes="header-search-grid">
             <!-- Search: Enter opens the search window with the typed text -->
-            <Grid MaxWidth="480" 
-                  VerticalAlignment="Center" 
-                  ColumnDefinitions="*,Auto" 
-                  ColumnSpacing="4">
-                <components:SearchBox x:Name="HeaderSearchBox" 
-                                      Grid.Column="0" 
-                                      Height="20" 
-                                      FontSize="12" 
+            <Grid ColumnDefinitions="*,Auto">
+                <components:SearchBox Grid.Column="0" 
+                                      x:Name="HeaderSearchBox" 
                                       Watermark="{loc:Localize Search_Placeholder}" 
                                       GotFocus="HeaderSearchBoxOnGotFocus" 
                                       Submitted="HeaderSearchBoxOnSubmitted" 
-                                      Escaped="HeaderSearchBoxOnEscaped" />
+                                      Escaped="HeaderSearchBoxOnEscaped"/>
+                
                 <Button Grid.Column="1" 
-                        Height="20" 
-                        MinHeight="0" 
-                        Padding="8,0" 
-                        FontSize="12" 
                         Content="{loc:Localize Action_Search}" 
-                        Click="SearchBtnOnClick" />
+                        Click="SearchBtnOnClick"/>
             </Grid>
         </Grid>
         
-        <Grid Grid.Column="2">
-            <!--TODO: low: shortcuts here (e.g. 'settings' - gear icon)-->
+        <Grid Grid.Column="2" Classes="header-shortcuts-grid">
+            <!-- another "open settings" shortcut -->
+            <Button Click="SettingsBtnOnClick" ToolTip.Tip="{loc:Localize Common_Settings}">
+                <PathIcon Classes="icon-s-m" Data="{StaticResource GearIcon}"/>
+            </Button>
         </Grid>
     </Grid>
     

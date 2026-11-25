@@ -12,7 +12,7 @@ namespace MusicWaffle.Desktop.Views.Components;
 
 public partial class PluginsTab : UserControl
 {
-    private PluginSettingsWindow? _pluginSettings;
+    private PluginSettings? _pluginSettings;
     
     public PluginsTab()
     {
@@ -32,7 +32,7 @@ public partial class PluginsTab : UserControl
             // one window at a time: the settings of another plugin replace the open ones
             _pluginSettings?.Close();
             
-            var window = new PluginSettingsWindow(plugin);
+            var window = new PluginSettings(plugin);
             window.Closed += (_, _) =>
             {
                 if (ReferenceEquals(_pluginSettings, window))

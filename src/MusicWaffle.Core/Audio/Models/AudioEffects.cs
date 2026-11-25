@@ -24,7 +24,11 @@ public sealed class AudioEffects
         2000f,
         4000f,
         8000f,
-        16000f
+        16000f,
+        // 24000f,
+        // 32000f,
+        // 48000f,
+        // 64000f,
     ];
 
     /// <summary>

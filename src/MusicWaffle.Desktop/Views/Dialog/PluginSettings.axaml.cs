@@ -10,17 +10,17 @@ namespace MusicWaffle.Desktop.Views.Dialog;
 /// The settings page of one plugin ("Settings" button of the plugin row). The window is not modal:
 /// the plugin may show its own dialogs while it is open. DataContext = the row of the plugin
 /// </summary>
-internal partial class PluginSettingsWindow : Window
+internal partial class PluginSettings : Window
 {
-    private PluginSettingsWindow()
+    private PluginSettings()
     {
         InitializeComponent();
     }
 
-    public PluginSettingsWindow(PluginItemViewModel plugin) : this()
+    public PluginSettings(PluginItemViewModel plugin) : this()
     {
         DataContext = plugin;
-        Title = $"{plugin.Name} - {LocalizationManager.Instance["Plugins_Settings"]}";
+        Title = $"{plugin.Name} - {LocalizationManager.Instance["Common_Settings"]}";
         
         plugin.PropertyChanged += OnPluginPropertyChanged;
         Closed += (_, _) => plugin.PropertyChanged -= OnPluginPropertyChanged;

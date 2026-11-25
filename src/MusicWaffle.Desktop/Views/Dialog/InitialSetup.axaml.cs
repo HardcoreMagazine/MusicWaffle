@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using MusicWaffle.Desktop.Services;
 using MusicWaffle.Desktop.Services.Library;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Localization;
@@ -14,8 +13,8 @@ namespace MusicWaffle.Desktop.Views.Dialog;
 
 public partial class InitialSetup : Window
 {
-    private readonly string _homeDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-    private readonly StringComparer _scm = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+    private static readonly StringComparer SCM = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+    private static readonly string HomeDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     
     public InitialSetup()
     {
@@ -39,8 +38,8 @@ public partial class InitialSetup : Window
     {
         if (DataContext is InitialSetupViewModel vm)
         {
-            var folderPath = await PickFolderAsync(_homeDirectory);
-            if (!string.IsNullOrWhiteSpace(folderPath) && !vm.Directories.Contains(folderPath, _scm))
+            var folderPath = await PickFolderAsync(HomeDir);
+            if (!string.IsNullOrWhiteSpace(folderPath) && !vm.Directories.Contains(folderPath, SCM))
             {
                 vm.Directories.Add(folderPath);
                 vm.SelectedIndex = vm.Directories.Count - 1;
@@ -56,9 +55,9 @@ public partial class InitialSetup : Window
             if (index >= 0 && index < vm.Directories.Count)
             {
                 var currentPath = vm.Directories[index];
-                var startFolder = Directory.Exists(currentPath) ? currentPath : _homeDirectory;
+                var startFolder = Directory.Exists(currentPath) ? currentPath : HomeDir;
                 var folderPath = await PickFolderAsync(startFolder);
-                if (!string.IsNullOrWhiteSpace(folderPath) && !vm.Directories.Contains(folderPath, _scm))
+                if (!string.IsNullOrWhiteSpace(folderPath) && !vm.Directories.Contains(folderPath, SCM))
                 {
                     vm.Directories[index] = folderPath;
                 }

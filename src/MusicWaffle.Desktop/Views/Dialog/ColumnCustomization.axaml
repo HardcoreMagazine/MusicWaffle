@@ -10,6 +10,10 @@
         x:Class="MusicWaffle.Desktop.Views.Dialog.ColumnCustomization"
         x:DataType="vm:ColumnCustomizationViewModel">
     
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/CustomizeTableColumns.axaml"/>
+    </Window.Styles>
+    
     <Grid RowDefinitions="*,Auto" Classes="main-table-column-customization-dialog">
         <!-- Column lists, actions block -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
@@ -18,6 +22,7 @@
                 <TextBlock Grid.Row="0" 
                            Classes="font-b"
                            Text="{loc:Localize Settings_AvailableColumns}" />
+                
                 <ListBox Grid.Row="1"
                          ItemsSource="{Binding AvailableColumns}"
                          SelectedItem="{Binding SelectedAvailableItem}"
@@ -41,6 +46,7 @@
                         </PathIcon.RenderTransform>
                     </PathIcon>
                 </Button>
+                
                 <!-- active items: order: down -->
                 <Button ToolTip.Tip="{loc:Localize Message_MoveDown}" 
                         Command="{Binding MoveDownCommand}">
@@ -50,6 +56,7 @@
                         </PathIcon.RenderTransform>
                     </PathIcon>
                 </Button>
+                
                 <!-- available to active -->
                 <Button ToolTip.Tip="{loc:Localize Message_ToActive}" 
                         Command="{Binding MoveToActiveCommand}">
@@ -59,6 +66,7 @@
                         </PathIcon.RenderTransform>
                     </PathIcon>
                 </Button>
+                
                 <!-- active to available -->
                 <Button ToolTip.Tip="{loc:Localize Message_ToAvailable}" 
                         Command="{Binding MoveToAvailableCommand}">
@@ -75,6 +83,7 @@
                 <TextBlock Grid.Row="0" 
                            Classes="font-b"
                            Text="{loc:Localize Settings_ActiveColumns}" />
+                
                 <ListBox Grid.Row="1"
                          ItemsSource="{Binding ActiveColumns}"
                          SelectedItem="{Binding SelectedActiveItem}"
@@ -92,6 +101,7 @@
         <StackPanel Grid.Row="1">
             <Button Content="{loc:Localize Action_Apply}" 
                     Click="OnApplyClick" />
+            
             <Button Content="{loc:Localize Action_Cancel}" 
                     Click="OnCancelClick" 
                     IsCancel="True" />

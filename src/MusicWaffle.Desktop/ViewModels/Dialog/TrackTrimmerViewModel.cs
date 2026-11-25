@@ -166,7 +166,7 @@ internal partial class TrackTrimmerViewModel : ViewModelBase
             if (_preview != null)
             {
                 // plays from the play head, at the end of the range it starts over
-                if (PlayHead >= End - 0.05d)
+                if (PlayHead >= End - 0.01d)
                 {
                     PlayHead = Start;
                 }

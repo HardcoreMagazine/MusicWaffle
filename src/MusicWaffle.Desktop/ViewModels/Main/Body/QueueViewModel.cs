@@ -73,10 +73,22 @@ internal partial class QueueViewModel : ViewModelBase,
                 else
                 {
                     // non-local item -> live data from the stream when present;
-                    // else stored title + [genre/book name/podcast name/series name]
-                    return !string.IsNullOrWhiteSpace(_playerService.NowPlaying)
-                        ? _playerService.NowPlaying
-                        : $"{_playerService.StreamName ?? Active.Item.Title} [{Active.Item.SubTitle}]";
+                    // else stored title + [genre/book name/podcast name/series name - when exists]
+                    if (!string.IsNullOrWhiteSpace(_playerService.NowPlaying))
+                    {
+                        return _playerService.NowPlaying;
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrWhiteSpace(Active.Item.SubTitle))
+                        {
+                            return $"{_playerService.StreamName ?? Active.Item.Title} [{Active.Item.SubTitle}]";
+                        }
+                        else
+                        {
+                            return $"{_playerService.StreamName ?? Active.Item.Title}";
+                        }
+                    }
                 }
             }
             else
@@ -742,9 +754,9 @@ internal partial class QueueViewModel : ViewModelBase,
                 queueItem = new QueueItem(item);
                 
                 var idx = ActiveIndex;
-                // active is null -> insert last
+                // active is null or the last item -> append (the last one is not played again after the new one)
                 // else -> insert in place of active
-                Items.Insert(idx >= 0 ? idx : Items.Count, queueItem);
+                Items.Insert(idx >= 0 && idx < Items.Count - 1 ? idx : Items.Count, queueItem);
             }
             
             SetActive(queueItem);
@@ -801,9 +813,9 @@ internal partial class QueueViewModel : ViewModelBase,
         var entries = items.Select(x => new QueueItem(x)).ToList();
         
         var idx = ActiveIndex;
-        // active is null -> insert last
+        // active is null or the last item -> append (the last one is not played again after the new ones)
         // else -> insert in place of active
-        var at = idx >= 0 ? idx : Items.Count;
+        var at = idx >= 0 && idx < Items.Count - 1 ? idx : Items.Count;
         foreach (var entry in entries)
         {
             Items.Insert(at++, entry);

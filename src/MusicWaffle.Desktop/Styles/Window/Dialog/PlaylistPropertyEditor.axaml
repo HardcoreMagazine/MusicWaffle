@@ -1,0 +1,36 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <Style Selector="Grid.playlist-editor-grid">
+        <Setter Property="Margin" Value="15"/>
+        <Setter Property="RowSpacing" Value="10"/>
+        
+        <Style Selector="^ > TextBox">
+            <Setter Property="ToolTip.Tip" 
+                    Value="{ReflectionBinding Text, RelativeSource={RelativeSource Self}}"/>
+        </Style>
+        
+        <Style Selector="^ > ListBox">
+            <Setter Property="CornerRadius" Value="5"/>
+            
+            <Style Selector="^ ListBoxItem">
+                <!-- selected item(s) background -->
+                <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}"/>
+                </Style>
+                
+                <Style Selector="^ > Grid > TextBlock">
+                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                    <Setter Property="ToolTip.Tip" 
+                            Value="{ReflectionBinding Text, RelativeSource={RelativeSource Self}}"/>
+                </Style>
+            </Style>
+            
+        </Style>
+        
+        <Style Selector="^ > Grid">
+            <Setter Property="ColumnSpacing" Value="10"/>
+        </Style>
+    </Style>
+    
+</Styles>

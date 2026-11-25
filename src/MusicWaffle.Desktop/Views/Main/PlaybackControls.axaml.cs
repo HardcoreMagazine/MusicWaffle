@@ -146,7 +146,7 @@ internal partial class PlaybackControls : UserControl
         {
             if (TopLevel.GetTopLevel(this) is Window { DataContext: MainViewModel vm } root)
             {
-                _equalizerWindow = new EqualizerWindow
+                _equalizerWindow = new Equalizer
                 {
                     DataContext = new EqualizerViewModel(vm.SettingsService, vm.PlayerService)
                 };

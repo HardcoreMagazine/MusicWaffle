@@ -1,0 +1,64 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <Style Selector="Grid.equalizer-main-grid">
+        <Setter Property="Margin" Value="15"/>
+        <Setter Property="RowSpacing" Value="10"/>
+        
+        <Style Selector="^ Grid.equalizer-controls-grid">
+            <Setter Property="ColumnSpacing" Value="10"/>
+            
+            <Style Selector="^ ComboBox">
+                <Setter Property="MinWidth" Value="150"/>
+            </Style>
+            
+            <Style Selector="^ > TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+        </Style>
+        
+        <Style Selector="^ Grid.equalizer-settings-grid">
+            <Setter Property="RowSpacing" Value="10"/>
+            
+            <Style Selector="^ > Separator">
+                <Setter Property="Margin" Value="0,10"/>
+            </Style>
+            
+            <Style Selector="^ > Grid">
+                <Setter Property="ColumnSpacing" Value="10"/>
+                <Setter Property="RowSpacing" Value="10"/>
+                
+                <Style Selector="^ > TextBlock">
+                    <Setter Property="VerticalAlignment" Value="Center"/>
+                </Style>
+                
+                <Style Selector="^ > Grid">
+                    <Style Selector="^ TextBlock">
+                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                    </Style>
+                    
+                    <Style Selector="^ Slider">
+                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                        <Setter Property="Orientation" Value="Vertical"/>
+                        <Setter Property="IsSnapToTickEnabled" Value="True"/>
+                        <Setter Property="TickPlacement" Value="Outside"/>
+                    </Style>
+                </Style>
+                
+                <Style Selector="^ > ItemsControl > ContentPresenter > Grid">
+                    <Style Selector="^ TextBlock">
+                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                    </Style>
+                    
+                    <Style Selector="^ Slider">
+                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                        <Setter Property="Orientation" Value="Vertical"/>
+                        <Setter Property="IsSnapToTickEnabled" Value="True"/>
+                        <Setter Property="TickPlacement" Value="Outside"/>
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
+</Styles>

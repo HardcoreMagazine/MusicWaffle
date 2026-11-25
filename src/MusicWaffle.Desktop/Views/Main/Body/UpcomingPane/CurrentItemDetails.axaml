@@ -6,32 +6,39 @@
              x:Class="MusicWaffle.Desktop.Views.Main.Body.UpcomingPane.CurrentItemDetails"
              x:DataType="body:QueueViewModel">
     
-    <Grid>
-        <TabControl Classes="nav-tabbed-info"
-                    SelectedIndex="{Binding GUISettings.SelectedInfoTabIndex, Mode=TwoWay}">
-            <TabItem Classes="tab-item-info-general" 
-                     Header="{loc:Localize Navigation_MediaInformation}">
+    <UserControl.Styles>
+        <StyleInclude Source="/Styles/Window/Main/Body/NavigationPanel.axaml"/>
+    </UserControl.Styles>
+    
+    <Grid Classes="current-item-details">
+        <TabControl SelectedIndex="{Binding GUISettings.SelectedInfoTabIndex, Mode=TwoWay}">
+            <TabItem Classes="tab-item-info-general" Header="{loc:Localize Navigation_MediaInformation}">
                 <Grid>
-                    <Grid  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="12">
-                    <TextBlock Grid.Row="0"
-                               Text="{Binding Active?.Title}" />
-                    <TextBlock Grid.Row="1"
-                               Text="{Binding Active?.SubTitle}" />
-                    <TextBlock Grid.Row="2" 
-                               Text="{Binding ActiveItemAlbum}" />
-                    <TextBlock Grid.Row="3" 
-                               Text="{Binding ActiveItemDateCreated}" />
-                    <TextBlock Grid.Row="4"
-                               Classes="font-s"
-                               Text="{Binding ActiveItemDetails}" />
-                    <Image Grid.Row="5"
-                           Source="{Binding ActiveItemCoverArt, Converter={StaticResource CoverArtConverter}}"
-                           IsVisible="{Binding ActiveItemIsTrack}"/>
+                    <Grid Margin="12" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0"
+                                   Text="{Binding Active?.Title}"/>
+                        
+                        <TextBlock Grid.Row="1"
+                                   Text="{Binding Active?.SubTitle}"/>
+                        
+                        <TextBlock Grid.Row="2" 
+                                   Text="{Binding ActiveItemAlbum}"/>
+                        
+                        <TextBlock Grid.Row="3" 
+                                   Text="{Binding ActiveItemDateCreated}"/>
+                        
+                        <TextBlock Grid.Row="4"
+                                   Classes="font-s"
+                                   Text="{Binding ActiveItemDetails}"/>
+                        
+                        <Image Grid.Row="5"
+                               Source="{Binding ActiveItemCoverArt, Converter={StaticResource CoverArtConverter}}"
+                               IsVisible="{Binding ActiveItemIsTrack}"/>
                     </Grid>
                 </Grid>
             </TabItem>
-            <TabItem Classes="tab-item-info-lyrics" 
-                     Header="{loc:Localize Common_Lyrics}">
+            
+            <TabItem Classes="tab-item-info-lyrics" Header="{loc:Localize Common_Lyrics}">
                 <Grid IsVisible="{Binding ActiveItemIsTrack}">
                     <Grid x:Name="LyricsGrid" DoubleTapped="LyricGridOnDoubleClick">
                         <Grid.ContextMenu>
@@ -40,12 +47,12 @@
                                 <MenuItem x:Name="LyricGridEnableEdit" 
                                           Header="{loc:Localize Action_Edit}" 
                                           Click="LyricGridMenuItemOnClick" 
-                                          IsVisible="{Binding !LyricEditMode, Mode=TwoWay}" />
+                                          IsVisible="{Binding !LyricEditMode, Mode=TwoWay}"/>
                                 <!-- shown by the code: the file needs unsynchronized lyrics of its own -->
                                 <MenuItem x:Name="LyricGridMapLyrics" 
                                           Header="{loc:Localize Action_MapLyrics}" 
                                           Click="LyricGridMenuItemOnClick" 
-                                          IsVisible="False" />
+                                          IsVisible="False"/>
                             </ContextMenu>
                         </Grid.ContextMenu>
                         
@@ -53,8 +60,9 @@
                         <Grid IsVisible="{Binding !LyricEditMode, Mode=TwoWay}">
                             <!-- No lyrics / Unsynced lyrics -->
                             <ScrollViewer IsVisible="{Binding ActiveItemLyrics?.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
-                                <TextBlock Text="{Binding ActiveItemLyrics?.UnsyncedLyricsOrPlaceholder}" />
+                                <TextBlock Text="{Binding ActiveItemLyrics?.UnsyncedLyricsOrPlaceholder}"/>
                             </ScrollViewer>
+                            
                             <!-- Synced lyrics -->
                             <ListBox x:Name="LyricsListBox"
                                      IsVisible="{Binding ActiveItemLyrics?.SyncedLyrics, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -64,7 +72,7 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate DataType="lyrics:SyncLyricLine">
                                         <TextBlock Classes.activeLyric="{Binding IsActive}"
-                                                   Text="{Binding Text}" />
+                                                   Text="{Binding Text}"/>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
@@ -74,9 +82,9 @@
                         <Grid IsVisible="{Binding LyricEditMode, Mode=TwoWay}">
                             <TextBox x:Name="LyricsEditBox" 
                                      AcceptsReturn="True" 
-                                     TextWrapping="Wrap"
-                                     KeyDown="LyricsEditBoxOnKeyDown"
-                                     LostFocus="LyricsEditBoxOnLostFocus"
+                                     TextWrapping="Wrap" 
+                                     KeyDown="LyricsEditBoxOnKeyDown" 
+                                     LostFocus="LyricsEditBoxOnLostFocus" 
                                      Text="{Binding EditableLyricsText, Mode=TwoWay}">
                                 <TextBox.ContextMenu>
                                     <ContextMenu x:Name="LyricsEditModeContextMenu" Closed="LyricsEditModeContextMenuOnClosed">
@@ -84,11 +92,11 @@
                                         <MenuItem x:Name="LyricsGridSaveChange" 
                                                   Header="{loc:Localize Action_Apply}" 
                                                   Click="LyricGridMenuItemOnClick" 
-                                                  IsVisible="{Binding LyricEditMode, Mode=TwoWay}" />
+                                                  IsVisible="{Binding LyricEditMode, Mode=TwoWay}"/>
                                         <MenuItem x:Name="LyricsGridCancelChange" 
                                                   Header="{loc:Localize Action_Cancel}" 
                                                   Click="LyricGridMenuItemOnClick" 
-                                                  IsVisible="{Binding LyricEditMode, Mode=TwoWay}" />
+                                                  IsVisible="{Binding LyricEditMode, Mode=TwoWay}"/>
                                     </ContextMenu>
                                 </TextBox.ContextMenu>
                             </TextBox>

@@ -3,95 +3,107 @@
         xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
         xmlns:ps="clr-namespace:MusicWaffle.Desktop.ViewModels.PluginSettings"
         xmlns:pm="clr-namespace:MusicWaffle.Plugins.Models;assembly=MusicWaffle.Plugins"
-        Width="460" 
-        Height="520" 
+        Width="500" 
+        Height="550" 
         CanResize="False"
         CanMinimize="False"
         WindowStartupLocation="CenterOwner"
-        x:Class="MusicWaffle.Desktop.Views.Dialog.PluginSettingsWindow"
+        x:Class="MusicWaffle.Desktop.Views.Dialog.PluginSettings"
         x:DataType="vm:PluginItemViewModel">
     
-    <Grid Classes="dialog">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" 
-                      HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl Margin="0,0,12,0" ItemsSource="{Binding SettingsItems}">
+    <Window.Styles>
+        <StyleInclude Source="../../Styles/Window/Dialog/PluginSettings.axaml"/>
+    </Window.Styles>
+    
+    <Grid Classes="plugin-settings-grid">
+        <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding SettingsItems}">
                 <ItemsControl.DataTemplates>
                     <DataTemplate DataType="ps:PluginHeadingItemViewModel">
-                        <TextBlock Margin="0,8,0,0" 
-                                   FontWeight="Bold" 
-                                   Text="{Binding Label}" />
+                        <TextBlock FontWeight="Bold" 
+                                   Classes="font-b"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,5"
+                                   Text="{Binding Label}"/>
                     </DataTemplate>
                     
                     <DataTemplate DataType="ps:PluginToggleItemViewModel">
-                        <StackPanel Orientation="Vertical" Margin="0,4">
+                        <StackPanel Orientation="Vertical" Margin="0,5">
                             <CheckBox Content="{Binding Label}" 
-                                      IsChecked="{Binding Value, Mode=TwoWay}" />
+                                      IsChecked="{Binding Value, Mode=TwoWay}"/>
+                            
                             <TextBlock Classes="font-s" 
                                        TextWrapping="Wrap" 
                                        IsVisible="{Binding HasDescription}" 
-                                       Text="{Binding Description}" />
+                                       Text="{Binding Description}"/>
                         </StackPanel>
                     </DataTemplate>
                     
                     <DataTemplate DataType="ps:PluginTextItemViewModel">
-                        <StackPanel Orientation="Vertical" Margin="0,4">
-                            <TextBlock Text="{Binding Label}" />
+                        <StackPanel Orientation="Vertical" Margin="0,5">
+                            <TextBlock Text="{Binding Label}"/>
+                            
                             <TextBox PasswordChar="{Binding PasswordChar}" 
                                      PlaceholderText="{Binding Placeholder}" 
-                                     Text="{Binding Value, Mode=TwoWay}" />
+                                     Text="{Binding Value, Mode=TwoWay}"/>
+                            
                             <TextBlock Classes="font-s" 
                                        TextWrapping="Wrap" 
                                        IsVisible="{Binding HasDescription}" 
-                                       Text="{Binding Description}" />
+                                       Text="{Binding Description}"/>
                         </StackPanel>
                     </DataTemplate>
                     
                     <DataTemplate DataType="ps:PluginNumberItemViewModel">
-                        <StackPanel Orientation="Vertical" Margin="0,4">
-                            <TextBlock Text="{Binding Label}" />
+                        <StackPanel Orientation="Vertical" Margin="0,5">
+                            <TextBlock Text="{Binding Label}"/>
+                            
                             <NumericUpDown HorizontalAlignment="Left" 
-                                           MinWidth="140" 
+                                           MinWidth="150" 
                                            Minimum="{Binding Minimum}" 
                                            Maximum="{Binding Maximum}" 
                                            Increment="{Binding Step}" 
                                            FormatString="{Binding Format}" 
-                                           Value="{Binding Value, Mode=TwoWay}" />
+                                           Value="{Binding Value, Mode=TwoWay}"/>
+                            
                             <TextBlock Classes="font-s" 
                                        TextWrapping="Wrap" 
                                        IsVisible="{Binding HasDescription}" 
-                                       Text="{Binding Description}" />
+                                       Text="{Binding Description}"/>
                         </StackPanel>
                     </DataTemplate>
                     
                     <DataTemplate DataType="ps:PluginChoiceItemViewModel">
-                        <StackPanel Orientation="Vertical" Margin="0,4">
-                            <TextBlock Text="{Binding Label}" />
-                            <ComboBox HorizontalAlignment="Left" 
-                                      MinWidth="200" 
+                        <StackPanel Orientation="Vertical" Margin="0,5">
+                            <TextBlock Text="{Binding Label}"/>
+                            <ComboBox HorizontalAlignment="Stretch" 
                                       ItemsSource="{Binding Choices}" 
                                       SelectedItem="{Binding Selected, Mode=TwoWay}">
+                                
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="pm:SettingChoice">
-                                        <TextBlock Text="{Binding Label}" />
+                                        <TextBlock Text="{Binding Label}"/>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
+                            
                             <TextBlock Classes="font-s" 
                                        TextWrapping="Wrap" 
                                        IsVisible="{Binding HasDescription}" 
-                                       Text="{Binding Description}" />
+                                       Text="{Binding Description}"/>
                         </StackPanel>
                     </DataTemplate>
                     
                     <DataTemplate DataType="ps:PluginButtonItemViewModel">
-                        <StackPanel Orientation="Vertical" Margin="0,4">
+                        <StackPanel Orientation="Vertical" Margin="0,5">
                             <Button HorizontalAlignment="Left" 
                                     Content="{Binding Label}" 
-                                    Command="{Binding RunCommand}" />
+                                    Command="{Binding RunCommand}"/>
+                            
                             <TextBlock Classes="font-s" 
                                        TextWrapping="Wrap" 
                                        IsVisible="{Binding HasDescription}" 
-                                       Text="{Binding Description}" />
+                                       Text="{Binding Description}"/>
                         </StackPanel>
                     </DataTemplate>
                 </ItemsControl.DataTemplates>
