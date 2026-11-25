@@ -111,7 +111,12 @@ internal partial class EqualizerViewModel : ViewModelBase
     [RelayCommand]
     private void ResetAll()
     {
-        Load(new AudioEffects());
+        // "Equalizer enabled" is the user's switch, not a value to reset
+        var eef = new AudioEffects
+        {
+            EqualizerEnabled = IsEqualizerEnabled
+        };
+        Load(eef);
         Store();
     }
     
