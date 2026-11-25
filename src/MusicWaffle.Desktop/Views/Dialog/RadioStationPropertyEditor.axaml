@@ -52,7 +52,7 @@
             <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" 
                        TextWrapping="Wrap" 
                        ToolTip.Tip="{Binding $self.Text}" 
-                       IsVisible="{Binding !UpdateFailed}" 
+                       IsVisible="{Binding UpdateFailed}" 
                        Text="{loc:Localize Message_StationNotSaved}"/>
         </Grid>
         
