@@ -89,13 +89,13 @@ To see everything a color touches, change it, restart the app and look.
 | `StatusBarBackground` | The status bar |
 | `ActiveItemBackground` | The item that is playing now |
 | `SelectedItemBackground` | The items you have selected |
-|
+
 
 ## Rules
 
-- `Type` must be exactly `"Dark"` or `"Light"`, with a capital first letter and the quotes.
+- `Type` must be `"Dark"` or `"Light"`, with a capital first letter and the quotes.
 - `DisplayName` must be unique: different from every other theme, including the built-in ones.
-- Keep all ten lines. A theme with a missing or empty name or color is skipped.
+- Keep all ten lines. A theme with a missing or empty `DisplayName` or color is skipped.
 - Colors are written as `"#RRGGBB"`: a `#` and six letters or digits (`0`-`9`, `A`-`F`). Use six digits, not eight.
   - To find a color, search the web for "color picker", choose a color and copy its code.
   - A color that cannot be read is replaced by a fully transparent one, and the app keeps working. A transparent background shows what is behind it, and transparent text cannot be seen.

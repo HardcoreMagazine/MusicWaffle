@@ -11,6 +11,7 @@ The GUI layer of the MusicWaffle, built on Avalonia UI framework (MVVM)
 - `Services/`: Dependency injection services and business logic helpers
 - `Behaviors/`: Custom interactions / behaviors for UI elements
 - `Converters/`: XAML value converters for data binding
+- `Controls/`: Custom controls (star rating, trim slider)
 - `Styles/`: View styles and theme definitions 
 - `Themes/`: Application themes (JSON)
 - `Assets/`: Images, icons, and other static resources
@@ -69,13 +70,13 @@ There are three kinds of themes in the project:
 ```
 
 Where:
-- "**Type**": either "**Dark**" or "**Light**" - theme base color (note: case-sensitive)
-- "**DisplayName**": a name for the theme; what will be displayed inside Settings
+- "**Type**": either "**Dark**" or "**Light**" - theme base color (case-sensitive).
+- "**DisplayName**": a name for the theme; what will be displayed inside Settings.
 
 
 ---
 Developer note: **in the future** I want to add a theme generator inside the app, 
-so anyone may customize the looks & create themes with a few clicks of a button - but currently it's no the priority.
+so anyone may customize the looks & create themes with a few clicks of a button - but currently it's not the priority.
 
 
 ### Sharing themes

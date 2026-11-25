@@ -10,7 +10,7 @@ Something does not work, or looks wrong? Please report it.
 
 ## 2. Save the logs
 
-The app keeps a log file for each day && version. 
+The app keeps a log file for each day and version. 
 It records the app version, your system name and version, and what went wrong. 
 This is what's needed to find the cause.
 

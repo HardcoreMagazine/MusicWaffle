@@ -83,7 +83,7 @@ The empty line between two groups of lines is part of the structure. Keep it.
 - If you need a quote `"` inside a text, write it as `\"`.
 - Keys are case-sensitive: `Navigation_All` and `navigation_all` are different.
 - The file name must be the language code and nothing else. A file with a wrong name can stop all languages from showing up.
-- Save with UTF-8 encoding, so that letters like `ä`, `ж` or `日` are show correctly.
+- Save with UTF-8 encoding, so that letters like `ä`, `ж` or `日` are shown correctly.
 
 
 ## Menu shortcut letters

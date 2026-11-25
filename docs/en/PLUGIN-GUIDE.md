@@ -135,17 +135,17 @@ A plugin is ordinary .NET code and runs with the rights of the user. Permissions
 | `author` | no | Shown to the user |
 | `description` | no | One line about what the plugin does |
 | `apiVersion` | yes | The plugin API the plugin was built for. Must be `1` |
-| `minAppVersion` | no | The oldest application the plugin works with, written like `0.77.1` |
-| `entry` | yes | The file name of the main library, such as `MyPlugin.dll`. A name only, no folders |
+| `minAppVersion` | no | The oldest application the plugin works with, written like `0.77.1`: two to four numbers separated by dots |
+| `entry` | yes | The file name of the main library, ending in `.dll`, such as `MyPlugin.dll`. A name only, no folders |
 | `platforms` | no | Where the plugin can run: `linux-x64`, `win-x64`, or just `linux` or `win`. Empty or missing means everywhere |
 | `permissions` | no | What the plugin needs ([6. Permissions](#6-permissions)). Empty or missing means nothing |
 
 ### Rules of the file
 
-- Names of fields are not case sensitive. Comments (`//`) and trailing commas are allowed.
+- Names of fields are NOT case-sensitive. Comments (`//`) and trailing commas are allowed.
 - Permissions are trimmed and lowercased, and a repeated one counts once.
 - `apiVersion`, `minAppVersion` and `platforms` are checked before the plugin starts. A plugin that fails the check is **Incompatible** and is never started ([18. Statuses, failures and auto-disable](#18-statuses-failures-and-auto-disable)).
-- A `plugin.json` that cannot be read is not a plugin at all. The folder is skipped, and the reason is written to the application log.
+- A `plugin.json` that cannot be read, or has a missing or wrong field, is not a plugin at all. The folder is skipped, and the reason is written to the application log.
 - When two folders have the same `id`, the first one in alphabetical order is used and the other is skipped, with a line in the log.
 
 A template with every field is in [B. plugin.json template](#b-pluginjson-template).

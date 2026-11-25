@@ -8,6 +8,7 @@ The backend part of MusicWaffle, provides audio playback, application persistenc
 - `Audio/`: Contains the primary audio playback logic, including `BassAudioPlayer`
 - `Database/`: Handles data persistence, such as player state and application preferences
 - `Diagnostics/`: Logging utilities
+- `Search/`: The search engine: query language, parser and matcher for tracks, radio stations and playlists
 
 
 ## External Dependencies
@@ -15,7 +16,6 @@ The backend part of MusicWaffle, provides audio playback, application persistenc
 - [BASS libraries](https://www.un4seen.com/index.php) - unmanaged resource / 3rd party / pre-compiled C libraries - used for audio
 - **ManagedBass, ManagedBass.Fx**: The underlying C library wrappers for audio processing
 - **Entity Framework Core (Sqlite)**: Local database & persistence layer
-- **Newtonsoft.Json**: Data serialization/de-serialization, used with SQLite for persistence
 
 
 ## Licensing

@@ -30,6 +30,7 @@ No personal data is collected.
 - 10-band equalizer, stereo balance and playback speed (0.2x to 3x) for local tracks.
 - Shows file info (default) or lyrics next to the playing track. Switch between them in one click.
 - Plain text and line-by-line synchronized (LRC) lyrics.
+- Lyrics mapper: add timings to plain lyrics by hand while the track plays, and save them as synchronized (LRC) lyrics.
 
 ### 📚 Library Management
 
@@ -53,11 +54,12 @@ No personal data is collected.
 
 - Extend the app with plugins: add features, tools and menu items.
 - New plugins are off by default. Enable them in Settings → Plugins.
+- Official plugins available: AutoTagger, CoverArtFinder and LyricsFinder.
+- A plugin may send data over the network. The official plugins say what they send in their READMEs.
 - **NOTE**: A plugin has the same access to your files as the app itself, so *install plugins only from authors you trust*.
 
 ### 🚧 Planned & In Development
 
-- Official Plugins: auto-tagger, cover art, unsynced-to-LRC lyrics mapper.
 - SoundCloud and Spotify search.
 - Support for more file formats (audio & playlists).
 - In-app theme generator.
@@ -146,7 +148,7 @@ dotnet build
 
 **Run**
 ```
-dotnet run --project MusicWaffle.Desktop
+dotnet run --project src/MusicWaffle.Desktop
 ```
 
 
