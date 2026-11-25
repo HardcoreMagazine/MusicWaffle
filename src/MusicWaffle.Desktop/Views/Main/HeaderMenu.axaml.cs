@@ -191,6 +191,9 @@ internal partial class HeaderMenu : UserControl
                 
                 await LibraryScannerService.DeepScanDirectories(vm.SettingsService.Live.Player.DeepScanPaths.ToArray());
                 
+                // the tables on screen are snapshots: ask them to reload (an open folder too)
+                WeakReferenceMessenger.Default.Send(new Messages.LibraryChanged());
+                
                 if (wasPlaying)
                 {
                     vm.PlayerService.Playing = true;

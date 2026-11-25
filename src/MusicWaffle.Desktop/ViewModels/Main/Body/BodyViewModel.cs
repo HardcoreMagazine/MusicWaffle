@@ -73,6 +73,14 @@ internal partial class BodyViewModel : ViewModelBase,
         {
             _ = ShowAsync(target, () => LoadRows(target), ++_requestId);
         }
+        else
+        {
+            // a folder lists the files on the disk: new ones can be in it
+            if (ContentTable.Target == NavigationTarget.LocalComputer && Navigation.Explorer.SelectedNode is { } node)
+            {
+                Navigation.Explorer.Refresh(node.FullPath);
+            }
+        }
     }
     
     public void Receive(Messages.FolderContentChanged message)
