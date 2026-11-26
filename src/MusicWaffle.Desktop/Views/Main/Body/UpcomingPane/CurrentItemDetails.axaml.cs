@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Plugins.Models;
@@ -47,14 +46,9 @@ internal partial class CurrentItemDetails : UserControl
     {
         if (DataContext is QueueViewModel vm)
         {
-            vm.ActiveLyricChanged -= OnActiveLyricChanged;
-            vm.ActiveLyricChanged += OnActiveLyricChanged;
+            vm.ActiveLyricChanged -= ScrollToLyric;
+            vm.ActiveLyricChanged += ScrollToLyric;
         }
-    }
-
-    private void OnActiveLyricChanged(SyncLyricLine activeLine)
-    {
-        Dispatcher.UIThread.Post(() => ScrollToLyric(activeLine), DispatcherPriority.Loaded);
     }
 
     private void ScrollToLyric(SyncLyricLine activeLine)
@@ -62,21 +56,18 @@ internal partial class CurrentItemDetails : UserControl
         var index = LyricsListBox.Items.IndexOf(activeLine);
         if (index >= 0)
         {
-            const double lineHeightPx = 23d;
-            var containerHeight = LyricsListBox.Bounds.Height;
-            var visibleLines = containerHeight > 0 ? Math.Max(4, (int)(containerHeight / lineHeightPx)) : 4;
-            var halfViewport = visibleLines / 2;
-            var topIndex = Math.Max(0, index - halfViewport);
-            var bottomIndex = Math.Min(LyricsListBox.Items.Count - 1, index + halfViewport);
-            var bottomItem = LyricsListBox.Items[bottomIndex];
-            var topItem = LyricsListBox.Items[topIndex];
-            if (bottomItem != null)
+            if (LyricsListBox.ContainerFromIndex(index) is { } row
+                && LyricsListBox.Scroll is ScrollViewer scroll
+                && row.TranslatePoint(new Point(0, row.Bounds.Height / 2), scroll) is { } rowCenter)
             {
-                LyricsListBox.ScrollIntoView(bottomItem);
+                // keeps the active line in the middle: moves by its distance from the center of the viewport
+                // (the offset is limited by the ScrollViewer itself, the start and the end of the lyrics need no care)
+                scroll.Offset = scroll.Offset.WithY(scroll.Offset.Y + rowCenter.Y - scroll.Viewport.Height / 2);
             }
-            if (topItem != null)
+            else
             {
-                LyricsListBox.ScrollIntoView(topItem);
+                // the line is not on screen (a seek far away, a new item): the only case that needs the list to build it
+                LyricsListBox.ScrollIntoView(activeLine);
             }
         }
     }

@@ -33,7 +33,11 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     [ObservableProperty] private string? _streamName; // station name sent by the stream
     
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    // the synced lyrics follow this clock; "Normal": layout and render work must not delay its ticks
+    private readonly DispatcherTimer _timer = new(DispatcherPriority.Normal)
+    {
+        Interval = TimeSpan.FromMilliseconds(100)
+    };
     private SettingsService SettingsService { get; init; }
     private Dictionary<NavigationTarget, IPlayer> _players = [];
     private IPlayer? _player; // current active player
