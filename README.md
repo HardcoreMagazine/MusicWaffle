@@ -154,6 +154,6 @@ dotnet run --project src/MusicWaffle.Desktop
 
 ## ⚖️ License
 
-Licensed under [AGPL-3](LICENSE.md).
+Licensed under the [AGPL-3](LICENSE.md).
 
-NOTE: Third-party dependencies may have their own licensing requirements.
+Note that **dependencies may have their own specific licensing requirements**

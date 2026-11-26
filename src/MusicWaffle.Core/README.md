@@ -23,4 +23,3 @@ The backend part of MusicWaffle, provides audio playback, application persistenc
 This project is licensed under the [AGPL-3 License](LICENSE.md)
 
 Note that **dependencies may have their own specific licensing requirements**
-

@@ -23,6 +23,8 @@ Contracts may only grow within same major API version.
 - Guides: [quick start](../../docs/en/PLUGIN-QUICKSTART.md), [full reference](../../docs/en/PLUGIN-GUIDE.md)
 - Changing this project often means updating the guides
 
-## License
+## Licensing
 
-Licensed under [AGPL-3](LICENSE.md).
+This project is licensed under the [AGPL-3 License](LICENSE.md)
+
+Note that **dependencies may have their own specific licensing requirements**

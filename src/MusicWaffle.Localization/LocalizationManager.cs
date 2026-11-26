@@ -20,7 +20,6 @@ public sealed class LocalizationManager : INotifyPropertyChanged
     
     private readonly string _translationsDir;
     private Dictionary<string, string> _localizableStrings = [];
-    private bool _initialized = false;
     
     private LocalizationManager()
     {
@@ -28,24 +27,23 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         GetTranslations();
     }
     
-    public string Initialize(string preferredCulture)
+    /// <summary>
+    /// Loads the language at startup, before the views bind to it.
+    /// First run: the language of the system when the app has a translation for it, otherwise "preferredCulture".
+    /// Every other run: "preferredCulture", the language the user has chosen
+    /// </summary>
+    /// <returns>Language code that was loaded</returns>
+    public string Initialize(string preferredCulture, bool isFirstRun)
     {
-        if (!_initialized)
-        {
-            var localCulture = CultureInfo.CurrentCulture.Name;
-            
-            var targetCulture = AvailableLanguages.FirstOrDefault(x => x.Code == localCulture) != null
-                ? localCulture
-                : preferredCulture;
-            
-            LoadCulture(targetCulture); // ensure preferred translation is loaded before AXAML views bind
-            
-            return targetCulture;
-        }
-        else
-        {
-            return preferredCulture;
-        }
+        var localCulture = CultureInfo.CurrentCulture.Name;
+        
+        var targetCulture = isFirstRun && AvailableLanguages.Any(x => x.Code == localCulture)
+            ? localCulture
+            : preferredCulture;
+        
+        LoadCulture(targetCulture);
+        
+        return targetCulture;
     }
     
     public void LoadCulture(string localeCode)

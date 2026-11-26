@@ -41,8 +41,12 @@ internal partial class App : Application
         SettingsService = new SettingsService();
         
         // load localizations && refresh preferred locale
+        // (first run: the language of the system when the app has it; next runs: the one the user saved)
         var localeChange = SettingsService.GetLiveSnapshot();
-        localeChange.General.LocaleCode = LocalizationManager.Instance.Initialize(SettingsService.Live.General.LocaleCode);
+        
+        localeChange.General.LocaleCode = 
+            LocalizationManager.Instance.Initialize(SettingsService.Live.General.LocaleCode, !SettingsService.Live.General.Initialized);
+        
         if (localeChange.General.LocaleCode != SettingsService.Live.General.LocaleCode)
         {
             SettingsService.Apply(localeChange, true, false, false);

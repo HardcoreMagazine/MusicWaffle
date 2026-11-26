@@ -1,6 +1,6 @@
 # MusicWaffle.Localization
 
-A lightweight localization system for MusicWaffle using JSON files
+A lightweight localization system for MusicWaffle using JSON.
 
 
 ## Features
@@ -29,10 +29,13 @@ A lightweight localization system for MusicWaffle using JSON files
 
 <!-- Binding with string format -->
 <TextBlock Text="{loc:Localize About, StringFormat='MusicWaffle - {0}'}" />
+
+<!-- Binding with string format and escape character -->
+<TextBlock Text="{loc:Localize About, StringFormat='{}{0} - MusicWaffle'}" />
 ```
 
 
-### Code-behind / C#
+### Code-behind / C# Bindings
 
 ```csharp
 string welcomeMessage = LocalizationManager.Instance["Dialog_ConfirmAction"];
@@ -52,9 +55,13 @@ To add a new language, place a `.json` file in this folder naming it after the f
 
 - Translation keys are **case-sensitive**
 - When the key is missing - locale manager will return `[requested_key]` in its place
-- `LocalizationManager.Instance.Initialize(preferredCulture)` must be called on startup to set the initial language
+- `LocalizationManager.Instance.Initialize(preferredCulture, isFirstRun)` must be called on startup to set the initial language. 
+  On the first run it takes the language of the system when there is a translation for it, otherwise `preferredCulture`. 
+  On every other run it loads `preferredCulture` - the language the user selected
 
 
-## [AGPL-3 License](LICENSE.md)
+## Licensing
 
+This project is licensed under the [AGPL-3 License](LICENSE.md)
 
+Note that **dependencies may have their own specific licensing requirements**

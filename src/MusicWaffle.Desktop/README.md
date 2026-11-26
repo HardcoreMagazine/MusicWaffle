@@ -86,6 +86,8 @@ In order to make your theme permanent (integrated into the project, available to
 - If your merge / PR request is accepted - theme will be included in the next release
 
 
+## Licensing
 
-## [AGPL-3 License](LICENSE.md)
+This project is licensed under the [AGPL-3 License](LICENSE.md)
 
+Note that **dependencies may have their own specific licensing requirements**
