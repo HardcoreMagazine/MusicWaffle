@@ -24,8 +24,10 @@
                            Text="{loc:Localize Settings_AvailableColumns}" />
                 
                 <ListBox Grid.Row="1"
+                         x:Name="AvailableList"
                          ItemsSource="{Binding AvailableColumns}"
                          SelectedItem="{Binding SelectedAvailableItem}"
+                         DragDrop.AllowDrop="True"
                          DoubleTapped="AvailableListOnDoubleClick">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -33,6 +35,9 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                
+                <!-- placeholder: the line that shows where a drop would insert -->
+                <Border Grid.Row="1" x:Name="AvailableDropLine" Classes="drop-line"/>
             </Grid>
             
             <!-- Buttons block -->
@@ -85,8 +90,10 @@
                            Text="{loc:Localize Settings_ActiveColumns}" />
                 
                 <ListBox Grid.Row="1"
+                         x:Name="ActiveList"
                          ItemsSource="{Binding ActiveColumns}"
                          SelectedItem="{Binding SelectedActiveItem}"
+                         DragDrop.AllowDrop="True"
                          DoubleTapped="ActiveListOnDoubleClick">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -94,6 +101,9 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                
+                <!-- placeholder: the line that shows where a drop would insert -->
+                <Border Grid.Row="1" x:Name="ActiveDropLine" Classes="drop-line"/>
             </Grid>
         </Grid>
 

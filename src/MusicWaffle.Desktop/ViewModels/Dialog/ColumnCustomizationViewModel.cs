@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -27,6 +28,58 @@ internal partial class ColumnCustomizationViewModel : ViewModelBase
         ActiveColumns = new ObservableCollection<ColumnItem>(activeKeys);
         
         ActiveColumns.CollectionChanged += (_, _) => RefreshActiveCommandStates();
+    }
+    
+    /// <summary>
+    /// Whether the column can go into the active or the available list: it has to be in one of them, and the last active column stays (the table needs one)
+    /// </summary>
+    public bool CanPlace(ColumnItem item, bool toActive)
+    {
+        if (!toActive && ActiveColumns.Contains(item))
+        {
+            return ActiveColumns.Count > 1;
+        }
+        return ActiveColumns.Contains(item) || AvailableColumns.Contains(item);
+    }
+    
+    /// <summary>
+    /// Puts the column in front of the column at "index" of the active or the available list (at the end when it is past the last one).
+    /// From the other list it leaves that one
+    /// </summary>
+    public void Place(ColumnItem item, bool toActive, int index)
+    {
+        if (CanPlace(item, toActive))
+        {
+            var target = toActive ? ActiveColumns : AvailableColumns;
+            var source = ActiveColumns.Contains(item) ? ActiveColumns : AvailableColumns;
+            if (source == target)
+            {
+                var from = target.IndexOf(item);
+                var to = Math.Clamp(index, 0, target.Count);
+                if (from < to)
+                {
+                    to--;
+                }
+                if (from != to)
+                {
+                    target.Move(from, to);
+                }
+            }
+            else
+            {
+                source.Remove(item);
+                target.Insert(Math.Clamp(index, 0, target.Count), item);
+            }
+            
+            if (toActive)
+            {
+                SelectedActiveItem = item;
+            }
+            else
+            {
+                SelectedAvailableItem = item;
+            }
+        }
     }
     
     [RelayCommand(CanExecute = nameof(CanMoveUp))]

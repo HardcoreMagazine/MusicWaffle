@@ -75,16 +75,20 @@ internal static class ColumnFactoryService
     /// <param name="sortDirection">Order of the first column until the user picks another sort</param>
     public static ColumnGroup CreateColumnGroup(NavigationTarget target, ListSortDirection sortDirection, params string[] displayed)
     {
-        var allColumns = target switch
+        return new ColumnGroup(target, sortDirection: sortDirection)
+        {
+            Displayed = Create(target, displayed),
+            Available = Create(target, GetKeys(target).Except(displayed).ToArray()),
+        };
+    }
+    
+    private static string[] GetKeys(NavigationTarget target)
+    {
+        return target switch
         {
             NavigationTarget.OnlineRadio => RadioColumnKeys,
             NavigationTarget.PlaylistExplorer => PlaylistColumnKeys,
             _ => TrackColumnKeys
-        };
-        return new ColumnGroup(target, sortDirection: sortDirection)
-        {
-            Displayed = Create(target, displayed),
-            Available = Create(target, allColumns.Except(displayed).ToArray()),
         };
     }
     

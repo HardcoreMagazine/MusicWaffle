@@ -31,6 +31,15 @@
                         </Style>
                     </Style>
                 </Style>
+                
+                <!-- the line that shows where a drop would insert -->
+                <Style Selector="^ > Border.drop-line">
+                    <Setter Property="IsVisible" Value="False" />
+                    <Setter Property="IsHitTestVisible" Value="False" />
+                    <Setter Property="VerticalAlignment" Value="Top" />
+                    <Setter Property="Height" Value="2" />
+                    <Setter Property="Background" Value="{DynamicResource TextHighlightForeground}" />
+                </Style>
             </Style>
             
             <!-- Column actions block -->
