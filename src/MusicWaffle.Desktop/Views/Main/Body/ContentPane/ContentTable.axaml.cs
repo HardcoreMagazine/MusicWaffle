@@ -57,11 +57,13 @@ internal partial class ContentTable : UserControl
         
         _vm?.ColumnsChanged -= UpdateColumns;
         _vm?.SelectionRequested -= SelectRow;
+        _vm?.ActiveItemChanged -= UpdateActiveRows;
         
         _vm = DataContext as ContentTableViewModel;
         
         _vm?.ColumnsChanged += UpdateColumns;
         _vm?.SelectionRequested += SelectRow;
+        _vm?.ActiveItemChanged += UpdateActiveRows;
     }
     
     private async void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
@@ -333,6 +335,12 @@ internal partial class ContentTable : UserControl
         }
     }
     
+    private void MainTableOnLoadingRow(object? sender, DataGridRowEventArgs e)
+    {
+        // rows are recycled: every load sets the mark, whichever way
+        UpdateActiveRow(e.Row);
+    }
+    
     private void MainTableOnColumnReordered(object? sender, DataGridColumnEventArgs e)
     {
         if (_vm?.ColumnGroup is { } group)
@@ -498,6 +506,27 @@ internal partial class ContentTable : UserControl
                 _radioStationPropertyEditor.DataContext = peVm;
                 _radioStationPropertyEditor.Activate();
             }
+        }
+    }
+    
+    private void UpdateActiveRows()
+    {
+        // the rows on screen only: the others are marked when they load
+        foreach (var row in MainTable.GetVisualDescendants().OfType<DataGridRow>())
+        {
+            UpdateActiveRow(row);
+        }
+    }
+    
+    private void UpdateActiveRow(DataGridRow row)
+    {
+        if (_vm != null && row.DataContext is IMediaItem item && _vm.IsActive(item))
+        {
+            row.Classes.Add("active-table-row");
+        }
+        else
+        {
+            row.Classes.Remove("active-table-row");
         }
     }
     

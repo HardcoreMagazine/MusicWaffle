@@ -90,6 +90,7 @@
               IsMultiSortEnabled="False"
               ShowRowNumbers="True"
               ColumnReordered="MainTableOnColumnReordered"
+              LoadingRow="MainTableOnLoadingRow"
               RowDragStarting="MainTableOnRowDragStarting"
               KeyDown="MainTableOnKeyDown"
               DoubleTapped="MainTableOnDoubleClick">

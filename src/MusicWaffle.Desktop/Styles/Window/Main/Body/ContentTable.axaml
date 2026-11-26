@@ -52,6 +52,11 @@
                 <Setter Property="Fill" Value="{DynamicResource StatusBarBackground}"/>
             </Style>
             
+            <!-- row of the item the queue is on (after pointerover: stays visible under the mouse; before select: selected wins) -->
+            <Style Selector="^.active-table-row /template/ Rectangle#BackgroundRectangle">
+                <Setter Property="Fill" Value="{DynamicResource ActiveItemBackground}"/>
+            </Style>
+            
             <!-- row on select (after pointerover: selected wins) -->
             <Style Selector="^:selected">
                 <Style Selector="^ /template/ Rectangle#BackgroundRectangle">

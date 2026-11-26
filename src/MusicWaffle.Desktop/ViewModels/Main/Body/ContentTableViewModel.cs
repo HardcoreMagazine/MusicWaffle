@@ -22,6 +22,7 @@ internal partial class ContentTableViewModel : ViewModelBase
 {
     public event Action? ColumnsChanged;
     public event Action<IMediaItem>? SelectionRequested;
+    public event Action? ActiveItemChanged;
     public bool TargetIsOnlineRadio => Target == NavigationTarget.OnlineRadio;
     public bool ConfirmMoveOnDragDrop => SettingsService.Live.General.ConfirmMoveOnDragDrop;
     public string PlaylistsDirectory => SettingsService.Live.General.PlaylistsDirectory;
@@ -32,6 +33,11 @@ internal partial class ContentTableViewModel : ViewModelBase
     /// The folder the table lists (the open folder of the "Computer" tree); null when it lists anything else
     /// </summary>
     public string? Folder { get; private set; } = null;
+    
+    /// <summary>
+    /// The item the queue is on (playing or paused): its row is marked in the table. Null when the queue has none
+    /// </summary>
+    public IMediaItem? ActiveItem { get; private set; } = null;
     
     [ObservableProperty] private IReadOnlyList<IMediaItem> _rows = [];
     
@@ -83,6 +89,18 @@ internal partial class ContentTableViewModel : ViewModelBase
         {
             SelectionRequested?.Invoke(row);
         }
+    }
+    
+    public void SetActiveItem(IMediaItem? item)
+    {
+        ActiveItem = item;
+        ActiveItemChanged?.Invoke();
+    }
+    
+    public bool IsActive(IMediaItem row)
+    {
+        // rows are re-read on every navigation: match by location, not by instance
+        return ActiveItem != null && string.Equals(row.Location, ActiveItem.Location, SCM);
     }
     
     public void DeleteFiles(IReadOnlyList<Track> tracks, bool permanent)

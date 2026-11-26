@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -47,6 +48,7 @@ internal partial class BodyViewModel : ViewModelBase,
         
         Navigation.Navigated += OnNavigated;
         Navigation.Explorer.FilesLoaded += OnFilesLoaded;
+        Queue.PropertyChanged += OnQueuePropertyChanged;
         
         WeakReferenceMessenger.Default.RegisterAll(this);
     }
@@ -203,6 +205,15 @@ internal partial class BodyViewModel : ViewModelBase,
         if (target != NavigationTarget.LocalComputer)
         {
             _ = ShowAsync(target, () => LoadRows(target), ++_requestId);
+        }
+    }
+    
+    private void OnQueuePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // the table marks the row of the item the queue is on
+        if (e.PropertyName == nameof(QueueViewModel.Active))
+        {
+            ContentTable.SetActiveItem(Queue.Active?.Item);
         }
     }
     
