@@ -65,6 +65,33 @@ internal partial class PlaylistPropertyEditorViewModel : ViewModelBase
         }
     }
     
+    /// <summary>
+    /// Moves the entries as one block (in the order of the list) in front of the entry at "index" (to the end when it is past the last one)
+    /// </summary>
+    public void Move(IReadOnlyList<PlaylistEntry> entries, int index)
+    {
+        var moving = entries.Where(Entries.Contains).Distinct().OrderBy(Entries.IndexOf).ToList();
+        if (moving.Count > 0)
+        {
+            var set = moving.ToHashSet();
+            // the first entry at or after the drop place that does not move: the block goes in front of it
+            var anchor = Entries.Skip(Math.Clamp(index, 0, Entries.Count)).FirstOrDefault(x => !set.Contains(x));
+            foreach (var entry in moving)
+            {
+                var from = Entries.IndexOf(entry);
+                var to = anchor != null ? Entries.IndexOf(anchor) : Entries.Count;
+                if (from < to)
+                {
+                    to--;
+                }
+                if (from != to)
+                {
+                    Entries.Move(from, to);
+                }
+            }
+        }
+    }
+    
     public void Apply()
     {
         try

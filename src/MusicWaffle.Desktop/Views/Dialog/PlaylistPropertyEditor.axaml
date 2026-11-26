@@ -27,6 +27,7 @@
         <ListBox Grid.Row="2" 
                  x:Name="EntriesList" 
                  SelectionMode="Multiple"
+                 DragDrop.AllowDrop="True"
                  ItemsSource="{Binding Entries}">
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="models:PlaylistEntry">
@@ -42,6 +43,9 @@
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
+        
+        <!-- placeholder: the line that shows where a drop would insert -->
+        <Border Grid.Row="2" x:Name="EntriesDropLine" Classes="drop-line"/>
         
         <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
             <Button Grid.Column="0" Content="{loc:Localize Action_Add}" Click="AddBtnOnClick"/>

@@ -28,6 +28,14 @@
             
         </Style>
         
+        <Style Selector="^ > Border.drop-line">
+            <Setter Property="IsVisible" Value="False"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Height" Value="2"/>
+            <Setter Property="Background" Value="{DynamicResource TextHighlightForeground}"/>
+        </Style>
+        
         <Style Selector="^ > Grid">
             <Setter Property="ColumnSpacing" Value="10"/>
         </Style>
