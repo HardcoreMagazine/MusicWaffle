@@ -49,7 +49,10 @@ internal static class AutoScrollBehavior
     {
         if (e.NewValue is int newIndex and >= 0)
         {
-            Dispatcher.UIThread.Post(() => ScrollToContainer(itemsControl, newIndex), DispatcherPriority.Render);
+            // no active item before (the saved queue restored on startup, a fresh queue): there is nothing to move from,
+            // the list just appears at the right place
+            var animated = e.OldValue is int and >= 0;
+            Dispatcher.UIThread.Post(() => ScrollToContainer(itemsControl, newIndex, animated), DispatcherPriority.Render);
         }
     }
     
@@ -57,7 +60,7 @@ internal static class AutoScrollBehavior
     /// Puts the container in the middle of the viewport (the most informative place: context on both sides), whether it is visible or not:
     /// every step (next/previous, a double click, a new queue) behaves the same
     /// </summary>
-    private static void ScrollToContainer(ItemsControl itemsControl, int index)
+    private static void ScrollToContainer(ItemsControl itemsControl, int index, bool animated)
     {
         if (itemsControl.ContainerFromIndex(index) is { } container)
         {
@@ -67,7 +70,7 @@ internal static class AutoScrollBehavior
                 // the offset that puts the center of the container in the middle of the viewport
                 // (a short list, the start and the end of the items are limited by the extent)
                 var max = Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height);
-                AnimateOffset(scroll, Math.Clamp(center.Y - scroll.Viewport.Height / 2, 0, max));
+                MoveOffset(scroll, Math.Clamp(center.Y - scroll.Viewport.Height / 2, 0, max), animated);
             }
             else
             {
@@ -77,12 +80,12 @@ internal static class AutoScrollBehavior
     }
     
     /// <summary>
-    /// Moves the vertical offset to the target in a short eased animation (a jump is too sudden to follow with the eyes).
-    /// A newer call takes over from wherever the running one is
+    /// Moves the vertical offset to the target in a short eased animation (a jump is too sudden to follow with the eyes),
+    /// or at once when there is nothing to move from. A newer call takes over from wherever the running one is
     /// </summary>
-    private static void AnimateOffset(ScrollViewer scroll, double targetY)
+    private static void MoveOffset(ScrollViewer scroll, double targetY, bool animated)
     {
-        if (TopLevel.GetTopLevel(scroll) is { } topLevel)
+        if (animated && TopLevel.GetTopLevel(scroll) is { } topLevel)
         {
             var animation = new object();
             scroll.SetValue(ScrollAnimationProperty, animation);
@@ -108,6 +111,8 @@ internal static class AutoScrollBehavior
         }
         else
         {
+            // a running animation must not pull the list away from the target
+            scroll.SetValue(ScrollAnimationProperty, null);
             scroll.Offset = scroll.Offset.WithY(targetY);
         }
     }
