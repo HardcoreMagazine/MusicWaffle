@@ -8,6 +8,14 @@
         <Setter Property="VerticalScrollBarVisibility" Value="Visible"/>
         <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
         
+        <!-- column reorder: the line that shows where the column will drop -->
+        <Setter Property="DropLocationIndicatorTemplate">
+            <Template>
+                <Rectangle Fill="{DynamicResource TextHighlightForeground}"
+                           Width="{DynamicResource DataGridDropLocationIndicatorWidth}"/>
+            </Template>
+        </Setter>
+        
         <!-- table header -->
         <Style Selector="^ DataGridColumnHeader">
             <!-- tooltip for every column header: the header text -->
