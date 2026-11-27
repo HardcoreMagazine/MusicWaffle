@@ -271,14 +271,20 @@
         </Style>
     </Style>
     
-    <!-- ComboBox items-->
-    <Style Selector="ComboBox ComboBoxItem">
-        <Style Selector="^:selected /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}"/>
+    <!-- ComboBox & its items -->
+    <Style Selector="ComboBox">
+        <Style Selector="^:focus /template/ Border#HighlightBackground">
+            <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}"/>
         </Style>
         
-        <Style Selector="^:selected:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}"/>
+        <Style Selector="^  ComboBoxItem">
+            <Style Selector="^:selected /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}"/>
+            </Style>
+            
+            <Style Selector="^:selected:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}"/>
+            </Style>
         </Style>
     </Style>
     
