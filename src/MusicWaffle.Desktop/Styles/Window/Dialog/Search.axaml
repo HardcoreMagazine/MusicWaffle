@@ -1,10 +1,245 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Design.PreviewWith>
-        <Border Padding="20">
-            <!-- Add Controls for Previewer Here -->
-        </Border>
-    </Design.PreviewWith>
-
-    <!-- Add Styles Here -->
+    
+    <Style Selector="Grid.search-main-grid">
+        <Setter Property="Margin" Value="15"/>
+        <Setter Property="RowSpacing" Value="10"/>
+        
+        <Style Selector="^ > Grid">
+            <Setter Property="RowSpacing" Value="10"/>
+            <Setter Property="ColumnSpacing" Value="10"/>
+        </Style>
+        
+        <Style Selector="^ Grid#QueryGrid">
+            <!-- <Style Selector="^ > components|SearchBox#QueryBox"></Style> -->
+            
+            <Style Selector="^ > ListBox">
+                <Setter Property="CornerRadius" Value="5"/>
+                
+                <Style Selector="^ ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource SelectedItemBackground}"/>
+                </Style>
+            </Style>
+        </Style>
+        
+        <Style Selector="^ Border#QueryBuilder">
+            <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            
+            <Style Selector="^ > Grid">
+                <Setter Property="Margin" Value="10"/>
+                <Setter Property="RowSpacing" Value="10"/>
+            </Style>
+            
+            <Style Selector="^ > Grid > ItemsControl">
+                <!-- spacing for dynamic rows -->
+                <Setter Property="ItemsPanel">
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="5"/>
+                    </ItemsPanelTemplate>
+                </Setter>
+                
+                <!-- row styling -->
+                <Style Selector="^ Grid.query-builder-grid">
+                    <Setter Property="ColumnSpacing" Value="10"/>
+                    
+                    <Style Selector="^ ComboBox">
+                        <Style Selector="^ /template/ Border#Background">
+                            <Setter Property="Background" Value="{DynamicResource WindowBackground}"/>
+                        </Style>
+                    </Style>
+                    
+                    <Style Selector="^ > ComboBox">
+                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                        
+                        <!-- the floor keeps the row from resizing while another condition is picked -->
+                        <Style Selector="^.condition">
+                            <Setter Property="MinWidth" Value="125"/>
+                        </Style>
+                        
+                        <Style Selector="^.unit">
+                            <Setter Property="MinWidth" Value="100"/>
+                        </Style>
+                    </Style>
+                    
+                    <Style Selector="^ > Button">
+                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                    </Style>
+                    
+                    <Style Selector="^ > Panel > UniformGrid">
+                        <!-- the "–" sits in this gap -->
+                        <Setter Property="ColumnSpacing" Value="20"/>
+                    </Style>
+                    
+                    <Style Selector="^ > Panel > TextBlock">
+                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+        
+        <Style Selector="^ Grid#ResultsAndHelp">
+            <!-- the gap exists only while the help panel is open (a collapsed column still takes its spacing) -->
+            <Setter Property="ColumnSpacing" Value="0"/>
+            
+            <Style Selector="^.help-open">
+                <Setter Property="ColumnSpacing" Value="10"/>
+            </Style>
+            
+            <Style Selector="^ > Border">
+                <Setter Property="CornerRadius" Value="5"/>
+                <!-- clips the children to the rounded corners -->
+                <Setter Property="ClipToBounds" Value="True"/>
+            </Style>
+            
+            <!-- results table -->
+            <Style Selector="^ > Border.table-frame > DataGrid">
+                <Setter Property="ScrollViewer.AllowAutoHide" Value="False"/>
+                <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+                <Setter Property="VerticalScrollBarVisibility" Value="Visible"/>
+                <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
+                
+                <!-- column reorder: the line that shows where the column will drop -->
+                <Setter Property="DropLocationIndicatorTemplate">
+                    <Template>
+                        <Rectangle Fill="{DynamicResource TextHighlightForeground}"
+                                   Width="{DynamicResource DataGridDropLocationIndicatorWidth}"/>
+                    </Template>
+                </Setter>
+                
+                <!-- table header -->
+                <Style Selector="^ DataGridColumnHeader">
+                    <!-- tooltip for every column header: the header text -->
+                    <Setter Property="ToolTip.Tip" 
+                            Value="{ReflectionBinding Content, RelativeSource={RelativeSource Self}}"/>
+                    
+                    <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
+                    <Setter Property="FontWeight" Value="Medium"/>
+                    
+                    <!-- use 2px border for header separators, otherwise every 2nd separator is invisible: -->
+                    <Setter Property="BorderThickness" Value="2,0"/>
+                </Style>
+                
+                <Style Selector="^ /template/ ScrollViewer#PART_ScrollViewer /template/ ScrollContentPresenter#PART_ContentPresenter">
+                    <!-- text color for all table rows -->
+                    <Setter Property="Foreground" Value="{DynamicResource TextForeground}"/>
+                </Style>
+                
+                <Style Selector="^ DataGridCell">
+                    <!-- tooltip for every text cell -->
+                    <Setter Property="ToolTip.Tip" 
+                            Value="{ReflectionBinding Content?.Text, RelativeSource={RelativeSource Self}}"/>
+                    
+                    <!-- disable black/white border around cell on select/focus -->
+                    <Style Selector="^:focus /template/ Grid#FocusVisual">
+                        <Setter Property="IsVisible" Value="False"/>
+                    </Style>
+                </Style>
+                
+                <!-- rows: -->
+                <Style Selector="^ DataGridRow">
+                    <Setter Property="Height" Value="25"/>
+                    <Setter Property="FontWeight" Value="SemiLight"/>
+                    
+                    <!-- row on pointerover -->
+                    <Style Selector="^:pointerover /template/ Rectangle#BackgroundRectangle">
+                        <Setter Property="Fill" Value="{DynamicResource StatusBarBackground}"/>
+                    </Style>
+                    
+                    <!-- row on select (after pointerover: selected wins) -->
+                    <Style Selector="^:selected">
+                        <Style Selector="^ /template/ Rectangle#BackgroundRectangle">
+                            <Setter Property="Fill" Value="{DynamicResource SelectedItemBackground}"/>
+                            <Setter Property="Opacity" Value="1"/>
+                        </Style>
+                        
+                        <!-- text color of the cells only -->
+                        <Style Selector="^ /template/ DataGridCellsPresenter#PART_CellsPresenter">
+                            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextHighlightForeground}"/>
+                        </Style>
+                    </Style>
+                </Style>
+            </Style>
+            
+            <!-- help panel -->
+            <Style Selector="^ > Border.help-panel">
+                <Setter Property="MaxWidth" Value="340"/>
+                <Setter Property="Padding" Value="10"/>
+                <Setter Property="Background" Value="{DynamicResource NavPanelBackground}"/>
+                
+                <Style Selector="^ > ScrollViewer">
+                    <!-- no horizontal scrolling: the text wraps to the panel width -->
+                    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+                    
+                    <Style Selector="^ > StackPanel">
+                        <!-- between sections -->
+                        <Setter Property="Spacing" Value="16"/>
+                        
+                        <Style Selector="^ > StackPanel">
+                            <!-- title and content of a section -->
+                            <Setter Property="Spacing" Value="6"/>
+                        </Style>
+                    </Style>
+                </Style>
+                
+                <Style Selector="^ TextBlock">
+                    <Setter Property="TextWrapping" Value="Wrap"/>
+                    
+                    <Style Selector="^.help-title">
+                        <Setter Property="FontWeight" Value="Bold"/>
+                    </Style>
+                    
+                    <Style Selector="^.help-syntax">
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}"/>
+                    </Style>
+                    
+                    <Style Selector="^.help-description">
+                        <Setter Property="Opacity" Value="0.8"/>
+                    </Style>
+                </Style>
+                
+                <Style Selector="^ ItemsControl.help-list">
+                    <Setter Property="ItemsPanel">
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="6"/>
+                        </ItemsPanelTemplate>
+                    </Setter>
+                </Style>
+                
+                <Style Selector="^ Button.help-example">
+                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                    <Setter Property="Padding" Value="6,4"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                </Style>
+            </Style>
+        </Style>
+        
+        <Style Selector="^ Border#StatusBorder">
+            <Setter Property="Background" Value="{DynamicResource StatusBarBackground}"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            
+            <Style Selector="^ > TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            </Style>
+            
+            <Style Selector="^ Border#ErrorHighlight">
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+                <Setter Property="Padding" Value="10,2"/>
+                <Setter Property="CornerRadius" Value="5"/>
+                <Setter Property="Background" Value="{DynamicResource ActiveItemBackground}"/>
+                
+                <Style Selector="^ > TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource TextHighlightForeground}"/>
+                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                </Style>
+            </Style>
+        </Style>
+    </Style>
+    
 </Styles>

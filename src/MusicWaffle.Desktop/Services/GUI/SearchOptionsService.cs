@@ -31,7 +31,7 @@ internal static class SearchOptionsService
         ("number", "Common_Number"),
         ("bitrate", "Common_Bitrate"),
         ("samplerate", "Common_SampleRate"),
-        ("playscount", "Common_PlayCount"),
+        ("playcount", "Common_PlayCount"),
         ("rating", "Common_TrackRating"),
         ("albumrating", "Common_AlbumRating"),
         ("duration", "Common_Duration"),

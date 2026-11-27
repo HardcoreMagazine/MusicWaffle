@@ -21,10 +21,15 @@ internal partial class SearchConditionViewModel : ViewModelBase
         or SearchFieldKind.Duration or SearchFieldKind.Size or SearchFieldKind.Date;
     public bool ShowValue => Field.Kind != SearchFieldKind.YesNo;
     public bool ShowValue2 => ShowNumberCondition && NumberConditionIndex == (int)SearchNumberCondition.Between;
+    /// <summary>
+    /// Columns taken by the value box: its own, or all three of value, "–" and second value
+    /// </summary>
+    public int ValueColumnSpan => ShowValue2 ? 1 : 3;
     public bool ShowUnit => Field.Kind == SearchFieldKind.Size;
     public bool ShowYesNo => Field.Kind == SearchFieldKind.YesNo;
     public string Placeholder => Field.Example;
     public bool IsOr => JoinerIndex == 1;
+    public string NotLabel => LocalizationManager.Instance[IsNot ? "Search_Not" : "Search_Matches"];
     public IReadOnlyList<string> FieldLabels { get; }
     
     // order of the labels = order of the enums (SearchTextCondition, SearchNumberCondition)
@@ -127,6 +132,11 @@ internal partial class SearchConditionViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsOr));
     }
     
+    partial void OnIsNotChanged(bool value)
+    {
+        OnPropertyChanged(nameof(NotLabel));
+    }
+    
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -161,5 +171,11 @@ internal partial class SearchConditionViewModel : ViewModelBase
         }
         
         return part != null && IsNot ? SearchQueryBuilder.Not(part) : part;
+    }
+    
+    [RelayCommand]
+    private void ToggleNot()
+    {
+        IsNot = !IsNot;
     }
 }

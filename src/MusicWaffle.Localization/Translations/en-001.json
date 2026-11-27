@@ -256,7 +256,8 @@
   "Message_TrimHelp": "Upper half: drag to set the start and end markers (the closest one moves). Lower half: drag to move the play head. Mouse wheel: zoom at the pointer. Shift + mouse wheel: scroll the visible part. When zoomed in, the bottom strip also scrolls.",
   "Message_TrimFailed": "Failed to trim the file. Check the application logs.",
   
-  "Search_AddCondition": "+ Add condition",
+  "Search_AddCondition": "Add filter",
+  "Search_AddCondition_Limit": "Filter limit reached. For more, write the full query in the search box (see Help).",
   "Search_Builder": "Builder",
   "Search_Cond_AtLeast": "at least",
   "Search_Cond_AtMost": "at most",
@@ -326,6 +327,7 @@
   "Search_Joiner_Or": "OR",
   "Search_No": "No",
   "Search_Not": "NOT",
+  "Search_Matches": "MATCHES",
   "Search_Placeholder": "Search (Ctrl+F)",
   "Search_Status_FileMissing": "Some files were not found.",
   "Search_Status_Idle": "Type to search",

@@ -37,6 +37,11 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     /// </summary>
     public string FieldsText => string.Join(", ", GetFieldNames(Target).Append("type"));
     
+    /// <summary>
+    /// "Add condition" works while the builder has room: when it does not, the button is off and its hint is on
+    /// </summary>
+    public bool CanAddCondition => Conditions.Count < MaxConditions;
+    
     public ObservableCollection<SearchConditionViewModel> Conditions { get; } = [];
     public IReadOnlyList<string> TargetLabels { get; }
     public IReadOnlyList<SearchHelpItem> Syntax { get; }
@@ -57,6 +62,11 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     /// </summary>
     private const int TypingDelayMs = 250;
     
+    /// <summary>
+    /// The builder holds this many rows at most: a longer query is written in the text
+    /// </summary>
+    private const int MaxConditions = 9;
+    
     private readonly string _playlistsDirectory;
     private SearchSnapshot _snapshot;
     private CancellationTokenSource? _cts = null;
@@ -69,16 +79,19 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     
     public SearchViewModel(SettingsService settingsService, string? initialText)
     {
-        var loc = LocalizationManager.Instance;
-        
         _playlistsDirectory = settingsService.Live.General.PlaylistsDirectory;
         _snapshot = new SearchSnapshot(_playlistsDirectory);
         Options = SearchOptionsService.Create(settingsService.Live.General.LocaleCode);
-        TargetLabels = [loc["Search_Target_Track"], loc["Search_Target_Station"], loc["Search_Target_Playlist"]];
+        TargetLabels =
+        [
+            LocalizationManager.Instance["Search_Target_Track"],
+            LocalizationManager.Instance["Search_Target_Station"],
+            LocalizationManager.Instance["Search_Target_Playlist"]
+        ];
         Syntax = CreateSyntax();
         Examples = CreateExamples();
         _builderFields = CreateBuilderFields();
-        _statusText = loc["Search_Status_Idle"];
+        _statusText = LocalizationManager.Instance["Search_Status_Idle"];
         
         // the first search of a target waits for the database: read it while the window opens
         var target = Target;
@@ -90,6 +103,9 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
             _queryText = initialText;
             SearchNow();
         }
+        
+        // add, remove and "clear" (a target switch) all pass here
+        Conditions.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanAddCondition));
     }
     
     partial void OnQueryTextChanged(string value)

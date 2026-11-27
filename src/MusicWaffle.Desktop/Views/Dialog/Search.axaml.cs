@@ -97,6 +97,16 @@ internal partial class Search : Window
         _vm?.SearchNow();
     }
     
+    private void BuilderOnClick(object? sender, RoutedEventArgs e)
+    {
+        _vm?.IsBuilderOpen = !_vm.IsBuilderOpen;
+    }
+
+    private void HelpOnClick(object? sender, RoutedEventArgs e)
+    {
+        _vm?.IsHelpOpen = !_vm.IsHelpOpen;
+    }
+    
     private async void ResultsTableOnDoubleClick(object? sender, TappedEventArgs e)
     {
         if (_vm != null && (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: IMediaItem clicked })
@@ -220,52 +230,52 @@ internal partial class Search : Window
     private void UpdateColumns()
     {
         ResultsTable.Columns.Clear();
-        if (_vm == null)
-        {
-            return;
-        }
-        
-        switch (_vm.RowsTarget)
-        {
-            case SearchTarget.Station:
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.OnlineRadio, nameof(RadioStation.Title), Stars(2)));
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.OnlineRadio, nameof(RadioStation.SubTitle), Stars(1)));
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.OnlineRadio, nameof(RadioStation.Location), Stars(3)));
-                break;
-            case SearchTarget.Playlist:
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.PlaylistExplorer, nameof(Playlist.Title), Stars(3)));
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.PlaylistExplorer, nameof(Playlist.ItemCount), new DataGridLength(90)));
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.PlaylistExplorer, nameof(Playlist.Duration), new DataGridLength(100), new ReflectionBinding(nameof(Playlist.Duration))
-                {
-                    Converter = TimeSpanConverter.Instance
-                }));
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.PlaylistExplorer, nameof(Playlist.DateModified), new DataGridLength(140), new ReflectionBinding(nameof(Playlist.DateModified))
-                {
-                    StringFormat = "dd/MM/yyyy HH:mm"
-                }));
-                break;
-            default:
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Title), Stars(2)));
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.SubTitle), Stars(2)));
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Album), Stars(2)));
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Year), new DataGridLength(70), new ReflectionBinding(nameof(LibraryTrack.Year))
-                {
-                    Converter = YearConverter.Instance
-                }));
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Duration), new DataGridLength(80), new ReflectionBinding(nameof(LibraryTrack.Duration))
-                {
-                    Converter = TimeSpanConverter.Instance
-                }));
-                ResultsTable.Columns.Add(new DataGridTemplateColumn
-                {
-                    Header = new ColumnItem(NavigationTarget.Music, nameof(LibraryTrack.TrackRating)).Header,
-                    Width = new DataGridLength(70),
-                    CellTemplate = Resources["SearchTrackRatingCell"] as IDataTemplate,
-                    SortMemberPath = nameof(LibraryTrack.TrackRating)
-                });
-                ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Location), Stars(3)));
-                break;
-        }
+        if (_vm != null)
+            switch (_vm.RowsTarget)
+            {
+                case SearchTarget.Station:
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.OnlineRadio, nameof(RadioStation.Title),
+                        Stars(1)));
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.OnlineRadio, nameof(RadioStation.SubTitle),
+                        Stars(1)));
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.OnlineRadio, nameof(RadioStation.Location),
+                        Stars(2)));
+                    break;
+                case SearchTarget.Playlist:
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.PlaylistExplorer, nameof(Playlist.Title),
+                        Stars(1)));
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.PlaylistExplorer, nameof(Playlist.ItemCount),
+                        Stars(1)));
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.PlaylistExplorer, nameof(Playlist.Duration),
+                        Stars(1), new ReflectionBinding(nameof(Playlist.Duration))
+                        {
+                            Converter = TimeSpanConverter.Instance
+                        }));
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.PlaylistExplorer,
+                        nameof(Playlist.DateModified), Stars(1), new ReflectionBinding(nameof(Playlist.DateModified))
+                        {
+                            StringFormat = "dd/MM/yyyy HH:mm"
+                        }));
+                    break;
+                default:
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Title), Stars(1)));
+                    ResultsTable.Columns.Add(
+                        CreateText(NavigationTarget.Music, nameof(LibraryTrack.SubTitle), Stars(1)));
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Album), Stars(1)));
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Year), Stars(1),
+                        new ReflectionBinding(nameof(LibraryTrack.Year))
+                        {
+                            Converter = YearConverter.Instance
+                        }));
+                    ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Duration), Stars(1),
+                        new ReflectionBinding(nameof(LibraryTrack.Duration))
+                        {
+                            Converter = TimeSpanConverter.Instance
+                        }));
+                    ResultsTable.Columns.Add(
+                        CreateText(NavigationTarget.Music, nameof(LibraryTrack.Location), Stars(2)));
+                    break;
+            }
     }
     
     private async Task ShowTrackEditorAsync(IReadOnlyList<IMediaItem> targets, IMediaItem clicked)
