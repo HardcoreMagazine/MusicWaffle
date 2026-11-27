@@ -167,6 +167,7 @@
   "Dialog_Equalizer": "Equalizer",
   "Dialog_FileExists": "File already exists",
   "Dialog_LyricsMapper": "Lyrics mapper (plain to LRC)",
+  "Dialog_FileMissing": "File not found",
   
   "Action_SkipConfiguration": "Skip configuration",
   "Action_Confirm": "Confirm",
@@ -214,6 +215,8 @@
   "Action_Undo": "Undo",
   "Action_MapReset": "Reset",
   "Action_MapToLastStamp": "To last stamp",
+  "Action_RemoveFromLibrary": "Remove from library",
+  "Action_Keep": "Keep",
   
   "Message_RestartRequired": "Application restart is required to apply all changes. This action will interrupt playback.",
   "Message_ResetInterface": "Are you sure you want to reset user interface settings to default?",
@@ -255,6 +258,8 @@
   "Message_MapHelp": "Space: insert timed lyric. Enter: insert empty timing (nothing is sung). Backspace: undo. Left/Right: jump 5 s. Tolerance is your reaction time, it is taken off every stamp. Apply needs every line stamped. Only some formats (e.g. MP3) keep synced and unsynced lyrics together; FLAC keeps one, so Apply replaces its unsynced text.",
   "Message_TrimHelp": "Upper half: drag to set the start and end markers (the closest one moves). Lower half: drag to move the play head. Mouse wheel: zoom at the pointer. Shift + mouse wheel: scroll the visible part. When zoomed in, the bottom strip also scrolls.",
   "Message_TrimFailed": "Failed to trim the file. Check the application logs.",
+  "Message_FileMissing": "The file is missing, its drive may be disconnected. Remove it from the library?",
+  "Message_PlaylistFilesMissing": "None of the files of this playlist can be found, their drive may be disconnected.",
   
   "Search_AddCondition": "Add filter",
   "Search_AddCondition_Limit": "Filter limit reached. For more, write the full query in the search box (see Help).",

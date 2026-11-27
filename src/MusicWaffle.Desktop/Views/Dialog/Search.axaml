@@ -168,12 +168,14 @@
                           SortCycleMode="AscendingDescending"
                           IsMultiSortEnabled="False"
                           ShowRowNumbers="True"
-                          DoubleTapped="ResultsTableOnDoubleClick">
+                          DoubleTapped="ResultsTableOnDoubleClick"
+                          LoadingRow="ResultsTableOnLoadingRow">
                     <DataGrid.Styles>
                         <Style Selector="DataGridRow">
                             <Setter Property="ContextMenu">
                                 <ContextMenu>
-                                    <MenuItem Header="{loc:Localize Action_PlayNow}"
+                                    <MenuItem x:Name="ItemPlayNow"
+                                              Header="{loc:Localize Action_PlayNow}"
                                               Click="PlayNowOnClick"/>
                                     <MenuItem x:Name="ItemAddNext"
                                               Header="{loc:Localize Action_AddNext}"

@@ -183,8 +183,9 @@ internal static class TrackManagerService
                 }
                 else
                 {
-                    // folder exists, file cannot be accessed: drive could be offline/disconnected
-                    // delete from DB only on user request
+                    // the folder is not there either: its drive can be disconnected
+                    // the row stays (shown dimmed) until the drive is back, or the user removes it from the library
+                    tracks.Add(track);
                 }
             }
         }

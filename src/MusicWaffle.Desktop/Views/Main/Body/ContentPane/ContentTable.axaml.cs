@@ -58,12 +58,14 @@ internal partial class ContentTable : UserControl
         _vm?.ColumnsChanged -= UpdateColumns;
         _vm?.SelectionRequested -= SelectRow;
         _vm?.ActiveItemChanged -= UpdateActiveRows;
+        _vm?.AvailabilityChanged -= UpdateInaccessibleRows;
         
         _vm = DataContext as ContentTableViewModel;
         
         _vm?.ColumnsChanged += UpdateColumns;
         _vm?.SelectionRequested += SelectRow;
         _vm?.ActiveItemChanged += UpdateActiveRows;
+        _vm?.AvailabilityChanged += UpdateInaccessibleRows;
     }
     
     private async void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
@@ -132,17 +134,38 @@ internal partial class ContentTable : UserControl
     {
         if (_vm != null 
             && MainTable.CollectionView is { } view
-            && (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: IMediaItem clicked })
+            && (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: IMediaItem clicked } row)
         {
-            if (clicked is Playlist playlist)
+            var restored = clicked switch
             {
-                // a playlist is not a queue item: its tracks are
-                await _vm.PlayPlaylistAsync(playlist);
+                Track { Inaccessible: true } track => track.TryRestore(),
+                Playlist playlist when _vm.IsUnreachable(playlist) => _vm.TryRestore(playlist),
+                _ => false
+            };
+            if (restored)
+            {
+                // its drive is back since the row was loaded
+                UpdateInaccessibleRow(row);
             }
-            else
+            
+            switch (clicked)
             {
-                // the queue gets the order seen on screen (sorted), not the order of the source rows
-                _vm.RequestRebuild(view.OfType<IMediaItem>().ToList(), clicked);
+                case Track { Inaccessible: true } missing:
+                    // nothing is played or queued: the user decides what happens to the row
+                    await ResolveMissingAsync(missing);
+                    break;
+                case Playlist unreachable when _vm.IsUnreachable(unreachable):
+                    // none of its files is there: a notice only (either button just closes it), nothing is played
+                    await new Confirm("Dialog_FileMissing", "Message_PlaylistFilesMissing").ShowDialog<bool>(Root);
+                    break;
+                case Playlist playlist:
+                    // a playlist is not a queue item: its tracks are
+                    await _vm.PlayPlaylistAsync(playlist);
+                    break;
+                default:
+                    // the queue gets the order seen on screen (sorted), not the order of the source rows
+                    _vm.RequestRebuild(view.OfType<IMediaItem>().ToList(), clicked);
+                    break;
             }
         }
     }
@@ -337,8 +360,9 @@ internal partial class ContentTable : UserControl
     
     private void MainTableOnLoadingRow(object? sender, DataGridRowEventArgs e)
     {
-        // rows are recycled: every load sets the mark, whichever way
+        // rows are recycled: every load sets the marks, whichever way
         UpdateActiveRow(e.Row);
+        UpdateInaccessibleRow(e.Row);
     }
     
     private void MainTableOnColumnReordered(object? sender, DataGridColumnEventArgs e)
@@ -398,6 +422,9 @@ internal partial class ContentTable : UserControl
             var multi = targets.Count > 1;
             
             var isTrack = item is Track;
+            
+            // nothing to play or queue: the file is out of reach
+            var isInaccessible = _vm?.IsUnreachable(item) == true;
             var isMusic = _vm?.Target == NavigationTarget.Music;
             
             var editable = item is Track track && IsEditable(track);
@@ -450,8 +477,8 @@ internal partial class ContentTable : UserControl
             {
                 control.IsVisible = control.Name switch
                 {
-                    nameof(ItemPlayNow) => !multi || isTrack,
-                    nameof(ItemAddNext) or nameof(ItemAddLast) => isTrack,
+                    nameof(ItemPlayNow) => (!multi || isTrack) && !isInaccessible,
+                    nameof(ItemAddNext) or nameof(ItemAddLast) => isTrack && !isInaccessible,
                     nameof(TableMusicSeparator) => isTrack && isMusic,
                     nameof(TableStationEdit) => item is RadioStation && !multi,
                     nameof(TableStationAdd) => item is RadioStation,
@@ -527,6 +554,37 @@ internal partial class ContentTable : UserControl
         else
         {
             row.Classes.Remove("active-table-row");
+        }
+    }
+    
+    private void UpdateInaccessibleRows()
+    {
+        // the rows on screen only: the others are marked when they load
+        foreach (var row in MainTable.GetVisualDescendants().OfType<DataGridRow>())
+        {
+            UpdateInaccessibleRow(row);
+        }
+    }
+    
+    private void UpdateInaccessibleRow(DataGridRow row)
+    {
+        if (_vm != null && row.DataContext is IMediaItem item && _vm.IsUnreachable(item))
+        {
+            row.Classes.Add("inaccessible-table-row");
+        }
+        else
+        {
+            row.Classes.Remove("inaccessible-table-row");
+        }
+    }
+    
+    private async Task ResolveMissingAsync(Track track)
+    {
+        // "yes" removes the row from the library, anything else keeps it
+        var dialog = new Confirm("Dialog_FileMissing", "Message_FileMissing", "Action_RemoveFromLibrary", "Action_Keep");
+        if (await dialog.ShowDialog<bool>(Root))
+        {
+            _vm?.RemoveFromLibrary(track);
         }
     }
     

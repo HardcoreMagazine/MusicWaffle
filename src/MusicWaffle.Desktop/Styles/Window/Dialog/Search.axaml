@@ -148,6 +148,11 @@
                         <Setter Property="Fill" Value="{DynamicResource StatusBarBackground}"/>
                     </Style>
                     
+                    <!-- row of a track whose file is out of reach (its drive is disconnected) -->
+                    <Style Selector="^.inaccessible-table-row">
+                        <Setter Property="Opacity" Value="0.5"/>
+                    </Style>
+                    
                     <!-- row on select (after pointerover: selected wins) -->
                     <Style Selector="^:selected">
                         <Style Selector="^ /template/ Rectangle#BackgroundRectangle">

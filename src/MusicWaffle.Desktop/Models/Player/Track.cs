@@ -10,7 +10,9 @@ using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player.Lyrics;
+using MusicWaffle.Desktop.Services.Files;
 
 namespace MusicWaffle.Desktop.Models.Player;
 
@@ -39,7 +41,7 @@ internal partial class Track : ObservableObject, IMediaItem
     public Track(LibraryTrack data, string fullPath)
     {
         Data = data;
-        Inaccessible = !File.Exists(fullPath);
+        Inaccessible = !DriveMonitorService.IsReachable(fullPath);
         if (!Inaccessible)
         {
             var atlTrack = new ATL.Track(fullPath);
@@ -77,6 +79,31 @@ internal partial class Track : ObservableObject, IMediaItem
         var data = Data;
         Data = null;
         Data = data;
+    }
+    
+    /// <summary>
+    /// A track that could not be read when it was loaded (its drive was disconnected) becomes a normal one when its file is there now.
+    /// Returns false while the file is still out of reach
+    /// </summary>
+    public bool TryRestore()
+    {
+        if (Inaccessible && Data != null)
+        {
+            Apply(ReadRestored(Data.Location));
+        }
+        return !Inaccessible;
+    }
+    
+    /// <summary>
+    /// The same as <see cref="TryRestore"/>, but the file is read off the calling thread (the values are set on the calling thread)
+    /// </summary>
+    public async Task RestoreAsync()
+    {
+        if (Inaccessible && Data != null)
+        {
+            var location = Data.Location;
+            Apply(await Task.Run(() => ReadRestored(location)));
+        }
     }
     
     public void CopyFrom(Track incoming)
@@ -255,6 +282,34 @@ internal partial class Track : ObservableObject, IMediaItem
             Data.LastPlayedAt = libraryTrack.LastPlayedAt;
             Data.AddedAt = libraryTrack.AddedAt;
         }
+    }
+    
+    private void Apply((TrackLyrics? Lyrics, byte[]? CoverArt)? restored)
+    {
+        if (restored != null)
+        {
+            Lyrics = restored.Value.Lyrics;
+            CoverArt = restored.Value.CoverArt;
+            Inaccessible = false;
+        }
+    }
+    
+    private static (TrackLyrics? Lyrics, byte[]? CoverArt)? ReadRestored(string location)
+    {
+        (TrackLyrics? Lyrics, byte[]? CoverArt)? restored = null;
+        if (DriveMonitorService.IsReachable(location))
+        {
+            try
+            {
+                var atlTrack = new ATL.Track(location);
+                restored = (GetLyricsFromFile(atlTrack), GetCoverArt(atlTrack));
+            }
+            catch (Exception ex)
+            {
+                Log.Write(LogType.ERROR, $"[Track] Failed to read '{location}' after it came back: '{ex.Message}'");
+            }
+        }
+        return restored;
     }
     
     private LibraryTrack Fill(ATL.Track atlTrack, FileInfo fileInfo)

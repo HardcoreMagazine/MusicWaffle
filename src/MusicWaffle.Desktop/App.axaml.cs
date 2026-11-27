@@ -9,6 +9,7 @@ using MusicWaffle.Core.Database.Preferences;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.Services.ThemeService.Engine;
 using MusicWaffle.Desktop.ViewModels;
@@ -71,6 +72,9 @@ internal partial class App : Application
             
             // plugins load in the background: the window does not wait for them
             Task.Run(() => PluginManager.StartAsync());
+            
+            // drives that are plugged in or out: the rows of their files are dimmed or restored
+            DriveMonitorService.Start();
             
             desktop.ShutdownRequested += (_, _) =>
             {

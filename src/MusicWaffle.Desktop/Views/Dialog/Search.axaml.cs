@@ -52,10 +52,12 @@ internal partial class Search : Window
         base.OnDataContextChanged(e);
         
         _vm?.PropertyChanged -= VmOnPropertyChanged;
+        _vm?.AvailabilityChanged -= UpdateInaccessibleRows;
         
         _vm = DataContext as SearchViewModel;
         
         _vm?.PropertyChanged += VmOnPropertyChanged;
+        _vm?.AvailabilityChanged += UpdateInaccessibleRows;
         UpdateColumns();
     }
     
@@ -81,6 +83,7 @@ internal partial class Search : Window
     {
         base.OnClosed(e);
         _vm?.PropertyChanged -= VmOnPropertyChanged;
+        _vm?.AvailabilityChanged -= UpdateInaccessibleRows;
         _vm?.Dispose();
     }
     
@@ -111,8 +114,22 @@ internal partial class Search : Window
     {
         if (_vm != null && (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: IMediaItem clicked })
         {
-            await _vm.PlayAsync([clicked]);
+            if (_vm.IsUnreachable(clicked) && !_vm.TryRestore(clicked))
+            {
+                // the file is out of reach: only asks what to do with the row, plays nothing
+                await ResolveMissingAsync(clicked);
+            }
+            else
+            {
+                await _vm.PlayAsync([clicked]);
+            }
         }
+    }
+    
+    private void ResultsTableOnLoadingRow(object? sender, DataGridRowEventArgs e)
+    {
+        // rows are recycled: every load sets the mark, whichever way
+        UpdateInaccessibleRow(e.Row);
     }
     
     private async void PlayNowOnClick(object? sender, RoutedEventArgs e)
@@ -190,6 +207,7 @@ internal partial class Search : Window
         {
             var isTrack = item is LibraryTrack;
             var isStation = item is RadioStation;
+            var isUnreachable = _vm?.IsUnreachable(item) == true;
             var isFavorite = item is LibraryTrack { IsFavorite: true };
             
             foreach (var control in menu.Items.OfType<Control>())
@@ -197,7 +215,8 @@ internal partial class Search : Window
                 // stations have no file to show, playlists are not placed in the main window, only tracks are queued
                 control.IsVisible = control.Name switch
                 {
-                    "ItemAddNext" or "ItemAddLast" => isTrack,
+                    "ItemPlayNow" => !isUnreachable,
+                    "ItemAddNext" or "ItemAddLast" => isTrack && !isUnreachable,
                     "ItemLocateSeparator" or "ItemLocate" => isTrack || isStation,
                     "ItemReveal" => !isStation,
                     "ItemAddFavorite" => isTrack && !isFavorite,
@@ -224,6 +243,48 @@ internal partial class Search : Window
         {
             // several rows selected: all of them get the value
             await _vm.SetFavoriteAsync(GetTargets(clicked), value);
+        }
+    }
+    
+    private void UpdateInaccessibleRows()
+    {
+        // the rows on screen only: the others are marked when they load
+        foreach (var row in ResultsTable.GetVisualDescendants().OfType<DataGridRow>())
+        {
+            UpdateInaccessibleRow(row);
+        }
+    }
+    
+    private void UpdateInaccessibleRow(DataGridRow row)
+    {
+        if (_vm != null && row.DataContext is IMediaItem item && _vm.IsUnreachable(item))
+        {
+            row.Classes.Add("inaccessible-table-row");
+        }
+        else
+        {
+            row.Classes.Remove("inaccessible-table-row");
+        }
+    }
+    
+    private async Task ResolveMissingAsync(IMediaItem item)
+    {
+        switch (item)
+        {
+            case LibraryTrack track:
+                // "yes" removes the row from the library, anything else keeps it
+                var dialog = new Confirm("Dialog_FileMissing", "Message_FileMissing", "Action_RemoveFromLibrary", "Action_Keep");
+                if (await dialog.ShowDialog<bool>(this))
+                {
+                    _vm?.RemoveFromLibrary(track);
+                }
+                break;
+            case Playlist:
+                // none of its files is there: a notice only (either button just closes it), the playlist file is not in the library
+                await new Confirm("Dialog_FileMissing", "Message_PlaylistFilesMissing").ShowDialog<bool>(this);
+                break;
+            default:
+                break;
         }
     }
     

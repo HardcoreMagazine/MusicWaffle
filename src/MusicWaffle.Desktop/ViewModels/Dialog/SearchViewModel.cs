@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -18,6 +19,7 @@ using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.GUI;
 using MusicWaffle.Desktop.Services.Library;
 using MusicWaffle.Localization;
@@ -30,6 +32,11 @@ namespace MusicWaffle.Desktop.ViewModels.Dialog;
 /// </summary>
 internal partial class SearchViewModel : ViewModelBase, IDisposable
 {
+    /// <summary>
+    /// Rows went out of reach or came back (a drive was disconnected or connected)
+    /// </summary>
+    public event Action? AvailabilityChanged;
+    
     public SearchTarget Target => (SearchTarget)Math.Clamp(TargetIndex, 0, 2);
     
     /// <summary>
@@ -68,6 +75,17 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     private const int MaxConditions = 9;
     
     private readonly string _playlistsDirectory;
+    
+    /// <summary>
+    /// Rows removed from the library in this window: the snapshot is a copy and still has them, so searches hide them
+    /// </summary>
+    private readonly HashSet<string> _removed = [];
+    
+    /// <summary>
+    /// Locations of the rows shown whose file is out of reach: a track file, or a playlist file whose entries are all out of reach
+    /// (read and changed on the UI thread only)
+    /// </summary>
+    private readonly HashSet<string> _unreachable = [];
     private SearchSnapshot _snapshot;
     private CancellationTokenSource? _cts = null;
     private IReadOnlyList<SearchBuilderField> _builderFields;
@@ -106,6 +124,8 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
         
         // add, remove and "clear" (a target switch) all pass here
         Conditions.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanAddCondition));
+        
+        DriveMonitorService.Changed += OnDrivesChanged;
     }
     
     partial void OnQueryTextChanged(string value)
@@ -139,7 +159,49 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     
     public void Dispose()
     {
+        DriveMonitorService.Changed -= OnDrivesChanged;
         _cts?.Cancel();
+    }
+    
+    /// <summary>
+    /// The file of the row (the files of the entries, for a playlist) is out of reach, its drive may be disconnected: the row is shown dimmed
+    /// </summary>
+    public bool IsUnreachable(IMediaItem item)
+    {
+        return _unreachable.Contains(item.Location);
+    }
+    
+    /// <summary>
+    /// Looks at the disk again for a row that was out of reach (its drive may be back). Returns false while the file is still out of reach
+    /// </summary>
+    public bool TryRestore(IMediaItem item)
+    {
+        if (_unreachable.Contains(item.Location) && !IsGone(item))
+        {
+            _unreachable.Remove(item.Location);
+            AvailabilityChanged?.Invoke();
+        }
+        return !IsUnreachable(item);
+    }
+    
+    /// <summary>
+    /// Removes the track from the library (the file is not touched) and from the table
+    /// </summary>
+    public void RemoveFromLibrary(LibraryTrack track)
+    {
+        try
+        {
+            TrackManagerService.Delete(track.Location);
+            
+            _removed.Add(track.Location);
+            _unreachable.Remove(track.Location);
+            Rows = Rows.Where(x => !ReferenceEquals(x, track)).ToList();
+            StatusText = $"{Rows.Count} {LocalizationManager.Instance["Data_Item_s"]}";
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[SearchViewModel] Failed to remove '{track.Location}' from the library, ex: '{ex.Message}'");
+        }
     }
     
     public async Task PlayAsync(IReadOnlyList<IMediaItem> items)
@@ -285,7 +347,8 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void Refresh()
     {
-        // a new copy of the library: changes made after the window opened become visible
+        // a new copy of the library: changes made after the window opened become visible (the removed rows are not in it)
+        _removed.Clear();
         _snapshot = new SearchSnapshot(_playlistsDirectory);
         SearchNow();
     }
@@ -343,7 +406,7 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
             var result = await Task.Run(() => snapshot.Search(text, target, options, cts.Token), cts.Token);
             if (!cts.IsCancellationRequested)
             {
-                Apply(result);
+                Apply(result, cts.Token);
             }
         }
         catch (OperationCanceledException)
@@ -361,7 +424,7 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
         }
     }
     
-    private void Apply(SearchResult result)
+    private void Apply(SearchResult result, CancellationToken token)
     {
         if (result.Target != Target)
         {
@@ -385,15 +448,134 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
         }
         else
         {
+            var items = HideRemoved(result.Items);
+            
             // columns are built when the target changes: they must be there before the rows
             Rows = [];
             RowsTarget = result.Target;
-            Rows = result.Items;
+            Rows = items;
             
             HasError = false;
             StatusText = result.IsEmpty
                 ? LocalizationManager.Instance["Search_Status_Idle"]
-                : $"{result.Items.Count} {LocalizationManager.Instance["Data_Item_s"]}";
+                : $"{items.Count} {LocalizationManager.Instance["Data_Item_s"]}";
+            
+            // the rows are shown first: the dimming follows when the disk has answered
+            _ = CheckAvailabilityAsync(items, token);
+        }
+    }
+    
+    private IReadOnlyList<IMediaItem> HideRemoved(IReadOnlyList<IMediaItem> items)
+    {
+        if (_removed.Count == 0)
+        {
+            return items;
+        }
+        return items.Where(x => x is not LibraryTrack track || !_removed.Contains(track.Location)).ToList();
+    }
+    
+    private async Task CheckAvailabilityAsync(IReadOnlyList<IMediaItem> items, CancellationToken token)
+    {
+        try
+        {
+            var locations = items.OfType<LibraryTrack>().Select(x => x.Location).ToList();
+            
+            // the entries are copied here: the lists belong to the UI thread, the files are looked at off it
+            var playlists = items.OfType<Playlist>()
+                .Select(x => (x.Location, Files: PlaylistManagerService.GetEntryLocations(x)))
+                .ToList();
+            
+            // the disk is asked off the UI thread: a drive that is gone can answer slowly
+            var gone = await Task.Run(() => FindMissing(locations, playlists, token), token);
+            if (!token.IsCancellationRequested)
+            {
+                _unreachable.Clear();
+                _unreachable.UnionWith(gone);
+                AvailabilityChanged?.Invoke();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // a newer search took over
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[SearchViewModel] Failed to check the files of the rows: '{ex.Message}'");
+        }
+    }
+    
+    /// <summary>
+    /// The track files that are not there, and the playlists none of whose files is there
+    /// </summary>
+    private static List<string> FindMissing
+    (
+        IEnumerable<string> locations, 
+        IEnumerable<(string Location, List<string> Files)> playlists, 
+        CancellationToken token
+    )
+    {
+        var gone = new List<string>();
+        foreach (var location in locations)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!DriveMonitorService.IsReachable(location))
+            {
+                gone.Add(location);
+            }
+        }
+        foreach (var playlist in playlists)
+        {
+            token.ThrowIfCancellationRequested();
+            if (PlaylistManagerService.IsOutOfReach(playlist.Files))
+            {
+                gone.Add(playlist.Location);
+            }
+        }
+        return gone;
+    }
+    
+    private static bool IsGone(IMediaItem item)
+    {
+        return item switch
+        {
+            LibraryTrack track => !DriveMonitorService.IsReachable(track.Location),
+            Playlist playlist => PlaylistManagerService.IsOutOfReach(PlaylistManagerService.GetEntryLocations(playlist)),
+            _ => false
+        };
+    }
+    
+    private void OnDrivesChanged(IReadOnlyList<string> mounts)
+    {
+        // the monitor runs on its own thread: the rows are touched on the UI one
+        Dispatcher.UIThread.Post(() => _ = RefreshAvailabilityAsync(mounts));
+    }
+    
+    private async Task RefreshAvailabilityAsync(IReadOnlyList<string> mounts)
+    {
+        try
+        {
+            // the rows that live on the drives that came or went (a playlist: the ones that hold a file there)
+            var tracks = Rows.OfType<LibraryTrack>()
+                .Select(x => x.Location)
+                .Where(x => DriveMonitorService.IsOn(x, mounts))
+                .ToList();
+            var playlists = Rows.OfType<Playlist>()
+                .Where(x => x.Entries.Any(entry => DriveMonitorService.IsOn(entry.Location, mounts)))
+                .Select(x => (x.Location, Files: PlaylistManagerService.GetEntryLocations(x)))
+                .ToList();
+            
+            if (tracks.Count > 0 || playlists.Count > 0)
+            {
+                var gone = await Task.Run(() => FindMissing(tracks, playlists, CancellationToken.None));
+                _unreachable.ExceptWith(tracks);
+                _unreachable.ExceptWith(playlists.Select(x => x.Location));
+                _unreachable.UnionWith(gone);
+                AvailabilityChanged?.Invoke();
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[SearchViewModel] Failed to refresh the availability of the rows: '{ex.Message}'");
         }
     }
     

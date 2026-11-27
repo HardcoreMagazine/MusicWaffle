@@ -24,6 +24,20 @@ internal static class PlaylistManagerService
     public static void Write(string path, string title, IEnumerable<PlaylistEntry> entries) => PlaylistManager.Write(path, title, entries);
     
     /// <summary>
+    /// Where the files of the entries are (a copy: the files can be looked at off the thread that owns the playlist)
+    /// </summary>
+    public static List<string> GetEntryLocations(Playlist playlist) => playlist.Entries.Select(x => x.Location).ToList();
+    
+    /// <summary>
+    /// None of the files of the entries can be found (their drive may be disconnected), so there is nothing to play.
+    /// A playlist without entries is not out of reach
+    /// </summary>
+    public static bool IsOutOfReach(IReadOnlyList<string> entryLocations)
+    {
+        return entryLocations.Count > 0 && entryLocations.All(x => !DriveMonitorService.IsReachable(x));
+    }
+    
+    /// <summary>
     /// Points the entries of the playlist files in the directory to the new place of the files that were moved
     /// (old location -> new location, compared as the dictionary compares). Only a playlist that holds such an entry is written again
     /// </summary>
