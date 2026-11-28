@@ -168,6 +168,7 @@
   "Dialog_FileExists": "File already exists",
   "Dialog_LyricsMapper": "Lyrics mapper (plain to LRC)",
   "Dialog_FileMissing": "File not found",
+  "Dialog_PlaybackLost": "Playback stopped",
   
   "Action_SkipConfiguration": "Skip configuration",
   "Action_Confirm": "Confirm",
@@ -260,6 +261,7 @@
   "Message_TrimFailed": "Failed to trim the file. Check the application logs.",
   "Message_FileMissing": "The file is missing, its drive may be disconnected. Remove it from the library?",
   "Message_PlaylistFilesMissing": "None of the files of this playlist can be found, their drive may be disconnected.",
+  "Message_PlaybackLost": "Failed to read the file, its drive may have been disconnected. Playback was stopped.",
   
   "Search_AddCondition": "Add filter",
   "Search_AddCondition_Limit": "Filter limit reached. For more, write the full query in the search box (see Help).",

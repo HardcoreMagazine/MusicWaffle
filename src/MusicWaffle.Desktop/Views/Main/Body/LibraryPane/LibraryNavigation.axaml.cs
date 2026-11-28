@@ -64,6 +64,8 @@ internal partial class LibraryNavigation : UserControl
         {
             vm.TargetSelectionRequested -= SelectTarget;
             vm.TargetSelectionRequested += SelectTarget;
+            vm.Cleared -= ClearHighlight;
+            vm.Cleared += ClearHighlight;
         }
     }
 
@@ -124,6 +126,13 @@ internal partial class LibraryNavigation : UserControl
                 break;
             }
         }
+    }
+    
+    private void ClearHighlight()
+    {
+        // the node was dropped from the selection (its drive went away): nothing is the open one
+        _highlighted?.Classes.Remove("active-tree-item");
+        _highlighted = null;
     }
     
     private void Highlight(TreeView tree, object item)

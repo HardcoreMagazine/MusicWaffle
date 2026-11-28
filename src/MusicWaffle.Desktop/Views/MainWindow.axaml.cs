@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.Dialog;
@@ -20,6 +20,7 @@ internal partial class MainWindow : Window
     private List<Key> KeyBuffer { get; } = [];
     private bool _closeConfirmPending; // the question is on screen
     private bool _closeConfirmed; // the answer was yes: the next close goes through
+    private bool _playbackLostPending; // the notice is on screen
 
     public MainWindow()
     {
@@ -34,6 +35,9 @@ internal partial class MainWindow : Window
         if (DataContext is MainViewModel vm)
         {
             WindowState = vm.SettingsService.Live.GUI.WindowState;
+            
+            vm.PlayerService.PlaybackLost -= OnPlaybackLost;
+            vm.PlayerService.PlaybackLost += OnPlaybackLost;
             
             if (!vm.SettingsService.Live.General.Initialized)
             {
@@ -153,22 +157,21 @@ internal partial class MainWindow : Window
                && vm.PlayerService.Playing;
     }
     
+    private async void OnPlaybackLost(IMediaItem item)
+    {
+        // one notice at a time: a second loss while it is open is only logged (by the player)
+        if (!_playbackLostPending)
+        {
+            _playbackLostPending = true;
+            await new Confirm("Dialog_PlaybackLost", "Message_PlaybackLost").ShowDialog<bool>(this);
+            _playbackLostPending = false;
+        }
+    }
+    
     private async void ConfirmClose()
     {
-        try
-        {
-            _closeConfirmed = await new Confirm("Dialog_ConfirmAction", "Message_ConfirmCloseWhenPlaying").ShowDialog<bool>(this);
-        }
-        catch (Exception ex)
-        {
-            // a broken dialog must not keep the app open
-            Log.Write(LogType.ERROR, $"[MainWindow] Close confirmation error: '{ex.Message}'");
-            _closeConfirmed = true;
-        }
-        finally
-        {
-            _closeConfirmPending = false;
-        }
+        _closeConfirmed = await new Confirm("Dialog_ConfirmAction", "Message_ConfirmCloseWhenPlaying").ShowDialog<bool>(this);
+        _closeConfirmPending = false;
         
         if (_closeConfirmed)
         {

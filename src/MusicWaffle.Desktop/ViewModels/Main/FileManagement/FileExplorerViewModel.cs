@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
+using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.FileManagement;
@@ -19,6 +20,11 @@ namespace MusicWaffle.Desktop.ViewModels.Main.FileManagement;
 internal partial class FileExplorerViewModel : ViewModelBase
 {
     public event Action<FileInfo[]>? FilesLoaded;
+    
+    /// <summary>
+    /// The open folder was on a drive that went away: nothing is selected any more
+    /// </summary>
+    public event Action? SelectionLost;
     public ObservableCollection<FileNodeViewModel> DirectoryTree { get; } = [];
     
     [ObservableProperty] private FileNodeViewModel? _selectedNode;
@@ -32,6 +38,8 @@ internal partial class FileExplorerViewModel : ViewModelBase
     public FileExplorerViewModel()
     {
         LoadNavigationTree();
+        
+        DriveMonitorService.Changed += OnDrivesChanged;
     }
     
     partial void OnSelectedNodeChanged(FileNodeViewModel? value)
@@ -273,15 +281,21 @@ internal partial class FileExplorerViewModel : ViewModelBase
             DirectoryTree.Add(new FileNodeViewModel(downloadsFolder, LocalizationManager.Instance["Common_Downloads"], isDownloads: true));
         }
         
+        LoadDrives(DirectoryTree);
+    }
+    
+    /// <param name="drives">Where the drives go: the nodes are added in the order they are shown</param>
+    private void LoadDrives(ICollection<FileNodeViewModel> drives)
+    {
         if (OperatingSystem.IsLinux())
         {
-            LoadLinuxDrives();
+            LoadLinuxDrives(drives);
         }
         else
         {
             if (OperatingSystem.IsWindows())
             {
-                LoadWindowsDrives();
+                LoadWindowsDrives(drives);
             }
             else
             {
@@ -290,19 +304,65 @@ internal partial class FileExplorerViewModel : ViewModelBase
         }
     }
     
-    private void LoadWindowsDrives()
+    private void OnDrivesChanged(IReadOnlyList<string> mounts)
+    {
+        _ = Task.Run(() =>
+        {
+            // the monitor calls from its own thread, and a drive on its way out can answer slowly: 
+            // the drives are read here, the tree is changed on the UI thread
+            var drives = new List<FileNodeViewModel>();
+            LoadDrives(drives);
+            Dispatcher.UIThread.Post(() => ApplyDrives(drives));
+        });
+    }
+    
+    /// <summary>
+    /// Drops the nodes of the drives that went away and adds the nodes of the ones that came (the others stay as they are: expanded or not)
+    /// </summary>
+    /// <param name="drives">The drives that are there now, in the order they are shown</param>
+    private void ApplyDrives(List<FileNodeViewModel> drives)
+    {
+        var gone = DirectoryTree
+            .Where(x => x.IsDrive && DriveMonitorService.IsOffline(x.FullPath))
+            .ToList();
+        
+        // the open folder is on a drive that went away (or on a mount that does not answer): nothing is open any more
+        if (SelectedNode is { } selected && DriveMonitorService.IsOffline(selected.FullPath))
+        {
+            SelectedNode = null;
+            SelectionLost?.Invoke();
+        }
+        
+        foreach (var drive in gone)
+        {
+            DirectoryTree.Remove(drive);
+        }
+        
+        // the drives follow the other nodes ("Music", "Downloads")
+        var first = DirectoryTree.Count(x => !x.IsDrive);
+        for (var i = 0; i < drives.Count; i++)
+        {
+            if (!DirectoryTree.Any(x => x.IsDrive && string.Equals(x.FullPath, drives[i].FullPath, SCM)))
+            {
+                DirectoryTree.Insert(Math.Min(first + i, DirectoryTree.Count), drives[i]);
+            }
+        }
+    }
+    
+    private void LoadWindowsDrives(ICollection<FileNodeViewModel> drives)
     {
         try
         {
             foreach (var drive in DriveInfo.GetDrives())
             {
-                if (drive.IsReady)
+                // a drive that is listed but dead is not asked (the disk may not answer)
+                if (!DriveMonitorService.IsOffline(drive.Name) && drive.IsReady)
                 {
                     var volLetter = drive.Name.TrimEnd('\\');
                     
                     var volLabel = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Local Disk" : drive.VolumeLabel;
                     
-                    DirectoryTree.Add(new FileNodeViewModel(drive.RootDirectory.FullName, $"{volLabel} ({volLetter})", isDrive: true));
+                    drives.Add(new FileNodeViewModel(drive.RootDirectory.FullName, $"{volLabel} ({volLetter})", isDrive: true));
                 }
             }
         }
@@ -312,12 +372,16 @@ internal partial class FileExplorerViewModel : ViewModelBase
         }
     }
     
-    private void LoadLinuxDrives()
+    private void LoadLinuxDrives(ICollection<FileNodeViewModel> drives)
     {
         try
         {
             var allDrives = DriveInfo.GetDrives()
-                .Where(d => d.IsReady && d.Name != "/" && !IsSystemOrSnapDrive(d))
+                // a mount that is listed but dead is not asked (the disk may not answer)
+                .Where(d => !DriveMonitorService.IsOffline(d.Name) 
+                            && d.IsReady 
+                            && d.Name != "/" 
+                            && !IsSystemOrSnapDrive(d))
                 .ToList();
             
             var permanentDrives = new List<FileNodeViewModel>();
@@ -348,17 +412,17 @@ internal partial class FileExplorerViewModel : ViewModelBase
             
             foreach (var node in permanentDrives)
             {
-                DirectoryTree.Add(node);
+                drives.Add(node);
             }
             
             foreach (var node in networkDrives)
             {
-                DirectoryTree.Add(node);
+                drives.Add(node);
             }
             
             foreach (var node in removableDrives)
             {
-                DirectoryTree.Add(node);
+                drives.Add(node);
             }
         }
         catch (Exception ex)

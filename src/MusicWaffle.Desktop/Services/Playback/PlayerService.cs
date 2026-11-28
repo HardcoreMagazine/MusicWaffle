@@ -1,15 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Audio.Players;
 using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.Library;
 
 namespace MusicWaffle.Desktop.Services.Playback;
@@ -23,6 +26,10 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     IRecipient<Messages.PlaybackDeviceChanged>,
     IRecipient<Messages.PauseRequested>
 {
+    /// <summary>
+    /// The file that was playing can not be read any more (its drive was disconnected): playback is stopped. Raised on the UI thread
+    /// </summary>
+    public event Action<IMediaItem>? PlaybackLost;
     public double LastVolume => _lastVolume;
     
     [ObservableProperty] private bool _playing = false;
@@ -32,6 +39,9 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     [ObservableProperty] private string? _nowPlaying; // live "artist - title" sent by the stream
     [ObservableProperty] private string? _streamName; // station name sent by the stream
     
+    // the position of a playing file changes on every tick: the same position for this many ticks (2 seconds) means the playback stalled
+    private const int StallTicks = 20;
+    private static readonly TimeSpan LossCheckTimeout = TimeSpan.FromSeconds(2);
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     // the synced lyrics follow this clock; "Normal": layout and render work must not delay its ticks
     private readonly DispatcherTimer _timer = new(DispatcherPriority.Normal)
@@ -43,6 +53,9 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     private IPlayer? _player; // current active player
     private IMediaItem? _activeItem;
     private double _lastVolume;
+    private double _tickPosition = -1d; // the position of the file on the last tick
+    private int _stalledTicks = 0;
+    private bool _checkingLoss = false; // the playing file is being checked
     
     public PlayerService(SettingsService settingsService)
     {
@@ -52,6 +65,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         SetVolume();
         
         _timer.Tick += (_, _) => OnTick();
+        DriveMonitorService.Changed += OnDrivesChanged;
         WeakReferenceMessenger.Default.RegisterAll(this);
     }
     
@@ -196,6 +210,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     public void Dispose()
     {
         _timer.Stop();
+        DriveMonitorService.Changed -= OnDrivesChanged;
         _activeItem = null;
         ReleasePlayers();
         WeakReferenceMessenger.Default.UnregisterAll(this);
@@ -294,6 +309,8 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     
     private void Start(IPlayer player, IMediaItem item)
     {
+        _tickPosition = -1d;
+        _stalledTicks = 0;
         _timer.Start();
         if (Position > 0d && item.Duration > 0d)
         {
@@ -318,11 +335,16 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
                 else
                 {
                     Position = _player.Position;
+                    if (_activeItem is Track { Data: { } data } track && IsStalled(_player))
+                    {
+                        _ = ConfirmLossAsync(track, data.Location);
+                    }
                 }
             }
             else
             {
-                OnItemEnded(); // engine went idle/timed out
+                // engine went idle/timed out
+                OnItemEnded();
             }
         }
         else
@@ -333,21 +355,112 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     
     private void OnItemEnded()
     {
-        _timer.Stop();
-        Position = 0d;
-        
-        // live streams have no duration (end): an idle engine there is a dropped connection, not a finished item
-        if (_activeItem != null && _activeItem.Duration > 0d)
+        if (_activeItem is Track { Data: { } data } track && !DriveMonitorService.IsReachable(data.Location))
         {
-            // the queue decides: next item (ActiveItemChanged keeps playback going), repeat, or QueueEnded
-            WeakReferenceMessenger.Default.Send(new Messages.ItemEnded(_activeItem));
+            // the engine stopped because its file is gone, not because the item was played to the end (the monitor may not know about the drive yet)
+            OnPlaybackLost(track, data.Location);
         }
-        
-        // nobody restarted playback
-        if (_player?.State is not (PlaybackState.Playing or PlaybackState.Paused))
+        else
         {
-            Playing = false;
+            _timer.Stop();
+            Position = 0d;
+            
+            // live streams have no duration (end): an idle engine there is a dropped connection, not a finished item
+            if (_activeItem != null && _activeItem.Duration > 0d)
+            {
+                // the queue decides: next item (ActiveItemChanged keeps playback going), repeat, or QueueEnded
+                WeakReferenceMessenger.Default.Send(new Messages.ItemEnded(_activeItem));
+            }
+            
+            // nobody restarted playback
+            if (_player?.State is not (PlaybackState.Playing or PlaybackState.Paused))
+            {
+                Playing = false;
+            }
         }
+    }
+    
+    private void OnDrivesChanged(IReadOnlyList<string> mounts)
+    {
+        // the monitor calls from its own thread: the player is used on the UI thread
+        Dispatcher.UIThread.Post(() =>
+        {
+            // a drive was connected or disconnected: if the file that plays is on it, check whether the file can still be read
+            if (_player?.State == PlaybackState.Playing 
+                && _activeItem is Track { Data: { } data } track 
+                && DriveMonitorService.IsOn(data.Location, mounts))
+            {
+                _ = ConfirmLossAsync(track, data.Location);
+            }
+        });
+    }
+    
+    /// <summary>
+    /// Tells whether the position of the playing file has not changed for 2 seconds: its drive may have been pulled out, or the engine stopped for another reason
+    /// </summary>
+    private bool IsStalled(IPlayer player)
+    {
+        if (player.State == PlaybackState.Playing)
+        {
+            var position = player.Position;
+            if (Math.Abs(position - _tickPosition) > 0.001d)
+            {
+                _tickPosition = position;
+                _stalledTicks = 0;
+            }
+            else
+            {
+                _stalledTicks++;
+            }
+        }
+        else
+        {
+            _tickPosition = -1d;
+            _stalledTicks = 0;
+        }
+        return _stalledTicks >= StallTicks;
+    }
+    
+    /// <summary>
+    /// Checks whether the playing file can still be read. If not, the playback is lost: it is stopped, logged and the user is told. 
+    /// If it can be read, nothing changes: the stall has another cause
+    /// </summary>
+    private async Task ConfirmLossAsync(Track track, string location)
+    {
+        if (!_checkingLoss)
+        {
+            _checkingLoss = true;
+            _timer.Stop(); // no ticks while the file is checked
+            Log.Write(LogType.INFO, $"[PlayerService] Playback stalled, checking if the file can be read: '{location}'");
+            
+            // a drive that does not answer in time counts as lost
+            var check = Task.Run(() => DriveMonitorService.IsReachable(location));
+            var answered = await Task.WhenAny(check, Task.Delay(LossCheckTimeout)) == check;
+            var lost = !answered || !await check;
+            
+            // the user may have stopped, paused or changed the item meanwhile
+            if (ReferenceEquals(_activeItem, track) && _player?.State == PlaybackState.Playing)
+            {
+                if (lost)
+                {
+                    OnPlaybackLost(track, location);
+                }
+                else
+                {
+                    _stalledTicks = 0;
+                    _timer.Start();
+                }
+            }
+            
+            _checkingLoss = false;
+        }
+    }
+    
+    private void OnPlaybackLost(Track track, string location)
+    {
+        Log.Write(LogType.ERROR, $"[PlayerService] Playback lost, the file can not be read (its drive may be disconnected): '{location}'");
+        Stop();
+        PlaybackLost?.Invoke(track);
     }
     
     /// <summary>

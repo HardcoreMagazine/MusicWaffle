@@ -106,27 +106,20 @@ internal partial class ContentTable : UserControl
     
     private async void CustomizeColumnsMenuItemOnClick(object? sender, RoutedEventArgs e)
     {
-        try
+        if (_vm != null && _vm.ColumnGroup != null)
         {
-            if (_vm != null && _vm.ColumnGroup != null)
+            var group = _vm.ColumnGroup;
+            var ccVm = new ColumnCustomizationViewModel(group.Available, group.Displayed);
+            var ccw = new ColumnCustomization
             {
-                var group = _vm.ColumnGroup;
-                var ccVm = new ColumnCustomizationViewModel(group.Available, group.Displayed);
-                var ccw = new ColumnCustomization
-                {
-                    DataContext = ccVm
-                };
-                if (await ccw.ShowDialog<bool>(Root))
-                {
-                    group.Displayed = ccVm.ActiveColumns.ToList();
-                    group.Available = ccVm.AvailableColumns.Select(x=> new ColumnItem(group.Target, x.Key)).ToList();
-                    UpdateColumns();
-                }
+                DataContext = ccVm
+            };
+            if (await ccw.ShowDialog<bool>(Root))
+            {
+                group.Displayed = ccVm.ActiveColumns.ToList();
+                group.Available = ccVm.AvailableColumns.Select(x=> new ColumnItem(group.Target, x.Key)).ToList();
+                UpdateColumns();
             }
-        }
-        catch (Exception ex)
-        {
-            Log.Write(LogType.ERROR, $"[ContentTable] Error creating 'ColumnCustomization' window: '{ex.Message}'");
         }
     }
     
@@ -499,18 +492,11 @@ internal partial class ContentTable : UserControl
     
     private async void TableStationAddOnClick(object? sender, RoutedEventArgs e)
     {
-        try
+        var dialog = new AddRadioStation
         {
-            var dialog = new AddRadioStation
-            {
-                DataContext = new AddRadioStationViewModel()
-            };
-            await dialog.ShowDialog(Root);
-        }
-        catch (Exception ex)
-        {
-            Log.Write(LogType.ERROR, $"[ContentTable] Error creating 'AddRadioStation' window: '{ex.Message}'");
-        }
+            DataContext = new AddRadioStationViewModel()
+        };
+        await dialog.ShowDialog(Root);
     }
     
     private void TableStationEditOnClick(object? sender, RoutedEventArgs e)

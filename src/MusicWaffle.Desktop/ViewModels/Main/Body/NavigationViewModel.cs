@@ -16,6 +16,11 @@ internal partial class NavigationViewModel : ViewModelBase
     public event Action<string?>? TitleChanged;
     public event Action<NavigationTarget>? Navigated;
     public event Action<NavigationTarget>? TargetSelectionRequested;
+    
+    /// <summary>
+    /// Nothing is open any more (the open folder was on a drive that went away): the state of a first start
+    /// </summary>
+    public event Action? Cleared;
     public FileExplorerViewModel Explorer { get; }
     public AppSettings.GUISettings GUISettings => SettingsService.Live.GUI;
     public bool ConfirmMoveOnDragDrop => SettingsService.Live.General.ConfirmMoveOnDragDrop;
@@ -30,6 +35,7 @@ internal partial class NavigationViewModel : ViewModelBase
     {
         SettingsService = settingsService;
         Explorer = new FileExplorerViewModel();
+        Explorer.SelectionLost += Clear;
     }
     
     public void ExportPartial(ActiveSession session)
@@ -86,5 +92,12 @@ internal partial class NavigationViewModel : ViewModelBase
         _currentTarget = target;
         TitleChanged?.Invoke(title);
         Navigated?.Invoke(target);
+    }
+    
+    private void Clear()
+    {
+        _currentTarget = null;
+        TitleChanged?.Invoke(null);
+        Cleared?.Invoke();
     }
 }

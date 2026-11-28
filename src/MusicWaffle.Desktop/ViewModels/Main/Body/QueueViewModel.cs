@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -16,6 +17,7 @@ using MusicWaffle.Desktop.Models.Player.Lyrics;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services.App;
+using MusicWaffle.Desktop.Services.Files;
 using MusicWaffle.Desktop.Services.Formatting;
 using MusicWaffle.Desktop.Services.Library;
 using PlayerService = MusicWaffle.Desktop.Services.Playback.PlayerService;
@@ -235,6 +237,8 @@ internal partial class QueueViewModel : ViewModelBase,
             }
         };
         
+        _playerService.PlaybackLost += OnPlaybackLost;
+        DriveMonitorService.Changed += OnDrivesChanged;
         WeakReferenceMessenger.Default.RegisterAll(this);
     }
     
@@ -364,20 +368,7 @@ internal partial class QueueViewModel : ViewModelBase,
     
     public void Receive(Messages.ItemDeleted message)
     {
-        var removed = Items.Where(x => IsSameItem(x.Item, message.Item)).ToList();
-        if (removed.Count > 0)
-        {
-            if (Active != null && removed.Contains(Active))
-            {
-                WeakReferenceMessenger.Default.Send(new Messages.StopRequested());
-                Active = null;
-                WeakReferenceMessenger.Default.Send(new Messages.ActiveItemChanged(null));
-            }
-            foreach (var queueItem in removed)
-            {
-                Items.Remove(queueItem);
-            }
-        }
+        RemoveFromQueue(Items.Where(x => IsSameItem(x.Item, message.Item)).ToList());
     }
     
     public void Receive(Messages.TrackMoved message)
@@ -1097,6 +1088,67 @@ internal partial class QueueViewModel : ViewModelBase,
                 Items.Remove(lostItem);
             }
             QueueSkipItem(Active);
+        }
+    }
+    
+    /// <summary>
+    /// Takes the items out of the queue. If the active one is among them, playback stops and nothing stays active
+    /// </summary>
+    private void RemoveFromQueue(List<QueueItem> removed)
+    {
+        if (removed.Count > 0)
+        {
+            if (Active != null && removed.Contains(Active))
+            {
+                WeakReferenceMessenger.Default.Send(new Messages.StopRequested());
+                Active = null;
+                WeakReferenceMessenger.Default.Send(new Messages.ActiveItemChanged(null));
+            }
+            foreach (var queueItem in removed)
+            {
+                Items.Remove(queueItem);
+            }
+        }
+    }
+    
+    private void OnPlaybackLost(IMediaItem item)
+    {
+        // the player gave up on the file (its drive was disconnected): it can not stay in the queue, nor stay the active item
+        RemoveFromQueue(Items.Where(x => IsSameItem(x.Item, item)).ToList());
+    }
+    
+    private void OnDrivesChanged(IReadOnlyList<string> mounts)
+    {
+        // the monitor runs on its own thread: the queue is touched on the UI one
+        Dispatcher.UIThread.Post(() => _ = RemoveUnreachableAsync(mounts));
+    }
+    
+    /// <summary>
+    /// Takes out the tracks that live on the drives that came or went, if their files can not be read any more
+    /// </summary>
+    private async Task RemoveUnreachableAsync(IReadOnlyList<string> mounts)
+    {
+        var affected = new List<(QueueItem Entry, string Location)>();
+        foreach (var entry in Items)
+        {
+            if (entry.Item is Track { Data: { } data } && DriveMonitorService.IsOn(data.Location, mounts))
+            {
+                affected.Add((entry, data.Location));
+            }
+        }
+        
+        if (affected.Count > 0)
+        {
+            // the disk is asked off the UI thread: a drive on its way out can answer slowly
+            var lost = await Task.Run(() =>
+            {
+                return affected
+                    .Where(x => !DriveMonitorService.IsReachable(x.Location)).Select(x => x.Entry)
+                    .ToList();
+            });
+            
+            // the item that plays is the player's to report (it stops, the user is told): it leaves through "OnPlaybackLost"
+            RemoveFromQueue(_playerService.Playing ? lost.Where(x => x != Active).ToList() : lost);
         }
     }
     

@@ -102,6 +102,26 @@ internal partial class ContentTableViewModel : ViewModelBase
         }
     }
     
+    /// <summary>
+    /// Shows nothing: the table is as it was before anything was opened
+    /// </summary>
+    public void Clear()
+    {
+        var updateRequired = Target != null;
+        
+        ColumnGroup = null;
+        Target = null;
+        Folder = null;
+        Rows = [];
+        _unreachablePlaylists.Clear();
+        
+        if (updateRequired)
+        {
+            OnPropertyChanged(nameof(TargetIsOnlineRadio));
+            ColumnsChanged?.Invoke();
+        }
+    }
+    
     public void Select(IMediaItem item)
     {
         // rows are re-read on every navigation: match by location, not by instance
@@ -192,12 +212,14 @@ internal partial class ContentTableViewModel : ViewModelBase
     }
     
     /// <summary>
-    /// The row of a track whose file is out of reach leaves the library and the table (the file is not touched)
+    /// The row of a track whose file is out of reach leaves the library, the table and the queue (the file is not touched)
     /// </summary>
     public void RemoveFromLibrary(Track track)
     {
         if (track.Data != null)
         {
+            // the queue lets go of the track: when it was the active one, playback stops and nothing stays marked
+            WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(track));
             TrackManagerService.Delete(track.Data.Location);
             Rows = Rows.Where(x => !ReferenceEquals(x, track)).ToList();
         }

@@ -185,12 +185,14 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     }
     
     /// <summary>
-    /// Removes the track from the library (the file is not touched) and from the table
+    /// Removes the track from the library (the file is not touched), from the table and from the queue
     /// </summary>
     public void RemoveFromLibrary(LibraryTrack track)
     {
         try
         {
+            // the queue lets go of the track: when it was the active one, playback stops and nothing stays marked
+            WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(track));
             TrackManagerService.Delete(track.Location);
             
             _removed.Add(track.Location);

@@ -22,7 +22,7 @@ internal static class DriveMonitorService
     
     private const string MountInfo = "/proc/self/mountinfo";
     private const string BlockDevices = "/sys/dev/block";
-    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(2);
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     private static readonly StringComparer Comparer = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
@@ -36,7 +36,10 @@ internal static class DriveMonitorService
     // probes that did not answer yet, by mount (the polling thread only)
     private static readonly Dictionary<string, Task<bool>> Probes = new Dictionary<string, Task<bool>>(Comparer);
     
-    // mounts that are listed but dead, as of the last check
+    // mounts that were alive at some check (the polling thread only)
+    private static readonly HashSet<string> Seen = new HashSet<string>(Comparer);
+    
+    // mounts that are listed but dead, or that were alive once and are not listed anymore, as of the last check
     private static volatile IReadOnlyList<string> _offline = [];
     private static bool _started = false;
     
@@ -53,15 +56,17 @@ internal static class DriveMonitorService
     }
     
     /// <summary>
-    /// Tells whether the path lives on one of the mounts
+    /// Tells whether the path lives on one of the mounts (the mount point itself counts)
     /// </summary>
     public static bool IsOn(string location, IReadOnlyList<string> mounts)
     {
-        return mounts.Any(mount => location.StartsWith(WithSeparator(mount), SCM));
+        return mounts.Any(mount => location.StartsWith(WithSeparator(mount), SCM) 
+                                   || string.Equals(location, mount, SCM));
     }
     
     /// <summary>
-    /// The path lives on a mount that is listed but dead: the file may look to be there (the system still remembers it), it is not
+    /// The path lives on a mount that is dead (listed, but the drive is gone) or gone (it was there once and is not listed any more): 
+    /// the file may look to be there (the system still remembers it), it is not
     /// </summary>
     public static bool IsOffline(string location)
     {
@@ -93,6 +98,7 @@ internal static class DriveMonitorService
                     var changed = FindChanges(previous, current);
                     if (changed.Count > 0)
                     {
+                        Log.Write(LogType.INFO, $"[DriveMonitorService] Drives changed: '{string.Join("', '", changed)}'");
                         Changed?.Invoke(changed);
                     }
                 }
@@ -107,7 +113,7 @@ internal static class DriveMonitorService
     }
     
     /// <summary>
-    /// The mounts that are listed and alive. The dead ones are remembered for "IsOffline" before this returns
+    /// The mounts that are listed and alive. The dead and the gone ones are remembered for "IsOffline" before this returns
     /// </summary>
     private static async Task<HashSet<string>> ReadLiveMountsAsync()
     {
@@ -123,8 +129,12 @@ internal static class DriveMonitorService
                 offline.Add(mount);
             }
         }
-        _offline = offline;
-        return listed.Where(x => !offline.Contains(x, Comparer)).ToHashSet(Comparer);
+        var live = listed.Where(x => !offline.Contains(x, Comparer)).ToHashSet(Comparer);
+        
+        // a mount that was alive and is not now is offline whether it is still listed or not
+        Seen.UnionWith(live);
+        _offline = Seen.Except(live, Comparer).Union(offline, Comparer).ToList();
+        return live;
     }
     
     private static HashSet<string> ReadMounts()

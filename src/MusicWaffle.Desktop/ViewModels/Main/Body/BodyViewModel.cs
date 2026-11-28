@@ -47,6 +47,7 @@ internal partial class BodyViewModel : ViewModelBase,
         Queue = new QueueViewModel(playerService, settingsService);
         
         Navigation.Navigated += OnNavigated;
+        Navigation.Cleared += OnNavigationCleared;
         Navigation.Explorer.FilesLoaded += OnFilesLoaded;
         Queue.PropertyChanged += OnQueuePropertyChanged;
         
@@ -206,6 +207,14 @@ internal partial class BodyViewModel : ViewModelBase,
         {
             _ = ShowAsync(target, () => LoadRows(target), ++_requestId);
         }
+    }
+    
+    private void OnNavigationCleared()
+    {
+        // nothing is open: a folder that is still being read must not fill the table afterwards
+        _requestId++;
+        _pendingLocate = null;
+        ContentTable.Clear();
     }
     
     private void OnQueuePropertyChanged(object? sender, PropertyChangedEventArgs e)

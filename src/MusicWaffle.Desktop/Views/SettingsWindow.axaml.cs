@@ -7,7 +7,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.Views.Dialog;
 using MusicWaffle.Localization;
@@ -65,22 +64,15 @@ public partial class SettingsWindow : Window
     
     private async void OnRestartRequested()
     {
-        try
+        var restartDialog = new Confirm("Dialog_RestartRequired", "Message_RestartRequired", 
+            "Action_RestartNow", "Action_RestartLater");
+        if (await restartDialog.ShowDialog<bool>(ParentWindow))
         {
-            var restartDialog = new Confirm("Dialog_RestartRequired", "Message_RestartRequired", 
-                "Action_RestartNow", "Action_RestartLater");
-            if (await restartDialog.ShowDialog<bool>(ParentWindow))
+            App.RestartOnExit = true; // notify App that restart is required
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                App.RestartOnExit = true; // notify App that restart is required
-                if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-                {
-                    desktop.TryShutdown(); 
-                }
+                desktop.TryShutdown(); 
             }
-        }
-        catch (Exception ex)
-        {
-            Log.Write(LogType.ERROR, $"[SettingsWindow] Reboot dialog error: '{ex.Message}'");
         }
     }
     
