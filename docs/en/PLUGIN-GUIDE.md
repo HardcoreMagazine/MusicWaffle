@@ -1077,7 +1077,7 @@ What the application does for you, and what it demands:
 | Rule | Value |
 |---|---|
 | Addresses | `http` and `https` only |
-| User-Agent | `MusicWaffle/<version> (plugin <id>/<version>)`. You may replace it with a header |
+| User-Agent | `MusicWaffle/<version> ( <project page>; plugin <id>/<version> )`. You may replace it with a header |
 | Pause | One second between requests to the same server, **all plugins together** |
 | Time | 15 seconds for a request |
 | Size | 5 MB for an answer |
@@ -1131,7 +1131,7 @@ Good manners:
 - The one-second pause means 60 requests take about a minute. Do not plan a job of thousands of requests, and let the user cancel one that is long.
 - Pass the `CancellationToken` you get, so a stopping plugin does not wait for the network.
 - Keep keys in settings ([9. The settings page](#9-the-settings-page)) and never in the log.
-- Name your plugin honestly. The default User-Agent already does it.
+- Name your plugin honestly. The default User-Agent already does it: the application, the plugin and the project page.
 
 ---
 
