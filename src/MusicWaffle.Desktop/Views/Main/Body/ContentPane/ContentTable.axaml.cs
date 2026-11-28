@@ -728,8 +728,6 @@ internal partial class ContentTable : UserControl
     
     private async Task DeleteItemsAsync(IReadOnlyList<IMediaItem> items, bool permanent)
     {
-        //TODO: low: this might need to be changed when new features are added
-        
         // stations live in the db only: nothing to put into trash
         permanent = permanent || items.Any(x => x is RadioStation);
         
@@ -737,10 +735,14 @@ internal partial class ContentTable : UserControl
         if (await dialog.ShowDialog<bool>(Root))
         {
             // files and playlists are deleted in one pass (the table is rebuilt once)
+            // what the trash could not take stays where it is, the user decides about it at the end
+            var keptTracks = new List<Track>();
+            var keptPlaylists = new List<Playlist>();
+            
             var tracks = items.OfType<Track>().ToList();
-            if (tracks.Count > 0)
+            if (tracks.Count > 0 && _vm != null)
             {
-                _vm?.DeleteFiles(tracks, permanent);
+                keptTracks.AddRange(await _vm.DeleteFilesAsync(tracks, permanent));
             }
             
             foreach (var station in items.OfType<RadioStation>())
@@ -750,9 +752,34 @@ internal partial class ContentTable : UserControl
             }
             
             var playlists = items.OfType<Playlist>().ToList();
+            if (playlists.Count > 0 && _vm != null)
+            {
+                keptPlaylists.AddRange(await _vm.DeletePlaylistsAsync(playlists, permanent));
+            }
+            
+            if (keptTracks.Count > 0 || keptPlaylists.Count > 0)
+            {
+                await DeleteUntrashableAsync(keptTracks, keptPlaylists);
+            }
+        }
+    }
+    
+    /// <summary>
+    /// The trash could not take these (a USB stick, for example): the user decides whether they are deleted for good
+    /// </summary>
+    private async Task DeleteUntrashableAsync(IReadOnlyList<Track> tracks, IReadOnlyList<Playlist> playlists)
+    {
+        var dialog = new Confirm("Dialog_ConfirmAction", "Message_TrashUnavailable");
+        if (await dialog.ShowDialog<bool>(Root) && _vm != null)
+        {
+            if (tracks.Count > 0)
+            {
+                await _vm.DeleteFilesAsync(tracks, permanent: true);
+            }
+            
             if (playlists.Count > 0)
             {
-                _vm?.DeletePlaylists(playlists, permanent);
+                await _vm.DeletePlaylistsAsync(playlists, permanent: true);
             }
         }
     }

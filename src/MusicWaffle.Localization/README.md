@@ -54,7 +54,7 @@ To add a new language, place a `.json` file in this folder naming it after the f
 ## Developer Notes
 
 - Translation keys are **case-sensitive**
-- When the key is missing - locale manager will return `[requested_key]` in its place
+- The language that comes with the app (`Translations/en-001.json` in the installation folder) is the base: a key the chosen language lacks is taken from it. A key that is in neither comes back as `[requested_key]`
 - `LocalizationManager.Instance.Initialize(preferredCulture, isFirstRun)` must be called on startup to set the initial language. 
   On the first run it takes the language of the system when there is a translation for it, otherwise `preferredCulture`. 
   On every other run it loads `preferredCulture` - the language the user selected

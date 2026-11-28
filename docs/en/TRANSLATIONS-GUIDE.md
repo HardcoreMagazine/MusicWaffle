@@ -140,10 +140,13 @@ So when you update the app, a changed language file that comes with the app can 
 A file for a language the app does not come with, like your own `de.json`, is never touched. 
 If you want to improve a language that comes with the app, [send your changes to us](#share-your-language) instead of keeping them only on your computer.
 
+When an update adds a new text, and your file does not yet have it - the app shows the text in English. 
+To translate them, copy the new lines from the English file into yours.
+
 ## If something goes wrong
 
 - **The language is not in the list.** Restart the app. Then check the file name: only the language code and `.json`.
-- **A text is shown in square brackets, like `[Navigation_All]`.** That line is missing from your file, or its key was changed. Compare it with the original.
+- **A text is shown in square brackets, like `[Navigation_All]`.** The key of that line was changed in your file. Compare it with the original.
 - **You pick your language and nothing changes.** The file has a typing mistake that the app could not read: usually a missing or extra comma, a missing quote, or a `"` inside a text that is not written as `\"`. The app writes the problem to the log. Compare your file with the original.
 - **A shortcut letter does not work.** Check that the underscore is in front of the letter, and that no other entry of the same menu uses the same letter.
 - **Nothing helps.** Delete your file from the `Translations` folder and restart. The app works without it.

@@ -18,12 +18,18 @@ public sealed class LocalizationManager : INotifyPropertyChanged
     /// </summary>
     public string this[string key] => _localizableStrings.TryGetValue(key, out var val) ? val : $"[{key}]";
     
+    // the language that comes with the app ("English (World)"): a text the chosen language does not have is taken from it
+    private const string BaseCulture = "en-001";
+    
     private readonly string _translationsDir;
-    private Dictionary<string, string> _localizableStrings = [];
+    private readonly Dictionary<string, string> _base;
+    private Dictionary<string, string> _localizableStrings;
     
     private LocalizationManager()
     {
         _translationsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle", "Translations");
+        _base = LoadBase();
+        _localizableStrings = _base;
         GetTranslations();
     }
     
@@ -64,8 +70,16 @@ public sealed class LocalizationManager : INotifyPropertyChanged
             }
             
             var json = File.ReadAllText(filePath);
-            _localizableStrings = JsonSerializer.Deserialize<Dictionary<string, string>>(json) 
-                                  ?? throw new Exception($"Failed to deserialize localization strings from JSON, path='{filePath}'");
+            var chosen = JsonSerializer.Deserialize<Dictionary<string, string>>(json) 
+                         ?? throw new Exception($"Failed to deserialize localization strings from JSON, path='{filePath}'");
+            
+            // the chosen language on top of the base: what it lacks stays as the base has it
+            var merged = new Dictionary<string, string>(_base);
+            foreach (var pair in chosen)
+            {
+                merged[pair.Key] = pair.Value;
+            }
+            _localizableStrings = merged;
             CurrentCulture = localeCode;
             
             // trigger UI updates
@@ -77,6 +91,26 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         {
             Log.Write(LogType.CRIT, $"[LocalizationManager] Failed to load translation, LocaleCode='{localeCode}', msg: '{ex.Message}'");
         }
+    }
+    
+    /// <summary>
+    /// The texts of the base language from the installation folder. The files in the user's folder are not read here (the user can change them), so this one is always whole
+    /// </summary>
+    private static Dictionary<string, string> LoadBase()
+    {
+        var texts = new Dictionary<string, string>();
+        
+        try
+        {
+            var json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Translations", $"{BaseCulture}.json"));
+            texts = JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? texts;
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[LocalizationManager] Failed to load the base texts of the app: '{ex.Message}'");
+        }
+        
+        return texts;
     }
     
     private void GetTranslations()

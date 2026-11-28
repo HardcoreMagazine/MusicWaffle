@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
 using Microsoft.VisualBasic.FileIO;
 using MusicWaffle.Core.Diagnostics;
 
@@ -8,65 +7,68 @@ namespace MusicWaffle.Desktop.Services.Files;
 
 internal static class FileToTrashService
 {
-    public static void Move(string path)
+    /// <summary>
+    /// Moves the file to the trash of the system
+    /// </summary>
+    /// <returns>False when the file is still where it was: the drive has no trash (a USB stick, a network share) or the move failed (the log tells)</returns>
+    public static bool TryMove(string path)
     {
+        bool moved;
+        
         if (OperatingSystem.IsLinux())
         {
-            ToLinuxTrash(path, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            moved = LinuxTrash.TryMove(path);
         }
         else
         {
-            ToWindowsTrash(path);
+            moved = TryMoveOnWindows(path);
         }
+        
+        return moved;
     }
-
-    private static void ToWindowsTrash(string path)
+    
+    private static bool TryMoveOnWindows(string path)
     {
-        FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+        var moved = false;
+        
+        // without a Recycle Bin the shell deletes the file for good, and asks nothing
+        if (HasRecycleBin(path))
+        {
+            try
+            {
+                FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                moved = true;
+            }
+            catch (Exception ex)
+            {
+                Log.Write(LogType.ERROR, $"[FileToTrashService] Failed to move '{path}' to the Recycle Bin, ex: '{ex.Message}'");
+            }
+        }
+        else
+        {
+            Log.Write(LogType.INFO, $"[FileToTrashService] No Recycle Bin on the drive of '{path}'");
+        }
+        
+        return moved;
     }
     
     /// <summary>
-    /// freedesktop.org trash specification, home trash: "files" holds the file, "info" says where it came from
+    /// Only the fixed drives have one (a USB stick and a network share do not)
     /// </summary>
-    private static void ToLinuxTrash(string path, string home)
+    private static bool HasRecycleBin(string path)
     {
-        var dataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
-        if (string.IsNullOrWhiteSpace(dataHome))
-        {
-            dataHome = Path.Combine(home, ".local", "share");
-        }
+        var hasBin = false;
         
-        var files = Path.Combine(dataHome, "Trash", "files");
-        var info = Path.Combine(dataHome, "Trash", "info");
-        Directory.CreateDirectory(files);
-        Directory.CreateDirectory(info);
-        
-        var name = GetFreeName(Path.GetFileName(path), files, info);
-        var infoFile = Path.Combine(info, name + ".trashinfo");
-        var encodedPath = string.Join('/', Path.GetFullPath(path).Split('/').Select(Uri.EscapeDataString));
-        
-        // the specification wants the info file first
-        File.WriteAllText(infoFile, $"[Trash Info]\nPath={encodedPath}\nDeletionDate={DateTime.Now:yyyy-MM-ddTHH:mm:ss}\n");
         try
         {
-            File.Move(path, Path.Combine(files, name));
+            var root = Path.GetPathRoot(Path.GetFullPath(path));
+            hasBin = !string.IsNullOrEmpty(root) && new DriveInfo(root).DriveType == DriveType.Fixed;
         }
-        catch (Exception ex)
+        catch (ArgumentException)
         {
-            // no orphaned info file when the move failed
-            File.Delete(infoFile);
-            Log.Write(LogType.ERROR, $"[FileToTrashService] Failed not delete file '{path}', ex: '{ex.Message}'");
+            // a network path (\\server\share) is not a drive
         }
-    }
-    
-    private static string GetFreeName(string fileName, string files, string? info = null)
-    {
-        var name = fileName;
-        var counter = 1;
-        while (File.Exists(Path.Combine(files, name)) || (info != null && File.Exists(Path.Combine(info, name + ".trashinfo"))))
-        {
-            name = $"{Path.GetFileNameWithoutExtension(fileName)} ({counter++}){Path.GetExtension(fileName)}";
-        }
-        return name;
+        
+        return hasBin;
     }
 }

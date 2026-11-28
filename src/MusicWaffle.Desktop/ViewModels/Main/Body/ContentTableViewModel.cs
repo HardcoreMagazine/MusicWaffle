@@ -170,36 +170,49 @@ internal partial class ContentTableViewModel : ViewModelBase
         return !_unreachablePlaylists.Contains(playlist.Location);
     }
     
-    public void DeleteFiles(IReadOnlyList<Track> tracks, bool permanent)
+    /// <summary>
+    /// Deletes the files, the tracks leave the library and the table. With "permanent" off the files go to the trash.
+    /// The files are handled off the UI thread (a big file on a slow drive takes a while)
+    /// </summary>
+    /// <returns>The tracks the trash could not take: they stay as they were (the file, the library entry, the row)</returns>
+    public async Task<IReadOnlyList<Track>> DeleteFilesAsync(IReadOnlyList<Track> tracks, bool permanent)
     {
-        var deleted = new HashSet<IMediaItem>(ReferenceEqualityComparer.Instance);
+        var targets = new List<(Track Track, string Location)>();
         foreach (var track in tracks)
         {
             if (track.Data != null)
             {
-                var location = track.Data.Location;
+                targets.Add((track, track.Data.Location));
                 
                 // stop playback | clear active | remove from queue: the file has to be released first
                 WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(track));
+            }
+        }
+        
+        var locations = targets.Select(x => x.Location).ToList();
+        var (gone, notTrashed) = await Task.Run(() => DeleteLocations(locations, permanent));
+        
+        var deleted = new HashSet<IMediaItem>(ReferenceEqualityComparer.Instance);
+        var kept = new List<Track>();
+        foreach (var (track, location) in targets)
+        {
+            if (gone.Contains(location))
+            {
                 try
                 {
-                    if (File.Exists(location))
-                    {
-                        if (permanent)
-                        {
-                            File.Delete(location);
-                        }
-                        else
-                        {
-                            FileToTrashService.Move(location);
-                        }
-                    }
                     TrackManagerService.Delete(location);
                     deleted.Add(track);
                 }
                 catch (Exception ex)
                 {
-                    Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to delete '{location}', ex: '{ex.Message}'");
+                    Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to remove '{location}' from the library, ex: '{ex.Message}'");
+                }
+            }
+            else
+            {
+                if (notTrashed.Contains(location))
+                {
+                    kept.Add(track);
                 }
             }
         }
@@ -209,6 +222,8 @@ internal partial class ContentTableViewModel : ViewModelBase
         {
             Rows = Rows.Where(x => !deleted.Contains(x)).ToList();
         }
+        
+        return kept;
     }
     
     /// <summary>
@@ -248,30 +263,26 @@ internal partial class ContentTableViewModel : ViewModelBase
         }
     }
 
-    public void DeletePlaylists(IReadOnlyList<Playlist> playlists, bool permanent)
+    /// <returns>The playlists the trash could not take: they stay as they were (the file and the row)</returns>
+    public async Task<IReadOnlyList<Playlist>> DeletePlaylistsAsync(IReadOnlyList<Playlist> playlists, bool permanent)
     {
-        //TODO: low: unify delete track, delete playlist && make it flexible (expandable)
+        var locations = playlists.Select(x => x.Location).ToList();
+        var (gone, notTrashed) = await Task.Run(() => DeleteLocations(locations, permanent));
+        
         var deleted = new HashSet<IMediaItem>(ReferenceEqualityComparer.Instance);
+        var kept = new List<Playlist>();
         foreach (var playlist in playlists)
         {
-            try
+            if (gone.Contains(playlist.Location))
             {
-                if (File.Exists(playlist.Location))
-                {
-                    if (permanent)
-                    {
-                        File.Delete(playlist.Location);
-                    }
-                    else
-                    {
-                        FileToTrashService.Move(playlist.Location);
-                    }
-                }
                 deleted.Add(playlist);
             }
-            catch (Exception ex)
+            else
             {
-                Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to delete '{playlist.Location}', ex: '{ex.Message}'");
+                if (notTrashed.Contains(playlist.Location))
+                {
+                    kept.Add(playlist);
+                }
             }
         }
         
@@ -280,6 +291,8 @@ internal partial class ContentTableViewModel : ViewModelBase
         {
             Rows = Rows.Where(x => !deleted.Contains(x)).ToList();
         }
+        
+        return kept;
     }
     
     /// <summary>
@@ -447,5 +460,49 @@ internal partial class ContentTableViewModel : ViewModelBase
         {
             Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to check the files of the playlists: '{ex.Message}'");
         }
+    }
+    
+    /// <summary>
+    /// Deletes the files one after another (runs off the UI thread)
+    /// </summary>
+    /// <returns>The files that are gone and the files the trash could not take. A file that failed is in neither (it is in the log)</returns>
+    private static (HashSet<string> Gone, HashSet<string> NotTrashed) DeleteLocations(IEnumerable<string> locations, bool permanent)
+    {
+        var gone = new HashSet<string>();
+        var notTrashed = new HashSet<string>();
+        
+        foreach (var location in locations)
+        {
+            try
+            {
+                var isGone = true;
+                if (File.Exists(location))
+                {
+                    if (permanent)
+                    {
+                        File.Delete(location);
+                    }
+                    else
+                    {
+                        isGone = FileToTrashService.TryMove(location);
+                    }
+                }
+                
+                if (isGone)
+                {
+                    gone.Add(location);
+                }
+                else
+                {
+                    notTrashed.Add(location);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write(LogType.ERROR, $"[ContentTableViewModel] Failed to delete '{location}', ex: '{ex.Message}'");
+            }
+        }
+        
+        return (gone, notTrashed);
     }
 }
