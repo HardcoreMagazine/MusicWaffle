@@ -69,7 +69,7 @@ public sealed class BassPlayer : IPlayer, IDisposable
     {
         if (!Bass.Init(playbackDeviceIndex, 44100, DeviceInitFlags.Default, IntPtr.Zero))
         {
-            Log.Write(LogType.CRIT, $"[BassAudioPlayer] Failed to initialize BASS engine: '{Bass.LastError}'");
+            Log.Write(LogType.CRIT, $"[BassPlayer] Failed to initialize BASS engine: '{Bass.LastError}'");
         }
         
         // plugins for reading (decoding) files:
@@ -209,13 +209,13 @@ public sealed class BassPlayer : IPlayer, IDisposable
         _preampFx = Bass.ChannelSetFX(_playbackStream, EffectType.VolumeBfx, 1);
         if (_preampFx == 0)
         {
-            Log.Write(LogType.ERROR, $"[BassAudioPlayer] Failed to create the preamp: '{Bass.LastError}'");
+            Log.Write(LogType.ERROR, $"[BassPlayer] Failed to create the preamp: '{Bass.LastError}'");
         }
         
         _equalizerFx = Bass.ChannelSetFX(_playbackStream, EffectType.PeakEQ, 0);
         if (_equalizerFx == 0)
         {
-            Log.Write(LogType.ERROR, $"[BassAudioPlayer] Failed to create the equalizer: '{Bass.LastError}'");
+            Log.Write(LogType.ERROR, $"[BassPlayer] Failed to create the equalizer: '{Bass.LastError}'");
         }
     }
     
@@ -265,7 +265,7 @@ public sealed class BassPlayer : IPlayer, IDisposable
         var pluginHandle = Bass.PluginLoad(fullPath);
         if (pluginHandle == 0)
         {
-            Log.Write(LogType.CRIT, $"[BassAudioPlayer] Failed to initialize plugin '{targetLib}': '{Bass.LastError}'");
+            Log.Write(LogType.CRIT, $"[BassPlayer] Failed to initialize plugin '{targetLib}': '{Bass.LastError}'");
         }
         else
         {

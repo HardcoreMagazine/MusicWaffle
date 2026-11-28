@@ -83,20 +83,20 @@ internal partial class App : Application
             
             TaskScheduler.UnobservedTaskException += (_, e) =>
             {
-                Log.Write(LogType.ERROR, $"Unobserved task exception: {e.Exception}");
+                Log.Write(LogType.ERROR, $"[App] Unobserved task exception: {e.Exception}");
                 e.SetObserved();
             };
             
             Dispatcher.UnhandledException += (_, e) =>
             {
-                Log.Write(LogType.ERROR, $"Unhandled UI exception: {e.Exception}");
+                Log.Write(LogType.ERROR, $"[App] Unhandled UI exception: {e.Exception}");
                 e.Handled = true;
             };
             
             AppDomain.CurrentDomain.UnhandledException += (s, e) => 
             {
                 //TODO: low: add popup here giving instructions on how to report the issue
-                Log.Write(LogType.FATAL, $"Unhandled Exception: {e.ExceptionObject}");
+                Log.Write(LogType.FATAL, $"[App] Unhandled Exception: {e.ExceptionObject}");
                 PerformSafeShutdown(desktop, 1);
             };
         }
@@ -127,7 +127,7 @@ internal partial class App : Application
         }
         catch (Exception ex)
         {
-            Log.Write(LogType.ERROR, $"Error during safe shutdown cleanup: {ex.Message}");
+            Log.Write(LogType.ERROR, $"[App] Error during safe shutdown cleanup: {ex.Message}");
         }
         finally
         {

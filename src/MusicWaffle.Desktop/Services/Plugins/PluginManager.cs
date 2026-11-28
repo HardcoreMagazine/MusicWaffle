@@ -116,7 +116,7 @@ internal sealed class PluginManager
                 }
                 else
                 {
-                    Log.Write(LogType.ERROR, "Plugins are not started: PluginManager.Attach was not called");
+                    Log.Write(LogType.ERROR, "[PluginManager] Plugins are not started: PluginManager.Attach was not called");
                 }
             }
         }
@@ -225,13 +225,13 @@ internal sealed class PluginManager
                 }
                 catch (Exception ex)
                 {
-                    Log.Write(LogType.ERROR, $"Plugin skipped, bad '{manifestPath}': {ex.Message}");
+                    Log.Write(LogType.ERROR, $"[PluginManager] Plugin skipped, bad '{manifestPath}': {ex.Message}");
                     continue;
                 }
                 
                 if (found.Any(x => x.Manifest.ID == manifest.ID))
                 {
-                    Log.Write(LogType.ERROR, $"Plugin skipped, ID '{manifest.ID}' is already taken: '{folder}'");
+                    Log.Write(LogType.ERROR, $"[PluginManager] Plugin skipped, ID '{manifest.ID}' is already taken: '{folder}'");
                     continue;
                 }
                 
@@ -261,18 +261,18 @@ internal sealed class PluginManager
             foreach (var id in missing)
             {
                 enabledIDs.RemoveAll(x => x == id);
-                Log.Write(LogType.INFO, $"Plugin '{id}' is not found, switched off");
+                Log.Write(LogType.INFO, $"[PluginManager] Plugin '{id}' is not found, switched off");
             }
             
             switchedOff |= missing.Count > 0;
         }
         catch (Exception ex)
         {
-            Log.Write(LogType.ERROR, $"Plugin scan failed: {ex}");
+            Log.Write(LogType.ERROR, $"[PluginManager] Plugin scan failed: {ex}");
         }
         
         _plugins = found;
-        Log.Write(LogType.INFO, $"Plugins found: {found.Count}");
+        Log.Write(LogType.INFO, $"[PluginManager] Plugins found: {found.Count}");
         return switchedOff;
     }
     
@@ -339,12 +339,12 @@ internal sealed class PluginManager
             await RunAsync(token => instance.InitializeAsync(context, token), InitializeTimeout).ConfigureAwait(false);
             
             SetStatus(plugin, PluginStatus.Running);
-            Log.Write(LogType.INFO, $"Plugin started: {id} {plugin.Manifest.Version}");
+            Log.Write(LogType.INFO, $"[PluginManager] Plugin started: {id} {plugin.Manifest.Version}");
             return true;
         }
         catch (Exception ex)
         {
-            Log.Write(LogType.ERROR, $"Plugin '{id}' failed to start: {ex}");
+            Log.Write(LogType.ERROR, $"[PluginManager] Plugin '{id}' failed to start: {ex}");
             
             await ReleaseAsync(plugin).ConfigureAwait(false);
             
@@ -361,7 +361,7 @@ internal sealed class PluginManager
         await ReleaseAsync(plugin).ConfigureAwait(false);
         
         SetStatus(plugin, PluginStatus.Disabled);
-        Log.Write(LogType.INFO, $"Plugin stopped: {plugin.Manifest.ID}");
+        Log.Write(LogType.INFO, $"[PluginManager] Plugin stopped: {plugin.Manifest.ID}");
     }
     
     /// <summary>
@@ -377,7 +377,7 @@ internal sealed class PluginManager
         
         if (wasEnabled)
         {
-            Log.Write(LogType.INFO, $"Plugin '{id}' is switched off: {reason}");
+            Log.Write(LogType.INFO, $"[PluginManager] Plugin '{id}' is switched off: {reason}");
         }
         return wasEnabled;
     }
@@ -411,7 +411,7 @@ internal sealed class PluginManager
             }
             catch (Exception ex)
             {
-                Log.Write(LogType.ERROR, $"Plugin '{plugin.Manifest.ID}' failed to shut down: {ex}");
+                Log.Write(LogType.ERROR, $"[PluginManager] Plugin '{plugin.Manifest.ID}' failed to shut down: {ex}");
             }
             instance = null; // the unload waits for the last reference
         }
@@ -423,7 +423,7 @@ internal sealed class PluginManager
         }
         catch (Exception ex)
         {
-            Log.Write(LogType.ERROR, $"Plugin '{plugin.Manifest.ID}' failed to release its context: {ex}");
+            Log.Write(LogType.ERROR, $"[PluginManager] Plugin '{plugin.Manifest.ID}' failed to release its context: {ex}");
         }
         
         try
@@ -432,7 +432,7 @@ internal sealed class PluginManager
         }
         catch (Exception ex)
         {
-            Log.Write(LogType.ERROR, $"Plugin '{plugin.Manifest.ID}' failed to unload: {ex.Message}");
+            Log.Write(LogType.ERROR, $"[PluginManager] Plugin '{plugin.Manifest.ID}' failed to unload: {ex.Message}");
         }
     }
     
