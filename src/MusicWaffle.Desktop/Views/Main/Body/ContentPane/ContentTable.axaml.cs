@@ -59,6 +59,7 @@ internal partial class ContentTable : UserControl
         _vm?.SelectionRequested -= SelectRow;
         _vm?.ActiveItemChanged -= UpdateActiveRows;
         _vm?.AvailabilityChanged -= UpdateInaccessibleRows;
+        _vm?.ScreenOrder = null;
         
         _vm = DataContext as ContentTableViewModel;
         
@@ -66,6 +67,7 @@ internal partial class ContentTable : UserControl
         _vm?.SelectionRequested += SelectRow;
         _vm?.ActiveItemChanged += UpdateActiveRows;
         _vm?.AvailabilityChanged += UpdateInaccessibleRows;
+        _vm?.ScreenOrder = GetScreenOrder;
     }
     
     private async void TableMenuItemOnClick(object? sender, RoutedEventArgs e)
@@ -894,6 +896,14 @@ internal partial class ContentTable : UserControl
         return selection.Count > 1 && selection.Any(x => ReferenceEquals(x, clicked))
             ? selection
             : [clicked];
+    }
+    
+    /// <summary>
+    /// All the rows in the order of the table (what is seen on screen, sorted)
+    /// </summary>
+    private IReadOnlyList<IMediaItem> GetScreenOrder()
+    {
+        return MainTable.CollectionView?.OfType<IMediaItem>().ToList() ?? [];
     }
     
     private static bool IsEditable(Track track) => track is { Inaccessible: false, Data: not null, Lyrics: not null };

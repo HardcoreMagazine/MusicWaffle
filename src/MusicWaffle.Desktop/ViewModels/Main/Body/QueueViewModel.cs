@@ -172,9 +172,15 @@ internal partial class QueueViewModel : ViewModelBase,
         }
     }
     public bool ActiveItemIsTrack => Active != null && IsLocalTrack(Active.Item);
+    public bool ActiveItemIsStation => Active?.Item is RadioStation;
     public TrackLyrics? ActiveItemLyrics => (Active?.Item as Track)?.Lyrics;
     public AppSettings.GUISettings GUISettings => _settingsService.Live.GUI;
     public string PlaylistsDirectory => _settingsService.Live.General.PlaylistsDirectory;
+    
+    /// <summary>
+    /// The stations in the order of the table (set by the owner of the table): "next" and "previous" go along it from a station
+    /// </summary>
+    public Func<IReadOnlyList<RadioStation>>? StationOrder { get; set; }
     
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(QueueStopAfterItemCommand))]
@@ -362,7 +368,7 @@ internal partial class QueueViewModel : ViewModelBase,
         // only the active item can end; anything else is a stale message
         if (Active != null && ReferenceEquals(Active.Item, message.Item))
         {
-            NextItem();
+            AdvanceQueue();
         }
     }
     
@@ -567,29 +573,10 @@ internal partial class QueueViewModel : ViewModelBase,
     [RelayCommand]
     private void PreviousItem()
     {
-        var idx = ActiveIndex;
-        if (idx > 0)
+        // a station goes along the table, the rules of the queue are for the tracks
+        if (!TryStepStation(-1))
         {
-            // when not first -> go back 1 step
-            SetActive(Items[idx - 1]);
-        }
-        else
-        {
-            if (idx == 0 && RepeatMode == Repeat.All)
-            {
-                // when first && Repat.All -> go to last item
-                SetActive(Items[^1]);
-            }
-            else
-            {
-                // otherwise - either the only item in queue or Repeat.One
-                // -> check if any items, and if any items
-                // --> restart playback of current item
-                if (idx >= 0)
-                {
-                    SetActive(Items[idx]);
-                }
-            }
+            StepBackQueue();
         }
     }
     
@@ -869,40 +856,10 @@ internal partial class QueueViewModel : ViewModelBase,
     [RelayCommand]
     private void NextItem()
     {
-        var idx = ActiveIndex;
-        if (Active != null)
+        // a station goes along the table, the rules of the queue (repeat, the end) are for the tracks
+        if (!TryStepStation(1))
         {
-            switch (RepeatMode)
-            {
-                case Repeat.One:
-                    SetActive(Items[idx]);
-                    break;
-                case Repeat.All:
-                    if (idx < Items.Count - 1)
-                    {
-                        // if last element in queue is not reached -> take next item
-                        SetActive(Items[idx + 1]);
-                    }
-                    else
-                    {
-                        // otherwise -> begin playback from first item
-                        SetActive(Items[0]);
-                    }
-                    break;
-                case Repeat.Off:
-                default:
-                    if (idx < Items.Count - 1)
-                    {
-                        // if last element in queue is not reached -> take next item
-                        SetActive(Items[idx + 1]);
-                    }
-                    else
-                    {
-                        // last item has been reached [stop playback, set position to 0]
-                        WeakReferenceMessenger.Default.Send(new Messages.QueueEnded());
-                    }
-                    break;
-            }
+            AdvanceQueue();
         }
     }
     
@@ -1065,6 +1022,128 @@ internal partial class QueueViewModel : ViewModelBase,
     }
     
     #endregion
+    
+    /// <summary>
+    /// What "next" does for the tracks, and when an item has played to its end: repeat, the next entry, the end of the queue
+    /// </summary>
+    private void AdvanceQueue()
+    {
+        var idx = ActiveIndex;
+        if (Active != null)
+        {
+            switch (RepeatMode)
+            {
+                case Repeat.One:
+                    SetActive(Items[idx]);
+                    break;
+                case Repeat.All:
+                    if (idx < Items.Count - 1)
+                    {
+                        // if last element in queue is not reached -> take next item
+                        SetActive(Items[idx + 1]);
+                    }
+                    else
+                    {
+                        // otherwise -> begin playback from first item
+                        SetActive(Items[0]);
+                    }
+                    break;
+                case Repeat.Off:
+                default:
+                    if (idx < Items.Count - 1)
+                    {
+                        // if last element in queue is not reached -> take next item
+                        SetActive(Items[idx + 1]);
+                    }
+                    else
+                    {
+                        // last item has been reached [stop playback, set position to 0]
+                        WeakReferenceMessenger.Default.Send(new Messages.QueueEnded());
+                    }
+                    break;
+            }
+        }
+    }
+    
+    /// <summary>
+    /// What "previous" does for the tracks: the entry before, the last one when repeating all, else the item starts over
+    /// </summary>
+    private void StepBackQueue()
+    {
+        var idx = ActiveIndex;
+        if (idx > 0)
+        {
+            // when not first -> go back 1 step
+            SetActive(Items[idx - 1]);
+        }
+        else
+        {
+            if (idx == 0 && RepeatMode == Repeat.All)
+            {
+                // when first && Repat.All -> go to last item
+                SetActive(Items[^1]);
+            }
+            else
+            {
+                // otherwise - either the only item in queue or Repeat.One
+                // -> check if any items, and if any items
+                // --> restart playback of current item
+                if (idx >= 0)
+                {
+                    SetActive(Items[idx]);
+                }
+            }
+        }
+    }
+    
+    /// <summary>
+    /// A station (a live stream) has no end and no start: "next" and "previous" are the stations around it in the table, repeat does not apply.
+    /// The first and the last station are walls: nothing happens there, the station stays active
+    /// </summary>
+    /// <param name="step">1 = next, -1 = previous</param>
+    /// <returns>False when the active item is not a station the table knows: the rules of the queue apply</returns>
+    private bool TryStepStation(int step)
+    {
+        var handled = false;
+        
+        if (Active?.Item is RadioStation current && StationOrder?.Invoke() is { } order)
+        {
+            var index = -1;
+            for (var i = 0; i < order.Count && index < 0; i++)
+            {
+                if (order[i].ID == current.ID)
+                {
+                    index = i;
+                }
+            }
+            
+            if (index >= 0)
+            {
+                handled = true;
+                var target = index + step;
+                if (target >= 0 && target < order.Count)
+                {
+                    SetQueueStation(order[target]);
+                }
+            }
+        }
+        
+        return handled;
+    }
+    
+    /// <summary>
+    /// The queue holds one station at a time: the new one takes the place of the old one.
+    /// Playback goes on when it was on, and stays paused when it was
+    /// </summary>
+    private void SetQueueStation(RadioStation station)
+    {
+        var entry = new QueueItem(station);
+        
+        Items.Clear();
+        _unshuffledItems.Clear();
+        Items.Add(entry);
+        SetActive(entry);
+    }
     
     private void SetActive(QueueItem item)
     {

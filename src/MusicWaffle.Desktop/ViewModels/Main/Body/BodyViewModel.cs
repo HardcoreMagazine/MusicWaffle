@@ -45,6 +45,7 @@ internal partial class BodyViewModel : ViewModelBase,
         Navigation = new NavigationViewModel(settingsService);
         ContentTable = new ContentTableViewModel(settingsService);
         Queue = new QueueViewModel(playerService, settingsService);
+        Queue.StationOrder = ContentTable.GetStationOrder;
         
         Navigation.Navigated += OnNavigated;
         Navigation.Cleared += OnNavigationCleared;

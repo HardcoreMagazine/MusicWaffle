@@ -60,8 +60,10 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
     [RelayCommand]
     private void Previous()
     {
-        if (Queue.RepeatMode == Repeat.One 
-            || (_settingsService.Live.Player.RestartOnPreviousAfterXSeconds && SliderPosition > 20d))
+        // a station has no start to go back to: the queue takes it to the previous station
+        if (!Queue.ActiveItemIsStation
+            && (Queue.RepeatMode == Repeat.One 
+                || (_settingsService.Live.Player.RestartOnPreviousAfterXSeconds && SliderPosition > 20d)))
         {
             Player.Seek(0d);
         }

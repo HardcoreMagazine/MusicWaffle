@@ -46,6 +46,11 @@ internal partial class ContentTableViewModel : ViewModelBase
     /// </summary>
     public IMediaItem? ActiveItem { get; private set; } = null;
     
+    /// <summary>
+    /// The rows as the table shows them now (sorted); set by the table
+    /// </summary>
+    public Func<IReadOnlyList<IMediaItem>>? ScreenOrder { get; set; }
+    
     [ObservableProperty] private IReadOnlyList<IMediaItem> _rows = [];
     
     // rows that came back are announced to the table in batches: they un-dim while the rest are still being read
@@ -58,6 +63,9 @@ internal partial class ContentTableViewModel : ViewModelBase
     // playlists (their files) that are out of reach: read and changed on the UI thread only
     private readonly HashSet<string> _unreachablePlaylists = [];
     private SettingsService SettingsService { get; init; }
+    
+    // the stations as the table showed them when it was left: "next" and "previous" of a station follow them
+    private IReadOnlyList<RadioStation>? _lastStationOrder = null;
     
     public ContentTableViewModel(SettingsService settingsService)
     {
@@ -84,6 +92,8 @@ internal partial class ContentTableViewModel : ViewModelBase
     /// <param name="folder">The folder the rows are the files of (only for the content of a folder)</param>
     public void SetContent(NavigationTarget target, ColumnGroup? group, IReadOnlyList<IMediaItem> rows, string? folder = null)
     {
+        RememberStationOrder();
+        
         var updateRequired = Target != target;
         
         ColumnGroup = group;
@@ -107,6 +117,8 @@ internal partial class ContentTableViewModel : ViewModelBase
     /// </summary>
     public void Clear()
     {
+        RememberStationOrder();
+        
         var updateRequired = Target != null;
         
         ColumnGroup = null;
@@ -142,6 +154,45 @@ internal partial class ContentTableViewModel : ViewModelBase
     {
         // rows are re-read on every navigation: match by location, not by instance
         return ActiveItem != null && string.Equals(row.Location, ActiveItem.Location, SCM);
+    }
+    
+    /// <summary>
+    /// The stations in the order of the table: as it shows them (sorted) while it lists the stations,
+    /// else as it showed them when it was left. Stations deleted since are dropped, new ones come last.
+    /// When the table never showed them: the order of the library
+    /// </summary>
+    public IReadOnlyList<RadioStation> GetStationOrder()
+    {
+        IReadOnlyList<RadioStation> order;
+        
+        if (Target == NavigationTarget.OnlineRadio && ScreenOrder != null)
+        {
+            order = ScreenOrder().OfType<RadioStation>().ToList();
+        }
+        else
+        {
+            var library = RadioStationManagerService.GetAll();
+            if (_lastStationOrder == null)
+            {
+                order = library;
+            }
+            else
+            {
+                var current = library.ToDictionary(x => x.ID);
+                var ordered = new List<RadioStation>();
+                foreach (var seen in _lastStationOrder)
+                {
+                    if (current.Remove(seen.ID, out var fresh))
+                    {
+                        ordered.Add(fresh);
+                    }
+                }
+                ordered.AddRange(library.Where(x => current.ContainsKey(x.ID)));
+                order = ordered;
+            }
+        }
+        
+        return order;
     }
     
     /// <summary>
@@ -345,6 +396,17 @@ internal partial class ContentTableViewModel : ViewModelBase
     public Task<int> MoveFilesAsync(DroppedFiles files, string directory, Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve)
     {
         return DroppedFilesMoveService.MoveAsync(files, directory, PlaylistsDirectory, resolve);
+    }
+    
+    /// <summary>
+    /// Called before the table is changed: the stations it lists are noted in the order they are seen in
+    /// </summary>
+    private void RememberStationOrder()
+    {
+        if (Target == NavigationTarget.OnlineRadio && ScreenOrder != null)
+        {
+            _lastStationOrder = ScreenOrder().OfType<RadioStation>().ToList();
+        }
     }
     
     private void OnDrivesChanged(IReadOnlyList<string> mounts)
