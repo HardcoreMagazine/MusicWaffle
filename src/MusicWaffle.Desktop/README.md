@@ -70,7 +70,7 @@ There are three kinds of themes in the project:
 ```
 
 Where:
-- "**Type**": either "**Dark**" or "**Light**" - theme base color (case-sensitive).
+- "**Type**": either "**Dark**" or "**Light**" - theme base color.
 - "**DisplayName**": a name for the theme; what will be displayed inside Settings.
 
 

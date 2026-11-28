@@ -14,9 +14,6 @@
         <StyleInclude Source="../../Styles/Window/Dialog/RadioStationPropertyEditor.axaml"/>
     </Window.Styles>
     
-    <!--TODO: med: structure-->
-    <!--TODO: med: styling-->
-    <!--TODO: med: localization-->
     <Grid Classes="radio-station-editor-grid" RowDefinitions="*,Auto">
         <!-- Content -->
         <Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto,Auto,Auto">

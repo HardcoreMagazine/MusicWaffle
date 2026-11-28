@@ -183,7 +183,6 @@
         
         <!-- CONTROL BUTTONS-->
         <StackPanel Grid.Row="1">
-            <!--TODO: med: question remains - what does the reset button reset?-->
             <Button Content="{loc:Localize Action_Reset}" Click="ResetBtnOnClick"/>
             <Button Content="{loc:Localize Action_Apply}" Click="ApplyBtnOnClick"/>
             <Button Content="{loc:Localize Action_Cancel}" Click="CancelBtnOnClick" IsCancel="True"/>

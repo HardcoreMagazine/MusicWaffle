@@ -9,8 +9,8 @@ No personal data is collected.
 
 | Platform       |                  | Status     |
 |----------------|------------------|------------|
-| Linux 64-bit   | [Download](TODO) | QA pending |
-| Windows 64-bit | [Download](TODO) | Tested on Windows 10 ✅ |
+| Linux 64-bit   | **[Download](https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Linux_x64.tar.gz)** | QA pending |
+| Windows 64-bit | **[Download](https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Win_x64.zip)** | Tested on Windows 10 ✅ |
 
 
 ## 🖥️ System Requirements

@@ -38,6 +38,7 @@
   "Common_Downloads": "Downloads",
   "Common_Library": "Library",
   "Common_Filename": "Filename",
+  "Common_FullPath": "File Path",
   "Common_Location": "Location",
   "Common_Title": "Title",
   "Common_SubTitle": "Artist",
@@ -263,6 +264,7 @@
   "Message_PlaylistFilesMissing": "None of the files of this playlist can be found, their drive may be disconnected.",
   "Message_PlaybackLost": "Failed to read the file, its drive may have been disconnected. Playback was stopped.",
   "Message_TrashUnavailable": "Cannot move to the trash. Delete item(s) permanently?",
+  "Message_TrackTooShortToTrim": "The track is too short to trim",
   
   "Search_AddCondition": "Add filter",
   "Search_AddCondition_Limit": "Filter limit reached. For more, write the full query in the search box (see Help).",
