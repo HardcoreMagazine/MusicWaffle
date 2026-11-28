@@ -15,13 +15,16 @@ using MusicWaffle.Plugins.Services;
 namespace MusicWaffle.Desktop.Services.Plugins;
 
 /// <summary>
-/// Web requests for plugins: one set of connections for all of them, a User-Agent that names the application and the plugin,
-/// a pause between requests to one server (all plugins together), a time limit and a size limit
+/// Web requests for plugins: one set of connections for all of them, a User-Agent that names the application, the plugin and
+/// the project page, a pause between requests to one server (all plugins together), a time limit and a size limit
 /// </summary>
 internal sealed class PluginHTTPService : IPluginHTTP
 {
     private const string AppName = "MusicWaffle";
     private const int MaxBytes = 5 * 1024 * 1024;
+    
+    // services such as MusicBrainz want a way to reach the authors of a program in its User-Agent
+    private const string ProjectUrl = "https://github.com/HardcoreMagazine/MusicWaffle";
     
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
@@ -52,7 +55,7 @@ internal sealed class PluginHTTPService : IPluginHTTP
     public PluginHTTPService(PluginManifest manifest, PluginPermissions permissions)
     {
         _permissions = permissions;
-        _userAgent = $"{AppName}/{PluginManager.AppVersion.ToString(3)} (plugin {manifest.ID}/{manifest.Version})";
+        _userAgent = $"{AppName}/{PluginManager.AppVersion.ToString(3)} ( {ProjectUrl}; plugin {manifest.ID}/{manifest.Version} )";
     }
     
     public Task<HTTPResponse> GetAsync(string url, IReadOnlyDictionary<string, string>? headers = null, CancellationToken cancellationToken = default)
