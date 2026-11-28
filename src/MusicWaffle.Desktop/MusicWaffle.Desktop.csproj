@@ -11,6 +11,19 @@
         <AssemblyVersion>0.99.1</AssemblyVersion>
         <FileVersion>0.99.1</FileVersion>
         <ApplicationIcon>Assets\MusicWaffle-logo.ico</ApplicationIcon>
+
+        <!-- the platforms the app is built for -->
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+        <!-- no platform given (a build or run from the IDE): use the one of this computer. Publishing sets its own, so these two are skipped then -->
+        <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</RuntimeIdentifier>
+        <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</RuntimeIdentifier>
+        <!-- the BASS libraries of the platform being built; copied into the output below, so only that platform's files ship -->
+        <BassNativeDir>$(MSBuildThisFileDirectory)..\MusicWaffle.Core\runtimes\$(RuntimeIdentifier)\native\</BassNativeDir>
+
+        <!-- embed PDB into DLL | no separate shipping -->
+        <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
+        <!-- disable full path logging, just the in-project names -->
+        <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=MusicWaffle.Core</PathMap>
     </PropertyGroup>
 
     <ItemGroup>
@@ -25,9 +38,25 @@
         <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4"/>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2"/>
         <PackageReference Include="ProDataGrid" Version="12.1.0.6" />
-        <PackageReference Include="ProDiagnostics" Version="12.1.0.6" />
+        <PackageReference Include="ProDiagnostics" Version="12.1.0.6" Condition="'$(Configuration)' == 'Debug'" />
         <PackageReference Include="z440.atl.core" Version="7.18.0" />
     </ItemGroup>
+
+    <ItemGroup>
+        <!-- BassPlayer.LoadPlugin loads these two by full path from runtimes/<rid>/native -->
+        <BassPlugin Include="$(BassNativeDir)*bassflac*;$(BassNativeDir)*bassopus*" />
+        <!-- everything else is found by name: next to the executeable -->
+        <BassMain Include="$(BassNativeDir)*" Exclude="@(BassPlugin)" />
+
+        <None Include="@(BassMain)" Link="%(Filename)%(Extension)" Visible="false"
+              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <None Include="@(BassPlugin)" Link="runtimes\$(RuntimeIdentifier)\native\%(Filename)%(Extension)" Visible="false"
+              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <Target Name="CheckBassNatives" BeforeTargets="BeforeBuild">
+        <Error Condition="!Exists('$(BassNativeDir)')" Text="No BASS libraries for '$(RuntimeIdentifier)': $(BassNativeDir)" />
+    </Target>
 
     <ItemGroup>
         <Content Include="Themes\*.json">

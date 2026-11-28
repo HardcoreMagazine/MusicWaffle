@@ -4,6 +4,11 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+
+        <!-- embed PDB into DLL | no separate shipping -->
+        <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
+        <!-- disable full path logging, just the in-project names -->
+        <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=MusicWaffle.Plugins</PathMap>
     </PropertyGroup>
 
 </Project>
