@@ -173,6 +173,11 @@ If `InitializeAsync` throws, or does not return in time, the plugin is **Faulted
 
 **ShutdownAsync** is where you stop what you started: cancel tasks, close files, stop timers. After it returns, the plugin is unloaded. You do not remove menu items, editor buttons, editor checkboxes or event handlers yourself: the application does that, closes any window the plugin still has open, and saves its settings.
 
+When the application exits, it waits for `ShutdownAsync` on the window's thread. 
+A call to the API that has to touch the window (a message, a menu, the queue, a write that updates the tables) cannot run in the meantime. 
+It hangs until the 5 seconds are over, and the window stays frozen for that time. So use `ShutdownAsync` only for your own cleanup. 
+Unticking a plugin while the application runs is not affected.
+
 `ShutdownAsync` is also called after an `InitializeAsync` that failed or timed out. Fields can still be `null` at that point, so write it with care.
 
 Keep the constructor empty. Nothing of the context exists yet, and a constructor that throws makes the plugin Faulted with "The constructor failed".
@@ -258,7 +263,7 @@ The next start begins at step 1 with a new instance. Whatever must survive goes 
 
   <ItemGroup>
     <Reference Include="MusicWaffle.Plugins">
-      <HintPath>libs/MusicWaffle.Plugins.dll</HintPath>
+      <HintPath>lib/MusicWaffle.Plugins.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
@@ -271,7 +276,7 @@ The next start begins at step 1 with a new instance. Whatever must survive goes 
 - The reference to `MusicWaffle.Plugins.dll` is for compiling only. `<Private>false</Private>` keeps it out of your output, because the application brings the real one.
 - The `plugin.json` line copies the file next to your library, so the whole build output is the plugin folder.
 - The name of the project is the name of the library, and it must match `entry` in `plugin.json`. A project called `HelloPlugin` gives `HelloPlugin.dll`.
-- `MusicWaffle.Plugins.dll` comes with the application, or you build the `MusicWaffle.Plugins` project of the solution. Keep a copy in a `libs` folder of your project, and update it when you target a newer application.
+- `MusicWaffle.Plugins.dll` comes with the application, or you build the `MusicWaffle.Plugins` project of the solution. Keep a copy in a `lib` folder of your project, and update it when you target a newer application.
 
 ### Libraries your plugin needs
 
@@ -1258,7 +1263,11 @@ How a plugin behaves while it runs, three plugins to learn from, and what to do 
 
 ### Where your code runs
 
-Everything the application calls in your plugin runs on a **thread pool thread**, never on the window's thread: `InitializeAsync` and `ShutdownAsync`, menu actions, editor actions, `Apply` of editor checkboxes, event handlers, `Changed` handlers and setting buttons. You do not need to move anywhere to call the API. When a call has to touch the window (a message, a menu, a write that updates the tables), the application moves to the right thread by itself.
+Almost everything the application calls in your plugin runs on a **thread pool thread**, not on the window's thread: `InitializeAsync` and `ShutdownAsync`, menu actions, editor actions, `Apply` of editor checkboxes, event handlers, `Changed` handlers and setting buttons. 
+The exceptions are the questions the application asks while it draws the window: `GetText`, `IsVisible`, `IsEnabled` and `GetValue` run on the window's thread, which is why they must be quick. 
+The constructor of your class can run there as well, so keep it empty. 
+You do not need to move anywhere to call the API. When a call has to touch the window (a message, a menu, a write that updates the tables), the application moves to the right thread by itself. 
+The exit of the application is the one case where this does not work: see [The two methods](#the-two-methods).
 
 Do not block. Use `await`, not `.Result` or `.Wait()`.
 
@@ -2377,7 +2386,7 @@ Copy it, and delete what you do not need. The comments are allowed in the file.
 
 ```jsonc
 {
-  // unique, never changes: 1-64 characters, a-z 0-9 and . - _ (not first, not last)
+  // unique, never changes: 1-64 characters, a-z 0-9 and . - _ (not first, not last, not two in a row)
   "id": "my-plugin",
 
   // shown in Settings -> Plugins

@@ -5,8 +5,8 @@ The backend part of MusicWaffle, provides audio playback, application persistenc
 
 ## Project Structure
 
-- `Audio/`: Contains the primary audio playback logic, including `BassAudioPlayer`
-- `Database/`: Handles data persistence, such as player state and application preferences
+- `Audio/`: The audio logic: players (`BassPlayer`, `BassRadioPlayer`, `BassPreviewPlayer`), converters, effects, supported formats
+- `Database/`: Handles data persistence: the library (tracks, playlists, radio stations) and user preferences
 - `Diagnostics/`: Logging utilities
 - `Search/`: The search engine: query language, parser and matcher for tracks, radio stations and playlists
 

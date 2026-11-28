@@ -75,6 +75,9 @@ public sealed class Plugin : IPlugin
 
 That is the whole contract: one public class that implements `IPlugin`. This one adds an item to **Tools → Plugins**.
 
+`ShutdownAsync` is for cleaning up your own things (stop timers and tasks, close files). 
+The application removes your menu items itself. 
+Do not call the application's API from it: when the application exits, such a call freezes the window for up to 5 seconds.
 
 ## 3. Describe it
 
@@ -93,7 +96,7 @@ Add `plugin.json` next to the code:
 }
 ```
 
-`id` must be unique & never change, requirements: 1-64 characters, a-z, 0-9 and . - _ (but not first nor last character)
+`id` must be unique & never change, requirements: 1-64 characters, a-z, 0-9 and . - _ (but not first, not last and not two of them in a row)
 `apiVersion` is the version of the plugin API, which is 1. 
 `entry` is the name of your library. 
 A plugin that uses nothing special asks for no `permissions`.

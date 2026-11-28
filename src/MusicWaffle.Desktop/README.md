@@ -8,7 +8,7 @@ The GUI layer of the MusicWaffle, built on Avalonia UI framework (MVVM)
 - `Models/`: Data models used inside the desktop project
 - `ViewModels/`: ViewModels for various views, including playback controls and settings
 - `Views/`: Avalonia XAML windows and user controls (e.g., Main Window, Settings Window)
-- `Services/`: Dependency injection services and business logic helpers
+- `Services/`: Application services and business logic helpers
 - `Behaviors/`: Custom interactions / behaviors for UI elements
 - `Converters/`: XAML value converters for data binding
 - `Controls/`: Custom controls (star rating, trim slider)

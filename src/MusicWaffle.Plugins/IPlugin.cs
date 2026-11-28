@@ -15,7 +15,9 @@ public interface IPlugin
     /// <summary>
     /// Called when the app exits or the user disables the plugin (the host waits 5 seconds for it).
     /// Called after a failed or timed out "InitializeAsync" too, so it must cope with a half-initialized plugin.
-    /// Stop all background work here: after it returns the plugin is unloaded
+    /// Stop all background work here: after it returns the plugin is unloaded.
+    /// When the app exits the host waits for it on the window thread: a call to the host that needs the window
+    /// hangs until the 5 seconds are over and freezes the window, so only clean up the plugin's own things here
     /// </summary>
     public Task ShutdownAsync();
 }

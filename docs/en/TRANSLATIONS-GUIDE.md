@@ -71,7 +71,7 @@ Here is a part of an English file, and the same part in German. Only the text af
   "Navigation_PlaylistExplorer": "Playlist-Explorer",
 ```
 
-The empty line between two groups of lines is part of the structure. Keep it.
+The empty lines only separate the groups of texts, to make the file easier to read. Keep them.
 
 ## Rules
 

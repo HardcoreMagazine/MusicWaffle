@@ -10,7 +10,7 @@ No personal data is collected.
 | Platform       |                  | Status     |
 |----------------|------------------|------------|
 | Linux 64-bit   | [Download](TODO) | QA pending |
-| Windows 64-bit | [Download](TODO) | QA pending |
+| Windows 64-bit | [Download](TODO) | Tested on Windows 10 ✅ |
 
 
 ## 🖥️ System Requirements
@@ -73,7 +73,8 @@ No personal data is collected.
 
 - Works offline\*.
 - No personal data is collected or sent anywhere.
-- For diagnostics, the app logs its version, your OS name, and OS version.
+- For diagnostics, the app logs its version, your OS name and version, and what went wrong. 
+  The log may contain names of your files and folders. The app itself never sends it anywhere.
 - Logs are stored locally, in the `Logs` folder of the application data folder.
 - Logs older than 14 days are auto-deleted (on startup).
 - Plugins you install may send data over the network (see Plugins above).
