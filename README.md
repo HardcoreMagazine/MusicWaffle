@@ -9,7 +9,7 @@ No personal data is collected.
 
 | Platform       |                  | Status     |
 |----------------|------------------|------------|
-| Linux 64-bit   | **[Download](https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Linux_x64.tar.gz)** | QA pending |
+| Linux 64-bit   | not available (yet) | QA pending |
 | Windows 64-bit | **[Download](https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Win_x64.zip)** | Tested on Windows 10 ✅ |
 
 > **The Windows build is not code-signed**, because certificates cost money and MusicWaffle is a free software. 
