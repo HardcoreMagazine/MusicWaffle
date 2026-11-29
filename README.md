@@ -12,10 +12,16 @@ No personal data is collected.
 | Linux 64-bit   | **[Download](https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Linux_x64.tar.gz)** | QA pending |
 | Windows 64-bit | **[Download](https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Win_x64.zip)** | Tested on Windows 10 ✅ |
 
+> **The Windows build is not code-signed**, because certificates cost money and MusicWaffle is a free software. 
+> Windows may warn about it or, with Smart App Control on, block it.
+>
+> SmartScreen may show "Windows protected your PC": click **More info**, then **Run anyway**.
+>
+> Smart App Control, if it is on, blocks unsigned apps and cannot allow just one: you can turn it off in Windows Security > App & browser control > Smart App Control settings.
 
 ## 🖥️ System Requirements
 
-- Screen with a resolution of at least 1280 by 720 pixels.
+- **Screen with a resolution of at least 1280 by 720 pixels** (lower resolutions are not supported).
 - SSD is highly recommended when working with the large local libraries (hopefully this is a temporary requirement).
 
 
