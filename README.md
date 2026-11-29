@@ -15,9 +15,8 @@ No personal data is collected.
 
 ## 🖥️ System Requirements
 
-- [.NET 10 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) installed locally (the .NET 10 SDK works too).
 - Screen with a resolution of at least 1280 by 720 pixels.
-- SSD is highly recommended when working with local files (hopefully this is a temporary requirement).
+- SSD is highly recommended when working with the large local libraries (hopefully this is a temporary requirement).
 
 
 ## ✨ Features
@@ -73,8 +72,7 @@ No personal data is collected.
 
 - Works offline\*.
 - No personal data is collected or sent anywhere.
-- For diagnostics, the app logs its version, your OS name and version, and what went wrong. 
-  The log may contain names of your files and folders. The app itself never sends it anywhere.
+- For diagnostics, the app logs its version, your OS name, and OS version.
 - Logs are stored locally, in the `Logs` folder of the application data folder.
 - Logs older than 14 days are auto-deleted (on startup).
 - Plugins you install may send data over the network (see Plugins above).
@@ -99,9 +97,9 @@ LLMs are great, but AI-generated code should never be blindly trusted\*\*.
 
 ### [GUIDE: Report an issue](docs/en/REPORT-ISSUE.md)
 
-### [GUIDE: Creating a plugin (quick start)](docs/en/PLUGIN-QUICKSTART.md)
+#### [GUIDE: Creating a plugin (quick start)](docs/en/PLUGIN-QUICKSTART.md)
 
-### [GUIDE: Creating a plugin (full reference)](docs/en/PLUGIN-GUIDE.md)
+#### [GUIDE: Creating a plugin (full reference)](docs/en/PLUGIN-GUIDE.md)
 
 Read [CONTRIBUTING.md](docs/CONTRIBUTING.md) before sending code changes.
 
@@ -151,6 +149,26 @@ dotnet build
 ```
 dotnet run --project src/MusicWaffle.Desktop
 ```
+
+**Publish**
+
+Self-contained, one per platform (no trimming, no "single file"). 
+Run it from the repository root, after the build succeeds:
+```
+dotnet publish src/MusicWaffle.Desktop -c Release -r win-x64 --self-contained true
+dotnet publish src/MusicWaffle.Desktop -c Release -r linux-x64 --self-contained true
+```
+The result is in `src/MusicWaffle.Desktop/bin/Release/net10.0/<platform>/publish/`. 
+This folder is the release: ship nothing else from `bin`. 
+Clean/delete the folder before you publish again, so no old files stay.
+
+- Either platform can be published from either OS. 
+  The first publish for each platform downloads that platform's .NET runtime. Later publishes use the local cache.
+- `-r` also selects the BASS libraries. They come from `src/MusicWaffle.Core/runtimes/<platform>/native/`, and the build stops with "No BASS libraries for ..." when that folder is missing. 
+  Only `win-x64` and `linux-x64` are supported at this moment.
+- Linux files published on Windows lose the "executable" flag. After copying them to Linux, run `chmod +x MusicWaffle`.
+- Debug info is embedded in the DLLs: there are no `.pdb` files in the output.
+- `MusicWaffle.Plugins.dll` in the publish folder is the plugin API. All plugin projects are built around it (see the Plugin Guide).
 
 
 ## ⚖️ License
