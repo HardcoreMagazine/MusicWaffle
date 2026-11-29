@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using MusicWaffle.Plugins;
-using MusicWaffle.Plugins.Services;
-using MusicWaffle.Plugins.Services;
+﻿using MusicWaffle.Plugins.Services;
 
 namespace MusicWaffle.Plugins;
 

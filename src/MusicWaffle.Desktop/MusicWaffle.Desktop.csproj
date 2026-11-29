@@ -8,8 +8,8 @@
         <IsPackable>false</IsPackable>
         <Company>MusicWaffle</Company>
         <Product>MusicWaffle</Product>
-        <AssemblyVersion>1.0.1</AssemblyVersion>
-        <FileVersion>1.0.1</FileVersion>
+        <AssemblyVersion>1.0.2</AssemblyVersion>
+        <FileVersion>1.0.2</FileVersion>
         <ApplicationIcon>Assets\MusicWaffle-logo.ico</ApplicationIcon>
 
         <!-- the platforms the app is built for -->
@@ -23,7 +23,7 @@
         <!-- embed PDB into DLL | no separate shipping -->
         <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
         <!-- disable full path logging, just the in-project names -->
-        <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=MusicWaffle.Core</PathMap>
+        <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=MusicWaffle.Desktop</PathMap>
     </PropertyGroup>
 
     <ItemGroup>
