@@ -34,7 +34,7 @@ Delete `Class1.cs`. Copy `MusicWaffle.Plugins.dll` into a `lib` folder inside th
       <HintPath>lib/MusicWaffle.Plugins.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Content Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

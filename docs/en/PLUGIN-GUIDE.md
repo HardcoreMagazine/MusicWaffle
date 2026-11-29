@@ -71,11 +71,11 @@ On Linux the base is `$XDG_CONFIG_HOME` when it is set.
 - Every subfolder of the plugins folder that has a `plugin.json` is a plugin. The name of the subfolder does not matter, the `id` inside `plugin.json` does.
 - The application scans the plugins folder **once, at startup**. A plugin you add, remove or change is noticed after a restart.
 - The data folder is created for you. It stays when the plugin or the application is updated. In code it is `context.DataFolder`.
-- Settings → Plugins has a button that opens the plugins folder.
+- Settings > Plugins has a button that opens the plugins folder.
 
 ### The user is in charge
 
-- A new plugin is off. The user ticks it in Settings → Plugins, after reading the permissions it asks for. The tick is remembered, and the plugin starts with the application from then on.
+- A new plugin is off. The user ticks it in Settings > Plugins, after reading the permissions it asks for. The tick is remembered, and the plugin starts with the application from then on.
 - Unticking stops the plugin at once. No restart is needed.
 - Plugins start in the background while the application starts, so a slow plugin never delays the main window.
 
@@ -104,7 +104,7 @@ A plugin is ordinary .NET code and runs with the rights of the user. Permissions
 
 ---
 
-[↑ Contents](#contents) · [2. The plugin.json file →](#2-the-pluginjson-file)
+[↑ Contents](#contents) · [2. The plugin.json file >](#2-the-pluginjson-file)
 
 ## 2. The plugin.json file
 
@@ -152,7 +152,7 @@ A template with every field is in [B. plugin.json template](#b-pluginjson-templa
 
 ---
 
-[← 1. How plugins work](#1-how-plugins-work) · [↑ Contents](#contents) · [3. The plugin class →](#3-the-plugin-class)
+[← 1. How plugins work](#1-how-plugins-work) · [↑ Contents](#contents) · [3. The plugin class >](#3-the-plugin-class)
 
 ## 3. The plugin class
 
@@ -244,7 +244,7 @@ The next start begins at step 1 with a new instance. Whatever must survive goes 
 
 ---
 
-[← 2. The plugin.json file](#2-the-pluginjson-file) · [↑ Contents](#contents) · [4. Project setup and packaging →](#4-project-setup-and-packaging)
+[← 2. The plugin.json file](#2-the-pluginjson-file) · [↑ Contents](#contents) · [4. Project setup and packaging >](#4-project-setup-and-packaging)
 
 ## 4. Project setup and packaging
 
@@ -299,7 +299,11 @@ Plugins/
         └── de.json
 ```
 
-The `Lang` folder is for translated texts ([16. Logging and texts](#16-logging-and-texts)). Add `<None Include="Lang/*.json" CopyToOutputDirectory="PreserveNewest" />` to the project file to have it copied.
+The `Lang` folder is for translated texts ([16. Logging and texts](#16-logging-and-texts)). 
+Add `<None Include="Lang/*.json" CopyToOutputDirectory="PreserveNewest" />` to the project file to have it copied.
+
+`MyPlugin.deps.json` is there when the plugin has libraries of its own. 
+A plugin without any dependencies/libraries will work without it.
 
 ### Versions
 
@@ -319,14 +323,28 @@ Never implement the interfaces of the API yourself (`IPluginContext` and the lik
 
 ### Sharing a plugin
 
-- Zip the plugin folder, with the folder itself at the top of the zip, so that unzipping inside the plugins folder gives `my-plugin/plugin.json`.
+Build in Release mode (`dotnet build -c Release`): the output folder is the plugin folder. 
+These lines in the first `PropertyGroup` of the project file keep it clean:
+
+```xml
+<!-- Release only: the debug info goes into the library, so there is no .pdb file to ship -->
+<DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
+<!-- hides the folder of your project in the file paths of error messages; the line numbers stay -->
+<PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=MyPlugin</PathMap>
+<!-- only for a plugin without libraries of its own: there is nothing for a .deps.json to describe -->
+<GenerateDependencyFile>false</GenerateDependencyFile>
+```
+
+**IMPORTANT**: Use the name of your plugin instead of `MyPlugin` in `PathMap`.
+
+- Zip the plugin folder, with the folder itself at the top of the zip, so that unzipping inside the plugins folder gives `my-plugin/plugin.json`. `dotnet publish -c Release -o out/my-plugin` writes the build into a folder with that name.
 - Do not include `MusicWaffle.Plugins.dll` and do not include `.pdb` files you do not need.
 - Tell users to close the application before copying. On Windows a running plugin's files are locked, and a change is only noticed at the next start anyway.
-- After copying: start the application, open Settings → Plugins, read the permissions, tick the plugin.
+- After copying: start the application, open Settings > Plugins, read the permissions, tick the plugin.
 
 ---
 
-[← 3. The plugin class](#3-the-plugin-class) · [↑ Contents](#contents) · [5. The context →](#5-the-context)
+[← 3. The plugin class](#3-the-plugin-class) · [↑ Contents](#contents) · [5. The context >](#5-the-context)
 
 # Part II. The API
 
@@ -360,13 +378,13 @@ Every service always exists. When the plugin has no permission for a call, that 
 
 ---
 
-[← 4. Project setup and packaging](#4-project-setup-and-packaging) · [↑ Contents](#contents) · [6. Permissions →](#6-permissions)
+[← 4. Project setup and packaging](#4-project-setup-and-packaging) · [↑ Contents](#contents) · [6. Permissions >](#6-permissions)
 
 ## 6. Permissions
 
 *In this chapter:* [The list](#the-list) · [Rules for permissions](#rules-for-permissions)
 
-A permission is a word in the `permissions` list of `plugin.json`. The user sees the list in Settings → Plugins before ticking the plugin, so ask only for what you really use.
+A permission is a word in the `permissions` list of `plugin.json`. The user sees the list in Settings > Plugins before ticking the plugin, so ask only for what you really use.
 
 ### The list
 
@@ -408,7 +426,7 @@ catch (PluginPermissionException ex)
 
 ---
 
-[← 5. The context](#5-the-context) · [↑ Contents](#contents) · [7. Menus →](#7-menus)
+[← 5. The context](#5-the-context) · [↑ Contents](#contents) · [7. Menus >](#7-menus)
 
 ## 7. Menus
 
@@ -429,7 +447,7 @@ Menu items are the main way for a plugin to be used. You describe an item, the a
 | `Queue` | Right-click on an entry of the queue | The entry |
 | `PlaybackProgress` | Right-click on the progress bar of the player | The active item |
 | `Lyrics` | Right-click on the lyrics of the active item (not while they are edited) | The active item |
-| `PluginsMenu` | Tools → Plugins: commands that are not about an item | Nothing |
+| `PluginsMenu` | Tools > Plugins: commands that are not about an item | Nothing |
 
 A place that has no item of a running plugin looks as if there were no plugin menu at all.
 
@@ -526,7 +544,7 @@ context.Menu.Remove("record");
 
 ---
 
-[← 6. Permissions](#6-permissions) · [↑ Contents](#contents) · [8. The track editor →](#8-the-track-editor)
+[← 6. Permissions](#6-permissions) · [↑ Contents](#contents) · [8. The track editor >](#8-the-track-editor)
 
 ## 8. The track editor
 
@@ -651,13 +669,13 @@ Here the plugin keeps the choice in its settings, under the location of the file
 
 ---
 
-[← 7. Menus](#7-menus) · [↑ Contents](#contents) · [9. The settings page →](#9-the-settings-page)
+[← 7. Menus](#7-menus) · [↑ Contents](#contents) · [9. The settings page >](#9-the-settings-page)
 
 ## 9. The settings page
 
 *In this chapter:* [Describing the page](#describing-the-page) · [Reading and writing values](#reading-and-writing-values)
 
-A plugin gets a place in Settings → Plugins for its own options, and a store for values. You describe the page, the application draws it. No permission is needed.
+A plugin gets a place in Settings > Plugins for its own options, and a store for values. You describe the page, the application draws it. No permission is needed.
 
 ### Describing the page
 
@@ -737,7 +755,7 @@ context.Settings.Remove("last-run");
 
 ---
 
-[← 8. The track editor](#8-the-track-editor) · [↑ Contents](#contents) · [10. Messages and questions →](#10-messages-and-questions)
+[← 8. The track editor](#8-the-track-editor) · [↑ Contents](#contents) · [10. Messages and questions >](#10-messages-and-questions)
 
 ## 10. Messages and questions
 
@@ -775,7 +793,7 @@ public static async Task AskAsync(IPluginContext context)
 
 ---
 
-[← 9. The settings page](#9-the-settings-page) · [↑ Contents](#contents) · [11. The library →](#11-the-library)
+[← 9. The settings page](#9-the-settings-page) · [↑ Contents](#contents) · [11. The library >](#11-the-library)
 
 ## 11. The library
 
@@ -834,7 +852,7 @@ A `PlaylistInfo` has `Location`, `Title` and `Entries`, a list of `MediaItemInfo
 
 ---
 
-[← 10. Messages and questions](#10-messages-and-questions) · [↑ Contents](#contents) · [12. Track files →](#12-track-files)
+[← 10. Messages and questions](#10-messages-and-questions) · [↑ Contents](#contents) · [12. Track files >](#12-track-files)
 
 ## 12. Track files
 
@@ -951,7 +969,7 @@ public static async Task ShowLyricsAsync(IPluginContext context, TrackInfo track
 
 ---
 
-[← 11. The library](#11-the-library) · [↑ Contents](#contents) · [13. Playback and events →](#13-playback-and-events)
+[← 11. The library](#11-the-library) · [↑ Contents](#contents) · [13. Playback and events >](#13-playback-and-events)
 
 ## 13. Playback and events
 
@@ -1027,7 +1045,7 @@ How handlers are called:
 
 ---
 
-[← 12. Track files](#12-track-files) · [↑ Contents](#contents) · [14. The queue →](#14-the-queue)
+[← 12. Track files](#12-track-files) · [↑ Contents](#contents) · [14. The queue >](#14-the-queue)
 
 ## 14. The queue
 
@@ -1066,7 +1084,7 @@ public static async Task QueueAsync(IPluginContext context, TrackInfo track)
 
 ---
 
-[← 13. Playback and events](#13-playback-and-events) · [↑ Contents](#contents) · [15. Web requests →](#15-web-requests)
+[← 13. Playback and events](#13-playback-and-events) · [↑ Contents](#contents) · [15. Web requests >](#15-web-requests)
 
 ## 15. Web requests
 
@@ -1135,7 +1153,7 @@ Good manners:
 
 ---
 
-[← 14. The queue](#14-the-queue) · [↑ Contents](#contents) · [16. Logging and texts →](#16-logging-and-texts)
+[← 14. The queue](#14-the-queue) · [↑ Contents](#contents) · [16. Logging and texts >](#16-logging-and-texts)
 
 ## 16. Logging and texts
 
@@ -1251,7 +1269,7 @@ What follows the language by itself, and what does not:
 
 ---
 
-[← 15. Web requests](#15-web-requests) · [↑ Contents](#contents) · [17. Threading and timing →](#17-threading-and-timing)
+[← 15. Web requests](#15-web-requests) · [↑ Contents](#contents) · [17. Threading and timing >](#17-threading-and-timing)
 
 # Part III. In practice
 
@@ -1304,7 +1322,7 @@ So the top of every background loop, thread, timer callback and fire-and-forget 
 
 ---
 
-[← 16. Logging and texts](#16-logging-and-texts) · [↑ Contents](#contents) · [18. Statuses, failures and auto-disable →](#18-statuses-failures-and-auto-disable)
+[← 16. Logging and texts](#16-logging-and-texts) · [↑ Contents](#contents) · [18. Statuses, failures and auto-disable >](#18-statuses-failures-and-auto-disable)
 
 ## 18. Statuses, failures and auto-disable
 
@@ -1338,7 +1356,7 @@ Only a failed **start** switches a plugin off. When a plugin starts well and fai
 
 ---
 
-[← 17. Threading and timing](#17-threading-and-timing) · [↑ Contents](#contents) · [19. Recipes →](#19-recipes)
+[← 17. Threading and timing](#17-threading-and-timing) · [↑ Contents](#contents) · [19. Recipes >](#19-recipes)
 
 ## 19. Recipes
 
@@ -1722,7 +1740,7 @@ Things to notice:
 
 ---
 
-[← 18. Statuses, failures and auto-disable](#18-statuses-failures-and-auto-disable) · [↑ Contents](#contents) · [20. Troubleshooting →](#20-troubleshooting)
+[← 18. Statuses, failures and auto-disable](#18-statuses-failures-and-auto-disable) · [↑ Contents](#contents) · [20. Troubleshooting >](#20-troubleshooting)
 
 ## 20. Troubleshooting
 
@@ -1734,7 +1752,7 @@ The application log is the first place to look. Every line of a plugin starts wi
 
 | What you see | Cause | What to do |
 |---|---|---|
-| The plugin is not in Settings → Plugins | `plugin.json` is not directly in the plugin's folder, for example because the zip was unpacked one folder too deep | Move it so that `plugins folder/<name>/plugin.json` exists |
+| The plugin is not in Settings > Plugins | `plugin.json` is not directly in the plugin's folder, for example because the zip was unpacked one folder too deep | Move it so that `plugins folder/<name>/plugin.json` exists |
 | Not in the list, and the log says "Plugin skipped, bad ..." | `plugin.json` is not valid. The log gives the reason, for example `"id" must be 1-64 characters` | Fix the file |
 | Not in the list, and the log says the ID "is already taken" | Two folders have the same `id` | Remove one |
 | You added or changed it, and nothing happened | Plugins are scanned only at startup | Restart the application |
@@ -1784,7 +1802,7 @@ The application log is the first place to look. Every line of a plugin starts wi
 
 ---
 
-[← 19. Recipes](#19-recipes) · [↑ Contents](#contents) · [21. Checklist →](#21-checklist)
+[← 19. Recipes](#19-recipes) · [↑ Contents](#contents) · [21. Checklist >](#21-checklist)
 
 ## 21. Checklist
 
@@ -1794,7 +1812,7 @@ The application log is the first place to look. Every line of a plugin starts wi
 - [ ] `apiVersion` is 1, and `minAppVersion` is set if you use newer members.
 - [ ] `entry` is the name of your library, and it has one public `IPlugin` class.
 - [ ] `permissions` lists only what the plugin uses.
-- [ ] `MusicWaffle.Plugins.dll` is not in the package. The libraries, `.deps.json` and `plugin.json` are.
+- [ ] `MusicWaffle.Plugins.dll` is not in the package. The libraries and `plugin.json` are, and `.deps.json` too when the plugin has libraries of its own.
 - [ ] `platforms` is set when the plugin is not for every system.
 
 **Behavior**
@@ -1822,7 +1840,7 @@ The application log is the first place to look. Every line of a plugin starts wi
 
 ---
 
-[← 20. Troubleshooting](#20-troubleshooting) · [↑ Contents](#contents) · [A. API at a glance →](#a-api-at-a-glance)
+[← 20. Troubleshooting](#20-troubleshooting) · [↑ Contents](#contents) · [A. API at a glance >](#a-api-at-a-glance)
 
 # Appendices
 
@@ -2378,7 +2396,7 @@ public sealed class HTTPResponse
 
 ---
 
-[← 21. Checklist](#21-checklist) · [↑ Contents](#contents) · [B. plugin.json template →](#b-pluginjson-template)
+[← 21. Checklist](#21-checklist) · [↑ Contents](#contents) · [B. plugin.json template >](#b-pluginjson-template)
 
 ## B. plugin.json template
 

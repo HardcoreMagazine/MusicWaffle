@@ -75,6 +75,10 @@ public sealed class BassPlayer : IPlayer, IDisposable
         // plugins for reading (decoding) files:
         LoadPlugin("libbassflac.so", "bassflac.dll"); // FLAC support
         LoadPlugin("libbassopus.so", "bassopus.dll"); // OPUS support
+        LoadPlugin("libbass_aac.so", "bass_aac.dll"); // AAC support (.m4a, .mp4, .aac)
+        LoadPlugin("libbassalac.so", "bassalac.dll"); // ALAC support (.m4a)
+        LoadPlugin("libbassape.so", "bassape.dll"); // APE support
+        LoadPlugin("libbasswebm.so", "basswebm.dll"); // MKA/WebM support
     }
     
     public void SetVolume(double value) 

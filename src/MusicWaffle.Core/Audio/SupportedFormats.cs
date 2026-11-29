@@ -14,6 +14,12 @@ public static class SupportedFormats
         ".aif",
         ".flac",
         ".opus",
+        ".m4a",
+        ".mp4",
+        ".aac",
+        ".ape",
+        ".mka",
+        ".webm",
     ];
     
     public static readonly string[] Playlist = 

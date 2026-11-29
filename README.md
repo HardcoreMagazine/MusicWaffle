@@ -23,7 +23,7 @@ No personal data is collected.
 
 ### 🔊 Audio Playback
 
-- Plays local audio files: MP3, OGG, WAV, AIFF, AIF, FLAC, OPUS.
+- Plays local audio files: MP3, OGG, WAV, AIFF, AIF, FLAC, OPUS, M4A, MP4, AAC, APE, MKA, WEBM.
 - Plays online radio streams.
 - Playback queue, repeat and shuffle modes, choice of the output device.
 - 10-band equalizer, stereo balance and playback speed (0.2x to 3x) for local tracks.
@@ -60,7 +60,7 @@ No personal data is collected.
 ### 🚧 Planned & In Development
 
 - SoundCloud and Spotify search.
-- Support for more file formats (audio & playlists).
+- Support for more file formats (playlists).
 - In-app theme generator.
 
 ### ❌ Development Blocked (definition is missing)
@@ -168,7 +168,7 @@ Clean/delete the folder before you publish again, so no old files stay.
   Only `win-x64` and `linux-x64` are supported at this moment.
 - Linux files published on Windows lose the "executable" flag. After copying them to Linux, run `chmod +x MusicWaffle`.
 - Debug info is embedded in the DLLs: there are no `.pdb` files in the output.
-- `MusicWaffle.Plugins.dll` in the publish folder is the plugin API. All plugin projects are built around it (see the Plugin Guide).
+- `MusicWaffle.Plugins.dll` - plugin API. All plugin projects are built around it (see the [plugin guide](docs/en/PLUGIN-GUIDE.md)).
 
 
 ## ⚖️ License
