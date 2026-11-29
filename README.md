@@ -103,9 +103,9 @@ LLMs are great, but AI-generated code should never be blindly trusted\*\*.
 
 ### [GUIDE: Report an issue](docs/en/REPORT-ISSUE.md)
 
-#### [GUIDE: Creating a plugin (quick start)](docs/en/PLUGIN-QUICKSTART.md)
+### [GUIDE: Creating a plugin (quick start)](docs/en/PLUGIN-QUICKSTART.md)
 
-#### [GUIDE: Creating a plugin (full reference)](docs/en/PLUGIN-GUIDE.md)
+### [GUIDE: Creating a plugin (full reference)](docs/en/PLUGIN-GUIDE.md)
 
 Read [CONTRIBUTING.md](docs/CONTRIBUTING.md) before sending code changes.
 
