@@ -5,6 +5,8 @@ This guide starts off where the [quick start](PLUGIN-QUICKSTART.md) ends: you ha
 
 **This guide covers plugin API version 1**. Every code sample in it was compiled against the real API.
 
+**License**: a plugin is built against `MusicWaffle.Plugins`, which is licensed under AGPL-3, so every plugin must be licensed under AGPL-3 as well, without exceptions.
+
 **How to read it**
 
 - New to plugins: read [Part I. The basics](#part-i-the-basics) once, then keep [Part II. The API](#part-ii-the-api) as a reference.

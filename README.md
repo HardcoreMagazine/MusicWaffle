@@ -59,7 +59,7 @@ No personal data is collected.
 
 - Extend the app with plugins: add features, tools and menu items.
 - New plugins are off by default. Enable them in Settings → Plugins.
-- [Official plugins available (included with installer)](https://github.com/HardcoreMagazine/MusicWaffle.OfficialPlugins): AutoTagger, CoverArtFinder and LyricsFinder.
+- [Official plugins](https://github.com/HardcoreMagazine/MusicWaffle.OfficialPlugins)  are included with the installer: AutoTagger, CoverArtFinder and LyricsFinder.
 - A plugin may send data over the network. The official plugins say what they send in their READMEs.
 - **NOTE**: A plugin has the same access to your files as the app itself, so *install plugins only from authors you trust*.
 

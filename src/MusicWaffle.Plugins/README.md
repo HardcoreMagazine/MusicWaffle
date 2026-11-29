@@ -27,4 +27,6 @@ Contracts may only grow within same major API version.
 
 This project is licensed under the [AGPL-3 License](LICENSE.md)
 
+Every plugin that references this API must be licensed under AGPL-3 as well, without exceptions.
+
 Note that **dependencies may have their own specific licensing requirements**

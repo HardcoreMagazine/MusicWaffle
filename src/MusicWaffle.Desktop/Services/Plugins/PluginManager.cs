@@ -55,9 +55,9 @@ internal sealed class PluginManager
     private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(5);
     private readonly SettingsService _settingsService;
     private readonly SemaphoreSlim _gate = new(1, 1); // one operation at a time: start, stop, enable, disable
+    private readonly object _stoppingLock = new();
     private List<PluginHandle> _plugins = [];
     private PluginHost? _host;
-    private readonly object _stoppingLock = new();
     private bool _started;
     private bool _stopping;
     

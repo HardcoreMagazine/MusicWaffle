@@ -10,9 +10,9 @@ public sealed class LocalizationManager : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
     public static LocalizationManager Instance { get; } = new();
+    public LanguageOption? CurrentLanguageOption => Instance.AvailableLanguages.FirstOrDefault(l => l.Code == Instance.CurrentCulture);
     public string CurrentCulture { get; private set; } = string.Empty;
     public IReadOnlyList<LanguageOption> AvailableLanguages { get; private set; } = [];
-    public LanguageOption? CurrentLanguageOption => Instance.AvailableLanguages.FirstOrDefault(l => l.Code == Instance.CurrentCulture);
     /// <summary>
     /// The mechanism for retrieving localizable strings by JSON key (case-sensitive)
     /// </summary>

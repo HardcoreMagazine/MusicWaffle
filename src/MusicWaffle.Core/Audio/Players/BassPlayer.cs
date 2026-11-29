@@ -106,12 +106,14 @@ public sealed class BassPlayer : IPlayer, IDisposable
             _decodeStream = Bass.CreateStream(track.Location, 0, 0, BassFlags.Decode | BassFlags.Float);
             if (_decodeStream == 0)
             {
+                Log.Write(LogType.ERROR, $"[BassPlayer] Failed to open '{track.Location}': '{Bass.LastError}'");
                 return;
             }
             
             _playbackStream = BassFx.TempoCreate(_decodeStream, BassFlags.FxFreeSource | BassFlags.Float);
             if (_playbackStream == 0)
             {
+                Log.Write(LogType.ERROR, $"[BassPlayer] Failed to create the tempo stream for '{track.Location}': '{Bass.LastError}'");
                 Bass.StreamFree(_decodeStream);
                 _decodeStream = 0;
                 return;

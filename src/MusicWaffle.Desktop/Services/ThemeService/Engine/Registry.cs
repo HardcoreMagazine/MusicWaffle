@@ -9,6 +9,14 @@ namespace MusicWaffle.Desktop.Services.ThemeService.Engine;
 /// </summary>
 internal static class Registry
 {
+    public static ThemeDefinition FallbackTheme => DefaultDark;
+    
+    public static IReadOnlyList<ThemeDefinition> ThemeList => 
+    [
+        DefaultDark,
+        DefaultLight,
+    ];
+    
     private static readonly ThemeDefinition DefaultDark = new()
     {
         Type = ThemeType.Dark,
@@ -22,12 +30,4 @@ internal static class Registry
         DisplayName = "Day (Default)",
         CompiledSource = new Uri("avares://MusicWaffle/Services/ThemeService/Default/Day.axaml")
     };
-    
-    public static ThemeDefinition FallbackTheme => DefaultDark;
-    
-    public static readonly IReadOnlyList<ThemeDefinition> ThemeList = 
-    [
-        DefaultDark,
-        DefaultLight,
-    ];
 }

@@ -32,6 +32,7 @@ internal sealed class PluginHTTPService : IPluginHTTP
     private static readonly HttpClient Client = new(new SocketsHttpHandler
     {
         AllowAutoRedirect = true,
+        UseCookies = false,
         MaxAutomaticRedirections = 5,
         AutomaticDecompression = DecompressionMethods.All,
         ConnectTimeout = TimeSpan.FromSeconds(10)
