@@ -82,27 +82,27 @@ internal sealed class PluginPlaybackService : IPluginPlayback
     
     public Task PlayAsync()
     {
-        return Control(() => WeakReferenceMessenger.Default.Send(new Messages.PlayRequested()));
+        return ControlAsync(() => WeakReferenceMessenger.Default.Send(new Messages.PlayRequested()));
     }
     
     public Task PauseAsync()
     {
-        return Control(() => WeakReferenceMessenger.Default.Send(new Messages.PauseRequested()));
+        return ControlAsync(() => WeakReferenceMessenger.Default.Send(new Messages.PauseRequested()));
     }
     
     public Task StopAsync()
     {
-        return Control(() => WeakReferenceMessenger.Default.Send(new Messages.StopRequested()));
+        return ControlAsync(() => WeakReferenceMessenger.Default.Send(new Messages.StopRequested()));
     }
     
     public Task SeekAsync(double seconds)
     {
-        return Control(() => _host.Player.Seek(seconds));
+        return ControlAsync(() => _host.Player.Seek(seconds));
     }
     
     public Task SetVolumeAsync(double volume)
     {
-        return Control(() =>
+        return ControlAsync(() =>
         {
             if (_host.Player.Muted)
             {
@@ -114,20 +114,20 @@ internal sealed class PluginPlaybackService : IPluginPlayback
     
     public Task SetMutedAsync(bool muted)
     {
-        return Control(() => _host.Player.Muted = muted);
+        return ControlAsync(() => _host.Player.Muted = muted);
     }
     
     public Task PreviousAsync()
     {
-        return Control(() => _host.Queue.PreviousItemCommand.Execute(null));
+        return ControlAsync(() => _host.Queue.PreviousItemCommand.Execute(null));
     }
     
     public Task NextAsync()
     {
-        return Control(() => _host.Queue.NextItemCommand.Execute(null));
+        return ControlAsync(() => _host.Queue.NextItemCommand.Execute(null));
     }
     
-    private Task Control(Action action)
+    private Task ControlAsync(Action action)
     {
         _permissions.Require(PluginPermission.PlaybackControl);
         

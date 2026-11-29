@@ -30,7 +30,6 @@ Linux first, Windows second. The macOS is not officially supported (yet).
 - `else { if }`, never `else if`.
 - Private instance fields: `_camelCase`.
 - Methods returning `Task` end name with `Async`. Event handlers and `[RelayCommand]` methods are the exception.
-- Nested methods (local functions) go at the bottom of the method, after the final `return`.
 - No commented-out code. No unused members.
 - TODO format: `//TODO: low|med|high: what and why`.
 - Logging: `Log.Write(LogType.INFO|ERROR|CRIT|FATAL, $"[ClassName] what happened")`.

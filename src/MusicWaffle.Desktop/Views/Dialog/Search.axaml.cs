@@ -292,6 +292,7 @@ internal partial class Search : Window
     {
         ResultsTable.Columns.Clear();
         if (_vm != null)
+        {
             switch (_vm.RowsTarget)
             {
                 case SearchTarget.Station:
@@ -337,6 +338,7 @@ internal partial class Search : Window
                         CreateText(NavigationTarget.Music, nameof(LibraryTrack.Location), Stars(2)));
                     break;
             }
+        }
     }
     
     private async Task ShowTrackEditorAsync(IReadOnlyList<IMediaItem> targets, IMediaItem clicked)

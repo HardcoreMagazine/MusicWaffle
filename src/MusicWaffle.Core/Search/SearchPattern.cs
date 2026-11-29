@@ -47,9 +47,12 @@ internal class SearchPattern
                 {
                     parts.Add(new SearchPatternPart(SearchPatternPartKind.One));
                 }
-                else if (parts.Count == 0 || parts[^1].Kind != SearchPatternPartKind.Many)
+                else
                 {
-                    parts.Add(new SearchPatternPart(SearchPatternPartKind.Many));
+                    if (parts.Count == 0 || parts[^1].Kind != SearchPatternPartKind.Many)
+                    {
+                        parts.Add(new SearchPatternPart(SearchPatternPartKind.Many));
+                    }
                 }
             }
             else

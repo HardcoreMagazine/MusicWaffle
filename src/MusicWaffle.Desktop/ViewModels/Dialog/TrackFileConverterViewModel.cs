@@ -57,7 +57,7 @@ internal partial class TrackFileConverterViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                Log.Write(LogType.ERROR, $"[FileConverterViewModel] Failed to convert '{_source}' into '{target}', exception: '{ex.Message}'");
+                Log.Write(LogType.ERROR, $"[TrackFileConverterViewModel] Failed to convert '{_source}' into '{target}', exception: '{ex.Message}'");
                 Failed = true;
             }
             

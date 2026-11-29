@@ -92,6 +92,8 @@ internal static class AutoScrollBehavior
             var startY = scroll.Offset.Y;
             TimeSpan? startedAt = null;
             
+            topLevel.RequestAnimationFrame(Step);
+            
             void Step(TimeSpan now)
             {
                 // a newer animation has taken over: this one has nothing more to do
@@ -106,8 +108,6 @@ internal static class AutoScrollBehavior
                     }
                 }
             }
-            
-            topLevel.RequestAnimationFrame(Step);
         }
         else
         {

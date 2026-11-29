@@ -109,7 +109,7 @@ public partial class InitialSetup : Window
                     // temporarily disable "next" button so the user doesn't panic / clicks more
                     vm.CanGoNext = false;
                     
-                    await LibraryScannerService.DeepScanDirectories(vm.Directories.ToArray());
+                    await LibraryScannerService.DeepScanDirectoriesAsync(vm.Directories.ToArray());
                     
                     // restore functionality
                     vm.CanGoNext = true;

@@ -76,8 +76,8 @@ internal partial class TrackTrimmerViewModel : ViewModelBase
     {
         _source = track.Data.Location;
         SourceName = Path.GetFileName(_source);
-        // Duration = track.Data.Duration;
-        Duration = new ATL.Track(_source).DurationMs / 1000d; // TODO: low: questionable code
+        //Duration = track.Data.Duration;
+        Duration = new ATL.Track(_source).DurationMs / 1000d;
         OutputDirectory = Path.GetDirectoryName(_source) ?? string.Empty;
         
         End = Duration;

@@ -14,7 +14,7 @@ internal static class LibraryScannerService
     private static readonly HashSet<string> SupportedExtensions = new(Core.Audio.SupportedFormats.Audio, StringComparer.OrdinalIgnoreCase);
     private static readonly StringComparer PathComparer = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
     
-    public static async Task DeepScanDirectories(string[] paths, int maxDepth = 5)
+    public static async Task DeepScanDirectoriesAsync(string[] paths, int maxDepth = 5)
     {
         await Task.Run(() =>
         {

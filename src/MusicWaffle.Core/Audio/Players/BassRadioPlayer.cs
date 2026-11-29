@@ -140,7 +140,7 @@ public class BassRadioPlayer : IPlayer
                     }
                     _connecting = false;
                 }
-                Log.Write(LogType.ERROR, $"[RadioPlayer] Failed to open '{url}': '{error}'");
+                Log.Write(LogType.ERROR, $"[BassRadioPlayer] Failed to open '{url}': '{error}'");
                 return;
             }
             
@@ -178,7 +178,7 @@ public class BassRadioPlayer : IPlayer
                     _connecting = false;
                 }
             }
-            Log.Write(LogType.ERROR, $"[RadioPlayer] Error while connecting to '{url}': '{ex.Message}'");
+            Log.Write(LogType.ERROR, $"[BassRadioPlayer] Error while connecting to '{url}': '{ex.Message}'");
         }
     }
     
@@ -193,7 +193,7 @@ public class BassRadioPlayer : IPlayer
         }
         catch (Exception ex)
         {
-            Log.Write(LogType.ERROR, $"[RadioPlayer] Error while reading stream metadata: '{ex.Message}'");
+            Log.Write(LogType.ERROR, $"[BassRadioPlayer] Error while reading stream metadata: '{ex.Message}'");
         }
     }
     

@@ -169,11 +169,6 @@ internal class SearchTextMatcher
     /// </summary>
     private static bool IsQuickCheckSafe(CompareInfo compare)
     {
-        bool Differs(string value, string text)
-        {
-            return compare.IndexOf(value, text, Options) >= 0 && !value.Contains(text, StringComparison.OrdinalIgnoreCase);
-        }
-        
         const string symbols = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         foreach (var a in symbols)
         {
@@ -195,5 +190,10 @@ internal class SearchTextMatcher
         }
         
         return true;
+        
+        bool Differs(string value, string text)
+        {
+            return compare.IndexOf(value, text, Options) >= 0 && !value.Contains(text, StringComparison.OrdinalIgnoreCase);
+        }
     }
 }
