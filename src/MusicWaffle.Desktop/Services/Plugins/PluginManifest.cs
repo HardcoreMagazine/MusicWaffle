@@ -50,9 +50,6 @@ internal sealed partial class PluginManifest
         AllowTrailingCommas = true
     };
     
-    [GeneratedRegex("^[a-z0-9]+([._-][a-z0-9]+)*$")]
-    private static partial Regex IDPattern();
-    
     /// <summary>
     /// Reads and validates plugin.json, throws InvalidDataException with the reason when it is not usable
     /// </summary>
@@ -109,6 +106,9 @@ internal sealed partial class PluginManifest
     {
         return new PluginInfo(ID, Name, Version, Author, Description);
     }
+    
+    [GeneratedRegex("^[a-z0-9]+([._-][a-z0-9]+)*$")]
+    private static partial Regex IDPattern();
     
     private void Validate()
     {

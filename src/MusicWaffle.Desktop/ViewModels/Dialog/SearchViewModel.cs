@@ -149,9 +149,6 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
         }
     }
     
-    [GeneratedRegex(@"\btype:\S*\s*", RegexOptions.IgnoreCase)]
-    private static partial Regex TypeTokenRegex();
-    
     public void SearchNow()
     {
         _ = RunAsync(0);
@@ -698,4 +695,7 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     }
     
     private static bool IsEditable(Track track) => track is { Inaccessible: false, Data: not null, Lyrics: not null };
+    
+    [GeneratedRegex(@"\btype:\S*\s*", RegexOptions.IgnoreCase)]
+    private static partial Regex TypeTokenRegex();
 }
