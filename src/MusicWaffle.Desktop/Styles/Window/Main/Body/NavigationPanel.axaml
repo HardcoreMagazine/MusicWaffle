@@ -12,6 +12,11 @@
     <Style Selector="Grid.tree-navigation-grid > Grid">
         <Setter Property="RowSpacing" Value="15"/>
         
+        <!-- file system items only: their data context is FileNodeViewModel, the fixed items of the other trees are not -->
+        <Style Selector="^ TreeView#ComputerTree > TreeViewItem TreeViewItem" x:DataType="vmf:FileNodeViewModel">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+        </Style>
+        
         <!-- Navigation group -->
         <Style Selector="^ TreeView">
             <!-- local scrollbar overrides (non-optional) -->
@@ -30,11 +35,6 @@
             <Style Selector="^ TreeViewItem">
                 <Setter Property="Margin" Value="0"/>
                 <Setter Property="MinHeight" Value="25"/>
-            </Style>
-
-            <!-- file system items only: their data context is FileNodeViewModel, the fixed items of the other trees are not -->
-            <Style Selector="^ TreeView#ComputerTree > TreeViewItem TreeViewItem" x:DataType="vmf:FileNodeViewModel">
-                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
             </Style>
             
             <!-- tree root -->

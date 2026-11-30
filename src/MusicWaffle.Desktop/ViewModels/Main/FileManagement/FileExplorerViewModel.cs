@@ -455,6 +455,8 @@ internal partial class FileExplorerViewModel : ViewModelBase
         else
         {
             return path.StartsWith("/snap") 
+                   || path.StartsWith("/run/user/")
+                   || path.StartsWith("/swap") 
                    || path.StartsWith("/proc") 
                    || path.StartsWith("/sys") 
                    || path.StartsWith("/dev");

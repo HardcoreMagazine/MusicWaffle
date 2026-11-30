@@ -336,7 +336,7 @@ internal partial class Track : ObservableObject, IMediaItem
             year: atlTrack.Year is > 0 ? atlTrack.Year.Value.ToString() : string.Empty,
             lyrics: lyrics,
             codec: atlTrack.AudioFormat.ShortName,
-            sampleRate: $"{atlTrack.SampleRate/1000d:0.##} kHz",
+            sampleRate: string.Create(CultureInfo.InvariantCulture, $"{atlTrack.SampleRate/1000d:0.##} kHz"),
             bitrate: $"{atlTrack.Bitrate} kbps",
             bitrateMode: atlTrack.IsVBR ? "VBR" : "CBR",
             encoder: atlTrack.Encoder,

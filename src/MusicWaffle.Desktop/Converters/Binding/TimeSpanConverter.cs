@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using Avalonia.Data;
 using Avalonia.Data.Converters;
 using MusicWaffle.Desktop.Services.Formatting;
 
@@ -20,16 +21,10 @@ public class TimeSpanConverter : IValueConverter
             return string.Empty;
         }
     }
-
+    
+    [Obsolete("Backward conversion not supported")]
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is string str && !string.IsNullOrWhiteSpace(str))
-        {
-            return TimeConverterService.TimeStringToDouble(str);
-        }
-        else
-        {
-            return 0d;
-        }
+        return new BindingNotification("Backward conversion not supported");
     }
 }
