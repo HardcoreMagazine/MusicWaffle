@@ -29,33 +29,43 @@ internal static class ColumnBinding
         var prefix = TrackDataGroup.Contains(target) 
             ? $"{nameof(Track.Data)}." // e.g. "Data.Filename"
             : string.Empty;
-        
+    
+        // one-way everywhere: the cells are read-only, a two-way binding writes the cell text back into the data
         switch (key)
         {
             case nameof(Track.Data.Duration):
                 return new ReflectionBinding($"{prefix}{nameof(Track.Data.Duration)}")
                 {
+                    Mode = BindingMode.OneWay,
                     Converter = TimeSpanConverter.Instance
                 };
             case nameof(Track.Data.Size):
                 return new ReflectionBinding($"{nameof(Track.Data)}.{nameof(Track.Data.Size)}")
                 {
+                    Mode = BindingMode.OneWay,
                     Converter = BytesConverter.Instance
                 };
             case nameof(Track.Lyrics.HasLyrics):
             case nameof(Track.Data.Lyrics):
-                return new ReflectionBinding($"{nameof(Track.Lyrics)}.{nameof(Track.Lyrics.HasLyrics)}");
+                return new ReflectionBinding($"{nameof(Track.Lyrics)}.{nameof(Track.Lyrics.HasLyrics)}")
+                {
+                    Mode = BindingMode.OneWay
+                };
             case nameof(Track.Data.DateModified):
             case nameof(Track.Data.DateCreated):
             case nameof(Track.Data.AddedAt):
             case nameof(Track.Data.LastPlayedAt):
                 return new ReflectionBinding($"{prefix}{key}")
                 {
+                    Mode = BindingMode.OneWay,
                     StringFormat = "dd/MM/yyyy HH:mm",
                     TargetNullValue = string.Empty, // LastPlayedAt is nullable
                 };
             default:
-                return new ReflectionBinding($"{prefix}{key}");
+                return new ReflectionBinding($"{prefix}{key}")
+                {
+                    Mode = BindingMode.OneWay
+                };
         }
     }
     
