@@ -55,49 +55,49 @@
                         <TextBlock Grid.Row="0" Grid.Column="0" 
                                    Text="{loc:Localize Common_Codec}" /> 
                         <TextBox Grid.Row="0" Grid.Column="1" 
-                                 Text="{Binding Track.Data.Codec, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Codec, Mode=OneWay}" />
                         <TextBlock Grid.Row="0" Grid.Column="2" 
                                    Text="{loc:Localize Common_Encoder}" /> 
                         <TextBox Grid.Row="0" Grid.Column="3" 
-                                 Text="{Binding Track.Data.Encoder, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Encoder, Mode=OneWay}" />
                         
                         <TextBlock Grid.Row="1" Grid.Column="0" 
                                    Text="{loc:Localize Common_Duration}" /> 
                         <TextBox Grid.Row="1" Grid.Column="1" 
-                                 Text="{Binding Track.Data.Duration, Converter={StaticResource TimeFormatConverter}, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Duration, Converter={StaticResource TimeFormatConverter}, Mode=OneWay}" />
                         <TextBlock Grid.Row="1" Grid.Column="2" 
                                    Text="{loc:Localize Common_Size}" /> 
                         <TextBox Grid.Row="1" Grid.Column="3" 
-                                 Text="{Binding SizeNamed, Mode=TwoWay}" />
+                                 Text="{Binding SizeNamed, Mode=OneWay}" />
                         
                         <TextBlock Grid.Row="2" Grid.Column="0" 
                                    Text="{loc:Localize Common_SampleRate}" /> 
                         <TextBox Grid.Row="2" Grid.Column="1" 
-                                 Text="{Binding Track.Data.SampleRate, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.SampleRate, Mode=OneWay}" />
                         <TextBlock Grid.Row="2" Grid.Column="2" 
                                    Text="{loc:Localize Common_ChannelMode}" /> 
                         <TextBox Grid.Row="2" Grid.Column="3" 
-                                 Text="{Binding Track.Data.ChannelMode, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.ChannelMode, Mode=OneWay}" />
                         
                         <TextBlock Grid.Row="3" Grid.Column="0" 
                                    Text="{loc:Localize Common_Bitrate}" /> 
                         <TextBox Grid.Row="3" Grid.Column="1" 
-                                 Text="{Binding Track.Data.Bitrate, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Bitrate, Mode=OneWay}" />
                         <TextBlock Grid.Row="3" Grid.Column="2" 
                                    Text="{loc:Localize Common_BitrateMode}" /> 
                         <TextBox Grid.Row="3" Grid.Column="3" 
-                                 Text="{Binding Track.Data.BitrateMode, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.BitrateMode, Mode=OneWay}" />
                         
                         <TextBlock Grid.Row="4" Grid.Column="0" 
                                    Text="{loc:Localize Common_DateCreated}" /> 
                         <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" 
-                                 Text="{Binding Track.Data.DateCreated, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.DateCreated, Mode=OneWay}" />
                         
                         <TextBlock Grid.Row="5" Grid.Column="0" 
                                    Text="{loc:Localize Common_FullPath}" /> 
                         <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3" 
                                  ToolTip.Tip="{Binding Track.Data.Location}" 
-                                 Text="{Binding Track.Data.Location, Mode=TwoWay}" />
+                                 Text="{Binding Track.Data.Location, Mode=OneWay}" />
                     </Grid>
                 </Grid>
             </TabItem>

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -124,8 +125,11 @@ internal static class LinuxTrash
         var target = Path.Combine(files, name);
         var encodedPath = string.Join('/', recordedPath.Split('/').Select(Uri.EscapeDataString));
         
+        // the specification fixes the format of the date: the ':' of a custom format is the separator of the culture
+        var deletionDate = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+        
         // the specification wants the info file first
-        File.WriteAllText(infoFile, $"[Trash Info]\nPath={encodedPath}\nDeletionDate={DateTime.Now:yyyy-MM-ddTHH:mm:ss}\n");
+        File.WriteAllText(infoFile, $"[Trash Info]\nPath={encodedPath}\nDeletionDate={deletionDate}\n");
         try
         {
             File.Move(file, target);

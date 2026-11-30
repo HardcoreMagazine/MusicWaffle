@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -311,11 +310,13 @@ internal partial class Search : Window
                     ResultsTable.Columns.Add(CreateText(NavigationTarget.PlaylistExplorer, nameof(Playlist.Duration),
                         Stars(1), new ReflectionBinding(nameof(Playlist.Duration))
                         {
+                            Mode = BindingMode.OneWay,
                             Converter = TimeSpanConverter.Instance
                         }));
                     ResultsTable.Columns.Add(CreateText(NavigationTarget.PlaylistExplorer,
                         nameof(Playlist.DateModified), Stars(1), new ReflectionBinding(nameof(Playlist.DateModified))
                         {
+                            Mode = BindingMode.OneWay,
                             StringFormat = "dd/MM/yyyy HH:mm"
                         }));
                     break;
@@ -327,11 +328,13 @@ internal partial class Search : Window
                     ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Year), Stars(1),
                         new ReflectionBinding(nameof(LibraryTrack.Year))
                         {
+                            Mode = BindingMode.OneWay,
                             Converter = YearConverter.Instance
                         }));
                     ResultsTable.Columns.Add(CreateText(NavigationTarget.Music, nameof(LibraryTrack.Duration), Stars(1),
                         new ReflectionBinding(nameof(LibraryTrack.Duration))
                         {
+                            Mode = BindingMode.OneWay,
                             Converter = TimeSpanConverter.Instance
                         }));
                     ResultsTable.Columns.Add(
@@ -440,7 +443,10 @@ internal partial class Search : Window
         return new DataGridTextColumn
         {
             Header = new ColumnItem(target, key).Header,
-            Binding = binding ?? new ReflectionBinding(key),
+            Binding = binding ?? new ReflectionBinding(key)
+            {
+                Mode = BindingMode.OneWay
+            },
             Width = width
         };
     }
