@@ -9,7 +9,7 @@ No personal data is collected.
 
 | Platform       |                  | Status     |
 |----------------|------------------|------------|
-| Linux 64-bit   | not available (yet) | QA pending |
+| Linux 64-bit   | **[Download](https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Linux_x64.tar.gz)** | Tested on Kubuntu 26.04 ✅ |
 | Windows 64-bit | **[Download](https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Win_x64.zip)** | Tested on Windows 10 ✅ |
 
 > **The Windows build is not code-signed**, because certificates cost money and MusicWaffle is a free software. 
@@ -18,6 +18,18 @@ No personal data is collected.
 > SmartScreen may show "Windows protected your PC": click **More info**, then **Run anyway**.
 >
 > Smart App Control, if it is on, blocks unsigned apps and cannot allow just one: you can turn it off in Windows Security > App & browser control > Smart App Control settings.
+
+> **Linux (64-bit) compatibility.** Based on the official .NET 10 and Avalonia support lists.
+>
+> - **Supported:** Ubuntu 22.04 / 24.04 / 25.10 / 26.04 and flavors (Kubuntu, Xubuntu, ...), Debian 12 / 13, Fedora 42 / 43.
+> - **Likely works:** Linux Mint 21+, Pop!_OS 22.04+, RHEL / Rocky / AlmaLinux 9-10, openSUSE Leap 15.6 / 16, Arch-based (Arch, Manjaro, EndeavourOS, CachyOS), newer releases of the above, Ubuntu 20.04, Debian 11.
+> - **Likely doesn't work:** Alpine and other musl-based distributions, ARM and 32-bit systems, sessions without X11 or XWayland.
+>
+> The app is self-contained, so no .NET runtime installation is needed.
+> A regular desktop installation already has everything else.
+> Minimal installs may need these libraries: `libX11`, `libICE`, `libSM`, `libfontconfig`, `libasound` (ALSA), `libicu` (ICU), `libssl` (OpenSSL 3) and `libgssapi_krb5`, plus the `tzdata` and `ca-certificates` packages.
+> Needs glibc 2.27 or newer.
+
 
 ## 🖥️ System Requirements
 
