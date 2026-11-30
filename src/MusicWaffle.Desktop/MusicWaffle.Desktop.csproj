@@ -17,6 +17,9 @@
         <!-- no platform given (a build or run from the IDE): use the one of this computer. Publishing sets its own, so these two are skipped then -->
         <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</RuntimeIdentifier>
         <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</RuntimeIdentifier>
+        <!-- Windows finds the format plugins by the already loaded bass.dll; on Linux a plugin looks for libbass.so in its own folder, so there they sit next to it -->
+        <BassPluginDir Condition="'$(RuntimeIdentifier)' == 'linux-x64'"/>
+        <BassPluginDir Condition="'$(RuntimeIdentifier)' != 'linux-x64'">runtimes\$(RuntimeIdentifier)\native\</BassPluginDir>
         <!-- the BASS libraries of the platform being built; copied into the output below, so only that platform's files ship -->
         <BassNativeDir>$(MSBuildThisFileDirectory)..\MusicWaffle.Core\runtimes\$(RuntimeIdentifier)\native\</BassNativeDir>
 
@@ -43,14 +46,14 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- BassPlayer.LoadPlugin loads these format plugins by full path from runtimes/<rid>/native -->
+        <!-- BassPlayer.LoadPlugin loads these format plugins by full path: from runtimes/win-x64/native on Windows, next to libbass.so on Linux -->
         <BassPlugin Include="$(BassNativeDir)*bassflac*;$(BassNativeDir)*bassopus*;$(BassNativeDir)*bassalac*;$(BassNativeDir)*bass_aac*;$(BassNativeDir)*bassape*;$(BassNativeDir)*basswebm*" />
         <!-- everything else is found by name: next to the executeable -->
         <BassMain Include="$(BassNativeDir)*" Exclude="@(BassPlugin)" />
 
         <None Include="@(BassMain)" Link="%(Filename)%(Extension)" Visible="false"
               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-        <None Include="@(BassPlugin)" Link="runtimes\$(RuntimeIdentifier)\native\%(Filename)%(Extension)" Visible="false"
+        <None Include="@(BassPlugin)" Link="$(BassPluginDir)%(Filename)%(Extension)" Visible="false"
               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 

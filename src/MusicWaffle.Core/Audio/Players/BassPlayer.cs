@@ -265,10 +265,10 @@ public sealed class BassPlayer : IPlayer, IDisposable
     
     private void LoadPlugin(string nameLinux, string nameWindows)
     {
-        var runtimeId = OperatingSystem.IsLinux() ? "linux-x64" : "win-x64";
         var targetLib = OperatingSystem.IsLinux() ? nameLinux : nameWindows;
-        var fullPath = Path.Combine(AppContext.BaseDirectory, "runtimes", runtimeId, "native", targetLib);        
-        var pluginHandle = Bass.PluginLoad(fullPath);
+        // Linux: next to libbass.so, a plugin looks for it in its own folder (see the csproj)
+        var folder = OperatingSystem.IsLinux() ? AppContext.BaseDirectory : Path.Combine(AppContext.BaseDirectory, "runtimes", "win-x64", "native");
+        var pluginHandle = Bass.PluginLoad(Path.Combine(folder, targetLib));
         if (pluginHandle == 0)
         {
             Log.Write(LogType.CRIT, $"[BassPlayer] Failed to initialize plugin '{targetLib}': '{Bass.LastError}'");
