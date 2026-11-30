@@ -25,6 +25,7 @@ internal partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Activated += ShowSetupOnFirstActivation;
         _keyBufferTimer.Tick += (_, _) => ClearKeyBuffer();
         Deactivated += (_, _) => ClearKeyBuffer();
     }
@@ -38,15 +39,6 @@ internal partial class MainWindow : Window
             
             vm.PlayerService.PlaybackLost -= OnPlaybackLost;
             vm.PlayerService.PlaybackLost += OnPlaybackLost;
-            
-            if (!vm.SettingsService.Live.General.Initialized)
-            {
-                // first launch -> display welcome window
-                new InitialSetup
-                {
-                    DataContext = new InitialSetupViewModel(vm.SettingsService.Live)
-                }.ShowDialog(this);
-            }
         }
     }
 
@@ -91,6 +83,22 @@ internal partial class MainWindow : Window
         {
             _closeConfirmPending = true;
             Dispatcher.UIThread.Post(ConfirmClose); // not from inside the closing of the window
+        }
+    }
+    
+    // the first-run wizard opens on the first activation: by then the window manager has finished showing the window
+    private void ShowSetupOnFirstActivation(object? sender, EventArgs e)
+    {
+        Activated -= ShowSetupOnFirstActivation;
+        if (DataContext is MainViewModel vm)
+        {
+            if (!vm.SettingsService.Live.General.Initialized)
+            {
+                new InitialSetup
+                {
+                    DataContext = new InitialSetupViewModel(vm.SettingsService.Live)
+                }.ShowDialog(this);
+            }
         }
     }
     
