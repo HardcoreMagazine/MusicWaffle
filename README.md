@@ -19,6 +19,8 @@ No personal data is collected.
 >
 > Smart App Control, if it is on, blocks unsigned apps and cannot allow just one: you can turn it off in Windows Security > App & browser control > Smart App Control settings.
 
+---------------------
+
 > **Linux (64-bit) compatibility.** Based on the official .NET 10 and Avalonia support lists.
 >
 > - **Supported:** Ubuntu 22.04 / 24.04 / 25.10 / 26.04 and flavors (Kubuntu, Xubuntu, ...), Debian 12 / 13, Fedora 42 / 43.
