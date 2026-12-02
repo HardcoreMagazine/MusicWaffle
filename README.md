@@ -93,6 +93,9 @@ No personal data is collected.
 - Works offline\*.
 - No personal data is collected or sent anywhere.
 - For diagnostics, the app logs its version, your OS name, and OS version.
+- Optional update check (**off by default**): asks GitHub if a newer version exists.
+  Only the app version is sent, and GitHub sees your IP address (like with any web request).
+  **Nothing is downloaded or installed automatically**.
 - Logs are stored locally, in the `Logs` folder of the application data folder.
 - Logs older than 14 days are auto-deleted (on startup).
 - Plugins you install may send data over the network (see Plugins above).
