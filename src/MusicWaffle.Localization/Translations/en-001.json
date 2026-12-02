@@ -170,6 +170,7 @@
   "Dialog_LyricsMapper": "Lyrics mapper (plain to LRC)",
   "Dialog_FileMissing": "File not found",
   "Dialog_PlaybackLost": "Playback stopped",
+  "Dialog_UpdateAvailable": "Update available",
   
   "Action_SkipConfiguration": "Skip configuration",
   "Action_Confirm": "Confirm",
@@ -252,6 +253,7 @@
   "Message_SearchOpenManyItems": "Too many items are selected. Opening them may take a while. Continue?",
   "Message_ConfirmCloseWhenPlaying": "Are you sure you want to close the app?",
   "Message_MoveItemsToFolder": "Move the dragged items to this folder?",
+  "Message_UpdateAvailable": "A new version of MusicWaffle is available. Open the download page?",
   "Message_FileExistsInFolder": "A file with this name already exists in the destination folder:",
   "Message_ApplyToAllConflicts": "Do this for all remaining conflicts",
   "Message_MapFailed": "The lyrics could not be written to the file, check the application logs for details",

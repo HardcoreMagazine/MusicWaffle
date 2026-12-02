@@ -23,10 +23,10 @@ internal partial class AppSettings
         /// </summary>
         [ObservableProperty] private string _themeName = "Night (Default)";
         
-        // /// <summary>
-        // /// Flag: automatically check for updates on app startup (every startup)
-        // /// </summary>
-        // [ObservableProperty] private bool _checkForUpdatesOnStartup = false;
+        /// <summary>
+        /// Flag: automatically check for updates on app startup (every startup)
+        /// </summary>
+        [ObservableProperty] private bool _checkForUpdatesOnStartup = false;
         
         /// <summary>
         /// Flag: popup-confirm move item on drag and drop

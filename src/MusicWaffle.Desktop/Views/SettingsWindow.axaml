@@ -21,7 +21,7 @@
                     SelectionChanged="OnTabSelectionChanged">
             <!-- GENERAL -->
             <TabItem Header="{loc:Localize Settings_General}">
-                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
                     <!--Layout: setting name - setting field-->
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" MaxWidth="150"/>
@@ -66,10 +66,9 @@
                               IsChecked="{Binding Snapshot.General.ConfirmAppCloseOnPlaying, Mode=TwoWay}" 
                               Content="{loc:Localize Settings_ConfirmCloseWhenPlaying}"/>
                     
-                    <!--TODO: high: auto update service TBA prior public release -->
-                    <!--<CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
-                              IsChecked="{Binding Snapshot.General.CheckForUpdatesOnStartup, Mode=TwoWay}"
-                              Content="{loc:Localize Settings_CheckForUpdatesOnStartup}"/>-->
+                    <CheckBox Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" 
+                              IsChecked="{Binding Snapshot.General.CheckForUpdatesOnStartup, Mode=TwoWay}" 
+                              Content="{loc:Localize Settings_CheckForUpdatesOnStartup}"/>
                 </Grid>
             </TabItem>
             
