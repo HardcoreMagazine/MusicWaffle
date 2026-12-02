@@ -6,7 +6,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Settings;
+using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.ViewModels;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Desktop.Views.Dialog;
@@ -16,16 +18,23 @@ namespace MusicWaffle.Desktop.Views;
 internal partial class MainWindow : Window
 {
     private const int MaxKeyBufferSize = 3; // same as in SettingsWindow (rebind capture)
-    private readonly DispatcherTimer _keyBufferTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+    private readonly DispatcherTimer _keyBufferTimer = new DispatcherTimer
+    {
+        Interval = TimeSpan.FromSeconds(2)
+    };
     private List<Key> KeyBuffer { get; } = [];
     private bool _closeConfirmPending; // the question is on screen
     private bool _closeConfirmed; // the answer was yes: the next close goes through
     private bool _playbackLostPending; // the notice is on screen
+    private bool _updateCheckStarted; // once per start, however many times the window is "loaded"
 
-    public MainWindow()
+    public MainWindow(MainViewModel vm)
     {
         InitializeComponent();
+        DataContext = vm;
+        
         Activated += ShowSetupOnFirstActivation;
+        
         _keyBufferTimer.Tick += (_, _) => ClearKeyBuffer();
         Deactivated += (_, _) => ClearKeyBuffer();
     }
@@ -39,6 +48,12 @@ internal partial class MainWindow : Window
             
             vm.PlayerService.PlaybackLost -= OnPlaybackLost;
             vm.PlayerService.PlaybackLost += OnPlaybackLost;
+            
+            if (vm.SettingsService.Live.General.CheckForUpdatesOnStartup && !_updateCheckStarted)
+            {
+                _updateCheckStarted = true;
+                CheckForUpdate();
+            }
         }
     }
 
@@ -163,6 +178,28 @@ internal partial class MainWindow : Window
         return DataContext is MainViewModel vm 
                && vm.SettingsService.Live.General.ConfirmAppCloseOnPlaying 
                && vm.PlayerService.Playing;
+    }
+    
+    private async void CheckForUpdate()
+    {
+        var updateAvailable = await UpdateCheckService.CheckForUpdatesAsync();
+        // no network, no answer, no newer release: nothing is shown
+        if (updateAvailable 
+            && await new Confirm("Dialog_UpdateAvailable", "Message_UpdateAvailable")
+                .ShowDialog<bool>(this))
+        {
+            try
+            {
+                if (!await Launcher.LaunchUriAsync(new Uri(UpdateCheckService.ReleasePageUrl)))
+                {
+                    Log.Write(LogType.ERROR, $"[MainWindow] Failed to open '{UpdateCheckService.ReleasePageUrl}'");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write(LogType.ERROR, $"[MainWindow] Failed to open '{UpdateCheckService.ReleasePageUrl}': '{ex.Message}'");
+            }
+        }
     }
     
     private async void OnPlaybackLost(IMediaItem item)

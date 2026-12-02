@@ -65,10 +65,7 @@ internal partial class App : Application
             PluginManager = new PluginManager(SettingsService);
             
             var lastSession = PreferencesManager.Instance.Get("PlayerSession", new ActiveSession());
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainViewModel(SettingsService, PluginManager, lastSession),
-            };
+            desktop.MainWindow = new MainWindow(new MainViewModel(SettingsService, PluginManager, lastSession));
             
             // plugins load in the background: the window does not wait for them
             Task.Run(() => PluginManager.StartAsync());
