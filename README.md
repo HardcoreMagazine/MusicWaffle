@@ -6,9 +6,15 @@
 
 <p align="center">
   A free and open-source, all-in-one music player and library manager for Linux and Windows.
-  <br/>Edit tags, trim, convert and sync lyrics without leaving the player.
+</p>
+
+<p align="center">
+  Edit tags, trim, convert and sync lyrics without leaving the player.
   <br/>Easily search and reorganize big local libraries.
-  <br/>No personal data is collected.
+</p>
+
+<p align="center">
+  No personal data is collected.
 </p>
 
 <p align="center">
