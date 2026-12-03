@@ -1,9 +1,21 @@
-# MusicWaffle
+<p align="center">
+  <img src="src/MusicWaffle.Desktop/Assets/MusicWaffle-logo-full.png" alt="MusicWaffle logo" width="128" height="128" />
+</p>
 
-A free and open-source, all-in-one music player and library manager for Linux and Windows.
-Play local audio files, edit & convert audio files, and follow synced lyrics.
-No personal data is collected.
+<h1 align="center">MusicWaffle</h1>
 
+<p align="center">
+  A free and open-source, all-in-one music player and library manager for Linux and Windows.
+  <br/>Edit tags, trim, convert and sync lyrics without leaving the player.
+  <br/>Easily search and reorganize big local libraries.
+  <br/>No personal data is collected.
+</p>
+
+<p align="center">
+  <a href="docs/images/Screenshot_20261203_main.png">
+    <img src="docs/images/Screenshot_20261203_main.png" alt="MusicWaffle playing a track with synced lyrics" width="782" />
+  </a>
+</p>
 
 ## 📥 DOWNLOAD
 
@@ -12,16 +24,22 @@ No personal data is collected.
 | Linux 64-bit   | **[Download](https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Linux_x64.tar.gz)** | Tested on Kubuntu 26.04 ✅ |
 | Windows 64-bit | **[Download](https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Win_x64.zip)** | Tested on Windows 10 ✅ |
 
-> **The Windows build is not code-signed**, because certificates cost money and MusicWaffle is a free software. 
+<details>
+<summary><b>Windows: the build is not code-signed (SmartScreen / Smart App Control warning)</b></summary>
+
+> **The Windows build is not code-signed**, because certificates cost money and MusicWaffle is a free software.
 > Windows may warn about it or, with Smart App Control on, block it.
 >
 > SmartScreen may show "Windows protected your PC": click **More info**, then **Run anyway**.
 >
 > Smart App Control, if it is on, blocks unsigned apps and cannot allow just one: you can turn it off in Windows Security > App & browser control > Smart App Control settings.
 
----------------------
+</details>
 
-> **Linux (64-bit) compatibility.** Based on the official .NET 10 and Avalonia support lists.
+<details>
+<summary><b>Linux (64-bit) compatibility</b></summary>
+
+> Based on the official .NET 10 and Avalonia support lists.
 >
 > - **Supported:** Ubuntu 22.04 / 24.04 / 25.10 / 26.04 and flavors (Kubuntu, Xubuntu, ...), Debian 12 / 13, Fedora 42 / 43.
 > - **Likely works:** Linux Mint 21+, Pop!_OS 22.04+, RHEL / Rocky / AlmaLinux 9-10, openSUSE Leap 15.6 / 16, Arch-based (Arch, Manjaro, EndeavourOS, CachyOS), newer releases of the above, Ubuntu 20.04, Debian 11.
@@ -32,11 +50,33 @@ No personal data is collected.
 > Minimal installs may need these libraries: `libX11`, `libICE`, `libSM`, `libfontconfig`, `libasound` (ALSA), `libicu` (ICU), `libssl` (OpenSSL 3) and `libgssapi_krb5`, plus the `tzdata` and `ca-certificates` packages.
 > Needs glibc 2.27 or newer.
 
+</details>
 
 ## 🖥️ System Requirements
 
 - **Screen with a resolution of at least 1280 by 720 pixels** (lower resolutions are not supported).
-- SSD is highly recommended when working with the large local libraries (hopefully this is a temporary requirement).
+- SSD is recommended for large libraries.
+
+
+## 📸 Screenshots
+
+<p align="center">
+  <a href="docs/images/Screenshot_20261203_search.png">
+    <img src="docs/images/Screenshot_20261203_search.png" alt="Library search with the context menu open on a result" width="391"/>
+  </a>
+  <a href="docs/images/Screenshot_20261203_properties.png">
+    <img src="docs/images/Screenshot_20261203_properties.png" alt="Tag editor open in the library while a track plays" width="391"/>
+  </a>
+</p>
+
+<p align="center">
+  <a href="docs/images/Screenshot_20261203_trimmer.png">
+    <img src="docs/images/Screenshot_20261203_trimmer.png" alt="Audio trimmer" width="391"/>
+  </a>
+  <a href="docs/images/Screenshot_20261203_converter.png">
+    <img src="docs/images/Screenshot_20261203_converter.png" alt="Audio converter" width="391"/>
+  </a>
+</p>
 
 
 ## ✨ Features
@@ -56,12 +96,11 @@ No personal data is collected.
 - Audio library scanner.
 - Folder view of the library. Move files between folders by drag and drop: the library, queue and playlists follow the files.
 - Multi-select in track tables. Drag and drop to reorder the queue and to add tracks to playlists.
-- Search for known items: tracks, radio stations and playlists. Has a query language support.
+- Search tracks, radio stations and playlists. Includes a query language and a visual builder.
 - Metadata editing tools (tags, cover art, lyrics).
 - Audio file converter with presets: FLAC, AIFF, WAV, MP3, OGG Vorbis, Opus.
 - Audio file trimmer.
-- Playlists support: reading - M3U8, M3U; creating (M3U8).
-- Online radio stations.
+- Playlists: read M3U8 and M3U, create M3U8.
 
 ### 🎨 Personalization
 
@@ -73,7 +112,7 @@ No personal data is collected.
 
 - Extend the app with plugins: add features, tools and menu items.
 - New plugins are off by default. Enable them in Settings → Plugins.
-- [Official plugins](https://github.com/HardcoreMagazine/MusicWaffle.OfficialPlugins)  are included with the installer: AutoTagger, CoverArtFinder and LyricsFinder.
+- [Official plugins](https://github.com/HardcoreMagazine/MusicWaffle.OfficialPlugins) are included with the installer: AutoTagger, CoverArtFinder and LyricsFinder.
 - A plugin may send data over the network. The official plugins say what they send in their READMEs.
 - **NOTE**: A plugin has the same access to your files as the app itself, so *install plugins only from authors you trust*.
 
@@ -83,7 +122,7 @@ No personal data is collected.
 - Support for more file formats (playlists).
 - In-app theme generator.
 
-### ❌ Development Blocked (definition is missing)
+### ❌ On hold (scope not defined)
 
 - Podcasts support.
 - Audiobooks support.
@@ -105,7 +144,7 @@ No personal data is collected.
 
 ## ❗ AI Disclaimer
 
-AI was used to generate parts of the code. All changes were reviewed by at least 1 human. 
+AI was used to generate parts of the code. All changes were reviewed by at least 1 human.
 
 LLMs are great, but AI-generated code should never be blindly trusted\*\*.
 
@@ -175,19 +214,20 @@ dotnet run --project src/MusicWaffle.Desktop
 
 **Publish**
 
-Self-contained, one per platform (no trimming, no "single file"). 
+Self-contained, one per platform (no trimming, no "single file").
 Run it from the repository root, after the build succeeds:
 ```
 dotnet publish src/MusicWaffle.Desktop -c Release -r win-x64 --self-contained true
 dotnet publish src/MusicWaffle.Desktop -c Release -r linux-x64 --self-contained true
 ```
-The result is in `src/MusicWaffle.Desktop/bin/Release/net10.0/<platform>/publish/`. 
-This folder is the release: ship nothing else from `bin`. 
+The result is in `src/MusicWaffle.Desktop/bin/Release/net10.0/<platform>/publish/`.
+This folder is the release: ship nothing else from `bin`.
 Clean/delete the folder before you publish again, so no old files stay.
 
-- Either platform can be published from either OS. 
+- Either platform can be published from either OS.
   The first publish for each platform downloads that platform's .NET runtime. Later publishes use the local cache.
-- `-r` also selects the BASS libraries. They come from `src/MusicWaffle.Core/runtimes/<platform>/native/`, and the build stops with "No BASS libraries for ..." when that folder is missing. 
+- `-r` also selects the BASS libraries.
+  They come from `src/MusicWaffle.Core/runtimes/<platform>/native/`, and the build stops with "No BASS libraries for ..." when that folder is missing.
   Only `win-x64` and `linux-x64` are supported at this moment.
 - Linux files published on Windows lose the "executable" flag. After copying them to Linux, run `chmod +x MusicWaffle`.
 - Debug info is embedded in the DLLs: there are no `.pdb` files in the output.
@@ -198,4 +238,5 @@ Clean/delete the folder before you publish again, so no old files stay.
 
 Licensed under the [AGPL-3](LICENSE.md).
 
-Note that **dependencies may have their own specific licensing requirements**
+**Dependencies have their own licenses.** 
+Notably, the bundled [BASS](https://www.un4seen.com/) audio library is proprietary.
