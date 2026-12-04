@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -48,9 +49,24 @@ internal partial class CurrentItemDetails : UserControl
         {
             vm.ActiveLyricChanged -= ScrollToLyric;
             vm.ActiveLyricChanged += ScrollToLyric;
+            vm.PropertyChanged -= OnQueuePropertyChanged;
+            vm.PropertyChanged += OnQueuePropertyChanged;
         }
     }
-
+    
+    private void OnQueuePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // the next item starts at the top: the scroll position belongs to the lyrics of the previous one
+        if (e.PropertyName == nameof(QueueViewModel.Active))
+        {
+            UnsyncedLyricsScrollViewer.Offset = UnsyncedLyricsScrollViewer.Offset.WithY(0);
+            if (LyricsListBox.Scroll is ScrollViewer scroll)
+            {
+                scroll.Offset = scroll.Offset.WithY(0);
+            }
+        }
+    }
+    
     private void ScrollToLyric(SyncLyricLine activeLine)
     {
         var index = LyricsListBox.Items.IndexOf(activeLine);

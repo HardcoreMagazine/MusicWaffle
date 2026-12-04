@@ -59,7 +59,8 @@
                         <!-- Read Mode Text -->
                         <Grid IsVisible="{Binding !LyricEditMode, Mode=TwoWay}">
                             <!-- No lyrics / Unsynced lyrics -->
-                            <ScrollViewer IsVisible="{Binding ActiveItemLyrics?.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
+                            <ScrollViewer x:Name="UnsyncedLyricsScrollViewer" 
+                                          IsVisible="{Binding ActiveItemLyrics?.SyncedLyrics, Converter={x:Static ObjectConverters.IsNull}}">
                                 <TextBlock Text="{Binding ActiveItemLyrics?.UnsyncedLyricsOrPlaceholder}"/>
                             </ScrollViewer>
                             
