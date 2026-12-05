@@ -3,9 +3,9 @@
     
     <Style Selector="Grid.status-bar-grid">
         <Setter Property="Background" Value="{DynamicResource StatusBarBackground}"/>
-        <Setter Property="Opacity" Value="0.5"/>
         
         <Style Selector="^ > TextBlock">
+            <Setter Property="Opacity" Value="0.5"/>
             <Setter Property="Padding" Value="10,0"/>
             <Setter Property="TextAlignment" Value="Left"/>
         </Style>

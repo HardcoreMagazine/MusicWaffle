@@ -2,21 +2,23 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     
     <Style Selector="Grid.main-body-grid">
+        <Setter Property="Background" Value="{DynamicResource StatusBarBackground}"/>
+        
         <Style Selector="^ GridSplitter">
             <!-- fully matches status bar style -->
-            <Setter Property="Background" Value="{DynamicResource StatusBarBackground}" />
-            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="Background" Value="{DynamicResource StatusBarBackground}"/>
+            <Setter Property="Opacity" Value="0.5"/>
             
             <Style Selector="^.grid-splitter-vertical">
-                <Setter Property="MinWidth" Value="4" />
-                <Setter Property="MaxWidth" Value="4" />
-                <Setter Property="Width" Value="4" />
+                <Setter Property="MinWidth" Value="4"/>
+                <Setter Property="MaxWidth" Value="4"/>
+                <Setter Property="Width" Value="4"/>
             </Style>
             
             <Style Selector="^.grid-splitter-horizontal">
-                <Setter Property="MinHeight" Value="4" />
-                <Setter Property="MaxHeight" Value="4" />
-                <Setter Property="Height" Value="4" />
+                <Setter Property="MinHeight" Value="4"/>
+                <Setter Property="MaxHeight" Value="4"/>
+                <Setter Property="Height" Value="4"/>
             </Style>
         </Style>
     </Style>

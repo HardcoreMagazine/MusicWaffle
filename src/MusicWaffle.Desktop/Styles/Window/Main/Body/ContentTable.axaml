@@ -7,6 +7,12 @@
         <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
         <Setter Property="VerticalScrollBarVisibility" Value="Visible"/>
         <Setter Property="Background" Value="{DynamicResource CentralTableBackground}"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        
+        <!-- header, rows and scrollbar stay inside of the rounded corners -->
+        <Style Selector="^ /template/ Border#DataGridBorder">
+            <Setter Property="ClipToBounds" Value="True"/>
+        </Style>
         
         <!-- column reorder: the line that shows where the column will drop -->
         <Setter Property="DropLocationIndicatorTemplate">

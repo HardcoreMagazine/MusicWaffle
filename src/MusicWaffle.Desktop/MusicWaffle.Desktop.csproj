@@ -8,8 +8,8 @@
         <IsPackable>false</IsPackable>
         <Company>MusicWaffle</Company>
         <Product>MusicWaffle</Product>
-        <AssemblyVersion>1.1.4</AssemblyVersion>
-        <FileVersion>1.1.4</FileVersion>
+        <AssemblyVersion>1.2.1</AssemblyVersion>
+        <FileVersion>1.2.1</FileVersion>
         <ApplicationIcon>Assets\MusicWaffle-logo.ico</ApplicationIcon>
 
         <!-- the platforms the app is built for -->

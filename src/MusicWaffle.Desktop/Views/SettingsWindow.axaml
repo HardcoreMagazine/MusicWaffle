@@ -144,9 +144,10 @@
                     </ComboBox>
                     
                     <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource TextHighlightForeground}"
-                               HorizontalAlignment="Center"
+                               Margin="0,140,0,0"
+                               FontWeight="Bold" 
+                               Foreground="{DynamicResource TextHighlightForeground}" 
+                               HorizontalAlignment="Center" 
                                Text="{loc:Localize Settings_ResetGUIPreferences}"/>
                     
                     <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" 
@@ -164,7 +165,9 @@
                     
                     <Grid Grid.Row="1" ColumnDefinitions="*,*,*" Classes="scan-settings-btn-grid">
                         <Button Grid.Column="0" Content="{loc:Localize Action_Add}" Click="AddScanPathBtnOnClick"/>
+                        
                         <Button Grid.Column="1" Content="{loc:Localize Action_Edit}" Click="EditScanPathBtnOnClick"/>
+                        
                         <Button Grid.Column="2" Content="{loc:Localize Action_Remove}" Click="RemoveScanPathBtnOnClick"/>
                     </Grid>
                     

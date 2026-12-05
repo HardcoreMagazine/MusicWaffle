@@ -11,7 +11,7 @@
         <StyleInclude Source="/Styles/Window/Main/Body/NavigationPanel.axaml"/>
     </UserControl.Styles>
     
-    <Grid Classes="navigation-panel tree-navigation-grid">
+    <Grid Classes="tree-navigation-grid">
         <Grid RowDefinitions="Auto,Auto,Auto,*">
             <!--Library-->
             <TreeView Grid.Row="0" 
