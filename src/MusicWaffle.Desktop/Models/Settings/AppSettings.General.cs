@@ -1,4 +1,5 @@
-﻿using Avalonia.Input;
+﻿using System.Text.Json.Serialization;
+using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MusicWaffle.Desktop.Services.Library;
 
@@ -37,6 +38,11 @@ internal partial class AppSettings
         /// Flag: popup-confirm closing the app when item is playing
         /// </summary>
         [ObservableProperty] private bool _confirmAppCloseOnPlaying = false;
+        
+        /// <summary>
+        /// Row density of the main table (the search window is not affected)
+        /// </summary>
+        [ObservableProperty][property: JsonConverter(typeof(JsonStringEnumConverter))] private TableRowDensity _tableRowDensity = TableRowDensity.Sparse;
         
         /// <summary>
         /// Folder the playlist files are listed from and written to

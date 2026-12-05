@@ -45,11 +45,25 @@
             </Style>
         </Style>
         
-        <!-- rows: -->
-        <Style Selector="^ DataGridRow">
+        <!-- rows, density 'Sparse' (default): default DataGrid height and font, spaced and rounded -->
+        <Style Selector="^:not(.dense-rows) DataGridRow">
+            <!-- 5px between the rows -->
+            <Setter Property="Margin" Value="0,3"/>
+            
+            <Style Selector="^ /template/ Rectangle#BackgroundRectangle">
+                <Setter Property="RadiusX" Value="5"/>
+                <Setter Property="RadiusY" Value="5"/>
+            </Style>
+        </Style>
+        
+        <!-- rows, density 'Dense' -->
+        <Style Selector="^.dense-rows DataGridRow">
             <Setter Property="Height" Value="25"/>
             <Setter Property="FontWeight" Value="SemiLight"/>
-            
+        </Style>
+        
+        <!-- rows: -->
+        <Style Selector="^ DataGridRow">
             <!-- selected row(s): -->
             <Style Selector="^:selected /template/ Rectangle#BackgroundRectangle">
                 <Setter Property="Fill" Value="{DynamicResource SelectedItemBackground}"/>

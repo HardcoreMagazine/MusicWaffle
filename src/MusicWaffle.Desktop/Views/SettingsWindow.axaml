@@ -123,14 +123,33 @@
             
             <!-- INTERFACE SETTINGS -->
             <TabItem Header="{loc:Localize Settings_Interface}">
-                <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
-                    <TextBlock Grid.Row="0" 
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                    <!--Layout: setting name - setting field-->
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MaxWidth="150"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <TextBlock Grid.Row="0" Grid.Column="0" 
+                               Text="{loc:Localize Settings_TableRowDensity}"/>
+                    
+                    <ComboBox Grid.Row="0" Grid.Column="1" 
+                              ItemsSource="{Binding TableRowDensities}"
+                              SelectedItem="{Binding Snapshot.General.TableRowDensity, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="settings:TableRowDensity">
+                                <TextBlock Text="{Binding Converter={StaticResource TableRowDensityConverter}}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    
+                    <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
                                FontWeight="Bold"
                                Foreground="{DynamicResource TextHighlightForeground}"
                                HorizontalAlignment="Center"
                                Text="{loc:Localize Settings_ResetGUIPreferences}"/>
                     
-                    <Button Grid.Row="1" 
+                    <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" 
                             HorizontalAlignment="Center"
                             Content="{loc:Localize Action_Reset}" 
                             Click="ResetInterfaceBtnOnClick"/>

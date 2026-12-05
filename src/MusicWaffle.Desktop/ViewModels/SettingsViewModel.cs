@@ -21,6 +21,7 @@ internal partial class SettingsViewModel : ViewModelBase
     public event Action? RestartRequested;
     public IReadOnlyList<LanguageOption> Languages => LocalizationManager.Instance.AvailableLanguages;
     public IReadOnlyList<ThemeDefinition> Themes => ThemeEngine.AvailableThemes;
+    public IReadOnlyList<TableRowDensity> TableRowDensities { get; } = Enum.GetValues<TableRowDensity>();
     public IReadOnlyList<PlaybackDevice> AvailableDevices => AudioDeviceService.GetAvailableDevices();
     public IReadOnlyList<PluginItemViewModel> Plugins { get; }
     public bool HasPlugins => Plugins.Count > 0;
@@ -86,6 +87,7 @@ internal partial class SettingsViewModel : ViewModelBase
     {
         // we can't send 'Messages.PlaybackDeviceChanged' right away as the backend logic relies on "Live" value
         var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceIndex != Snapshot.Player.PlaybackDeviceIndex;
+        var densityChanged = _settingsService.Live.General.TableRowDensity != Snapshot.General.TableRowDensity;
         
         _settingsService.Apply(Snapshot, true, true, false);
         _settingsService.Save();
@@ -96,6 +98,10 @@ internal partial class SettingsViewModel : ViewModelBase
         if (playDeviceChanged)
         {
             WeakReferenceMessenger.Default.Send(new Messages.PlaybackDeviceChanged());
+        }
+        if (densityChanged)
+        {
+            WeakReferenceMessenger.Default.Send(new Messages.TableRowDensityChanged());
         }
         if (_settingsService.IsRestartRequired)
         {
@@ -113,6 +119,7 @@ internal partial class SettingsViewModel : ViewModelBase
         
         // we can't send 'Messages.PlaybackDeviceChanged' right away as the backend logic relies on "Live" value
         var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceIndex != Snapshot.Player.PlaybackDeviceIndex;
+        var densityChanged = _settingsService.Live.General.TableRowDensity != Snapshot.General.TableRowDensity;
         
         _settingsService.Apply(defaults, true, true, false);
         _settingsService.Save();
@@ -125,6 +132,10 @@ internal partial class SettingsViewModel : ViewModelBase
         if (playDeviceChanged)
         {
             WeakReferenceMessenger.Default.Send(new Messages.PlaybackDeviceChanged());
+        }
+        if (densityChanged)
+        {
+            WeakReferenceMessenger.Default.Send(new Messages.TableRowDensityChanged());
         }
         RestartRequested?.Invoke();
     }

@@ -13,6 +13,7 @@ using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Files;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
+using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.Services.Files;
@@ -20,7 +21,7 @@ using MusicWaffle.Desktop.Services.Library;
 
 namespace MusicWaffle.Desktop.ViewModels.Main.Body;
 
-internal partial class ContentTableViewModel : ViewModelBase
+internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Messages.TableRowDensityChanged>
 {
     public event Action? ColumnsChanged;
     public event Action<IMediaItem>? SelectionRequested;
@@ -32,6 +33,7 @@ internal partial class ContentTableViewModel : ViewModelBase
     public event Action? AvailabilityChanged;
     public bool TargetIsOnlineRadio => Target == NavigationTarget.OnlineRadio;
     public bool ConfirmMoveOnDragDrop => SettingsService.Live.General.ConfirmMoveOnDragDrop;
+    public bool IsDenseRows => SettingsService.Live.General.TableRowDensity == TableRowDensity.Dense;
     public string PlaylistsDirectory => SettingsService.Live.General.PlaylistsDirectory;
     public NavigationTarget? Target { get; private set; } = null;
     public ColumnGroup? ColumnGroup { get; private set; } = null;
@@ -72,6 +74,12 @@ internal partial class ContentTableViewModel : ViewModelBase
         SettingsService = settingsService;
         
         DriveMonitorService.Changed += OnDrivesChanged;
+        WeakReferenceMessenger.Default.RegisterAll(this);
+    }
+    
+    public void Receive(Messages.TableRowDensityChanged message)
+    {
+        OnPropertyChanged(nameof(IsDenseRows));
     }
     
     public void RequestRebuild(IReadOnlyList<IMediaItem> ordered, IMediaItem start)

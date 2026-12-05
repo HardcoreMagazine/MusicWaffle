@@ -63,6 +63,11 @@ internal static class Messages
     public sealed record PlaybackDeviceChanged;
     
     /// <summary>
+    /// Settings -> Table
+    /// </summary>
+    public sealed record TableRowDensityChanged;
+    
+    /// <summary>
     /// DB -> Table
     /// </summary>
     public sealed record RadioStationsChanged;

@@ -71,6 +71,7 @@
          AllowDrop: the rows of the queue are dropped onto a playlist (see MainTableOnDrop) -->
     <DataGrid x:Name="MainTable"
               Classes="main-table-dg" 
+              Classes.dense-rows="{Binding IsDenseRows}"
               ItemsSource="{Binding Rows}"
               AutoGenerateColumns="False"
               UseLogicalScrollable="True"

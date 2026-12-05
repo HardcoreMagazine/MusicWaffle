@@ -22,6 +22,7 @@
             <binding:RepeatModeConverter x:Key="RepeatModeConverter" />
             <binding:CoverArtConverter x:Key="CoverArtConverter" />
             <binding:HotkeyActionConverter x:Key="HotkeyActionConverter" />
+            <binding:TableRowDensityConverter x:Key="TableRowDensityConverter" />
             <binding:BoolToBrushConverter x:Key="BoolToBrushConverter" />
             <binding:IsPositiveConverter x:Key="IsPositiveConverter" />
         </ResourceDictionary>
