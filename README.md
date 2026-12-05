@@ -124,12 +124,20 @@
 
 ### 🚧 Planned & In Development
 
-- SoundCloud and Spotify search.
 - Support for more file formats (playlists).
 - In-app theme generator.
 
-### ❌ On hold (scope not defined)
+### ❓ Help Wanted
 
+- Translations (see [Contributions](#-Contributions))
+- User Themes (see [Contributions](#-Contributions))
+- Functionality suggestions
+- User interface suggestions
+- Customization suggestions
+
+### ❌ On Hold (scope not defined)
+
+- SoundCloud and Spotify search.
 - Podcasts support.
 - Audiobooks support.
 
