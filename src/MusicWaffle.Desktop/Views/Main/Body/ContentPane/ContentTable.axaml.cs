@@ -590,10 +590,10 @@ internal partial class ContentTable : UserControl
     {
         if (MainTable.CollectionView is { } cv)
         {
-            // at least N=24 rows are visible at all times (min window height):
+            // at least N rows are visible at all times (min window height): 24 dense rows, 16 sparse rows
             // keep N/2 rows of context on both sides so the item is easy to spot
-            const int visibleRows = 24;
-            const int halfViewport = visibleRows / 2;
+            var visibleRows = _vm?.IsDenseRows == true ? 24 : 16;
+            var halfViewport = visibleRows / 2;
             var items = cv.OfType<IMediaItem>().ToList();
             var idx = items.IndexOf(item);
             if (idx >= 0)
