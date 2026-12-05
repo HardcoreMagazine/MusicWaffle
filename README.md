@@ -127,19 +127,18 @@
 - Support for more file formats (playlists).
 - In-app theme generator.
 
-### ❓ Help Wanted
-
-- Translations (see [Contributions](#-Contributions))
-- User Themes (see [Contributions](#-Contributions))
-- Functionality suggestions
-- User interface suggestions
-- Customization suggestions
-
 ### ❌ On Hold (scope not defined)
 
 - SoundCloud and Spotify search.
 - Podcasts support.
 - Audiobooks support.
+
+### 🔍 Help Wanted
+
+- **Translations**: currently, only English is included. [How to add a language](docs/en/TRANSLATIONS-GUIDE.md).
+- **Themes**: made your own? [Share it](docs/en/THEMES-GUIDE.md#share-your-theme).
+- **Testing**: doesn't run on your system, or something looks broken? [Report it](docs/en/REPORT-ISSUE.md).
+- **Ideas**: suggest a feature or a change. [Open an issue](https://github.com/HardcoreMagazine/MusicWaffle/issues).
 
 ### 🔒 Privacy
 
