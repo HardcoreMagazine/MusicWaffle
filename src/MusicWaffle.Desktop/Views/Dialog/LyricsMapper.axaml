@@ -178,7 +178,7 @@
             <PathIcon Grid.Column="0" 
                       Classes="icon-m" 
                       HorizontalAlignment="Left" 
-                      ToolTip.Tip="{loc:Localize Message_MapHelp}" 
+                      ToolTip.Tip="{loc:Localize Message_LyricsMapHelp}" 
                       Data="{StaticResource InfoIcon}"/>
             
             <!-- control buttons-->
