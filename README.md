@@ -67,20 +67,20 @@
 ## 📸 Screenshots
 
 <p align="center">
-  <a href="docs/images/Screenshot_20261203_search.png">
-    <img src="docs/images/Screenshot_20261203_search.png" alt="Library search with the context menu open on a result" width="391"/>
+  <a href="docs/images/Screenshot_20261206_search.png">
+    <img src="docs/images/Screenshot_20261206_search.png" alt="Library search with the context menu open on a result" width="391"/>
   </a>
-  <a href="docs/images/Screenshot_20261203_properties.png">
-    <img src="docs/images/Screenshot_20261203_properties.png" alt="Tag editor open in the library while a track plays" width="391"/>
+  <a href="docs/images/Screenshot_20261206_properties.png">
+    <img src="docs/images/Screenshot_20261206_properties.png" alt="Tag editor open in the library while a track plays" width="391"/>
   </a>
 </p>
 
 <p align="center">
-  <a href="docs/images/Screenshot_20261203_trimmer.png">
-    <img src="docs/images/Screenshot_20261203_trimmer.png" alt="Audio trimmer" width="391"/>
+  <a href="docs/images/Screenshot_20261206_trimmer.png">
+    <img src="docs/images/Screenshot_20261206_trimmer.png" alt="Audio trimmer" width="391"/>
   </a>
-  <a href="docs/images/Screenshot_20261203_converter.png">
-    <img src="docs/images/Screenshot_20261203_converter.png" alt="Audio converter" width="391"/>
+  <a href="docs/images/Screenshot_20261206_converter.png">
+    <img src="docs/images/Screenshot_20261206_converter.png" alt="Audio converter" width="391"/>
   </a>
 </p>
 
