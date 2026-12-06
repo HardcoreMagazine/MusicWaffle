@@ -86,7 +86,7 @@ To see everything a color touches, change it, restart the app and look.
 | `WindowBackground` | The window background |
 | `NavPanelBackground` | The navigation panel |
 | `CentralTableBackground` | The table in the middle of the window |
-| `StatusBarBackground` | The status bar |
+| `StatusBarBackground` | The status bar, the splitters and the space between the panels |
 | `ActiveItemBackground` | The item that is playing now |
 | `SelectedItemBackground` | The items you have selected |
 

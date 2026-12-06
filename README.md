@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/images/Screenshot_20261203_main.png">
-    <img src="docs/images/Screenshot_20261203_main.png" alt="MusicWaffle playing a track with synced lyrics" width="782" />
+  <a href="docs/images/Screenshot_20261206_main.png">
+    <img src="docs/images/Screenshot_20261206_main.png" alt="MusicWaffle playing a track with synced lyrics" width="782" />
   </a>
 </p>
 
@@ -92,7 +92,7 @@
 - Plays local audio files: MP3, OGG, WAV, AIFF, AIF, FLAC, OPUS, M4A, MP4, AAC, APE, MKA, WEBM.
 - Plays online radio streams.
 - Playback queue, repeat and shuffle modes, choice of the output device.
-- 10-band equalizer, stereo balance and playback speed (0.2x to 3x) for local tracks.
+- 10-band equalizer with presets (Rock, Jazz, Bass boost and more!), stereo balance and playback speed (0.2x to 3x) for local tracks.
 - Shows file info (default) or lyrics next to the playing track. Switch between them in one click.
 - Plain text and line-by-line synchronized (LRC) lyrics.
 - Lyrics mapper: add timings to plain lyrics by hand while the track plays, and save them as synchronized (LRC) lyrics.
@@ -112,7 +112,7 @@
 
 - **Themes**: change the look of the app, or create your own with a simple JSON theme format.
 - **Translations**: JSON-based, any language can be added.
-- Configurable interface, hotkeys, and playback behavior.
+- Configurable interface, table row density, hotkeys, and playback behavior.
 
 ### 🧩 Plugins
 
