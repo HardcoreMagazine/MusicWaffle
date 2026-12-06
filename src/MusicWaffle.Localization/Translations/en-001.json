@@ -264,6 +264,7 @@
   "Message_MapBehind": "The play head is before the last stamp. Nothing is stamped until it gets there: play on, or go to the last stamp.",
   "Message_MapHelp": "Space: insert timed lyric. Enter: insert empty timing (nothing is sung). Backspace: undo. Left/Right: jump 5 s. Tolerance is your reaction time, it is taken off every stamp. Apply needs every line stamped. Only some formats (e.g. MP3) keep synced and unsynced lyrics together; FLAC keeps one, so Apply replaces its unsynced text.",
   "Message_TrimHelp": "Upper half: drag to set the start and end markers (the closest one moves). Lower half: drag to move the play head. Mouse wheel: zoom at the pointer. Shift + mouse wheel: scroll the visible part. When zoomed in, the bottom strip also scrolls.",
+  "Message_EqualizerHelp": "Every change applies to the playing track at once and is saved when the window closes. Mouse wheel on a slider: one step. Right click on Balance or Playback speed: set to default. Presets affect only the bands, not preamp. Reset: every value back to default, except the Equalizer on switch.",
   "Message_TrimFailed": "Failed to trim the file. Check the application logs.",
   "Message_FileMissing": "The file is missing, its drive may be disconnected. Remove it from the library?",
   "Message_PlaylistFilesMissing": "None of the files of this playlist can be found, their drive may be disconnected.",

@@ -138,6 +138,12 @@
                     Content="{loc:Localize Action_Reset}"
                     Command="{Binding ResetAllCommand}"/>
             
+            <!-- information -->
+            <PathIcon Classes="icon-m-b"
+                      HorizontalAlignment="Center"
+                      ToolTip.Tip="{loc:Localize Message_EqualizerHelp}"
+                      Data="{StaticResource InfoIcon}"/>
+            
             <Button HorizontalAlignment="Right"
                     Content="{loc:Localize Action_Apply}"
                     Click="ApplyBtnOnClick"/>
