@@ -60,6 +60,7 @@
                             SmallChange="0.5" 
                             LargeChange="3" 
                             behaviors:SliderWheelBehavior.Step="0.5" 
+                            behaviors:SliderResetBehavior.DefaultValue="0" 
                             Value="{Binding Preamp}"/>
                     
                     <TextBlock Grid.Row="2" Text="{loc:Localize Equalizer_Preamp}"/>
@@ -86,6 +87,7 @@
                                         SmallChange="0.5"
                                         LargeChange="3"
                                         behaviors:SliderWheelBehavior.Step="0.5"
+                                        behaviors:SliderResetBehavior.DefaultValue="0"
                                         Value="{Binding Gain}"/>
                                 
                                 <TextBlock Grid.Row="2" Text="{Binding Label}"/>

@@ -89,6 +89,7 @@
   "Data_Files": "files",
   "Data_Queued": "queued",
   "Data_Item_s": "item(s)",
+  
   "Data_Picture_Generic": "Generic",
   "Data_Picture_Front": "Front",
   "Data_Picture_Back": "Back",
@@ -264,7 +265,7 @@
   "Message_MapBehind": "The play head is before the last stamp. Nothing is stamped until it gets there: play on, or go to the last stamp.",
   "Message_MapHelp": "Space: insert timed lyric. Enter: insert empty timing (nothing is sung). Backspace: undo. Left/Right: jump 5 s. Tolerance is your reaction time, it is taken off every stamp. Apply needs every line stamped. Only some formats (e.g. MP3) keep synced and unsynced lyrics together; FLAC keeps one, so Apply replaces its unsynced text.",
   "Message_TrimHelp": "Upper half: drag to set the start and end markers (the closest one moves). Lower half: drag to move the play head. Mouse wheel: zoom at the pointer. Shift + mouse wheel: scroll the visible part. When zoomed in, the bottom strip also scrolls.",
-  "Message_EqualizerHelp": "Every change applies to the playing track at once and is saved when the window closes. Mouse wheel on a slider: one step. Right click on Balance or Playback speed: set to default. Presets affect only the bands, not preamp. Reset: every value back to default, except the Equalizer on switch.",
+  "Message_EqualizerHelp": "Changes apply instantly. Presets set the bands only, not the preamp. \n\nMouse wheel on a slider: one step. \nRight click on a slider: set to default. \nReset: all sliders to default.",
   "Message_TrimFailed": "Failed to trim the file. Check the application logs.",
   "Message_FileMissing": "The file is missing, its drive may be disconnected. Remove it from the library?",
   "Message_PlaylistFilesMissing": "None of the files of this playlist can be found, their drive may be disconnected.",
@@ -275,6 +276,13 @@
   "Search_AddCondition": "Add filter",
   "Search_AddCondition_Limit": "Filter limit reached. For more, write the full query in the search box (see Help).",
   "Search_Builder": "Builder",
+  "Search_No": "No",
+  "Search_Not": "NOT",
+  "Search_Matches": "MATCHES",
+  "Search_Placeholder": "Search (Ctrl+F)",
+  "Search_Yes": "Yes",
+  "Search_Field_AnyText": "Any text",
+  
   "Search_Cond_AtLeast": "at least",
   "Search_Cond_AtMost": "at most",
   "Search_Cond_Between": "between",
@@ -284,6 +292,7 @@
   "Search_Cond_Is": "is",
   "Search_Cond_LessThan": "less than",
   "Search_Cond_StartsWith": "starts with",
+  
   "Search_Error_BracketMissing": "The closing bracket is missing.",
   "Search_Error_EmptyBrackets": "Empty brackets.",
   "Search_Error_FieldNotForTarget": "The selected type has no field:",
@@ -312,6 +321,7 @@
   "Search_Error_UnknownType": "Unknown type (use track, station or playlist):",
   "Search_Error_ValueMissing": "A value is needed after:",
   "Search_Error_WildcardNotAllowed": "Wildcards * and ? are not allowed in field:",
+  
   "Search_Example_ArtistYear": "Queen, before 1980",
   "Search_Example_Decade": "Rock or pop from the 90s",
   "Search_Example_GenreRating": "Rock rated 4 or more",
@@ -322,7 +332,7 @@
   "Search_Example_Recent": "Added since 1 November, not favorites",
   "Search_Example_Station": "Stations matching jazz",
   "Search_Example_Word": "Tracks matching a word",
-  "Search_Field_AnyText": "Any text",
+  
   "Search_Help": "Search help",
   "Search_Help_Brackets": "Group conditions",
   "Search_Help_Compare": "Compare numbers, sizes, durations, dates: > >= < <= =",
@@ -341,10 +351,7 @@
   "Search_Help_Words": "All words must match (title, artist, album, genre, file name)",
   "Search_Joiner_And": "AND",
   "Search_Joiner_Or": "OR",
-  "Search_No": "No",
-  "Search_Not": "NOT",
-  "Search_Matches": "MATCHES",
-  "Search_Placeholder": "Search (Ctrl+F)",
+  
   "Search_Status_FileMissing": "Some files were not found.",
   "Search_Status_Idle": "Type to search",
   "Search_Status_LoadFailed": "Library could not be read. Try Refresh.",
@@ -352,7 +359,6 @@
   "Search_Target_Playlist": "Playlists",
   "Search_Target_Station": "Stations",
   "Search_Target_Track": "Tracks",
-  "Search_Yes": "Yes",
 
   "Equalizer_On": "Equalizer on",
   "Equalizer_Preset": "Preset",
@@ -363,24 +369,30 @@
   "Equalizer_Left": "L",
   "Equalizer_Right": "R",
   "Equalizer_Center": "Center",
+  
   "Equalizer_Preset_Flat": "Flat",
   "Equalizer_Preset_Rock": "Rock",
   "Equalizer_Preset_Pop": "Pop",
   "Equalizer_Preset_Jazz": "Jazz",
   "Equalizer_Preset_Classical": "Classical",
-  "Equalizer_Preset_Electronic": "Electronic",
   "Equalizer_Preset_Vocal": "Vocal",
   "Equalizer_Preset_BassBoost": "Bass boost",
   "Equalizer_Preset_TrebleBoost": "Treble boost",
-
+  "Equalizer_Preset_BassBoostMax": "Bass boost max",
+  "Equalizer_Preset_CheapEarplugs": "Cheap earplugs",
+  "Equalizer_Preset_Barrel": "Barrel",
+  "Equalizer_Preset_LargeRoom": "Large room",
+  "Equalizer_Preset_Trading": "Trading",
+  
   "PluginStatus_Disabled": "Disabled",
   "PluginStatus_Starting": "Starting...",
   "PluginStatus_Running": "Running",
   "PluginStatus_Faulted": "Failed",
   "PluginStatus_Incompatible": "Incompatible",
-
+  
   "Plugins_Permissions": "Permissions",
   "Plugins_NoPermissions": "none",
+  
   "PluginPermission_network": "Internet access",
   "PluginPermission_library_read": "Read the library",
   "PluginPermission_tracks_read": "Read track files",

@@ -10,16 +10,20 @@ internal sealed record EqualizerPreset(string NameKey, double[] Gains)
 {
     public static IReadOnlyList<EqualizerPreset> All { get; } =
     [
-        new("Equalizer_Preset_Flat",        [ 0,  0,  0,  0,  0,  0,  0,  0,  0,  0]),
-        new("Equalizer_Preset_Rock",        [ 5,  4,  3,  1, -1, -1,  1,  3,  4,  5]),
-        new("Equalizer_Preset_Pop",         [-1,  1,  3,  4,  4,  2,  0, -1, -1, -1]),
-        new("Equalizer_Preset_Jazz",        [ 3,  2,  1,  2, -1, -1,  0,  1,  2,  3]),
-        new("Equalizer_Preset_Classical",   [ 0,  0,  0,  0,  0,  0, -3, -3, -3, -5]),
-        new("Equalizer_Preset_Electronic",  [ 4,  4,  1,  0, -2,  1,  1,  2,  4,  4]),
-        new("Equalizer_Preset_Vocal",       [-2, -2, -1,  1,  3,  4,  3,  1,  0, -1]),
-        new("Equalizer_Preset_BassBoost",   [ 6,  5,  4,  2,  0,  0,  0,  0,  0,  0]),
-        new("Equalizer_Preset_TrebleBoost", [ 0,  0,  0,  0,  0,  1,  3,  4,  5,  6]),
+        new("Equalizer_Preset_Flat",          [  0,   0,   0,   0,   0,   0,   0,   0,   0,   0]),
+        new("Equalizer_Preset_Rock",          [  5,   6,   4,  -1,  -4,  -3,   1,   5,   6,   5]),
+        new("Equalizer_Preset_Pop",           [ -2,   2,   5,   2,  -1,   1,   4,   5,   3,   1]),
+        new("Equalizer_Preset_Jazz",          [  3,   4,   5,   3,   0,  -1,  -2,   0,   2,   3]),
+        new("Equalizer_Preset_Classical",     [  4,   4,   2,   0,   0,   0,   0,   2,   4,   5]),
+        new("Equalizer_Preset_Vocal",         [ -4,  -3,  -1,   1,   3,   5,   6,   4,   1,   0]),
+        new("Equalizer_Preset_BassBoost",     [  4,   8,   8,   5,   1,   0,   0,   0,   0,   0]),
+        new("Equalizer_Preset_TrebleBoost",   [  0,   0,   0,   0,   0,   1,   3,   6,   7,   5]),
+        new("Equalizer_Preset_BassBoostMax",  [ 12,  12,   8,   3,   0,   0,   0,   0,   0,   0]),
+        new("Equalizer_Preset_CheapEarplugs", [-12, -10,  -6,  -2,   0,   2,   5,   7,   4,  -4]),
+        new("Equalizer_Preset_Barrel",        [  0,   2,   7,   9,   7,   2,  -5, -10, -12, -12]),
+        new("Equalizer_Preset_LargeRoom",     [  1,   2,   0,  -5,  -6,  -3,   1,   3,   5,   6]),
+        new("Equalizer_Preset_Trading",       [ -8,  -4,   0,   2,   2,   0,  -3,  -4,  -3,  -5]),
     ];
-
+    
     public string Name => LocalizationManager.Instance[NameKey];
 }
