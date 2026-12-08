@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -22,7 +23,7 @@ internal partial class FileExplorerViewModel : ViewModelBase
     public event Action<FileInfo[]>? FilesLoaded;
     
     /// <summary>
-    /// The open folder was on a drive that went away: nothing is selected any more
+    /// The open folder is gone (its drive went away, or it or a folder above it was deleted or renamed): nothing is selected any more
     /// </summary>
     public event Action? SelectionLost;
     public ObservableCollection<FileNodeViewModel> DirectoryTree { get; } = [];
@@ -33,18 +34,34 @@ internal partial class FileExplorerViewModel : ViewModelBase
         ? StringComparison.Ordinal 
         : StringComparison.OrdinalIgnoreCase; 
     
+    private readonly FolderMonitorService _monitor = new FolderMonitorService();
+    
     private Task _activeLoadTask = Task.CompletedTask;
     
     public FileExplorerViewModel()
     {
+        DirectoryTree.CollectionChanged += OnTreeChanged;
         LoadNavigationTree();
         
         DriveMonitorService.Changed += OnDrivesChanged;
+        _monitor.Changed += OnFolderChanged;
     }
     
     partial void OnSelectedNodeChanged(FileNodeViewModel? value)
     {
         _activeLoadTask = LoadFilesForFolderAsync(value?.FullPath);
+    }
+    
+    partial void OnSelectedNodeChanged(FileNodeViewModel? oldValue, FileNodeViewModel? newValue)
+    {
+        // the tree view let go of a node that was dropped from the tree (its folder, or a folder above it, is gone): nothing is open any more
+        if (newValue == null && oldValue != null && !Contains(DirectoryTree, oldValue))
+        {
+            Log.Write(LogType.INFO, $"[FileExplorerViewModel] Open folder lost: '{oldValue.FullPath}'");
+            SelectionLost?.Invoke();
+        }
+        
+        UpdateWatched();
     }
     
     public List<DynamicTreeNode> ExportDirectoryNodes()
@@ -136,29 +153,6 @@ internal partial class FileExplorerViewModel : ViewModelBase
                     Dispatcher.UIThread.RunJobs();
                 }
             }
-        }
-        return;
-        
-        FileNodeViewModel? FindNode(IEnumerable<FileNodeViewModel> levelNodes, string targetPath)
-        {
-            foreach (var current in levelNodes)
-            {
-                if (string.Equals(Path.TrimEndingDirectorySeparator(current.FullPath), targetPath, SCM))
-                {
-                    return current;
-                }
-                
-                if (current.Children != null && current.Children.Count > 0 && current.Children is not [null])
-                {
-                    var match = FindNode(current.Children, targetPath);
-                    if (match != null)
-                    {
-                        return match;
-                    }
-                }
-            }
-            
-            return null;
         }
     }
     
@@ -349,6 +343,165 @@ internal partial class FileExplorerViewModel : ViewModelBase
         }
     }
     
+    private void OnTreeChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        foreach (var node in e.OldItems?.OfType<FileNodeViewModel>() ?? [])
+        {
+            node.ExpansionChanged -= UpdateWatched;
+        }
+        
+        foreach (var node in e.NewItems?.OfType<FileNodeViewModel>() ?? [])
+        {
+            node.ExpansionChanged += UpdateWatched;
+        }
+        
+        UpdateWatched();
+    }
+    
+    private void OnFolderChanged(string directory)
+    {
+        // the monitor calls from a thread of its own: the tree is changed on the UI thread
+        Dispatcher.UIThread.Post(() =>
+        {
+            _ = SyncFolderAsync(directory);
+        });
+    }
+    
+    /// <summary>
+    /// Watches the folders the tree shows the content of (the expanded ones that are not hidden by a collapsed folder above), 
+    /// and the folders the open folder lies in (collapsed or not): the ones that are watched since now are read again, they may have changed before
+    /// </summary>
+    private void UpdateWatched()
+    {
+        var started = _monitor.SetWatched(FindWatched().Where(x => !DriveMonitorService.IsOffline(x)));
+        foreach (var directory in started)
+        {
+            _ = SyncFolderAsync(directory);
+        }
+    }
+    
+    private List<string> FindWatched()
+    {
+        var watched = new List<string>();
+        var open = SelectedNode != null ? Path.TrimEndingDirectorySeparator(SelectedNode.FullPath) : null;
+        
+        Scan(DirectoryTree, true);
+        
+        // a root has no node above it: while it holds the open folder, the folder it lies in is watched to see the root go
+        foreach (var root in DirectoryTree.Where(x => !x.IsDrive))
+        {
+            var path = Path.TrimEndingDirectorySeparator(root.FullPath);
+            if (open != null 
+                && (string.Equals(path, open, SCM) || IsAbove(path, open)) 
+                && Path.GetDirectoryName(path) is { Length: > 0 } above)
+            {
+                watched.Add(above);
+            }
+        }
+        
+        return watched;
+        
+        void Scan(IEnumerable<FileNodeViewModel> nodes, bool visible)
+        {
+            foreach (var node in nodes)
+            {
+                if (node != null)
+                {
+                    var path = Path.TrimEndingDirectorySeparator(node.FullPath);
+                    var holdsOpen = open != null && IsAbove(path, open);
+                    
+                    if ((visible && node.IsExpanded) || holdsOpen)
+                    {
+                        watched.Add(path);
+                        Scan(node.Children, visible && node.IsExpanded);
+                    }
+                }
+            }
+        }
+    }
+    
+    private async Task SyncFolderAsync(string directory)
+    {
+        try
+        {
+            var open = SelectedNode;
+            
+            if (FindNode(DirectoryTree, directory) is { } node)
+            {
+                await node.SyncChildrenAsync();
+            }
+            await DropGoneRootsAsync(directory);
+            
+            // the node of the open folder was dropped but the tree view still holds it selected
+            if (open != null && ReferenceEquals(SelectedNode, open) && !Contains(DirectoryTree, open))
+            {
+                SelectedNode = null;
+            }
+            
+            UpdateWatched();
+        }
+        catch (Exception ex)
+        {
+            Log.Write(LogType.ERROR, $"[FileExplorerViewModel] Failed to refresh folders of path='{directory}', ex: '{ex.Message}'");
+        }
+    }
+    
+    /// <summary>
+    /// A root ("Music", "Downloads") has no node above it to drop it: it is checked when it changes, or the folder it lies in does
+    /// </summary>
+    private async Task DropGoneRootsAsync(string directory)
+    {
+        foreach (var root in DirectoryTree.Where(x => !x.IsDrive).ToList())
+        {
+            var path = Path.TrimEndingDirectorySeparator(root.FullPath);
+            if ((string.Equals(path, directory, SCM) || string.Equals(Path.GetDirectoryName(path), directory, SCM)) 
+                && !await Task.Run(() => Directory.Exists(path)))
+            {
+                Log.Write(LogType.INFO, $"[FileExplorerViewModel] Folder lost: '{path}'");
+                DirectoryTree.Remove(root);
+            }
+        }
+    }
+    
+    private static bool Contains(IEnumerable<FileNodeViewModel> nodes, FileNodeViewModel target)
+    {
+        return nodes.Any(x => x != null 
+                              && (ReferenceEquals(x, target) || Contains(x.Children, target)));
+    }
+    
+    /// <summary>
+    /// The path lies in the directory (below it)
+    /// </summary>
+    private static bool IsAbove(string directory, string path)
+    {
+        var prefix = directory.EndsWith(Path.DirectorySeparatorChar) 
+            ? directory 
+            : directory + Path.DirectorySeparatorChar;
+        return path.StartsWith(prefix, SCM);
+    }
+    
+    private static FileNodeViewModel? FindNode(IEnumerable<FileNodeViewModel> levelNodes, string targetPath)
+    {
+        foreach (var current in levelNodes)
+        {
+            if (string.Equals(Path.TrimEndingDirectorySeparator(current.FullPath), targetPath, SCM))
+            {
+                return current;
+            }
+            
+            if (current.Children != null && current.Children.Count > 0 && current.Children is not [null])
+            {
+                var match = FindNode(current.Children, targetPath);
+                if (match != null)
+                {
+                    return match;
+                }
+            }
+        }
+        
+        return null;
+    }
+
     private void LoadWindowsDrives(ICollection<FileNodeViewModel> drives)
     {
         try
