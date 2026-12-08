@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="meta.title">MusicWaffle: free, open-source music player for Windows and Linux</title>
+<meta name="description" content="MusicWaffle plays your local music and lets you search, tag, trim and convert it without leaving the player. Free, open source, no tracking. Windows and Linux." data-i18n-attr="content:meta.description">
+<link rel="canonical" href="https://hardcoremagazine.github.io/MusicWaffle/">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#141414">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MusicWaffle">
+<meta property="og:title" content="MusicWaffle: the music player for the files you own">
+<meta property="og:description" content="Play, search, tag, trim and convert your local music in one free, open-source app. No account, no tracking. Windows and Linux.">
+<meta property="og:url" content="https://hardcoremagazine.github.io/MusicWaffle/">
+<meta property="og:image" content="https://hardcoremagazine.github.io/MusicWaffle/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MusicWaffle logo next to a screenshot of the player">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/logo-512.png">
+<!-- Search Console: paste the verification meta tag here -->
+
+<script>
+(function () {
+  var theme = null;
+  try { theme = localStorage.getItem('mw-theme'); } catch (e) { }
+  if (theme !== 'day' && theme !== 'night') {
+    theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'day' : 'night';
+  }
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
+
+<style>
+:root {
+  --bg: #141414;
+  --bg-alt: #1b1b1b;
+  --card: #2b2b2b;
+  --card-soft: #252525;
+  --text: #f0d9c4;
+  --strong: #f0eae4;
+  --muted: #b9a08a;
+  --line: rgba(240, 217, 196, .13);
+  --accent: #d98026;
+  --accent-hover: #faaf1e;
+  --on-accent: #1a1715;
+  --link: #faaf1e;
+  --glow: rgba(217, 128, 38, .30);
+  --shadow: 0 34px 80px -26px rgba(0, 0, 0, .75);
+  --header-bg: rgba(20, 20, 20, .82);
+  color-scheme: dark;
+}
+
+:root[data-theme="day"] {
+  --bg: #f2efea;
+  --bg-alt: #ebe6df;
+  --card: #faf8f5;
+  --card-soft: #e5e0d8;
+  --text: #332e2b;
+  --strong: #1a1715;
+  --muted: #6b5f56;
+  --line: rgba(51, 46, 43, .15);
+  --accent: #d98026;
+  --accent-hover: #e89a45;
+  --on-accent: #1a1715;
+  --link: #8f4f10;
+  --glow: rgba(217, 128, 38, .32);
+  --shadow: 0 30px 70px -30px rgba(70, 45, 20, .45);
+  --header-bg: rgba(242, 239, 234, .84);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3px; border-radius: 6px; }
+
+code {
+  font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-size: .92em;
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: .12em .45em;
+  color: var(--strong);
+}
+
+h1, h2, h3 { color: var(--strong); line-height: 1.15; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
+.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+
+.skip {
+  position: absolute; inset-inline-start: 1rem; top: -4rem; z-index: 100;
+  background: var(--accent); color: var(--on-accent); padding: .6rem 1rem; border-radius: 8px; font-weight: 700;
+}
+.skip:focus { top: 1rem; }
+
+/* header */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--bg);
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .wrap { display: flex; align-items: center; gap: 1.25rem; min-height: 4rem; }
+.brand { display: flex; align-items: center; gap: .65rem; color: var(--strong); text-decoration: none; font-weight: 800; font-size: 1.15rem; letter-spacing: -.01em; }
+.brand img { width: 34px; height: 34px; }
+.nav { margin-inline-start: auto; display: flex; align-items: center; gap: 1.5rem; }
+.nav a { color: var(--text); text-decoration: none; font-weight: 550; font-size: .97rem; }
+.nav a:hover { color: var(--strong); }
+.nav .nav-link { display: none; }
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 999px;
+  padding: .4rem .8rem; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--strong); }
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="day"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="day"] .theme-toggle .icon-moon { display: none; }
+
+.lang {
+  display: inline-flex; align-items: center; gap: .35rem;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding-block: 0; padding-inline: .8rem .35rem; color: var(--text);
+}
+.lang[hidden] { display: none; }
+.lang:hover, .lang:focus-within { border-color: var(--accent); }
+.lang svg { width: 20px; height: 20px; flex: none; }
+.lang select {
+  background: transparent; color: inherit; border: 0; font: inherit; font-size: .88rem; font-weight: 600;
+  padding: .4rem .2rem; max-width: 10rem; cursor: pointer; text-overflow: ellipsis;
+}
+.lang select option { background: var(--card); color: var(--text); }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .9rem 1.5rem; border-radius: 12px; font-weight: 700; font-size: 1.02rem;
+  text-decoration: none; border: 1px solid transparent; transition: transform .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 30px -10px var(--glow); }
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); text-decoration: none; }
+.btn-ghost { background: transparent; color: var(--strong); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--accent); text-decoration: none; }
+
+/* hero */
+.hero { padding: clamp(3.5rem, 8vw, 6rem) 0 clamp(3rem, 6vw, 5rem); text-align: center; overflow: hidden; }
+.eyebrow { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--link); }
+.hero .eyebrow { margin-bottom: 1.25rem; padding: .4rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card-soft); color: var(--text); letter-spacing: .1em; }
+.hero h1 {
+  font-size: clamp(2.5rem, 6.4vw, 4.6rem); font-weight: 800; letter-spacing: -.035em; max-width: 14ch; margin-inline: auto;
+  color: var(--strong);
+  background: linear-gradient(100deg, var(--strong) 35%, var(--accent) 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.lead { font-size: clamp(1.1rem, 2vw, 1.35rem); max-width: 40rem; margin: 1.5rem auto 0; color: var(--text); }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .9rem; margin-top: 2.25rem; }
+.facts { list-style: none; padding: 0; margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.4rem; color: var(--muted); font-size: .95rem; font-weight: 550; }
+.facts li::before { content: ""; display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: var(--accent); margin-inline-end: .5rem; vertical-align: .12em; }
+
+.shot { position: relative; isolation: isolate; }
+.shot::before {
+  content: ""; position: absolute; inset: -8% -6% auto; height: 70%; z-index: -1;
+  background: radial-gradient(closest-side, var(--glow), transparent); filter: blur(34px);
+}
+.shot img { border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); width: 100%; }
+.hero .shot { width: min(1060px, 100%); margin: clamp(2.5rem, 6vw, 4rem) auto 0; }
+
+/* sections */
+.section { padding: clamp(3.5rem, 8vw, 6rem) 0; overflow-x: clip; }
+.section.alt { background: var(--bg-alt); border-block: 1px solid var(--line); }
+.section-head { max-width: 46rem; margin-bottom: 2.75rem; }
+.section-head.center { text-align: center; margin-inline: auto; }
+.section-head h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); font-weight: 800; margin-top: .6rem; }
+.section-head p { margin: 1rem 0 0; color: var(--text); font-size: 1.12rem; }
+section[id] { scroll-margin-top: 4.5rem; }
+
+.grid { display: grid; gap: 1.1rem; }
+.grid.cols-4 { grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); }
+.grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.join-grid { grid-template-columns: 1fr; }
+@media (min-width: 640px) {
+  .join-grid { grid-template-columns: repeat(2, 1fr); }
+  .join-grid > :last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 960px) {
+  .join-grid { grid-template-columns: repeat(6, 1fr); }
+  .join-grid > * { grid-column: span 2; }
+  .join-grid > :nth-child(n+4) { grid-column: span 3; }
+}
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.6rem; }
+.card h3 { font-size: 1.12rem; letter-spacing: -.01em; }
+.card p { margin: .6rem 0 0; font-size: 1rem; color: var(--text); }
+.pain { color: var(--muted); font-style: italic; margin: 0; font-size: .98rem; }
+.card .fix { margin: .9rem 0 0; color: var(--strong); font-weight: 600; font-size: 1.05rem; line-height: 1.45; }
+
+.icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--card-soft); border: 1px solid var(--line); color: var(--accent); margin-bottom: 1.1rem; }
+:root[data-theme="day"] .icon { color: #ba6818; }
+.icon svg { width: 30px; height: 30px; }
+.icon svg.outline { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* feature rows */
+.row { display: grid; gap: 2rem 3.5rem; align-items: center; margin-top: clamp(3rem, 7vw, 5.5rem); }
+.section-head + .row { margin-top: 0; }
+.row h3 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; margin-top: .5rem; }
+.row p { margin: 1.1rem 0 0; }
+.row ul { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
+.row li { padding-inline-start: 1.5rem; position: relative; }
+.row li::before { content: ""; position: absolute; inset-inline-start: 0; top: .6em; width: .6rem; height: .6rem; border-radius: 3px; background: var(--accent); transform: rotate(45deg); }
+.row .shot img { width: 100%; }
+.row .shot img.crop { width: auto; max-width: 100%; margin-inline: auto; }
+.row .shot.small { max-width: 420px; margin-inline: auto; }
+.row .pair { display: grid; gap: 1.5rem; }
+.row figure { margin: 0; }
+.row .solo { max-width: 802px; margin-inline: auto; }
+.row figcaption { margin-top: .9rem; font-size: .98rem; color: var(--text); }
+.row.wide { text-align: center; }
+.row.wide .intro { max-width: 40rem; margin-inline: auto; }
+
+/* privacy */
+.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+.checks li { display: grid; grid-template-columns: 1.75rem 1fr; gap: .75rem; align-items: start; }
+.checks svg { width: 1.75rem; height: 1.75rem; color: var(--accent); }
+:root[data-theme="day"] .checks svg { color: #ba6818; }
+.checks strong { color: var(--strong); }
+.split { display: grid; gap: 2.5rem 4rem; align-items: start; }
+
+/* platforms */
+.platform h3 { display: flex; align-items: center; gap: .6rem; }
+.tag { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .2rem .55rem; border-radius: 999px; background: var(--card-soft); border: 1px solid var(--line); color: var(--muted); }
+.platform ul { margin: .9rem 0 0; padding-inline-start: 1.2rem; }
+.platform li { margin: .35rem 0; }
+.platform.dl { display: flex; flex-direction: column; align-items: flex-start; }
+.platform.dl .btn { margin-top: auto; }
+.platform.dl p:last-of-type { margin-bottom: 1.5rem; }
+
+/* faq */
+.faq { max-width: 48rem; margin-inline: auto; display: grid; gap: .8rem; }
+.faq details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0 1.4rem; }
+.faq summary { cursor: pointer; list-style: none; padding: 1.15rem 0; font-weight: 700; color: var(--strong); display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 1.5rem; line-height: 1; color: var(--accent); font-weight: 500; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { margin: 0 0 1.25rem; }
+
+/* footer */
+.site-footer { border-top: 1px solid var(--line); padding: 3rem 0 3.5rem; background: var(--bg-alt); font-size: .95rem; }
+.site-footer .cols { display: grid; gap: 2rem 3rem; }
+.site-footer h2 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .8rem; font-weight: 700; }
+.site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.site-footer p { margin: 0 0 .7rem; color: var(--text); }
+.site-footer .small { color: var(--muted); font-size: .9rem; }
+
+@media (min-width: 760px) {
+  .nav .nav-link { display: inline; }
+  .row { grid-template-columns: 1fr 1.15fr; }
+  .row.flip > :first-child { order: 2; }
+  .row .pair { grid-template-columns: 1fr 1fr; }
+  .row.wide { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr 1fr; }
+  .site-footer .cols { grid-template-columns: 1.6fr 1fr 1fr; }
+}
+
+@media (min-width: 760px) and (max-width: 1099px) {
+  .has-langs .nav .nav-link { display: none; }
+}
+
+@media (max-width: 480px) {
+  .has-langs .nav { gap: .6rem; }
+  .has-langs #theme-label { display: none; }
+  .has-langs .lang select { max-width: 6.5rem; }
+}
+
+@media (max-width: 380px) {
+  .has-langs .brand-name { display: none; }
+}
+
+/* scripts that join letters break when letter-spacing is applied */
+:root[dir="rtl"] h1, :root[dir="rtl"] h2, :root[dir="rtl"] h3, :root[dir="rtl"] .brand,
+:root[dir="rtl"] .eyebrow, :root[dir="rtl"] .tag, :root[dir="rtl"] .site-footer h2 { letter-spacing: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .eyebrow, .hero h1, .hero .lead, .hero .cta, .hero .facts, .hero .shot { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+  .hero h1 { animation-delay: .05s; }
+  .hero .lead { animation-delay: .12s; }
+  .hero .cta { animation-delay: .18s; }
+  .hero .facts { animation-delay: .24s; }
+  .hero .shot { animation-delay: .3s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn { transition: none; }
+}
+</style>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "MusicWaffle",
+  "description": "A free and open-source music player and library manager for Linux and Windows. Play local audio files and internet radio, search a big library, edit tags, trim, convert and sync lyrics. No personal data is collected.",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Windows, Linux",
+  "url": "https://hardcoremagazine.github.io/MusicWaffle/",
+  "image": "https://hardcoremagazine.github.io/MusicWaffle/img/og-image.jpg",
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "sameAs": ["https://github.com/HardcoreMagazine/MusicWaffle"]
+}
+</script>
+</head>
+
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="ic-music" viewBox="0 0 32 32" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M26.6667 5.99998C26.6667 5.63179 26.3682 5.33331 26 5.33331H11.3333C10.9651 5.33331 10.6667 5.63179 10.6667 5.99998V17.5714C10.6667 17.6694 10.5644 17.7342 10.4741 17.6962C9.91823 17.4625 9.30754 17.3333 8.66667 17.3333C6.08934 17.3333 4 19.4226 4 22C4 24.5773 6.08934 26.6666 8.66667 26.6666C11.244 26.6666 13.3333 24.5773 13.3333 22V8.66665C13.3333 8.29846 13.6318 7.99998 14 7.99998L23.3333 7.99998C23.7015 7.99998 24 8.29846 24 8.66665V14.9048C24 15.0027 23.8978 15.0675 23.8075 15.0296C23.2516 14.7958 22.6409 14.6666 22 14.6666C19.4227 14.6666 17.3333 16.756 17.3333 19.3333C17.3333 21.9106 19.4227 24 22 24C24.5773 24 26.6667 21.9106 26.6667 19.3333V5.99998ZM22 21.3333C23.1046 21.3333 24 20.4379 24 19.3333C24 18.2287 23.1046 17.3333 22 17.3333C20.8954 17.3333 20 18.2287 20 19.3333C20 20.4379 20.8954 21.3333 22 21.3333ZM8.66667 24C9.77124 24 10.6667 23.1045 10.6667 22C10.6667 20.8954 9.77124 20 8.66667 20C7.5621 20 6.66667 20.8954 6.66667 22C6.66667 23.1045 7.5621 24 8.66667 24Z"/></symbol>
+  <symbol id="ic-radio" viewBox="-0.66 0.63 32 32" fill="currentColor"><path d="M 8.8391713,8.5914874 C 8.7028052,8.5892756 8.5914546,8.7008809 8.5914546,8.8372064 v 3.2103296 c 0,0.136328 0.1113505,0.246749 0.2477167,0.249714 5.9413397,0.129845 10.7335457,4.920334 10.8635777,10.86158 0.0029,0.136515 0.1152,0.249715 0.251712,0.249715 h 3.210329 c 0.13633,0 0.245944,-0.1132 0.243722,-0.249715 C 23.277558,15.172276 16.825745,8.7224443 8.8391713,8.5914874 Z m -0.111872,6.6364116 c -0.075301,-0.0012 -0.1358447,0.05857 -0.1358447,0.133847 v 1.773971 c 0,0.07529 0.060544,0.136207 0.1358447,0.137843 3.2807597,0.0717 5.9273367,2.716434 5.9991397,5.997142 0.0016,0.07539 0.06247,0.137841 0.137843,0.137843 h 1.771973 c 0.07529,0 0.137072,-0.06246 0.135845,-0.137843 -0.07231,-4.410111 -3.634679,-7.97049 -8.0448007,-8.042803 z m 0,4.091322 c -0.075281,-0.0025 -0.1358447,0.05857 -0.1358447,0.133846 v 3.274256 c 0,0.376605 0.3046273,0.68122 0.681221,0.681222 h 3.2722584 c 0.07532,0 0.138319,-0.06057 0.135845,-0.135845 -0.07054,-2.151408 -1.80206,-3.882905 -3.9534797,-3.953479 z"/></symbol>
+  <symbol id="ic-equalizer" viewBox="0 0 32 32" fill="currentColor"><path d="M 7.3339844 5.3339844 C 6.9657853 5.3339844 6.6660156 5.5578405 6.6660156 5.8339844 L 6.6660156 13.333984 L 6 13.333984 C 5.6318115 13.333984 5.3339844 13.631801 5.3339844 14 L 5.3339844 15.732422 C 5.3339844 16.100521 5.6318115 16.400391 6 16.400391 L 6.5332031 16.400391 C 6.6068331 16.400391 6.6660156 16.459601 6.6660156 16.533203 L 6.6660156 26 C 6.6660156 26.368189 6.9657957 26.666016 7.3339844 26.666016 L 9.0664062 26.666016 C 9.4345948 26.666016 9.7324219 26.368189 9.7324219 26 L 9.7324219 16.533203 C 9.7324219 16.459603 9.7935481 16.400391 9.8671875 16.400391 L 10.400391 16.400391 C 10.768588 16.400391 11.066406 16.100521 11.066406 15.732422 L 11.066406 14 C 11.066406 13.631801 10.768588 13.333984 10.400391 13.333984 L 9.7324219 13.333984 L 9.7324219 5.8339844 C 9.7324219 5.5578405 9.4346052 5.3339844 9.0664062 5.3339844 L 7.3339844 5.3339844 z M 15.132812 5.3339844 C 14.764614 5.3339844 14.466797 5.5578407 14.466797 5.8339844 L 14.466797 13.333984 L 13.800781 13.333984 C 13.432594 13.333984 13.132813 13.6318 13.132812 14 L 13.132812 15.732422 C 13.132812 16.100522 13.432594 16.400391 13.800781 16.400391 L 14.333984 16.400391 C 14.407614 16.400391 14.466797 16.459601 14.466797 16.533203 L 14.466797 26 C 14.466797 26.36819 14.764624 26.666016 15.132812 26.666016 L 16.867188 26.666016 C 17.235376 26.666016 17.533203 26.36819 17.533203 26 L 17.533203 16.533203 C 17.533203 16.459603 17.592373 16.400391 17.666016 16.400391 L 18.199219 16.400391 C 18.567416 16.400391 18.867188 16.100522 18.867188 15.732422 L 18.867188 14 C 18.867188 13.6318 18.567416 13.333984 18.199219 13.333984 L 17.533203 13.333984 L 17.533203 5.8339844 C 17.533203 5.5578407 17.235386 5.3339844 16.867188 5.3339844 L 15.132812 5.3339844 z M 22.933594 5.3339844 C 22.565394 5.3339844 22.267578 5.5578411 22.267578 5.8339844 L 22.267578 13.333984 L 21.599609 13.333984 C 21.231414 13.333984 20.933594 13.631803 20.933594 14 L 20.933594 15.734375 C 20.933594 16.102572 21.231414 16.400391 21.599609 16.400391 L 22.132812 16.400391 C 22.206512 16.400391 22.267578 16.459601 22.267578 16.533203 L 22.267578 26 C 22.267578 26.368187 22.565394 26.666016 22.933594 26.666016 L 24.666016 26.666016 C 25.034111 26.666016 25.333984 26.368187 25.333984 26 L 25.333984 16.533203 C 25.333984 16.459603 25.393094 16.400391 25.466797 16.400391 L 26 16.400391 C 26.368197 16.400391 26.666016 16.102572 26.666016 15.734375 L 26.666016 14 C 26.666016 13.631803 26.368197 13.333984 26 13.333984 L 25.333984 13.333984 L 25.333984 5.8339844 C 25.333984 5.5578411 25.034211 5.3339844 24.666016 5.3339844 L 22.933594 5.3339844 z "/></symbol>
+  <symbol id="ic-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="ic-playlist" viewBox="0 0 32 32" fill="currentColor"><path d="M 5.9999998,7 C 5.6318106,7 5.3339842,7.2978264 5.3339842,7.6660156 v 2 c 0,0.3682294 0.2978264,0.6679684 0.6660156,0.6679684 h 2 c 0.3681892,0 0.6660156,-0.299739 0.6660156,-0.6679684 v -2 C 8.6660154,7.2978264 8.368189,7 7.9999998,7 Z M 12.666016,7 C 12.297916,7 12,7.2978268 12,7.6660156 v 2 c 0,0.3682294 0.297916,0.6679684 0.666016,0.6679684 H 26 c 0.368199,0 0.666016,-0.299739 0.666016,-0.6679684 v -2 C 26.666016,7.2978268 26.368199,7 26,7 Z m -6.6660162,7.333984 c -0.3681889,0 -0.6660156,0.297817 -0.6660156,0.666016 v 2 c 0,0.368199 0.2978267,0.666016 0.6660156,0.666016 h 2 c 0.3681889,0 0.6660156,-0.297817 0.6660156,-0.666016 v -2 c 0,-0.368199 -0.2978267,-0.666016 -0.6660156,-0.666016 z m 6.6660162,0 C 12.297916,14.333984 12,14.631801 12,15 v 2 c 0,0.368199 0.297916,0.666016 0.666016,0.666016 H 26 c 0.368199,0 0.666016,-0.297817 0.666016,-0.666016 v -2 c 0,-0.368199 -0.297817,-0.666016 -0.666016,-0.666016 z m -6.6660162,7.332032 c -0.3681889,0 -0.6660156,0.29977 -0.6660156,0.667968 v 2 C 5.3339842,24.702184 5.6318109,25 5.9999998,25 h 2 c 0.3681889,0 0.6660156,-0.297816 0.6660156,-0.666016 v -2 c 0,-0.368198 -0.2978267,-0.667968 -0.6660156,-0.667968 z m 6.6660162,0 C 12.297916,21.666016 12,21.965786 12,22.333984 v 2 C 12,24.702184 12.297916,25 12.666016,25 H 26 c 0.368199,0 0.666016,-0.297816 0.666016,-0.666016 v -2 c 0,-0.368198 -0.297817,-0.667968 -0.666016,-0.667968 z"/></symbol>
+  <symbol id="ic-moon" viewBox="0 0 32 32" fill="currentColor"><path d="M11.3793 8.06476C7.08494 11.0717 6.04129 16.9905 9.04821 21.2848C12.0551 25.5791 17.9739 26.6228 22.2683 23.6159C23.1791 22.9781 23.9437 22.2093 24.5544 21.3529C24.8954 20.8746 24.4241 20.2717 23.8397 20.3315C20.7636 20.6467 17.6125 19.331 15.713 16.6181C13.8134 13.9052 13.6547 10.4942 15.003 7.71137C15.2591 7.18276 14.8537 6.53361 14.2877 6.69049C13.274 6.97145 12.2901 7.427 11.3793 8.06476Z"/></symbol>
+  <symbol id="ic-sun" viewBox="0 0 32 32" fill="currentColor"><path d="M15.332 7.33333C14.9639 7.33333 14.6654 7.03486 14.6654 6.66667V4.66667C14.6654 4.29848 14.9639 4 15.332 4H16.6654C17.0336 4 17.332 4.29848 17.332 4.66667V6.66667C17.332 7.03486 17.0336 7.33333 16.6654 7.33333H15.332Z"/><path d="M15.332 28C14.9639 28 14.6654 27.7015 14.6654 27.3333V25.3333C14.6654 24.9651 14.9639 24.6667 15.332 24.6667H16.6654C17.0336 24.6667 17.332 24.9651 17.332 25.3333V27.3333C17.332 27.7015 17.0336 28 16.6654 28H15.332Z"/><path d="M7.24952 12.4883C7.56838 12.6724 7.97611 12.5631 8.1602 12.2443L8.82687 11.0896C9.01096 10.7707 8.90171 10.363 8.58285 10.1789L6.8508 9.17888C6.53194 8.99479 6.12421 9.10404 5.94012 9.4229L5.27345 10.5776C5.08935 10.8965 5.1986 11.3042 5.51747 11.4883L7.24952 12.4883Z"/><path d="M26.0581 22.5776C25.874 22.8965 25.4662 23.0057 25.1474 22.8216L23.4153 21.8216C23.0965 21.6375 22.9872 21.2298 23.1713 20.9109L23.838 19.7562C24.0221 19.4374 24.4298 19.3281 24.7487 19.5122L26.4807 20.5122C26.7996 20.6963 26.9088 21.104 26.7247 21.4229L26.0581 22.5776Z"/><path d="M8.58285 21.8216C8.90171 21.6375 9.01096 21.2298 8.82687 20.9109L8.1602 19.7562C7.9761 19.4374 7.56838 19.3281 7.24952 19.5122L5.51747 20.5122C5.1986 20.6963 5.08935 21.104 5.27345 21.4229L5.94012 22.5776C6.12421 22.8965 6.53194 23.0057 6.8508 22.8216L8.58285 21.8216Z"/><path d="M26.7247 10.5776C26.9088 10.8965 26.7996 11.3042 26.4807 11.4883L24.7487 12.4883C24.4298 12.6724 24.0221 12.5631 23.838 12.2443L23.1713 11.0896C22.9872 10.7707 23.0965 10.363 23.4153 10.1789L25.1474 9.17888C25.4662 8.99478 25.874 9.10403 26.0581 9.4229L26.7247 10.5776Z"/><path d="M16 10C12.6863 10 10 12.6863 10 16C10 19.3137 12.6863 22 16 22C19.3137 22 22 19.3137 22 16C22 12.6863 19.3137 10 16 10Z"/></symbol>
+  <symbol id="ic-language" viewBox="0 0 32 32" fill="currentColor"><path d="M4 7.38854C4 7.3149 4.0597 7.2552 4.13333 7.2552H10.1792C10.2528 7.2552 10.3125 7.19551 10.3125 7.12187V5.46666C10.3125 5.39302 10.3722 5.33333 10.4458 5.33333H12.726C12.7997 5.33333 12.8594 5.39302 12.8594 5.46666V7.12187C12.8594 7.19551 12.9191 7.2552 12.9927 7.2552H19.0333C19.107 7.2552 19.1667 7.3149 19.1667 7.38854V9.66354C19.1667 9.73717 19.107 9.79687 19.0333 9.79687H16.7106C16.6533 9.79687 16.6021 9.83433 16.5838 9.88869C15.4447 13.2641 14.1144 15.1953 13.5156 16.0573C13.4808 16.113 15.1333 17.5629 15.4974 17.8813C15.5402 17.9187 15.5534 17.9781 15.5321 18.0308L14.6529 20.2077C14.622 20.2843 14.5295 20.3146 14.4597 20.2703C13.5546 19.6951 12.8558 19.0727 11.9724 18.1584C11.9193 18.1036 11.8302 18.1049 11.7777 18.1603C9.69726 20.3578 8.60797 21.1142 6.80933 22.179C6.7475 22.2156 6.66731 22.1967 6.62871 22.1361L5.43696 20.2647C5.39711 20.2021 5.41633 20.1189 5.47911 20.0794C7.36746 18.8903 8.68502 17.6997 10.1302 16.1862C10.1752 16.139 10.1792 16.0655 10.14 16.0134C8.91005 14.3765 8.20369 13.2435 7.313 11.3664C7.28331 11.3039 7.30645 11.2285 7.36636 11.1938L9.32729 10.0573C9.39495 10.0181 9.48168 10.0453 9.51522 10.116C10.2082 11.5756 10.9182 12.7663 11.7071 13.8661C11.7622 13.9428 11.8775 13.9384 11.9269 13.8579C12.7208 12.5654 13.2411 11.5051 13.8451 9.97878C13.8797 9.89149 13.8153 9.79687 13.7214 9.79687H4V7.38854Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M16.8316 26.6665C17.1181 26.6665 17.3726 26.4835 17.4637 26.2119L18.4836 23.1708C18.5018 23.1165 18.5527 23.0799 18.61 23.0799H23.8867C23.9439 23.0799 23.9948 23.1165 24.0131 23.1708L25.035 26.2122C25.1262 26.4837 25.3805 26.6665 25.6669 26.6665H27.0582C27.5181 26.6665 27.8398 26.2119 27.687 25.7782L23.0292 12.5661C22.9352 12.2994 22.6832 12.1211 22.4004 12.1211H20.0915C19.8087 12.1211 19.5566 12.2996 19.4627 12.5664L14.8113 25.7785C14.6587 26.2122 14.9804 26.6665 15.4402 26.6665H16.8316ZM23.0859 20.9634C23.1771 20.9634 23.2414 20.874 23.2123 20.7876L21.3208 15.1579C21.31 15.1257 21.2798 15.104 21.2459 15.104C21.2119 15.104 21.1818 15.1257 21.171 15.1579L19.2829 20.7877C19.2539 20.8741 19.3182 20.9634 19.4093 20.9634H23.0859Z"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 32 32" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M24.9266 7.57992C25.015 7.60672 25.0886 7.64746 25.2462 7.80506L26.956 9.51488C27.1136 9.67248 27.1543 9.74604 27.1811 9.83447C27.2079 9.9229 27.2079 10.0133 27.1811 10.1018C27.1543 10.1902 27.1136 10.2638 26.956 10.4214L13.1822 24.1951C13.0246 24.3527 12.951 24.3935 12.8626 24.4203C12.797 24.4402 12.7304 24.4453 12.6642 24.4357L12.7319 24.4203C12.6435 24.4471 12.553 24.4471 12.4646 24.4203C12.3762 24.3935 12.3026 24.3527 12.145 24.1951L5.04407 17.0942C4.88647 16.9366 4.84573 16.863 4.81893 16.7746C4.79213 16.6862 4.79213 16.5957 4.81893 16.5073C4.84573 16.4189 4.88647 16.3453 5.04407 16.1877L6.7539 14.4779C6.9115 14.3203 6.98506 14.2796 7.07349 14.2528C7.16191 14.226 7.25235 14.226 7.34078 14.2528C7.42921 14.2796 7.50277 14.3203 7.66037 14.4779L12.6628 19.4808L24.3397 7.80506C24.4973 7.64746 24.5709 7.60672 24.6593 7.57992C24.7477 7.55311 24.8382 7.55311 24.9266 7.57992Z"/></symbol>
+  <symbol id="ic-add" viewBox="0 0 32 32" fill="currentColor"><path d="M17.1336 24.6659C17.5018 24.6659 17.8003 24.3675 17.8003 23.9993V17.9324C17.8003 17.8588 17.86 17.7991 17.9336 17.7991H23.9999C24.3681 17.7991 24.6666 17.5006 24.6666 17.1324V14.8657C24.6666 14.4976 24.3681 14.1991 23.9999 14.1991L17.9336 14.1991C17.86 14.1991 17.8003 14.1394 17.8003 14.0657V7.99928C17.8003 7.63109 17.5018 7.33261 17.1336 7.33261H14.867C14.4988 7.33261 14.2003 7.63109 14.2003 7.99928V14.0657C14.2003 14.1394 14.1406 14.1991 14.067 14.1991L7.99992 14.1991C7.63173 14.1991 7.33325 14.4976 7.33325 14.8658V17.1324C7.33325 17.5006 7.63173 17.7991 7.99992 17.7991L14.067 17.7991C14.1406 17.7991 14.2003 17.8588 14.2003 17.9324V23.9993C14.2003 24.3675 14.4988 24.6659 14.867 24.6659H17.1336Z"/></symbol>
+</svg>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="MusicWaffle, back to the top" data-i18n-attr="aria-label:brand.label">
+      <img src="img/logo.svg" width="34" height="34" alt="">
+      <span class="brand-name">MusicWaffle</span>
+    </a>
+    <nav class="nav" aria-label="Main" data-i18n-attr="aria-label:nav.label">
+      <a class="nav-link" href="#why" data-i18n="nav.why">Why</a>
+      <a class="nav-link" href="#features" data-i18n="nav.features">Features</a>
+      <a class="nav-link" href="#privacy" data-i18n="nav.privacy">Privacy</a>
+      <a class="nav-link" href="#get" data-i18n="nav.get">Get it</a>
+      <a class="nav-link" href="https://github.com/HardcoreMagazine/MusicWaffle">GitHub</a>
+      <div class="lang" id="lang-switch" hidden>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-language"/></svg>
+        <select id="lang-select" aria-label="Language" data-i18n-attr="aria-label:lang.label"></select>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" data-label-day="Day" data-label-night="Night" aria-label="Switch between the Night and Day theme" title="Night and Day: the same two themes the app comes with" data-i18n-attr="aria-label:theme.label;title:theme.title;data-label-day:theme.day;data-label-night:theme.night">
+        <svg class="icon-moon" viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-moon"/></svg>
+        <svg class="icon-sun" viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-sun"/></svg>
+        <span id="theme-label">Night</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow" data-i18n="hero.eyebrow">Free &middot; Open source &middot; Windows &amp; Linux</span>
+    <h1 data-i18n="hero.title">The music player for the files you own.</h1>
+    <p class="lead" data-i18n="hero.lead">Play, search, tag, trim and convert your local music in one app. No account, no tracking, no subscription.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#get" data-i18n="hero.cta.get">Get MusicWaffle</a>
+      <a class="btn btn-ghost" href="https://github.com/HardcoreMagazine/MusicWaffle" data-i18n="hero.cta.github">View on GitHub</a>
+    </div>
+    <ul class="facts">
+      <li data-i18n="hero.fact1">Plays MP3, FLAC, OGG, Opus and more</li>
+      <li data-i18n="hero.fact2">Works offline</li>
+      <li data-i18n="hero.fact3">AGPL-3 licensed</li>
+    </ul>
+    <div class="shot">
+      <img src="img/app-main.webp" srcset="img/app-main-800.webp 800w, img/app-main.webp 1442w" sizes="(min-width: 1100px) 1060px, 100vw" width="1442" height="750" fetchpriority="high" alt="MusicWaffle playing a track: the library tree on the left, the track table in the middle, the upcoming queue and synced lyrics on the right, playback controls at the bottom." data-i18n-attr="alt:hero.alt">
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow" data-i18n="why.eyebrow">Sound familiar?</span>
+      <h2 data-i18n="why.title">Built for people who own their music.</h2>
+      <p data-i18n="why.lead">Ripped CDs, bought albums, old downloads. If your music lives in files, you know how it goes.</p>
+    </div>
+    <div class="grid cols-4">
+      <article class="card">
+        <p class="pain" data-i18n="why.c1.pain">&ldquo;My music folder is a mess.&rdquo;</p>
+        <p class="fix" data-i18n="why.c1.fix">Fix tags, cover art and lyrics in place, with the built-in editor.</p>
+      </article>
+      <article class="card">
+        <p class="pain" data-i18n="why.c2.pain">&ldquo;I can never find that one song.&rdquo;</p>
+        <p class="fix" data-i18n-rich="why.c2.fix">Search a big library with plain words, or with a query like <code>artist: MUSE has:lyrics</code>.</p>
+      </article>
+      <article class="card">
+        <p class="pain" data-i18n="why.c3.pain">&ldquo;I need five apps for one library.&rdquo;</p>
+        <p class="fix" data-i18n="why.c3.fix">Play, tag, trim and convert in one window.</p>
+      </article>
+      <article class="card">
+        <p class="pain" data-i18n="why.c4.pain">&ldquo;I just want my music to stay mine.&rdquo;</p>
+        <p class="fix" data-i18n="why.c4.fix">No account, no tracking, no subscription. It works offline.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow" data-i18n="features.eyebrow">What you get</span>
+      <h2 data-i18n="features.title">A player that also looks after your library.</h2>
+    </div>
+
+    <div class="row">
+      <div>
+        <span class="eyebrow" data-i18n="search.eyebrow">Search</span>
+        <h3 data-i18n="search.title">Find any track in seconds.</h3>
+        <p data-i18n-rich="search.text">Type a few words, or write a precise query like <code>artist: MUSE has:lyrics lyrics:&quot;love&quot;</code>. Not a fan of syntax? The visual builder puts the query together for you.</p>
+        <ul>
+          <li data-i18n="search.li1">Search tracks, radio stations and playlists</li>
+          <li data-i18n="search.li2">Query language and visual builder</li>
+          <li data-i18n="search.li3">Right-click any result to play, queue or edit it</li>
+        </ul>
+      </div>
+      <div class="shot">
+        <img src="img/dialog-search.webp" width="898" height="507" loading="lazy" decoding="async" alt="The search window with the query artist: MUSE has:lyrics lyrics:&quot;love&quot; and three matching tracks, with a right-click menu open on one result." data-i18n-attr="alt:search.alt">
+      </div>
+    </div>
+
+    <div class="row flip">
+      <div>
+        <span class="eyebrow" data-i18n="tags.eyebrow">Tags &amp; covers</span>
+        <h3 data-i18n="tags.title">Fix the mess right where you listen.</h3>
+        <p data-i18n="tags.text">Edit tags, cover art and lyrics in one window, with star ratings and favorites. Optional official plugins can look up tags, cover art and lyrics online for you.</p>
+        <ul>
+          <li data-i18n="tags.li1">Title, artist, album, genre, year and more</li>
+          <li data-i18n="tags.li2">Track and album ratings, favorites</li>
+          <li data-i18n="tags.li3">Jump to the previous or next track without closing the window</li>
+        </ul>
+      </div>
+      <div class="shot">
+        <img class="crop" src="img/dialog-properties.webp" width="600" height="576" loading="lazy" decoding="async" alt="The track properties window on the Tags tab, showing the cover art, ratings and fields for title, artist, album, genre and year." data-i18n-attr="alt:tags.alt">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <span class="eyebrow" data-i18n="lyrics.eyebrow">Lyrics</span>
+        <h3 data-i18n="lyrics.title">Lyrics that follow the song.</h3>
+        <p data-i18n="lyrics.text">See plain or line-by-line synced lyrics next to the playing track. Got lyrics without timings? The lyrics mapper lets you stamp each line while the track plays, then saves them as synced (LRC) lyrics.</p>
+      </div>
+      <div class="shot small">
+        <img src="img/app-lyrics.webp" width="402" height="312" loading="lazy" decoding="async" alt="The lyrics panel of the player, with the current line highlighted among the lines before and after it." data-i18n-attr="alt:lyrics.alt">
+      </div>
+    </div>
+
+    <div class="row wide">
+      <div class="intro">
+        <span class="eyebrow" data-i18n="tools.eyebrow">Tools</span>
+        <h3 data-i18n="tools.title">Trim, convert and sync lyrics without another program.</h3>
+      </div>
+      <div class="pair">
+        <figure>
+          <div class="shot">
+            <img class="crop" src="img/dialog-trimmer.webp" width="599" height="402" loading="lazy" decoding="async" alt="The audio trimmer window: a waveform with start and end markers, a play button and an output folder." data-i18n-attr="alt:tools.trimmer.alt">
+          </div>
+          <figcaption data-i18n="tools.trimmer.caption">Trim a track to the part you want and save it as a new file. The original stays untouched.</figcaption>
+        </figure>
+        <figure>
+          <div class="shot">
+            <img class="crop" src="img/dialog-converter.webp" width="494" height="229" loading="lazy" decoding="async" alt="The file converter window with a source file, the preset MP3 320 kbps and an output folder." data-i18n-attr="alt:tools.converter.alt">
+          </div>
+          <figcaption data-i18n="tools.converter.caption">Convert to FLAC, AIFF, WAV, MP3, OGG Vorbis or Opus with ready-made presets.</figcaption>
+        </figure>
+      </div>
+      <figure class="solo">
+        <div class="shot">
+          <img class="crop" src="img/dialog-lyrics-mapper.webp" width="802" height="630" loading="lazy" decoding="async" alt="The lyrics mapper window: plain lyrics on the left, synchronised lyrics with time stamps on the right, and playback and stamping controls below." data-i18n-attr="alt:tools.mapper.alt">
+        </div>
+        <figcaption data-i18n="tools.mapper.caption">Turn plain lyrics into synced (LRC) lyrics: play the track and stamp each line as it is sung.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="more">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow" data-i18n="more.eyebrow">And the rest</span>
+      <h2 data-i18n="more.title">Everything else a player should do.</h2>
+    </div>
+    <div class="grid cols-4">
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-music"/></svg></div>
+        <h3 data-i18n="more.formats.title">Your formats</h3>
+        <p data-i18n="more.formats.text">MP3, FLAC, OGG, Opus, M4A, WAV, AIFF, APE, AAC, MKA and WEBM.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-radio"/></svg></div>
+        <h3 data-i18n="more.radio.title">Internet radio</h3>
+        <p data-i18n="more.radio.text">Add radio stations and listen next to your own files.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-equalizer"/></svg></div>
+        <h3 data-i18n="more.eq.title">Equalizer</h3>
+        <p data-i18n="more.eq.text">10 bands and 13 presets, stereo balance, and playback speed from 0.2x to 3x for local tracks.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg class="outline" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-folder"/></svg></div>
+        <h3 data-i18n="more.folder.title">Folder view</h3>
+        <p data-i18n="more.folder.text">Move files between folders by drag and drop. The library, queue and playlists follow the files.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-playlist"/></svg></div>
+        <h3 data-i18n="more.queue.title">Queue &amp; playlists</h3>
+        <p data-i18n="more.queue.text">Queue, shuffle, repeat and hotkeys. Reads M3U and M3U8 playlists and creates M3U8.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-moon"/></svg></div>
+        <h3 data-i18n="more.themes.title">Themes</h3>
+        <p data-i18n="more.themes.text">Night and Day come built in. Make your own with a simple JSON file.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-language"/></svg></div>
+        <h3 data-i18n="more.language.title">Your language</h3>
+        <p data-i18n="more.language.text">Translations are plain JSON files. Add yours, no programming needed.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-add"/></svg></div>
+        <h3 data-i18n="more.plugins.title">Plugins</h3>
+        <p data-i18n="more.plugins.text">Add features and menu items. AutoTagger, CoverArtFinder and LyricsFinder are the official ones, off until you enable them.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="privacy">
+  <div class="wrap split">
+    <div class="section-head" style="margin-bottom:0">
+      <span class="eyebrow" data-i18n="privacy.eyebrow">Privacy</span>
+      <h2 data-i18n="privacy.title">Your music is your business.</h2>
+      <p data-i18n="privacy.lead">MusicWaffle does not know who you are.</p>
+    </div>
+    <ul class="checks">
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-check"/></svg><span data-i18n-rich="privacy.i1"><strong>No account, no tracking.</strong> No personal data is collected or sent anywhere.</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-check"/></svg><span data-i18n-rich="privacy.i2"><strong>Works offline.</strong> Only online features, like radio, need a connection.</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-check"/></svg><span data-i18n-rich="privacy.i3"><strong>Updates are your call.</strong> The update check is off by default. When on, it only asks GitHub whether a newer version exists. Nothing is downloaded or installed automatically.</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-check"/></svg><span data-i18n-rich="privacy.i4"><strong>Open source.</strong></span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section alt" id="join">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow" data-i18n="join.eyebrow">Help wanted</span>
+      <h2 data-i18n="join.title">Help shape MusicWaffle.</h2>
+      <p data-i18n="join.lead">It is a young project and every kind of help counts.</p>
+    </div>
+    <div class="grid join-grid">
+      <article class="card">
+        <h3 data-i18n="join.translate.title">Translate it</h3>
+        <p data-i18n-rich="join.translate.text">Only a text file per language, no programming. <a href="https://github.com/HardcoreMagazine/MusicWaffle/blob/master/documentation/en/TRANSLATIONS-GUIDE.md">How to add a language</a></p>
+      </article>
+      <article class="card">
+        <h3 data-i18n="join.theme.title">Make a theme</h3>
+        <p data-i18n-rich="join.theme.text">A theme is one JSON file. <a href="https://github.com/HardcoreMagazine/MusicWaffle/blob/master/documentation/en/THEMES-GUIDE.md">The themes guide</a></p>
+      </article>
+      <article class="card">
+        <h3 data-i18n="join.idea.title">Suggest an idea</h3>
+        <p data-i18n-rich="join.idea.text">A feature you miss, or a change you would like? <a href="https://github.com/HardcoreMagazine/MusicWaffle/issues">Open an issue</a></p>
+      </article>
+      <article class="card">
+        <h3 data-i18n="join.plugin.title">Build a plugin</h3>
+        <p data-i18n-rich="join.plugin.text">Plugins are C# projects on a small API. <a href="https://github.com/HardcoreMagazine/MusicWaffle/blob/master/documentation/en/PLUGIN-QUICKSTART.md">Plugin quick start</a></p>
+      </article>
+      <article class="card">
+        <h3 data-i18n="join.test.title">Test it on your system</h3>
+        <p data-i18n-rich="join.test.text">Something looks broken, or it does not run? <a href="https://github.com/HardcoreMagazine/MusicWaffle/blob/master/documentation/en/REPORT-ISSUE.md">Report it</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="get">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow" data-i18n="get.eyebrow">Get it</span>
+      <h2 data-i18n="get.title">Free for Windows and Linux.</h2>
+      <p data-i18n="get.lead">Both versions are self-contained: no .NET install needed.</p>
+    </div>
+    <div class="grid cols-3">
+      <article class="card platform dl">
+        <h3>Windows <span class="tag" data-i18n="get.bits">64-bit</span></h3>
+        <p data-i18n="get.win.tested">Tested and working on Windows 10.</p>
+        <p data-i18n-rich="get.win.smartscreen">Not code-signed: SmartScreen may show &ldquo;Windows protected your PC&rdquo;. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+        <a class="btn btn-primary" href="https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Win_x64.zip" data-i18n="get.win.cta">Download for Windows</a>
+      </article>
+      <article class="card platform dl">
+        <h3>Linux <span class="tag" data-i18n="get.bits">64-bit</span></h3>
+        <p data-i18n="get.linux.tested">Tested and working on Kubuntu 26.04.</p>
+        <p data-i18n-rich="get.linux.other">For other distributions, <a href="https://github.com/HardcoreMagazine/MusicWaffle#readme">see the README</a>.</p>
+        <a class="btn btn-primary" href="https://github.com/HardcoreMagazine/MusicWaffle/releases/latest/download/MusicWaffle_Linux_x64.tar.gz" data-i18n="get.linux.cta">Download for Linux</a>
+      </article>
+      <article class="card platform">
+        <h3 data-i18n="get.req.title">Requirements</h3>
+        <ul>
+          <li data-i18n="get.req.screen">A screen of at least 1280 by 720 pixels.</li>
+          <li data-i18n="get.req.ssd">An SSD is recommended for large libraries.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="faq">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow" data-i18n="faq.eyebrow">Questions</span>
+      <h2 data-i18n="faq.title">Good to know.</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary data-i18n="faq.q1">Is it really free?</summary>
+        <p data-i18n="faq.a1">Yes. MusicWaffle is free to use and open source under the AGPL-3 license.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q2">Does it work with Spotify or SoundCloud?</summary>
+        <p data-i18n="faq.a2">Not today. MusicWaffle is built around your own files and internet radio. Streaming support is an open issue.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q3">Does it collect any data?</summary>
+        <p data-i18n="faq.a3">No personal data is collected or sent. For diagnostics, the app writes a local log with its version and your operating system name and version, and deletes logs older than 14 days.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q4">Which systems does it run on?</summary>
+        <p data-i18n-rich="faq.a4">Currently Windows and Linux (64-bit) are supported. Additional platforms may be added if there is demand: <a href="https://github.com/HardcoreMagazine/MusicWaffle/issues">open an issue</a> to ask for one.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div>
+      <p data-i18n-rich="footer.license"><strong style="color:var(--strong)">MusicWaffle</strong> is free software under the <a href="https://github.com/HardcoreMagazine/MusicWaffle/blob/master/LICENSE.md">AGPL-3</a> license.</p>
+      <p class="small" data-i18n-rich="footer.deps">Dependencies have their own licenses. The bundled <a href="https://www.un4seen.com/">BASS</a> audio library is proprietary.</p>
+      <p class="small" data-i18n="footer.ai">AI-assisted, human-reviewed. AI-assisted contributions are welcome on the same terms.</p>
+    </div>
+    <div>
+      <h2 data-i18n="footer.project">Project</h2>
+      <ul>
+        <li><a href="https://github.com/HardcoreMagazine/MusicWaffle" data-i18n="footer.source">Source code</a></li>
+        <li><a href="https://github.com/HardcoreMagazine/MusicWaffle/releases/latest" data-i18n="footer.release">Latest release</a></li>
+        <li><a href="https://github.com/HardcoreMagazine/MusicWaffle/issues" data-i18n="footer.issues">Issues and ideas</a></li>
+        <li><a href="https://github.com/HardcoreMagazine/MusicWaffle.OfficialPlugins" data-i18n="footer.plugins">Official plugins</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 data-i18n="footer.guides">Guides</h2>
+      <ul>
+        <li><a href="https://github.com/HardcoreMagazine/MusicWaffle/blob/master/documentation/en/TRANSLATIONS-GUIDE.md" data-i18n="footer.translations">Translations</a></li>
+        <li><a href="https://github.com/HardcoreMagazine/MusicWaffle/blob/master/documentation/en/THEMES-GUIDE.md" data-i18n="footer.themes">Themes</a></li>
+        <li><a href="https://github.com/HardcoreMagazine/MusicWaffle/blob/master/documentation/en/PLUGIN-QUICKSTART.md" data-i18n="footer.plugin.quick">Plugins: quick start</a></li>
+        <li><a href="https://github.com/HardcoreMagazine/MusicWaffle/blob/master/documentation/en/PLUGIN-GUIDE.md" data-i18n="footer.plugin.full">Plugins: full reference</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+
+  /* Theme */
+  var themeButton = document.getElementById('theme-toggle');
+  var themeLabel = document.getElementById('theme-label');
+
+  function showTheme() {
+    var day = root.getAttribute('data-theme') === 'day';
+    themeLabel.textContent = themeButton.getAttribute(day ? 'data-label-day' : 'data-label-night');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', day ? '#f2efea' : '#141414');
+    }
+  }
+
+  themeButton.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'day' ? 'night' : 'day';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('mw-theme', next); } catch (e) { }
+    showTheme();
+  });
+
+  showTheme();
+
+  /* Language
+     The English text lives in the HTML itself. Every other language is a flat JSON file,
+     i18n/<code>.json, listed in i18n/languages.json. The switcher stays hidden until that
+     list has a second language. A key missing from a translation falls back to English.
+       data-i18n="key"                  replaces the element's text
+       data-i18n-rich="key"             same, for text that contains <a>, <strong> or <code>:
+                                        <0>...</0> marks the 1st such child, <1>...</1> the 2nd, ...
+       data-i18n-attr="attr:key;..."    replaces attribute values (alt, aria-label, title, ...) */
+  var BASE = 'en';
+  var switcher = document.getElementById('lang-switch');
+  var select = document.getElementById('lang-select');
+  var entries = [];
+  var languages = [];
+  var loaded = new Map();
+  var current = BASE;
+
+  document.querySelectorAll('[data-i18n], [data-i18n-rich], [data-i18n-attr]').forEach(function (el) {
+    var entry = { el: el, key: el.getAttribute('data-i18n'), richKey: el.getAttribute('data-i18n-rich'), text: '', html: '', slots: [], attrs: [] };
+    if (entry.key) {
+      entry.text = el.textContent;
+    }
+    if (entry.richKey) {
+      entry.html = el.innerHTML;
+      entry.slots = Array.from(el.children, function (child) { return child.cloneNode(false); });
+    }
+    (el.getAttribute('data-i18n-attr') || '').split(';').forEach(function (pair) {
+      var at = pair.indexOf(':');
+      if (at > 0) {
+        var name = pair.slice(0, at).trim();
+        entry.attrs.push({ name: name, key: pair.slice(at + 1).trim(), value: el.getAttribute(name) });
+      }
+    });
+    entries.push(entry);
+  });
+
+  function renderRich(entry, text) {
+    var fragment = document.createDocumentFragment();
+    var pattern = /<(\d+)>([\s\S]*?)<\/\1>/g;
+    var last = 0;
+    var match;
+    while ((match = pattern.exec(text)) !== null) {
+      if (match.index > last) {
+        fragment.appendChild(document.createTextNode(text.slice(last, match.index)));
+      }
+      var slot = entry.slots[Number(match[1])];
+      if (slot) {
+        var child = slot.cloneNode(false);
+        child.textContent = match[2];
+        fragment.appendChild(child);
+      } else {
+        fragment.appendChild(document.createTextNode(match[2]));
+      }
+      last = pattern.lastIndex;
+    }
+    if (last < text.length) {
+      fragment.appendChild(document.createTextNode(text.slice(last)));
+    }
+    entry.el.textContent = '';
+    entry.el.appendChild(fragment);
+  }
+
+  function apply(dictionary) {
+    function get(key) {
+      return dictionary && typeof dictionary[key] === 'string' ? dictionary[key] : null;
+    }
+    entries.forEach(function (entry) {
+      var value;
+      if (entry.key) {
+        value = get(entry.key);
+        entry.el.textContent = value === null ? entry.text : value;
+      }
+      if (entry.richKey) {
+        value = get(entry.richKey);
+        if (value === null) {
+          entry.el.innerHTML = entry.html;
+        } else {
+          renderRich(entry, value);
+        }
+      }
+      entry.attrs.forEach(function (attr) {
+        value = get(attr.key);
+        entry.el.setAttribute(attr.name, value === null ? attr.value : value);
+      });
+    });
+  }
+
+  async function load(code) {
+    if (code === BASE) {
+      return null;
+    }
+    if (!loaded.has(code)) {
+      var response = await fetch('i18n/' + encodeURIComponent(code) + '.json');
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status);
+      }
+      loaded.set(code, await response.json());
+    }
+    return loaded.get(code);
+  }
+
+  async function use(code) {
+    apply(await load(code));
+    var info = languages.find(function (language) { return language.code === code; });
+    root.setAttribute('lang', code);
+    root.setAttribute('dir', info && info.dir === 'rtl' ? 'rtl' : 'ltr');
+    select.value = code;
+    current = code;
+    showTheme();
+  }
+
+  function match(tag) {
+    if (typeof tag !== 'string' || tag === '') {
+      return null;
+    }
+    var wanted = tag.toLowerCase();
+    var primary = wanted.split('-')[0];
+    var hit = languages.find(function (l) { return l.code.toLowerCase() === wanted; }) ||
+      languages.find(function (l) { return l.code.toLowerCase().split('-')[0] === primary; });
+    return hit ? hit.code : null;
+  }
+
+  function preferred() {
+    var fromUrl = match(new URLSearchParams(location.search).get('lang'));
+    if (fromUrl) {
+      return fromUrl;
+    }
+    try {
+      var fromStorage = match(localStorage.getItem('mw-lang'));
+      if (fromStorage) {
+        return fromStorage;
+      }
+    } catch (e) { }
+    var browser = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (var i = 0; i < browser.length; i++) {
+      var fromBrowser = match(browser[i]);
+      if (fromBrowser) {
+        return fromBrowser;
+      }
+    }
+    return BASE;
+  }
+
+  async function init() {
+    var list;
+    try {
+      var response = await fetch('i18n/languages.json');
+      if (!response.ok) {
+        return;
+      }
+      list = await response.json();
+    } catch (e) {
+      return;
+    }
+    languages = (Array.isArray(list) ? list : []).filter(function (l) {
+      return l && typeof l.code === 'string' && typeof l.name === 'string';
+    });
+    if (languages.length < 2) {
+      return;
+    }
+
+    languages.forEach(function (language) {
+      var option = document.createElement('option');
+      option.value = language.code;
+      option.lang = language.code;
+      option.textContent = language.name;
+      select.appendChild(option);
+    });
+    select.value = BASE;
+    switcher.hidden = false;
+    root.classList.add('has-langs');
+
+    var wanted = preferred();
+    if (wanted !== BASE) {
+      try { await use(wanted); } catch (e) { }
+    }
+
+    select.addEventListener('change', async function () {
+      var code = select.value;
+      try {
+        await use(code);
+        try { localStorage.setItem('mw-lang', code); } catch (e) { }
+      } catch (e) {
+        select.value = current;
+      }
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
