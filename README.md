@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/images/Screenshot_20261206_main.png">
-    <img src="docs/images/Screenshot_20261206_main.png" alt="MusicWaffle playing a track with synced lyrics" width="782" />
+  <a href="documentation/images/Screenshot_20261206_main.png">
+    <img src="documentation/images/Screenshot_20261206_main.png" alt="MusicWaffle playing a track with synced lyrics" width="782" />
   </a>
 </p>
 
@@ -67,20 +67,20 @@
 ## 📸 Screenshots
 
 <p align="center">
-  <a href="docs/images/Screenshot_20261206_search.png">
-    <img src="docs/images/Screenshot_20261206_search.png" alt="Library search with the context menu open on a result" width="391"/>
+  <a href="documentation/images/Screenshot_20261206_search.png">
+    <img src="documentation/images/Screenshot_20261206_search.png" alt="Library search with the context menu open on a result" width="391"/>
   </a>
-  <a href="docs/images/Screenshot_20261206_properties.png">
-    <img src="docs/images/Screenshot_20261206_properties.png" alt="Tag editor open in the library while a track plays" width="391"/>
+  <a href="documentation/images/Screenshot_20261206_properties.png">
+    <img src="documentation/images/Screenshot_20261206_properties.png" alt="Tag editor open in the library while a track plays" width="391"/>
   </a>
 </p>
 
 <p align="center">
-  <a href="docs/images/Screenshot_20261206_trimmer.png">
-    <img src="docs/images/Screenshot_20261206_trimmer.png" alt="Audio trimmer" width="391"/>
+  <a href="documentation/images/Screenshot_20261206_trimmer.png">
+    <img src="documentation/images/Screenshot_20261206_trimmer.png" alt="Audio trimmer" width="391"/>
   </a>
-  <a href="docs/images/Screenshot_20261206_converter.png">
-    <img src="docs/images/Screenshot_20261206_converter.png" alt="Audio converter" width="391"/>
+  <a href="documentation/images/Screenshot_20261206_converter.png">
+    <img src="documentation/images/Screenshot_20261206_converter.png" alt="Audio converter" width="391"/>
   </a>
 </p>
 
@@ -135,9 +135,9 @@
 
 ### 🔍 Help Wanted
 
-- **Translations**: currently, only English is included. [How to add a language](docs/en/TRANSLATIONS-GUIDE.md).
-- **Themes**: made your own? [Share it](docs/en/THEMES-GUIDE.md#share-your-theme).
-- **Testing**: doesn't run on your system, or something looks broken? [Report it](docs/en/REPORT-ISSUE.md).
+- **Translations**: currently, only English is included. [How to add a language](documentation/en/TRANSLATIONS-GUIDE.md).
+- **Themes**: made your own? [Share it](documentation/en/THEMES-GUIDE.md#share-your-theme).
+- **Testing**: doesn't run on your system, or something looks broken? [Report it](documentation/en/REPORT-ISSUE.md).
 - **Ideas**: suggest a feature or a change. [Open an issue](https://github.com/HardcoreMagazine/MusicWaffle/issues).
 
 ### 🔒 Privacy
@@ -166,17 +166,17 @@ LLMs are great, but AI-generated code should never be blindly trusted\*\*.
 
 ## 🛠️ Contributions
 
-### [GUIDE: Themes](docs/en/THEMES-GUIDE.md)
+### [GUIDE: Themes](documentation/en/THEMES-GUIDE.md)
 
-### [GUIDE: Translations](docs/en/TRANSLATIONS-GUIDE.md)
+### [GUIDE: Translations](documentation/en/TRANSLATIONS-GUIDE.md)
 
-### [GUIDE: Report an issue](docs/en/REPORT-ISSUE.md)
+### [GUIDE: Report an issue](documentation/en/REPORT-ISSUE.md)
 
-### [GUIDE: Creating a plugin (quick start)](docs/en/PLUGIN-QUICKSTART.md)
+### [GUIDE: Creating a plugin (quick start)](documentation/en/PLUGIN-QUICKSTART.md)
 
-### [GUIDE: Creating a plugin (full reference)](docs/en/PLUGIN-GUIDE.md)
+### [GUIDE: Creating a plugin (full reference)](documentation/en/PLUGIN-GUIDE.md)
 
-Read [CONTRIBUTING.md](docs/CONTRIBUTING.md) before sending code changes.
+Read [CONTRIBUTING.md](documentation/CONTRIBUTING.md) before sending code changes.
 
 ### Configuration
 
@@ -244,7 +244,7 @@ Clean/delete the folder before you publish again, so no old files stay.
   Only `win-x64` and `linux-x64` are supported at this moment.
 - Linux files published on Windows lose the "executable" flag. After copying them to Linux, run `chmod +x MusicWaffle`.
 - Debug info is embedded in the DLLs: there are no `.pdb` files in the output.
-- `MusicWaffle.Plugins.dll` - plugin API. All plugin projects are built around it (see the [plugin guide](docs/en/PLUGIN-GUIDE.md)).
+- `MusicWaffle.Plugins.dll` - plugin API. All plugin projects are built around it (see the [plugin guide](documentation/en/PLUGIN-GUIDE.md)).
 
 
 ## ⚖️ License
