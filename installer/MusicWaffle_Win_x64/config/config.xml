@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Installer>
+    <Name>MusicWaffle</Name>
+    <Version>0.0.0</Version>
+    <Title>MusicWaffle Setup</Title>
+    <Publisher>https://github.com/HardcoreMagazine</Publisher>
+    <ProductUrl>https://github.com/HardcoreMagazine/MusicWaffle</ProductUrl>
+    <StartMenuDir>MusicWaffle</StartMenuDir>
+    <TargetDir>@ApplicationsDirX64@/MusicWaffle</TargetDir>
+    <InstallerApplicationIcon>MusicWaffle-logo</InstallerApplicationIcon>
+    <RunProgram>@TargetDir@/MusicWaffle.exe</RunProgram>
+    <RunProgramDescription>Start MusicWaffle</RunProgramDescription>
+    <ControlScript>controlscript.qs</ControlScript>
+</Installer>

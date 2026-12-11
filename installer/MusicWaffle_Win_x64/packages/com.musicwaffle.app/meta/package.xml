@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package>
+    <DisplayName>MusicWaffle</DisplayName>
+    <Description>The music player and library manager.</Description>
+    <Version>0.0.0</Version>
+    <ReleaseDate>2026-12-11</ReleaseDate>
+    <ForcedInstallation>true</ForcedInstallation>
+    <RequiresAdminRights>true</RequiresAdminRights>
+    <Licenses>
+        <License name="GNU AGPL v3" file="LICENSE.md" />
+    </Licenses>
+    <Script>installscript.qs</Script>
+    <UserInterfaces>
+        <UserInterface>shortcutcheck.ui</UserInterface>
+    </UserInterfaces>
+    <SortingPriority>100</SortingPriority>
+</Package>

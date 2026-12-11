@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package>
+    <DisplayName>Desktop shortcut</DisplayName>
+    <Description>Adds MusicWaffle shortcut to the desktop.</Description>
+    <Version>0.0.0</Version>
+    <ReleaseDate>2026-12-11</ReleaseDate>
+    <Dependencies>com.musicwaffle.app</Dependencies>
+    <Default>true</Default>
+    <RequiresAdminRights>true</RequiresAdminRights>
+    <Script>installscript.qs</Script>
+    <SortingPriority>30</SortingPriority>
+</Package>

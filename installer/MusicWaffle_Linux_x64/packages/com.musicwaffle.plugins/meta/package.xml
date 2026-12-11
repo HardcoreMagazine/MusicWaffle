@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package>
+    <DisplayName>Official MusicWaffle plugins</DisplayName>
+    <Description>AutoTagger, LyricsFinder and CoverArtFinder. Each is switched on in Settings > Plugins.</Description>
+    <Version>0.0.0</Version>
+    <ReleaseDate>2026-12-11</ReleaseDate>
+    <Dependencies>com.musicwaffle.app</Dependencies>
+    <Default>true</Default>
+    <Script>installscript.qs</Script>
+    <SortingPriority>50</SortingPriority>
+</Package>
