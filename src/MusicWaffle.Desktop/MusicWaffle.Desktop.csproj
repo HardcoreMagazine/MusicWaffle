@@ -48,6 +48,9 @@
         <!-- SoundFlow finds its libraries by name, next to the executable -->
         <None Include="$(MiniAudioNativeDir)*;$(FFmpegNativeDir)*" Link="%(Filename)%(Extension)" Visible="false"
               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <!-- the licences of those libraries (FFmpeg, LAME, libopus and others) go next to them, as their terms ask -->
+        <None Include="$(SoundFlowDir)SOUNDFLOW-THIRD-PARTY-NOTICES.txt" Link="SOUNDFLOW-THIRD-PARTY-NOTICES.txt" Visible="false"
+              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
     <Target Name="CheckSoundFlowNatives" BeforeTargets="BeforeBuild">
