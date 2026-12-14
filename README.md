@@ -255,6 +255,6 @@ Clean/delete the folder before you publish again, so no old files stay.
 Licensed under the [AGPL-3](LICENSE.md).
 
 **Dependencies have their own licenses.** 
-The audio library is a fork of [SoundFlow](https://github.com/LSXPrime/SoundFlow): the original code is MIT, local clone is AGPL-3. 
+The audio library is a fork of [SoundFlow](https://github.com/LSXPrime/SoundFlow): the original code is MIT, the changes made in the fork are AGPL-3. 
 It bundles [FFmpeg](https://ffmpeg.org/) and LAME (LGPL), miniaudio (MIT or Unlicense), libogg, libvorbis and libopus (BSD-3-Clause). 
 The full notices are in `external/SoundFlow/SOUNDFLOW-THIRD-PARTY-NOTICES.txt`.

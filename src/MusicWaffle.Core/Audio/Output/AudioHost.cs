@@ -75,7 +75,7 @@ public static class AudioHost
     }
     
     /// <summary>
-    /// SoundFlow lowers a sound by 3 dB in the center of its pan, which is where we keep it, and does it twice (player, then mixer).
+    /// SoundFlow lowers a sound by 3 dB in the center of its pan (where the balance rests by default), and does it twice (player, then mixer).
     /// To keep the original loudness, both lift the sound back by this gain. Mono sound has no pan
     /// </summary>
     internal static float PanLawGain(int channels) => channels < 2 ? 1f : MathF.Sqrt(2f);
@@ -123,7 +123,7 @@ public static class AudioHost
     private static MiniAudioEngine CreateEngine()
     {
         var engine = new MiniAudioEngine();
-        engine.RegisterCodecFactory(new FFmpegCodecFactory()); // the codecs of the engine itself can not read most of our formats
+        engine.RegisterCodecFactory(new FFmpegCodecFactory()); // the codecs of the engine itself can not read most of the formats the app plays
         return engine;
     }
     
