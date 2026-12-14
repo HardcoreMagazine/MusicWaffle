@@ -17,5 +17,11 @@
       <PackageReference Include="ManagedBass.Fx" Version="4.0.2" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.13" />
     </ItemGroup>
+
+    <ItemGroup>
+      <!-- SoundFlow fork (audio library), a git submodule -->
+      <ProjectReference Include="..\..\external\SoundFlow\Src\SoundFlow.csproj" />
+      <ProjectReference Include="..\..\external\SoundFlow\Codecs\SoundFlow.Codecs.FFMpeg\SoundFlow.Codecs.FFMpeg.csproj" />
+    </ItemGroup>
     
 </Project>

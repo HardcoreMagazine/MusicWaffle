@@ -214,11 +214,13 @@ Themes, translations and plugins are loaded from standard application data folde
 
 **Clone and build**
 ```
-git clone https://github.com/HardcoreMagazine/MusicWaffle.git
+git clone --recurse-submodules https://github.com/HardcoreMagazine/MusicWaffle.git
 cd MusicWaffle
 dotnet restore
 dotnet build
 ```
+`--recurse-submodules` also downloads SoundFlow, the audio library, into `external/SoundFlow`.
+If you cloned without it, run `git submodule update --init`.
 
 **Run**
 ```

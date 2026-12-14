@@ -22,6 +22,10 @@
         <BassPluginDir Condition="'$(RuntimeIdentifier)' != 'linux-x64'">runtimes\$(RuntimeIdentifier)\native\</BassPluginDir>
         <!-- the BASS libraries of the platform being built; copied into the output below, so only that platform's files ship -->
         <BassNativeDir>$(MSBuildThisFileDirectory)..\MusicWaffle.Core\runtimes\$(RuntimeIdentifier)\native\</BassNativeDir>
+        <!-- the same for SoundFlow: its audio output (miniaudio) and codec (FFmpeg) libraries of the platform being built -->
+        <SoundFlowDir>$(MSBuildThisFileDirectory)..\..\external\SoundFlow\</SoundFlowDir>
+        <MiniAudioNativeDir>$(SoundFlowDir)Src\Backends\MiniAudio\runtimes\$(RuntimeIdentifier)\native\</MiniAudioNativeDir>
+        <FFmpegNativeDir>$(SoundFlowDir)Codecs\SoundFlow.Codecs.FFMpeg\runtimes\$(RuntimeIdentifier)\native\</FFmpegNativeDir>
 
         <!-- embed PDB into DLL | no separate shipping -->
         <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
@@ -55,10 +59,19 @@
               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
         <None Include="@(BassPlugin)" Link="$(BassPluginDir)%(Filename)%(Extension)" Visible="false"
               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+
+        <!-- SoundFlow finds its libraries by name, next to the executable -->
+        <None Include="$(MiniAudioNativeDir)*;$(FFmpegNativeDir)*" Link="%(Filename)%(Extension)" Visible="false"
+              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
     <Target Name="CheckBassNatives" BeforeTargets="BeforeBuild">
         <Error Condition="!Exists('$(BassNativeDir)')" Text="No BASS libraries for '$(RuntimeIdentifier)': $(BassNativeDir)" />
+    </Target>
+
+    <Target Name="CheckSoundFlowNatives" BeforeTargets="BeforeBuild">
+        <Error Condition="!Exists('$(MiniAudioNativeDir)')" Text="No miniaudio library for '$(RuntimeIdentifier)': $(MiniAudioNativeDir)" />
+        <Error Condition="!Exists('$(FFmpegNativeDir)')" Text="No FFmpeg codec library for '$(RuntimeIdentifier)': $(FFmpegNativeDir)" />
     </Target>
 
     <ItemGroup>

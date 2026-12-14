@@ -7,6 +7,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MusicWaffle.Localization", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MusicWaffle.Desktop", "src\MusicWaffle.Desktop\MusicWaffle.Desktop.csproj", "{BA2C3A25-AFB1-44BD-9556-31211015B630}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SoundFlow", "external\SoundFlow\Src\SoundFlow.csproj", "{D4326C2E-CDB3-47D4-8116-BB3872E81323}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SoundFlow.Codecs.FFMpeg", "external\SoundFlow\Codecs\SoundFlow.Codecs.FFMpeg\SoundFlow.Codecs.FFMpeg.csproj", "{7B85E093-500A-4CF4-95F5-D9BA0296D5D9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -29,5 +33,13 @@ Global
 		{BA2C3A25-AFB1-44BD-9556-31211015B630}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BA2C3A25-AFB1-44BD-9556-31211015B630}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BA2C3A25-AFB1-44BD-9556-31211015B630}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D4326C2E-CDB3-47D4-8116-BB3872E81323}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D4326C2E-CDB3-47D4-8116-BB3872E81323}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D4326C2E-CDB3-47D4-8116-BB3872E81323}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D4326C2E-CDB3-47D4-8116-BB3872E81323}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7B85E093-500A-4CF4-95F5-D9BA0296D5D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B85E093-500A-4CF4-95F5-D9BA0296D5D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B85E093-500A-4CF4-95F5-D9BA0296D5D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B85E093-500A-4CF4-95F5-D9BA0296D5D9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
