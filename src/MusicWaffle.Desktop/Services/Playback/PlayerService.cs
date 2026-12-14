@@ -256,10 +256,14 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         var local = new SoundFlowPlayer();
         local.SetEffects(SettingsService.Live.Effects); // load effects
         
-        // no radio player yet: radio stations do not play until streams move to SoundFlow
+        var radio = new SoundFlowRadioPlayer();
+        radio.NowPlayingChanged += value => Dispatcher.UIThread.Post(() => NowPlaying = value);
+        radio.StationNameChanged += value => Dispatcher.UIThread.Post(() => StreamName = value);
+        
         return new Dictionary<NavigationTarget, IPlayer>
         {
             [NavigationTarget.LocalComputer] = local,
+            [NavigationTarget.OnlineRadio] = radio,
         };
     }
     

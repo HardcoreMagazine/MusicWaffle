@@ -1,0 +1,17 @@
+﻿namespace MusicWaffle.Core.Audio.Radio;
+
+/// <summary>
+/// Where the sound of a radio stream goes. Disposing it stops the sound and lets go of the device
+/// </summary>
+internal interface IRadioOutput : IDisposable
+{
+    /// <summary>
+    /// The device has not asked for sound for a while: it was unplugged or switched off
+    /// </summary>
+    public bool IsLost { get; }
+    
+    /// <summary>
+    /// The volume of the application changed: take it
+    /// </summary>
+    public void ApplyVolume();
+}
