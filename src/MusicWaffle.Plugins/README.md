@@ -20,7 +20,7 @@ Contracts may only grow within same major API version.
 ## Where the rest is
 
 - The plugin system itself (loading, permissions, the services behind the interfaces) is in `MusicWaffle.Desktop`, folder `Services/Plugins/`
-- Guides: [quick start](../../docs/en/PLUGIN-QUICKSTART.md), [full reference](../../docs/en/PLUGIN-GUIDE.md)
+- Guides: [quick start](../../documentation/en/PLUGIN-QUICKSTART.md), [full reference](../../documentation/en/PLUGIN-GUIDE.md)
 - Changing this project often means updating the guides
 
 ## Licensing
