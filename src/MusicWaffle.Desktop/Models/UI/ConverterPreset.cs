@@ -8,15 +8,20 @@ internal class ConverterPreset
     public FileFormat Format { get; set; }
     public string Extension { get; set; }
     /// <summary>
-    /// Encoder options, null = defaults
+    /// Kilobits per second (MP3, Opus), null = encoder default
     /// </summary>
-    public string? Options { get; set; }
+    public int? Bitrate { get; set; }
+    /// <summary>
+    /// Vorbis quality, on the scale of oggenc (-1 to 10), null = encoder default
+    /// </summary>
+    public float? Quality { get; set; }
     
-    public ConverterPreset(string name, FileFormat format, string extension, string? options)
+    public ConverterPreset(string name, FileFormat format, string extension, int? bitrate = null, float? quality = null)
     {
         Name = name;
         Format = format;
         Extension = extension;
-        Options = options;
+        Bitrate = bitrate;
+        Quality = quality;
     }
 }

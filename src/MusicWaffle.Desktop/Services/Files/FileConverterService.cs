@@ -11,19 +11,19 @@ internal static class FileConverterService
 {
     public static readonly IReadOnlyList<ConverterPreset> Presets =
     [
-        new("FLAC (lossless)", FileFormat.FLAC, ".flac", null),
-        new("AIFF (16-bit PCM)", FileFormat.AIFF, ".aiff", null),
-        new("WAV (16-bit PCM)", FileFormat.WAV, ".wav", null),
-        new("MP3 320 kbps", FileFormat.MP3, ".mp3", "-b 320"),
-        new("MP3 256 kbps", FileFormat.MP3, ".mp3", "-b 256"),
-        new("MP3 192 kbps", FileFormat.MP3, ".mp3", "-b 192"),
-        new("MP3 128 kbps", FileFormat.MP3, ".mp3", "-b 128"),
-        new("OGG Vorbis ~256 kbps", FileFormat.OGG, ".ogg", "-q 8"),
-        new("OGG Vorbis ~192 kbps", FileFormat.OGG, ".ogg", "-q 6"),
-        new("OGG Vorbis ~128 kbps", FileFormat.OGG, ".ogg", "-q 4"),
-        new("Opus 192 kbps", FileFormat.OPUS, ".opus", "--bitrate 192"),
-        new("Opus 128 kbps", FileFormat.OPUS, ".opus", "--bitrate 128"),
-        new("Opus 96 kbps", FileFormat.OPUS, ".opus", "--bitrate 96"),
+        new("FLAC (lossless)", FileFormat.FLAC, ".flac"),
+        new("AIFF (16-bit PCM)", FileFormat.AIFF, ".aiff"),
+        new("WAV (16-bit PCM)", FileFormat.WAV, ".wav"),
+        new("MP3 320 kbps", FileFormat.MP3, ".mp3", 320),
+        new("MP3 256 kbps", FileFormat.MP3, ".mp3", 256),
+        new("MP3 192 kbps", FileFormat.MP3, ".mp3", 192),
+        new("MP3 128 kbps", FileFormat.MP3, ".mp3", 128),
+        new("OGG Vorbis ~256 kbps", FileFormat.OGG, ".ogg", quality: 8f),
+        new("OGG Vorbis ~192 kbps", FileFormat.OGG, ".ogg", quality: 6f),
+        new("OGG Vorbis ~128 kbps", FileFormat.OGG, ".ogg", quality: 4f),
+        new("Opus 192 kbps", FileFormat.OPUS, ".opus", 192),
+        new("Opus 128 kbps", FileFormat.OPUS, ".opus", 128),
+        new("Opus 96 kbps", FileFormat.OPUS, ".opus", 96),
     ];
     
     public static bool IsValidDirectory(string? path)
@@ -55,7 +55,7 @@ internal static class FileConverterService
     {
         try
         {
-            BassConverter.Convert(source, target, preset.Format, preset.Options, start, end);
+            SoundFlowConverter.Convert(source, target, preset.Format, preset.Bitrate, preset.Quality, start, end);
             
             // the encoder writes audio only: tags, cover and lyrics follow the source
             var destination = new ATL.Track(target);
@@ -89,17 +89,17 @@ internal static class FileConverterService
         
         return Path.GetExtension(source).ToLowerInvariant() switch
         {
-            ".mp3" => Find(FileFormat.MP3, bitrate >= 288 ? "-b 320" : bitrate >= 224 ? "-b 256" : bitrate >= 160 ? "-b 192" : "-b 128"),
-            ".ogg" => Find(FileFormat.OGG, bitrate >= 224 ? "-q 8" : bitrate >= 160 ? "-q 6" : "-q 4"),
-            ".opus" => Find(FileFormat.OPUS, bitrate >= 160 ? "--bitrate 192" : bitrate >= 112 ? "--bitrate 128" : "--bitrate 96"),
-            ".aiff" or ".aif" => Find(FileFormat.AIFF, null),
-            ".wav" => Find(FileFormat.WAV, null),
-            _ => Find(FileFormat.FLAC, null),
+            ".mp3" => Find(FileFormat.MP3, bitrate >= 288 ? 320 : bitrate >= 224 ? 256 : bitrate >= 160 ? 192 : 128),
+            ".ogg" => Find(FileFormat.OGG, quality: bitrate >= 224 ? 8f : bitrate >= 160 ? 6f : 4f),
+            ".opus" => Find(FileFormat.OPUS, bitrate >= 160 ? 192 : bitrate >= 112 ? 128 : 96),
+            ".aiff" or ".aif" => Find(FileFormat.AIFF),
+            ".wav" => Find(FileFormat.WAV),
+            _ => Find(FileFormat.FLAC),
         };
     }
     
-    private static ConverterPreset Find(FileFormat format, string? options)
+    private static ConverterPreset Find(FileFormat format, int? bitrate = null, float? quality = null)
     {
-        return Presets.First(x => x.Format == format && x.Options == options);
+        return Presets.First(x => x.Format == format && x.Bitrate == bitrate && x.Quality == quality);
     }
 }

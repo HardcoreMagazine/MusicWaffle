@@ -13,8 +13,8 @@ The backend part of MusicWaffle, provides audio playback, application persistenc
 
 ## External Dependencies
 
-- [BASS libraries](https://www.un4seen.com/index.php) - unmanaged resource / 3rd party / pre-compiled C libraries - used for audio
-- **ManagedBass, ManagedBass.Fx**: The underlying C library wrappers for audio processing
+- **SoundFlow** (a fork, the git submodule `external/SoundFlow`): The audio library. 
+  Plays through miniaudio and decodes and encodes through FFmpeg, both pre-compiled C libraries
 - **Entity Framework Core (Sqlite)**: Local database & persistence layer
 
 
