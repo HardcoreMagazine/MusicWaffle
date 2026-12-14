@@ -123,7 +123,7 @@
   "faq.q4": "Which systems does it run on?",
   "faq.a4": "Currently Windows and Linux (64-bit) are supported. Additional platforms may be added if there is demand: <0>open an issue</0> to ask for one.",
   "footer.license": "<0>MusicWaffle</0> is free software under the <1>AGPL-3</1> license.",
-  "footer.deps": "Dependencies have their own licenses. The bundled <0>BASS</0> audio library is proprietary.",
+  "footer.deps": "Dependencies have their own licenses.",
   "footer.ai": "AI-assisted, human-reviewed. AI-assisted contributions are welcome on the same terms.",
   "footer.project": "Project",
   "footer.source": "Source code",

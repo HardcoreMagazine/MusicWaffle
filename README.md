@@ -193,8 +193,8 @@ Themes, translations and plugins are loaded from standard application data folde
 
 - .NET 10 (C#).
 - **UI**: [Avalonia UI](https://avaloniaui.net/) 12, MVVM with [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), [ProDataGrid](https://github.com/wieslawsoltes/ProDataGrid).
-- **Audio Engine**: ManagedBass (wrapper) + BASS (native libraries).
-- **Metadata**: [ATL .NET](https://github.com/Zeugma440/atldotnet).
+- **Audio Engine**: fork of [SoundFlow](https://github.com/HardcoreMagazine/SoundFlow) (in `external/SoundFlow`): miniaudio plays the sound, FFmpeg decodes and encodes it.
+- **Metadata**: [ATL .NET](https://github.com/Zeugma440/atldotnet) (audio files).
 - **Persistence Layer**: Entity Framework Core & SQLite.
 
 ### Solution Structure
@@ -255,4 +255,6 @@ Clean/delete the folder before you publish again, so no old files stay.
 Licensed under the [AGPL-3](LICENSE.md).
 
 **Dependencies have their own licenses.** 
-Notably, the bundled [BASS](https://www.un4seen.com/) audio library is proprietary.
+The audio library is a fork of [SoundFlow](https://github.com/LSXPrime/SoundFlow): the original code is MIT, local clone is AGPL-3. 
+It bundles [FFmpeg](https://ffmpeg.org/) and LAME (LGPL), miniaudio (MIT or Unlicense), libogg, libvorbis and libopus (BSD-3-Clause). 
+The full notices are in `external/SoundFlow/SOUNDFLOW-THIRD-PARTY-NOTICES.txt`.

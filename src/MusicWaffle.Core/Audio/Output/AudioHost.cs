@@ -9,7 +9,7 @@ using SoundFlow.Structs;
 namespace MusicWaffle.Core.Audio.Output;
 
 /// <summary>
-/// The audio engine of the application and the way to its sound output (like BASS, the engine is global).
+/// The audio engine of the application and the way to its sound output (the engine is global).
 /// Players and previews open their own output through it
 /// </summary>
 public static class AudioHost
@@ -76,7 +76,7 @@ public static class AudioHost
     
     /// <summary>
     /// SoundFlow lowers a sound by 3 dB in the center of its pan, which is where we keep it, and does it twice (player, then mixer).
-    /// To be as loud as with BASS, both lift the sound back by this gain. Mono sound has no pan
+    /// To keep the original loudness, both lift the sound back by this gain. Mono sound has no pan
     /// </summary>
     internal static float PanLawGain(int channels) => channels < 2 ? 1f : MathF.Sqrt(2f);
     
