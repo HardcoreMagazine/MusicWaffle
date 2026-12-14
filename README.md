@@ -90,7 +90,7 @@
 ### 🔊 Audio Playback
 
 - Plays local audio files: MP3, OGG, WAV, AIFF, AIF, FLAC, OPUS, M4A, MP4, AAC, APE, MKA, WEBM.
-- Plays online radio streams.
+- Plays online radio streams (HLS streams, `mms://` addresses are NOT supported).
 - Playback queue, repeat and shuffle modes, choice of the output device.
 - 10-band equalizer with presets (Rock, Jazz, Bass boost and more!), stereo balance and playback speed (0.2x to 3x) for local tracks.
 - Shows file info (default) or lyrics next to the playing track. Switch between them in one click.
