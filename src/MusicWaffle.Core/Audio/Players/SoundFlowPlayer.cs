@@ -17,6 +17,13 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
 {
     public double Duration => _player?.Duration ?? 0d;
     
+    /// <summary>
+    /// The output device has not asked for sound for a while (it was unplugged or switched off): the track that plays is stuck
+    /// </summary>
+    public bool IsOutputLost => State == PlaybackState.Playing 
+                                && _device != null 
+                                && Environment.TickCount64 - Volatile.Read(ref _lastRenderTick) > OutputLostMs;
+    
     public PlaybackState State { get; private set; } = PlaybackState.Stopped;
     
     public double Position
@@ -40,13 +47,6 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
             }
         }
     }
-    
-    /// <summary>
-    /// The output device has not asked for sound for a while (it was unplugged or switched off): the track that plays is stuck
-    /// </summary>
-    public bool IsOutputLost => State == PlaybackState.Playing 
-                                && _device != null 
-                                && Environment.TickCount64 - Volatile.Read(ref _lastRenderTick) > OutputLostMs;
     
     // a device asks for sound every few milliseconds: a second of silence from it is not a hiccup
     private const long OutputLostMs = 1000;

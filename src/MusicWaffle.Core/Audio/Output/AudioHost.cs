@@ -14,7 +14,7 @@ namespace MusicWaffle.Core.Audio.Output;
 /// </summary>
 public static class AudioHost
 {
-    internal static MiniAudioEngine Engine
+    public static MiniAudioEngine Engine
     {
         get
         {
@@ -41,12 +41,12 @@ public static class AudioHost
     /// </summary>
     public static float Volume { get; set; } = 1f;
     
-    // set when the last output was opened: the output is muted, as there is no device to play on
-    private static bool _silent = false;
-    
     // size of ma_device_id, the miniaudio structure behind the device id: it holds a name or a GUID of the device
     private const int DeviceIdSize = 256;
     private static readonly object Sync = new();
+    
+    // set when the last output was opened: the output is muted, as there is no device to play on
+    private static bool _silent = false;
     private static MiniAudioEngine? _engine;
     
     /// <summary>
@@ -78,12 +78,12 @@ public static class AudioHost
     /// SoundFlow lowers a sound by 3 dB in the center of its pan (where the balance rests by default), and does it twice (player, then mixer).
     /// To keep the original loudness, both lift the sound back by this gain. Mono sound has no pan
     /// </summary>
-    internal static float PanLawGain(int channels) => channels < 2 ? 1f : MathF.Sqrt(2f);
+    public static float PanLawGain(int channels) => channels < 2 ? 1f : MathF.Sqrt(2f);
     
     /// <summary>
     /// Gain of the master mixer: the volume of the application, nothing when there is no sound
     /// </summary>
-    internal static float MixerGain(int channels)
+    public static float MixerGain(int channels)
     {
         lock (Sync)
         {
@@ -95,7 +95,7 @@ public static class AudioHost
     /// Opens the output device (not started) in the format of the sound: the sound is not converted by SoundFlow, the device does it for the hardware.
     /// With no sound, the default device is opened and muted: the track still plays on, in silence
     /// </summary>
-    internal static AudioPlaybackDevice CreateDevice(AudioFormat format)
+    public static AudioPlaybackDevice CreateDevice(AudioFormat format)
     {
         lock (Sync)
         {
