@@ -4,6 +4,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using MusicWaffle.Core.Audio.Output;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Settings;
@@ -22,7 +23,7 @@ internal partial class SettingsViewModel : ViewModelBase
     public IReadOnlyList<LanguageOption> Languages => LocalizationManager.Instance.AvailableLanguages;
     public IReadOnlyList<ThemeDefinition> Themes => ThemeEngine.AvailableThemes;
     public IReadOnlyList<TableRowDensity> TableRowDensities { get; } = Enum.GetValues<TableRowDensity>();
-    public IReadOnlyList<PlaybackDevice> AvailableDevices => AudioDeviceService.GetAvailableDevices();
+    public IReadOnlyList<PlaybackDevice> AvailableDevices { get; } = AudioDeviceService.GetAvailableDevices(); // the list is read once: every read asks the sound system
     public IReadOnlyList<PluginItemViewModel> Plugins { get; }
     public bool HasPlugins => Plugins.Count > 0;
     
@@ -43,7 +44,7 @@ internal partial class SettingsViewModel : ViewModelBase
         SelectedTheme = ThemeEngine.Current;
         SelectedLanguage = LocalizationManager.Instance.CurrentLanguageOption;
         
-        var device = AvailableDevices.FirstOrDefault(d => d.Index == Snapshot.Player.PlaybackDeviceIndex);
+        var device = AvailableDevices.FirstOrDefault(d => d.Id == Snapshot.Player.PlaybackDeviceId);
         if (device != null)
         {
             SelectedDevice = device;
@@ -51,8 +52,8 @@ internal partial class SettingsViewModel : ViewModelBase
         else
         {
             // something has gone wrong, device was lost -> reset to "none"
-            Snapshot.Player.PlaybackDeviceIndex = 0;
-            SelectedDevice = AvailableDevices.FirstOrDefault(x => x.Index == 0);
+            Snapshot.Player.PlaybackDeviceId = AudioHost.NoSoundId;
+            SelectedDevice = AvailableDevices.FirstOrDefault(x => x.Id == AudioHost.NoSoundId);
             
             Log.Write(LogType.INFO, "[SettingsViewModel] Unable to locate last used playback device, falling back to 'none'");
         }
@@ -62,7 +63,7 @@ internal partial class SettingsViewModel : ViewModelBase
     {
         if (Snapshot != null && value != null)
         {
-            Snapshot.Player.PlaybackDeviceIndex = value.Index;
+            Snapshot.Player.PlaybackDeviceId = value.Id;
         }
     }
 
@@ -86,7 +87,7 @@ internal partial class SettingsViewModel : ViewModelBase
     private void ApplySnapshot()
     {
         // we can't send 'Messages.PlaybackDeviceChanged' right away as the backend logic relies on "Live" value
-        var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceIndex != Snapshot.Player.PlaybackDeviceIndex;
+        var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceId != Snapshot.Player.PlaybackDeviceId;
         var densityChanged = _settingsService.Live.General.TableRowDensity != Snapshot.General.TableRowDensity;
         
         _settingsService.Apply(Snapshot, true, true, false);
@@ -118,7 +119,7 @@ internal partial class SettingsViewModel : ViewModelBase
         Snapshot.Player = defaults.Player;
         
         // we can't send 'Messages.PlaybackDeviceChanged' right away as the backend logic relies on "Live" value
-        var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceIndex != Snapshot.Player.PlaybackDeviceIndex;
+        var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceId != Snapshot.Player.PlaybackDeviceId;
         var densityChanged = _settingsService.Live.General.TableRowDensity != Snapshot.General.TableRowDensity;
         
         _settingsService.Apply(defaults, true, true, false);
@@ -127,7 +128,7 @@ internal partial class SettingsViewModel : ViewModelBase
         Snapshot = _settingsService.GetLiveSnapshot();
         SelectedTheme = Themes.FirstOrDefault(x => x.DisplayName == Snapshot.General.ThemeName);
         SelectedLanguage = Languages.FirstOrDefault(x => x.Code == Snapshot.General.LocaleCode);
-        SelectedDevice = AvailableDevices.FirstOrDefault(x => x.Index == Snapshot.Player.PlaybackDeviceIndex);
+        SelectedDevice = AvailableDevices.FirstOrDefault(x => x.Id == Snapshot.Player.PlaybackDeviceId);
         
         if (playDeviceChanged)
         {

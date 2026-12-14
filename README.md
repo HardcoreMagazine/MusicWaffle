@@ -241,8 +241,9 @@ Clean/delete the folder before you publish again, so no old files stay.
 
 - Either platform can be published from either OS.
   The first publish for each platform downloads that platform's .NET runtime. Later publishes use the local cache.
-- `-r` also selects the BASS libraries.
-  They come from `src/MusicWaffle.Core/runtimes/<platform>/native/`, and the build stops with "No BASS libraries for ..." when that folder is missing.
+- `-r` also selects the audio libraries (miniaudio and FFmpeg).
+  They come from the SoundFlow folder: `external/SoundFlow/Src/Backends/MiniAudio/runtimes/<platform>/native/` and `external/SoundFlow/Codecs/SoundFlow.Codecs.FFMpeg/runtimes/<platform>/native/`.
+  The build stops with "No miniaudio library for ..." or "No FFmpeg codec library for ..." when one of them is missing.
   Only `win-x64` and `linux-x64` are supported at this moment.
 - Linux files published on Windows lose the "executable" flag. After copying them to Linux, run `chmod +x MusicWaffle`.
 - Debug info is embedded in the DLLs: there are no `.pdb` files in the output.

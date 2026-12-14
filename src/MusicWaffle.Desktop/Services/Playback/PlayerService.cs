@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Output;
 using MusicWaffle.Core.Audio.Players;
 using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Core.Diagnostics;
@@ -61,7 +62,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     {
         SettingsService = settingsService;
         
-        _players = CreatePlayers(SettingsService.Live.Player.PlaybackDeviceIndex);
+        _players = CreatePlayers(SettingsService.Live.Player.PlaybackDeviceId);
         SetVolume();
         
         _timer.Tick += (_, _) => OnTick();
@@ -185,7 +186,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         _timer.Stop();
         ReleasePlayers();
         
-        _players = CreatePlayers(SettingsService.Live.Player.PlaybackDeviceIndex);
+        _players = CreatePlayers(SettingsService.Live.Player.PlaybackDeviceId);
         SetVolume();
         
         _player = ResolvePlayer(_activeItem);
@@ -243,25 +244,22 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     /// </summary>
     public void RefreshEffects()
     {
-        if (_players.TryGetValue(NavigationTarget.LocalComputer, out var player) && player is BassPlayer local)
+        if (_players.TryGetValue(NavigationTarget.LocalComputer, out var player) && player is SoundFlowPlayer local)
         {
             local.SetEffects(SettingsService.Live.Effects);
         }
     }
     
-    private Dictionary<NavigationTarget, IPlayer> CreatePlayers(int device)
+    private Dictionary<NavigationTarget, IPlayer> CreatePlayers(string? device)
     {
-        var local = new BassPlayer(device); // init BASS
+        AudioHost.DeviceId = device;
+        var local = new SoundFlowPlayer();
         local.SetEffects(SettingsService.Live.Effects); // load effects
         
-        var radio = new BassRadioPlayer(local); // streams run on the device initialized above
-        radio.NowPlayingChanged += value => Dispatcher.UIThread.Post(() => NowPlaying = value);
-        radio.StationNameChanged += value => Dispatcher.UIThread.Post(() => StreamName = value);
-        
+        // no radio player yet: radio stations do not play until streams move to SoundFlow
         return new Dictionary<NavigationTarget, IPlayer>
         {
             [NavigationTarget.LocalComputer] = local,
-            [NavigationTarget.OnlineRadio] = radio,
         };
     }
     
@@ -329,7 +327,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
                 if (_player.Duration > 0d && _player.Position >= _player.Duration)
                 {
                     // this is required as ATL.Track reports approximate "Duration" values (bad metadata, headers, etc.),
-                    // while BASS reads the file and reports back the real "Duration" value
+                    // while the decoder reads the file and reports back the real "Duration" value
                     OnItemEnded();
                 }
                 else
@@ -423,7 +421,8 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     
     /// <summary>
     /// Checks whether the playing file can still be read. If not, the playback is lost: it is stopped, logged and the user is told. 
-    /// If it can be read, nothing changes: the stall has another cause
+    /// If it can be read but the output device has stopped asking for sound, the device is gone: the playback is stopped and logged.
+    /// Otherwise nothing changes: the stall has another cause
     /// </summary>
     private async Task ConfirmLossAsync(Track track, string location)
     {
@@ -447,13 +446,31 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
                 }
                 else
                 {
-                    _stalledTicks = 0;
-                    _timer.Start();
+                    if (_player is SoundFlowPlayer { IsOutputLost: true } local)
+                    {
+                        OnOutputLost(local);
+                    }
+                    else
+                    {
+                        _stalledTicks = 0;
+                        _timer.Start();
+                    }
                 }
             }
             
             _checkingLoss = false;
         }
+    }
+    
+    /// <summary>
+    /// The output device stopped asking for sound (unplugged, switched off): playback is stopped and the device let go, 
+    /// so that the next Play opens the device that is there then, or plays in silence when it is not
+    /// </summary>
+    private void OnOutputLost(SoundFlowPlayer player)
+    {
+        Log.Write(LogType.ERROR, "[PlayerService] Playback stopped, the output device is gone");
+        Stop();
+        player.ReleaseOutput();
     }
     
     private void OnPlaybackLost(Track track, string location)
