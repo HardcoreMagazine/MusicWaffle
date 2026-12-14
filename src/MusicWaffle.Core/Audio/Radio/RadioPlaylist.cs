@@ -11,6 +11,15 @@ internal static partial class RadioPlaylist
 {
     private static readonly string[] Starts = ["[playlist]", "#EXTM3U", "<asx", "<?xml", "<?wpl", "<smil", "http://", "https://"];
     
+    [GeneratedRegex(@"^\s*File\d+\s*=\s*(\S.*?)\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PlsEntryRegex();
+    
+    [GeneratedRegex("""<ref\s[^>]*?href\s*=\s*["']([^"']+)["']""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AsxEntryRegex();
+    
+    [GeneratedRegex("""<media\s[^>]*?src\s*=\s*["']([^"']+)["']""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex WplEntryRegex();
+    
     /// <summary>
     /// Tells a playlist from a sound by the first bytes of the body: no sound starts like this
     /// </summary>
@@ -48,15 +57,6 @@ internal static partial class RadioPlaylist
         
         return addresses;
     }
-    
-    [GeneratedRegex(@"^\s*File\d+\s*=\s*(\S.*?)\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex PlsEntryRegex();
-    
-    [GeneratedRegex("""<ref\s[^>]*?href\s*=\s*["']([^"']+)["']""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex AsxEntryRegex();
-    
-    [GeneratedRegex("""<media\s[^>]*?src\s*=\s*["']([^"']+)["']""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex WplEntryRegex();
     
     private static IEnumerable<string> Matches(Regex regex, string text)
     {

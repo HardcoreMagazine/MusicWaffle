@@ -149,6 +149,9 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
         }
     }
     
+    [GeneratedRegex(@"\btype:\S*\s*", RegexOptions.IgnoreCase)]
+    private static partial Regex TypeTokenRegex();
+    
     public void SearchNow()
     {
         _ = RunAsync(0);
@@ -351,9 +354,6 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
         _snapshot = new SearchSnapshot(_playlistsDirectory);
         SearchNow();
     }
-    
-    [GeneratedRegex(@"\btype:\S*\s*", RegexOptions.IgnoreCase)]
-    private static partial Regex TypeTokenRegex();
     
     private void RemoveCondition(SearchConditionViewModel row)
     {
