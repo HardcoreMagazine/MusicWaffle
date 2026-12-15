@@ -177,6 +177,7 @@
   "Dialog_FileMissing": "File not found",
   "Dialog_PlaybackLost": "Playback stopped",
   "Dialog_UpdateAvailable": "Update available",
+  "Dialog_Warning": "Warning",
   
   "Action_SkipConfiguration": "Skip configuration",
   "Action_Confirm": "Confirm",
@@ -231,6 +232,7 @@
   "Message_ResetInterface": "Are you sure you want to reset user interface settings to default?",
   "Message_ResetAppSettings": "Are you sure you want to reset application settings to default?",
   "Message_ConfirmHotkeyOverride": "This key combination is already in use. Existing hotkey will be cleared.",
+  "Message_HotkeyReserved": "This key combination is reserved by the application and cannot be used as a hotkey.",
   "Message_ClearHotkey": "Clear Hotkey",
   "Message_PressKey": "Press any key...",
   "Message_Version": "Version",

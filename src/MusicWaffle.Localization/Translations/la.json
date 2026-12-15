@@ -177,6 +177,7 @@
   "Dialog_FileMissing": "Fasciculus non inventus",
   "Dialog_PlaybackLost": "Sonatio cessavit",
   "Dialog_UpdateAvailable": "Renovatio praesto est",
+  "Dialog_Warning": "Monitum",
   
   "Action_SkipConfiguration": "Configurationem omittere",
   "Action_Confirm": "Confirmare",
@@ -231,6 +232,7 @@
   "Message_ResetInterface": "Esne certus te optiones interfaciei ad praefinita restituere velle?",
   "Message_ResetAppSettings": "Esne certus te optiones programmatis ad praefinita restituere velle?",
   "Message_ConfirmHotkeyOverride": "Haec combinatio clavium iam in usu est. Clavis compendiaria exstans delebitur.",
+  "Message_HotkeyReserved": "Haec combinatio clavium a programmate reservata est et ut clavis compendiaria adhiberi non potest.",
   "Message_ClearHotkey": "Clavem compendiariam delere",
   "Message_PressKey": "Aliquam clavem preme...",
   "Message_Version": "Versio",
