@@ -23,6 +23,7 @@ internal partial class BodyViewModel : ViewModelBase,
     IRecipient<Messages.RadioStationsChanged>,
     IRecipient<Messages.LibraryChanged>,
     IRecipient<Messages.FolderContentChanged>,
+    IRecipient<Messages.RefreshRequested>,
     IRecipient<Messages.QueueRequest>,
     IRecipient<Messages.AlbumRatingChanged>,
     IRecipient<Messages.TrackMoved>
@@ -99,6 +100,25 @@ internal partial class BodyViewModel : ViewModelBase,
             if (ContentTable.Target == NavigationTarget.PlaylistExplorer)
             {
                 // a playlist was saved while the playlist table is open
+                _ = ShowAsync(NavigationTarget.PlaylistExplorer, () => LoadRows(NavigationTarget.PlaylistExplorer), ++_requestId);
+            }
+        }
+    }
+    
+    public void Receive(Messages.RefreshRequested message)
+    {
+        // the table lists what lies on the disk: it is read again, as when the user leaves the folder and comes back
+        if (ContentTable.Target == NavigationTarget.LocalComputer)
+        {
+            if (Navigation.Explorer.SelectedNode is { } node)
+            {
+                Navigation.Explorer.Refresh(node.FullPath);
+            }
+        }
+        else
+        {
+            if (ContentTable.Target == NavigationTarget.PlaylistExplorer)
+            {
                 _ = ShowAsync(NavigationTarget.PlaylistExplorer, () => LoadRows(NavigationTarget.PlaylistExplorer), ++_requestId);
             }
         }

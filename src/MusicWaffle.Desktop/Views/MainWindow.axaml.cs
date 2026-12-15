@@ -5,8 +5,10 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio.Models;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.ViewModels;
@@ -160,6 +162,9 @@ internal partial class MainWindow : Window
                 break;
             case HotkeyAction.ToggleRepeat:
                 vm.PlaybackControls.ToggleRepeatModeCommand.Execute(null);
+                break;
+            case HotkeyAction.Refresh:
+                WeakReferenceMessenger.Default.Send(new Messages.RefreshRequested());
                 break;
             case HotkeyAction.None:
             default:

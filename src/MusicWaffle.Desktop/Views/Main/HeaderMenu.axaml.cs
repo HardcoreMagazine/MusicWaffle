@@ -82,6 +82,11 @@ internal partial class HeaderMenu : UserControl
         }
     }
     
+    private void RefreshBtnOnClick(object? sender, RoutedEventArgs e)
+    {
+        WeakReferenceMessenger.Default.Send(new Messages.RefreshRequested());
+    }
+    
     private void SettingsBtnOnClick(object? sender, RoutedEventArgs e)
     {
         OpenSettings(false);

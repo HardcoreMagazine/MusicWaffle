@@ -93,6 +93,11 @@ internal static class Messages
     public sealed record FolderContentChanged(string Directory);
     
     /// <summary>
+    /// Table menu, Hotkey -> Body
+    /// </summary>
+    public sealed record RefreshRequested;
+    
+    /// <summary>
     /// Trimmer -> Player
     /// </summary>
     public sealed record PauseRequested;
