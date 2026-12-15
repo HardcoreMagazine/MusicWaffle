@@ -1,6 +1,7 @@
 ﻿{
   "DockMenu_File": "_Fasciculus",
   "DockMenu_AddFilesToLibrary": "_Addere fasciculos ad bibliothecam...",
+  "DockMenu_Refresh": "_Renovare",
   "DockMenu_ScanFoldersForNewFiles": "_Perscrutari directoria pro fasciculis novis...",
   "DockMenu_Settings": "_Optiones",
   "DockMenu_Exit": "E_xire",

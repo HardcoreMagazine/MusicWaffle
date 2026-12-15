@@ -18,7 +18,7 @@
                         <MenuItem Header="{loc:Localize DockMenu_AddFilesToLibrary}"
                                   Click="AddFilesBtnOnClick"/>
                         
-                        <MenuItem Header="{loc:Localize Settings_Refresh}"
+                        <MenuItem Header="{loc:Localize DockMenu_Refresh}"
                                   Click="RefreshBtnOnClick"/>
                         
                         <MenuItem Header="{loc:Localize DockMenu_Settings}" 

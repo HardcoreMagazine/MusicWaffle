@@ -1,6 +1,7 @@
 ﻿{
   "DockMenu_File": "_File",
   "DockMenu_AddFilesToLibrary": "_Add Files to Library...",
+  "DockMenu_Refresh": "_Refresh",
   "DockMenu_ScanFoldersForNewFiles": "Scan _Folders for New Files...",
   "DockMenu_Settings": "_Settings",
   "DockMenu_Exit": "_Exit",
