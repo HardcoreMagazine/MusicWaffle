@@ -181,6 +181,7 @@
   "Action_SkipConfiguration": "Skip configuration",
   "Action_Confirm": "Confirm",
   "Action_Cancel": "Cancel",
+  "Action_Ok": "OK",
   "Action_Apply": "Apply",
   "Action_Reset": "Reset",
   "Action_Edit": "Edit",

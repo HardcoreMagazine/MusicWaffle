@@ -150,8 +150,8 @@ internal partial class ContentTable : UserControl
                     await ResolveMissingAsync(missing);
                     break;
                 case Playlist unreachable when _vm.IsUnreachable(unreachable):
-                    // none of its files is there: a notice only (either button just closes it), nothing is played
-                    await new Confirm("Dialog_FileMissing", "Message_PlaylistFilesMissing").ShowDialog<bool>(Root);
+                    // none of its files is there: a notice only, nothing is played
+                    await new Notice("Dialog_FileMissing", "Message_PlaylistFilesMissing").ShowDialog(Root);
                     break;
                 case Playlist playlist:
                     // a playlist is not a queue item: its tracks are
@@ -842,8 +842,8 @@ internal partial class ContentTable : UserControl
             }
             else
             {
-                // too short to trim: either button just closes the dialog
-                await new Confirm("Action_Trim", "Message_TrackTooShortToTrim").ShowDialog<bool>(Root);
+                // too short to trim: a notice only
+                await new Notice("Action_Trim", "Message_TrackTooShortToTrim").ShowDialog(Root);
             }
         }
     }

@@ -279,8 +279,8 @@ internal partial class Search : Window
                 }
                 break;
             case Playlist:
-                // none of its files is there: a notice only (either button just closes it), the playlist file is not in the library
-                await new Confirm("Dialog_FileMissing", "Message_PlaylistFilesMissing").ShowDialog<bool>(this);
+                // none of its files is there: a notice only, the playlist file is not in the library
+                await new Notice("Dialog_FileMissing", "Message_PlaylistFilesMissing").ShowDialog(this);
                 break;
             default:
                 break;

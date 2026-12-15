@@ -213,7 +213,7 @@ internal partial class MainWindow : Window
         if (!_playbackLostPending)
         {
             _playbackLostPending = true;
-            await new Confirm("Dialog_PlaybackLost", "Message_PlaybackLost").ShowDialog<bool>(this);
+            await new Notice("Dialog_PlaybackLost", "Message_PlaybackLost").ShowDialog(this);
             _playbackLostPending = false;
         }
     }
