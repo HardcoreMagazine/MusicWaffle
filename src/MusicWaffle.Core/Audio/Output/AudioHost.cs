@@ -31,7 +31,7 @@ public static class AudioHost
     public const string NoSoundId = "none";
     
     /// <summary>
-    /// Output device of the application (see OutputDevice.Id), null = the system default, NoSoundId = no sound.
+    /// Output device of the application (see OutputDevice.Id), null = whatever device the system uses by default, NoSoundId = no sound.
     /// A device that is not there any more means no sound too. Applies to outputs opened after the change
     /// </summary>
     public static string? DeviceId { get; set; }
@@ -50,7 +50,7 @@ public static class AudioHost
     private static MiniAudioEngine? _engine;
     
     /// <summary>
-    /// The devices that can play sound now. The one the system uses by default comes with a null id, it is the only one that follows the system
+    /// The devices that can play sound now
     /// </summary>
     public static IReadOnlyList<OutputDevice> GetDevices()
     {
@@ -67,7 +67,7 @@ public static class AudioHost
                 {
                     var isDefault = info.IsDefault && !defaultTaken;
                     defaultTaken |= isDefault;
-                    devices.Add(new OutputDevice(isDefault ? null : ReadId(info), info.Name));
+                    devices.Add(new OutputDevice(ReadId(info), info.Name, isDefault));
                 }
             }
             return devices;

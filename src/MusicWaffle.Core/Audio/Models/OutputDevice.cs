@@ -1,17 +1,22 @@
 ﻿namespace MusicWaffle.Core.Audio.Models;
 
 /// <summary>
-/// A sound output (speakers, headphones...) of the system.
-/// Id is null for the device the system uses by default: it follows the choice of the system
+/// A sound output (speakers, headphones...) of the system
 /// </summary>
 public sealed class OutputDevice
 {
-    public string? Id { get; }
+    public string Id { get; }
     public string Name { get; }
     
-    public OutputDevice(string? id, string name)
+    /// <summary>
+    /// Flag: the system uses this device by default now
+    /// </summary>
+    public bool IsDefault { get; }
+    
+    public OutputDevice(string id, string name, bool isDefault)
     {
         Id = id;
         Name = name;
+        IsDefault = isDefault;
     }
 }

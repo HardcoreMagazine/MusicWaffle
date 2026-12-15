@@ -40,9 +40,12 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
     /// </summary>
     public int EndLimit { get; set; } = -1;
     
+    // the sound begins and ends with a ramp of 1/100 of a second: a sound that starts or stops at once is heard as a click
+    private const int RampsPerSecond = 100;
     private readonly ISoundDecoder _decoder;
     private readonly Stream _stream;
     private readonly object _lock = new();
+    private int _rampedFrames = 0; // frames of the start ramp that are done: the open or the last seek restarts it
     
     private DecoderDataProvider(ISoundDecoder decoder, Stream stream)
     {
@@ -90,6 +93,10 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
             try
             {
                 var count = _decoder.Decode(buffer);
+                if (count > 0)
+                {
+                    Ramp(buffer[..count], count < buffer.Length);
+                }
                 Position += count;
                 PositionChanged?.Invoke(this, new PositionChangedEventArgs(Position));
                 return count;
@@ -114,6 +121,7 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
             }
             
             Position = offset;
+            _rampedFrames = 0;
             PositionChanged?.Invoke(this, new PositionChangedEventArgs(Position));
         }
     }
@@ -133,4 +141,47 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
     }
     
     private void OnEndOfStream(object? sender, EventArgs args) => EndOfStreamReached?.Invoke(this, args);
+    
+    /// <param name="samples">The samples that were read, they start at "Position"</param>
+    /// <param name="decoderEnded">Flag: the decoder had less to give than was asked: this is the end of the file</param>
+    private void Ramp(Span<float> samples, bool decoderEnded)
+    {
+        var channels = _decoder.Channels;
+        var rampFrames = Math.Max(1, _decoder.SampleRate / RampsPerSecond);
+        
+        // where the sound ends: the limit set for a part of the file, else the length of the file, else where the decoder ran out
+        var end = EndLimit >= 0 ? EndLimit : Length;
+        if (decoderEnded)
+        {
+            end = end > 0 ? Math.Min(end, Position + samples.Length) : Position + samples.Length;
+        }
+        
+        var inEndRamp = end > 0 && end - Position - samples.Length < rampFrames * channels;
+        if (_rampedFrames < rampFrames || inEndRamp)
+        {
+            for (var i = 0; i < samples.Length; i += channels)
+            {
+                var gain = 1f;
+                if (_rampedFrames < rampFrames)
+                {
+                    gain = (float)_rampedFrames / rampFrames;
+                    _rampedFrames++;
+                }
+                
+                if (end > 0)
+                {
+                    var framesLeft = (end - Position - i) / channels;
+                    if (framesLeft < rampFrames)
+                    {
+                        gain *= Math.Max(0, framesLeft) / (float)rampFrames;
+                    }
+                }
+                
+                for (var channel = 0; channel < channels && i + channel < samples.Length; channel++)
+                {
+                    samples[i + channel] *= gain;
+                }
+            }
+        }
+    }
 }
