@@ -17,6 +17,12 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
     
     public int Length => _decoder.Length;
     public bool CanSeek => _stream.CanSeek;
+    
+    /// <summary>
+    /// The file stays open while the sound plays: nobody else can write it. A small file is read into memory instead
+    /// </summary>
+    public bool HoldsFile => _stream is FileStream;
+    
     public SampleFormat SampleFormat => _decoder.SampleFormat;
     public int SampleRate => _decoder.SampleRate;
     public SoundFormatInfo? FormatInfo => null;
@@ -42,6 +48,8 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
     
     // the sound begins and ends with a ramp of 1/100 of a second: a sound that starts or stops at once is heard as a click
     private const int RampsPerSecond = 100;
+    // a file up to this size is read into memory at the open and closed at once: it can be saved or moved while it plays
+    private const long MaxMemoryBytes = 128L * 1024 * 1024;
     private readonly ISoundDecoder _decoder;
     private readonly Stream _stream;
     private readonly object _lock = new();
@@ -59,7 +67,7 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
     /// </summary>
     public static DecoderDataProvider Open(string path)
     {
-        var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 65536);
+        var stream = OpenStream(path);
         try
         {
             return new DecoderDataProvider(AudioHost.Engine.CreateDecoder(stream, out _), stream);
@@ -137,6 +145,31 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
                 _decoder.Dispose();
                 _stream.Dispose();
             }
+        }
+    }
+    
+    /// <summary>
+    /// A file up to the limit is read into memory and closed. A larger one is read from the disk as it plays: its stream holds the file
+    /// </summary>
+    private static Stream OpenStream(string path)
+    {
+        var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 65536);
+        try
+        {
+            Stream stream = file;
+            if (file.Length <= MaxMemoryBytes)
+            {
+                var data = new byte[file.Length];
+                file.ReadExactly(data);
+                stream = new MemoryStream(data, writable: false);
+                file.Dispose();
+            }
+            return stream;
+        }
+        catch
+        {
+            file.Dispose();
+            throw;
         }
     }
     

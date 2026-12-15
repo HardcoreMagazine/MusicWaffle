@@ -24,6 +24,12 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
                                 && _device != null 
                                 && Environment.TickCount64 - Volatile.Read(ref _lastRenderTick) > OutputLostMs;
     
+    /// <summary>
+    /// The file of the track that plays is open and can not be written.
+    /// A small file is read into memory and let go at the start
+    /// </summary>
+    public bool HoldsFile => _provider is { HoldsFile: true };
+    
     public PlaybackState State { get; private set; } = PlaybackState.Stopped;
     
     public double Position

@@ -164,9 +164,10 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         if (message.Begin)
         {
             // update begun
-            if (IsActiveTrack(message.Track))
+            if (IsActiveTrack(message.Track) && _player is not SoundFlowPlayer { HoldsFile: false })
             {
                 // the engine keeps the file open: release it, the position goes to the next start
+                // (a file that was read into memory is not held: it plays on)
                 _timer.Stop();
                 _player?.Stop();
             }
@@ -174,7 +175,10 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         else
         {
             // update finished
-            if (IsActiveTrack(message.Track) && _player != null && _activeItem != null && Playing)
+            // only a player that was stopped by "begun" starts again
+            if (IsActiveTrack(message.Track) 
+                && _player is { State: PlaybackState.Stopped } 
+                && _activeItem != null && Playing)
             {
                 Start(_player, _activeItem);
             }
