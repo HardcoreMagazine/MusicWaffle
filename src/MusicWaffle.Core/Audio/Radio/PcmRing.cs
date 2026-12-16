@@ -21,6 +21,20 @@ internal sealed class PcmRing
         }
     }
     
+    /// <summary>
+    /// How many samples were taken from the queue since it was created or cleared last
+    /// </summary>
+    public long Played
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _played;
+            }
+        }
+    }
+    
     // a waiting writer looks at its token this often
     private const int WaitMs = 100;
     private readonly float[] _data;
@@ -28,6 +42,7 @@ internal sealed class PcmRing
     private volatile bool _completed;
     private int _head;
     private int _count;
+    private long _played;
     
     public PcmRing(int capacity)
     {
@@ -79,6 +94,7 @@ internal sealed class PcmRing
             _data.AsSpan(0, count - first).CopyTo(destination[first..]);
             _head = (_head + count) % _data.Length;
             _count -= count;
+            _played += count;
             
             if (count > 0)
             {
@@ -87,6 +103,20 @@ internal sealed class PcmRing
         }
         
         return count;
+    }
+    
+    /// <summary>
+    /// Throws away what is in the queue (it was not played yet) and starts counting the played samples from 0. A writer that waits for room goes on
+    /// </summary>
+    public void Clear()
+    {
+        lock (_sync)
+        {
+            _head = 0;
+            _count = 0;
+            _played = 0;
+            Monitor.PulseAll(_sync);
+        }
     }
     
     public void Complete()

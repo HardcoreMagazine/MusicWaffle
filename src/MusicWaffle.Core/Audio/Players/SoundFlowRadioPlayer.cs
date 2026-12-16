@@ -5,7 +5,8 @@ using MusicWaffle.Core.Audio.Radio;
 namespace MusicWaffle.Core.Audio.Players;
 
 /// <summary>
-/// Plays online radio stations on the output device of AudioHost
+/// Plays online radio stations on the output device of AudioHost. The last minutes of the station are kept in memory:
+/// the player can be paused (the station goes on to be read) and moved back, up to the live edge
 /// </summary>
 public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
 {
@@ -13,20 +14,40 @@ public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
     public event Action<string?>? NowPlayingChanged;
     public event Action<string?>? StationNameChanged;
     
+    public const int MinBufferMinutes = 1;
+    public const int MaxBufferMinutes = 120;
+    public const int DefaultBufferMinutes = 5;
+    
     /// <summary>
     /// Connecting and buffering are "playing" too: "not yet" must not look like "stopped" to the owner
     /// </summary>
-    public PlaybackState State => _session is { IsActive: true } 
-        ? PlaybackState.Playing 
-        : PlaybackState.Stopped;
+    public PlaybackState State => _session switch
+    {
+        { IsActive: true, IsPaused: true } => PlaybackState.Paused,
+        { IsActive: true } => PlaybackState.Playing,
+        _ => PlaybackState.Stopped
+    };
     
     public double Duration => 0d; // livestream has no duration
     
+    /// <summary>
+    /// How much of the station is held now, in seconds (never more than the buffer minutes): the Position goes from minus this up to 0
+    /// </summary>
+    public double BufferedSeconds => _session?.BufferedSeconds ?? 0d;
+    
+    /// <summary>
+    /// 0 at the live edge, below 0 for the seconds that the sound is behind it. Set: moves the sound there (0 or above is the live edge)
+    /// </summary>
     public double Position
     {
-        get => 0d;
-        set { } // temporarily empty, in the future "seek" MAY be added
+        get => _session?.Position ?? 0d;
+        set => _session?.Seek(value);
     }
+    
+    /// <summary>
+    /// How much of the station is held at least (applies to the station that is played next). Kept between the limits
+    /// </summary>
+    public int BufferMinutes { get; set; } = DefaultBufferMinutes;
     
     private readonly object _lock = new();
     private volatile RadioSession? _session;
@@ -35,7 +56,7 @@ public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
     {
         Stop(); // one station at a time; also ends a connection still in flight
         
-        var session = new RadioSession(item.Location);
+        var session = new RadioSession(item.Location, TimeSpan.FromMinutes(Math.Clamp(BufferMinutes, MinBufferMinutes, MaxBufferMinutes)));
         
         // what an old session says late is not of interest
         session.NowPlayingChanged += value =>
@@ -60,9 +81,9 @@ public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
         session.Start();
     }
     
-    public void Pause() => Stop(); // live: no buffer to pause into (yet)
+    public void Pause() => _session?.Pause();
     
-    public void Resume() { }
+    public void Resume() => _session?.Resume();
     
     public void Stop()
     {

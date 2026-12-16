@@ -7,7 +7,8 @@ namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
 /// Feeds a SoundFlow player from the queue of a radio stream. Runs on the audio thread: it never waits for the network.
-/// When the queue runs dry the player gets silence, and sound comes back only after the queue filled up again (sound in crumbs is worse than a pause)
+/// When the queue runs dry the player gets silence, and sound comes back only after the queue filled up again (sound in crumbs is worse than a pause).
+/// While paused it gets silence as well, and the queue is left as it is
 /// </summary>
 internal sealed class RadioDataProvider : ISoundDataProvider
 {
@@ -22,10 +23,17 @@ internal sealed class RadioDataProvider : ISoundDataProvider
     public SoundFormatInfo? FormatInfo => null;
     public bool IsDisposed => _isDisposed;
     
+    public bool IsPaused
+    {
+        get => _isPaused;
+        set => _isPaused = value;
+    }
+    
     private readonly PcmRing _ring;
     private readonly AudioFormat _format;
     private readonly int _prebuffer;
     private volatile bool _isDisposed;
+    private volatile bool _isPaused;
     private bool _buffering = true;
     
     /// <param name="ring">The decoded sound</param>
@@ -44,7 +52,7 @@ internal sealed class RadioDataProvider : ISoundDataProvider
     public int ReadBytes(Span<float> buffer)
     {
         var read = 0;
-        if (!_isDisposed)
+        if (!_isDisposed && !_isPaused)
         {
             if (_buffering && (_ring.Count >= _prebuffer || _ring.IsCompleted))
             {

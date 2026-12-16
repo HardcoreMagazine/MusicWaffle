@@ -35,6 +35,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     
     [ObservableProperty] private bool _playing = false;
     [ObservableProperty] private double _position = 0d; // read-only for outsiders: use Seek()
+    [ObservableProperty] private double _bufferedSeconds = 0d; // a station: how much of it is held in memory (the length of the seek bar)
     [ObservableProperty] private double _volume;
     [ObservableProperty] private bool _muted;
     [ObservableProperty] private string? _nowPlaying; // live "artist - title" sent by the stream
@@ -95,7 +96,6 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         }
         else // false -> pause|stop
         {
-            _timer.Stop();
             if (_player?.State == PlaybackState.Playing)
             {
                 _player.Pause();
@@ -103,6 +103,12 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
             else
             {
                 _player?.Stop();
+            }
+            
+            // a paused station goes on to be buffered: its seek bar goes on as well
+            if (_player is not SoundFlowRadioPlayer { State: PlaybackState.Paused })
+            {
+                _timer.Stop();
             }
         }
     }
@@ -223,9 +229,17 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     
     public void Seek(double seconds)
     {
-        if (_player != null && _activeItem?.Duration > 0d)
+        // a file: its duration; a station: the part of it that is held in memory
+        var radio = _player as SoundFlowRadioPlayer;
+        var length = radio != null
+            ? radio.BufferedSeconds
+            : _activeItem?.Duration ?? 0d;
+        if (_player != null && length > 0d)
         {
-            seconds = Math.Clamp(seconds, 0d, _activeItem.Duration - 0.01d);
+            // a file is counted from its start, a station back from its live edge (0 is the live edge, the oldest part is minus its length)
+            seconds = radio != null
+                ? Math.Clamp(seconds, -length, 0d)
+                : Math.Clamp(seconds, 0d, length - 0.01d);
             if (_player.State is PlaybackState.Playing or PlaybackState.Paused)
             {
                 _player.Position = seconds;
@@ -240,6 +254,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         _timer.Stop();
         _player?.Stop();
         Position = 0d;
+        BufferedSeconds = 0d;
         Playing = false;
     }
     
@@ -295,6 +310,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         _timer.Stop();
         _player?.Stop();
         Position = 0d;
+        BufferedSeconds = 0d;
         
         _player = ResolvePlayer(item);
         _activeItem = _player != null ? item : null;
@@ -322,6 +338,10 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         {
             player.Position = Position; // seek called while stopped || carried over by SetDevice
         }
+        if (player is SoundFlowRadioPlayer radio)
+        {
+            radio.BufferMinutes = SettingsService.Live.Player.RadioBufferMinutes;
+        }
         player.Play(item);
     }
     
@@ -340,6 +360,8 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
                 }
                 else
                 {
+                    // the length of the bar of a station first: a position that is past the old length would be cut to it
+                    BufferedSeconds = (_player as SoundFlowRadioPlayer)?.BufferedSeconds ?? 0d;
                     Position = _player.Position;
                     if (_activeItem is Track { Data: { } data } track && IsStalled(_player))
                     {
@@ -370,6 +392,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         {
             _timer.Stop();
             Position = 0d;
+            BufferedSeconds = 0d;
             
             // live streams have no duration (end): an idle engine there is a dropped connection, not a finished item
             if (_activeItem != null && _activeItem.Duration > 0d)

@@ -1,0 +1,324 @@
+﻿using System.Diagnostics;
+
+namespace MusicWaffle.Core.Audio.Radio;
+
+/// <summary>
+/// The last minutes of a radio stream as they came from the server, not decoded: one thread appends, others read and wait for more.
+/// Time is the time the bytes arrived. A place to start decoding at is remembered for every second of it
+/// </summary>
+internal sealed class TimeShiftBuffer
+{
+    /// <summary>
+    /// The first byte that is still held
+    /// </summary>
+    public long StartOffset
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _firstChunk * ChunkBytes;
+            }
+        }
+    }
+    
+    /// <summary>
+    /// The count of the bytes that came: the next one gets this offset
+    /// </summary>
+    public long EndOffset
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _end;
+            }
+        }
+    }
+    
+    /// <summary>
+    /// The time (in seconds) of the oldest place a decoder can start at
+    /// </summary>
+    public double OldestTime
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _index.Count > 0 ? _index[0].Time : GetLiveTime();
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Now, or when the last bytes came, once the stream is over
+    /// </summary>
+    public double LiveTime
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return GetLiveTime();
+            }
+        }
+    }
+    
+    private const int ChunkBytes = 65536;
+    private const double IndexSeconds = 1d;
+    // a reader that waits for bytes looks at its token this often
+    private const int WaitMs = 100;
+    private readonly object _sync = new();
+    private readonly Dictionary<long, byte[]> _chunks = [];
+    private readonly List<(long Offset, double Time)> _index = [];
+    private readonly List<StreamHead> _heads = [];
+    private readonly double _windowSeconds;
+    private readonly Func<double> _clock;
+    private IStreamScanner? _scanner;
+    private bool _scannerChosen;
+    private byte[]? _spare; // the chunk that was dropped last: the next one is not allocated again
+    private long _firstChunk;
+    private long _end;
+    private bool _completed;
+    private double _lastArrival;
+    private double _lastEntry = double.NegativeInfinity;
+    
+    /// <param name="window">How much of the stream is held at least</param>
+    public TimeShiftBuffer(TimeSpan window) : this(window, StopwatchClock())
+    {
+    }
+    
+    // the clock is given from outside, so that the buffer can be tested without waiting
+    private TimeShiftBuffer(TimeSpan window, Func<double> clock)
+    {
+        _windowSeconds = window.TotalSeconds;
+        _clock = clock;
+    }
+    
+    /// <summary>
+    /// Adds bytes that came from the server. Drops what is older than the window
+    /// </summary>
+    public void Append(ReadOnlySpan<byte> data)
+    {
+        if (!data.IsEmpty)
+        {
+            lock (_sync)
+            {
+                var now = _clock();
+                var start = _end;
+                var copied = 0;
+                while (copied < data.Length)
+                {
+                    var number = _end / ChunkBytes;
+                    var inChunk = (int)(_end % ChunkBytes);
+                    if (!_chunks.TryGetValue(number, out var chunk))
+                    {
+                        chunk = _spare ?? new byte[ChunkBytes];
+                        _spare = null;
+                        _chunks[number] = chunk;
+                    }
+                    
+                    var count = Math.Min(ChunkBytes - inChunk, data.Length - copied);
+                    data.Slice(copied, count).CopyTo(chunk.AsSpan(inChunk));
+                    copied += count;
+                    _end += count;
+                }
+                
+                if (!_scannerChosen)
+                {
+                    _scanner = ChooseScanner(data);
+                    _scannerChosen = true;
+                }
+                
+                var place = _scanner?.Feed(data, start, _heads) ?? start;
+                _lastArrival = now;
+                if (place >= 0 && now - _lastEntry >= IndexSeconds)
+                {
+                    _index.Add((place, now));
+                    _lastEntry = now;
+                }
+                
+                Trim(now);
+                Monitor.PulseAll(_sync);
+            }
+        }
+    }
+    
+    /// <summary>
+    /// No more bytes will come
+    /// </summary>
+    public void Complete()
+    {
+        lock (_sync)
+        {
+            _completed = true;
+            Monitor.PulseAll(_sync);
+        }
+    }
+    
+    /// <summary>
+    /// Copies the bytes that follow the offset, and moves the offset past them. Waits when there are none yet.
+    /// Returns 0 when the stream is over, or when the token was cancelled
+    /// </summary>
+    public int Read(ref long offset, Span<byte> destination, CancellationToken token)
+    {
+        var count = 0;
+        lock (_sync)
+        {
+            var waiting = !destination.IsEmpty;
+            while (waiting && !token.IsCancellationRequested)
+            {
+                // what the offset points to is gone: go on with the oldest byte
+                offset = Math.Max(offset, _firstChunk * ChunkBytes);
+                if (offset < _end)
+                {
+                    var inChunk = (int)(offset % ChunkBytes);
+                    count = (int)Math.Min(Math.Min(destination.Length, ChunkBytes - inChunk), _end - offset);
+                    _chunks[offset / ChunkBytes].AsSpan(inChunk, count).CopyTo(destination);
+                    offset += count;
+                    waiting = false;
+                }
+                else
+                {
+                    if (_completed)
+                    {
+                        waiting = false;
+                    }
+                    else
+                    {
+                        Monitor.Wait(_sync, WaitMs);
+                    }
+                }
+            }
+        }
+        
+        return count;
+    }
+    
+    /// <summary>
+    /// Finds the place to start decoding at for a time: the last one that is not later (the oldest one for a time older than all of them).
+    /// False when there is none yet
+    /// </summary>
+    public bool TryFindStart(double time, out long offset, out double found)
+    {
+        lock (_sync)
+        {
+            var any = _index.Count > 0;
+            offset = 0;
+            found = 0d;
+            if (any)
+            {
+                var low = 0;
+                var high = _index.Count - 1;
+                while (low < high)
+                {
+                    var middle = (low + high + 1) / 2;
+                    if (_index[middle].Time <= time)
+                    {
+                        low = middle;
+                    }
+                    else
+                    {
+                        high = middle - 1;
+                    }
+                }
+                
+                offset = _index[low].Offset;
+                found = _index[low].Time;
+            }
+            
+            return any;
+        }
+    }
+    
+    /// <summary>
+    /// The head that belongs to the offset: the last one that starts at or before it. Null when there is none (yet)
+    /// </summary>
+    public StreamHead? HeadFor(long offset)
+    {
+        lock (_sync)
+        {
+            StreamHead? found = null;
+            for (var i = _heads.Count - 1; i >= 0 && found == null; i--)
+            {
+                if (_heads[i].Start <= offset)
+                {
+                    found = _heads[i];
+                }
+            }
+            
+            return found;
+        }
+    }
+    
+    private static Func<double> StopwatchClock()
+    {
+        var started = Stopwatch.GetTimestamp();
+        return () => Stopwatch.GetElapsedTime(started).TotalSeconds;
+    }
+    
+    // the scanner of a format that needs one: its first bytes tell which
+    private static IStreamScanner? ChooseScanner(ReadOnlySpan<byte> data)
+    {
+        IStreamScanner? scanner = null;
+        if (data.Length >= 4)
+        {
+            if (data[..4].SequenceEqual("OggS"u8))
+            {
+                scanner = new OggScanner();
+            }
+            else
+            {
+                if (data[..4].SequenceEqual("fLaC"u8))
+                {
+                    scanner = new FlacScanner();
+                }
+            }
+        }
+        
+        return scanner;
+    }
+    
+    private double GetLiveTime()
+    {
+        return _completed ? _lastArrival : _clock();
+    }
+    
+    // keeps the places that are not older than the window, and the one before them (so that the window is not shorter than it should be)
+    private void Trim(double now)
+    {
+        var limit = now - _windowSeconds;
+        var keep = 0;
+        while (keep + 1 < _index.Count && _index[keep + 1].Time <= limit)
+        {
+            keep++;
+        }
+        
+        if (keep > 0)
+        {
+            _index.RemoveRange(0, keep);
+        }
+        
+        if (_index.Count > 0)
+        {
+            var oldest = _index[0].Offset;
+            while (_firstChunk < oldest / ChunkBytes)
+            {
+                _spare = _chunks[_firstChunk];
+                _chunks.Remove(_firstChunk);
+                _firstChunk++;
+            }
+            
+            // the head of the oldest song is needed, the ones before it are not
+            var firstHead = 0;
+            while (firstHead + 1 < _heads.Count && _heads[firstHead + 1].Start <= oldest)
+            {
+                firstHead++;
+            }
+            if (firstHead > 0)
+            {
+                _heads.RemoveRange(0, firstHead);
+            }
+        }
+    }
+}

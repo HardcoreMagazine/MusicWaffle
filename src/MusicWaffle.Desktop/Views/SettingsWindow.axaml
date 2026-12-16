@@ -106,7 +106,7 @@
             
             <!-- PLAYER SETTINGS -->
             <TabItem Header="{loc:Localize Settings_Player}">
-                <Grid RowDefinitions="Auto,Auto,Auto">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto">
                     <CheckBox Grid.Row="0" 
                               Content="{loc:Localize Settings_SaveTimeOnShutdown}"
                               IsChecked="{Binding Snapshot.Player.SaveActiveTrackPlaytime, Mode=TwoWay}"/>
@@ -118,6 +118,18 @@
                     <CheckBox Grid.Row="2" 
                               Content="{loc:Localize Settings_RestartOnPreviousAfterX}" 
                               IsChecked="{Binding Snapshot.Player.RestartOnPreviousAfterXSeconds, Mode=TwoWay}"/>
+                    
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10">
+                        <TextBlock VerticalAlignment="Center" 
+                                   Text="{loc:Localize Settings_RadioBufferMinutes}"/>
+                        
+                        <NumericUpDown FormatString="0" 
+                                       ClipValueToMinMax="True" 
+                                       Minimum="1" 
+                                       Maximum="120" 
+                                       Increment="1" 
+                                       Value="{Binding Snapshot.Player.RadioBufferMinutes, Mode=TwoWay}"/>
+                    </StackPanel>
                 </Grid>
             </TabItem>
             

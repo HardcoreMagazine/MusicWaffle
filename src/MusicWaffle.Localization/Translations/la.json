@@ -130,6 +130,7 @@
   "Settings_SaveTimeOnShutdown": "Tempus sonationis elementi activi in clausura servare et restituere",
   "Settings_BeginPlaybackOnDPC": "Sonationem duplici pressione incipere",
   "Settings_RestartOnPreviousAfterX": "Pulsator 'Praecedens' sonationem de integro incipit post 20 s",
+  "Settings_RadioBufferMinutes": "Memoria radiophonii interretialis (minuta)",
   "Settings_TableRowDensity": "Densitas linearum tabulae",
   "Settings_TableRowDensitySparse": "Rara",
   "Settings_TableRowDensityDense": "Densa",

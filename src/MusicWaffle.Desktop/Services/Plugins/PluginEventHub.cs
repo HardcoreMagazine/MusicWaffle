@@ -66,7 +66,8 @@ internal sealed class PluginEventHub :
         {
             return PlaybackState.Playing;
         }
-        return _player.Position > 0d ? PlaybackState.Paused : PlaybackState.Stopped;
+        // a station that is paused is behind its live edge: its position is below 0
+        return _player.Position != 0d ? PlaybackState.Paused : PlaybackState.Stopped;
     }
     
     public void Receive(Messages.ActiveItemChanged message)

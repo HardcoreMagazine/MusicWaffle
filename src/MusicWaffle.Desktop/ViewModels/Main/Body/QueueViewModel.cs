@@ -35,7 +35,7 @@ internal partial class QueueViewModel : ViewModelBase,
     public event Action<SyncLyricLine>? ActiveLyricChanged;
     public ObservableCollection<QueueItem> Items { get; } = [];
     public int ActiveIndex => Active != null ? Items.IndexOf(Active) : -1;
-    public bool ActiveItemIsSeekable => ActiveItemDuration > 0d;
+    public bool ActiveItemIsSeekable => ActiveItemDuration > 0d || ActiveItemIsStation; // a station: inside what is held in memory
     public double TailDuration
     {
         get

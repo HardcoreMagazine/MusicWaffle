@@ -986,12 +986,12 @@ Reading needs `playback.read`, control needs `playback.control`.
 | `ActiveItem` | The item that is selected for playback, as `MediaItemInfo`. `null` when there is none |
 | `ActiveTrack` | The library data of the active item when it is a track |
 | `State` | `Stopped`, `Playing` or `Paused` (not playing, position not at the start) |
-| `Position` | Seconds |
+| `Position` | Seconds. For a station: 0 at the live edge, below 0 for the seconds behind it |
 | `Volume` | 0 to 100 |
 | `IsMuted` | Mute flag |
 | `PlayAsync()` | Starts or resumes the active item |
 | `PauseAsync()`, `StopAsync()` | Pause, or stop and go back to the start |
-| `SeekAsync(seconds)` | Moves inside the item. Not for a stream |
+| `SeekAsync(seconds)` | Moves inside the item. For a station: inside the part that is held in memory, as seconds from the live edge (0 is the live edge, minus the length that is held is the oldest part) |
 | `SetVolumeAsync(volume)`, `SetMutedAsync(muted)` | Volume and mute |
 | `PreviousAsync()`, `NextAsync()` | Like the buttons of the player |
 

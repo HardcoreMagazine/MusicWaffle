@@ -130,6 +130,7 @@
   "Settings_SaveTimeOnShutdown": "Save & restore playtime of current active item on shutdown",
   "Settings_BeginPlaybackOnDPC": "Begin playback on double-click",
   "Settings_RestartOnPreviousAfterX": "'Previous' button restarts the playback after 20s has passed",
+  "Settings_RadioBufferMinutes": "Online radio buffer (minutes)",
   "Settings_TableRowDensity": "Table row density",
   "Settings_TableRowDensitySparse": "Sparse",
   "Settings_TableRowDensityDense": "Dense",
