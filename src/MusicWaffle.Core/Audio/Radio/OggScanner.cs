@@ -1,4 +1,5 @@
 ﻿using System.Buffers.Binary;
+using MusicWaffle.Core.Audio.Models;
 
 namespace MusicWaffle.Core.Audio.Radio;
 

@@ -26,7 +26,7 @@ This guide starts off where the [quick start](PLUGIN-QUICKSTART.md) ends: you ha
 **[Part II. The API](#part-ii-the-api)** — What the context offers: one chapter for each service.
 
 - [5. The context](#5-the-context) — IPluginContext: everything the application gives to a plugin.
-- [6. Permissions](#6-permissions) — The seven permissions, what each one allows, and how to check them.
+- [6. Permissions](#6-permissions) — The eight permissions, what each one allows, and how to check them.
 - [7. Menus](#7-menus) — Where items can go, what they can do, and how they behave.
 - [8. The track editor](#8-the-track-editor) — Buttons that change what the user is editing, and checkboxes that pass a choice to the plugin.
 - [9. The settings page](#9-the-settings-page) — A settings page without any UI code, and stored values.
@@ -97,6 +97,7 @@ A plugin can:
 - show messages and questions ([10. Messages and questions](#10-messages-and-questions));
 - read the library ([11. The library](#11-the-library)), and read and write track files ([12. Track files](#12-track-files));
 - watch and control playback ([13. Playback and events](#13-playback-and-events)) and the queue ([14. The queue](#14-the-queue));
+- take a copy of the part of a radio station that the player holds in memory ([The radio buffer](#the-radio-buffer));
 - make web requests ([15. Web requests](#15-web-requests));
 - keep files in its data folder.
 
@@ -375,6 +376,7 @@ One chapter for each thing a plugin can use. They can be read in any order, so u
 | `Playback` | State and control of playback ([13. Playback and events](#13-playback-and-events)) | `playback.read`, `playback.control` |
 | `Events` | Playback and library events ([Events](#events)) | `playback.read` |
 | `Queue` | The queue ([14. The queue](#14-the-queue)) | `playback.read`, `queue.control` |
+| `Radio` | The part of the radio station that is held in memory ([The radio buffer](#the-radio-buffer)) | `radio.buffer` |
 
 Every service always exists. When the plugin has no permission for a call, that call throws `PluginPermissionException` ([6. Permissions](#6-permissions)). Reading the property is fine.
 
@@ -399,6 +401,7 @@ A permission is a word in the `permissions` list of `plugin.json`. The user sees
 | `playback.read` | The state of playback (`Playback.State`, `Position`, `Volume`, `IsMuted`, `ActiveItem`, `ActiveTrack`), all `Events`, and reading the queue (`Queue.GetItemsAsync`, `GetActiveIndexAsync`) |
 | `playback.control` | Play, pause, stop, seek, volume, mute, previous, next |
 | `queue.control` | Changing the queue: `PlayNowAsync`, `AddNextAsync`, `AddLastAsync`, `PlayAsync` |
+| `radio.buffer` | `Radio.BufferedSeconds` and `Radio.GetClipAsync`: the length of the part of the radio station that is held in memory, and a copy of it as MP3 |
 
 No permission is needed for `Settings`, `Menu`, `Editor`, `UI` and `Log`.
 
@@ -975,7 +978,7 @@ public static async Task ShowLyricsAsync(IPluginContext context, TrackInfo track
 
 ## 13. Playback and events
 
-*In this chapter:* [State and control](#state-and-control) · [Events](#events)
+*In this chapter:* [State and control](#state-and-control) · [Events](#events) · [The radio buffer](#the-radio-buffer)
 
 ### State and control
 
@@ -1044,6 +1047,45 @@ How handlers are called:
 - A handler that throws is logged and skipped. The next event still arrives.
 - Handlers are removed when the plugin stops.
 - A handler may run at the same time as a menu action or a settings change of the same plugin, so lock shared data ([17. Threading and timing](#17-threading-and-timing)).
+
+### The radio buffer
+
+While a radio station plays, the player keeps its last minutes in memory (the user decides how many: 1 to 120, in Settings). `Radio` tells how much that is, and writes a copy of the end of it to a stream as an MP3 file. Both need `radio.buffer`.
+
+| Member | What it is |
+|---|---|
+| `BufferedSeconds` | How much of the station is held now, in seconds. 0 when no station plays |
+| `GetClipAsync(seconds, destination, progress, cancel)` | Writes the last `seconds` of what is held to `destination` as an MP3 file. Returns the length and the bitrate of what was written (`RadioClipInfo`) |
+
+```csharp
+public static async Task SaveLastMinutesAsync(IPluginContext context, string path, CancellationToken cancel)
+{
+    if (context.Radio.BufferedSeconds >= 1)
+    {
+        try
+        {
+            using (var file = new FileStream(path, FileMode.Create, FileAccess.Write))
+            {
+                var clip = await context.Radio.GetClipAsync(300, file, cancel: cancel);
+                context.Log.Info($"Saved {clip.Seconds:0} seconds at {clip.BitRate} kbps");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            File.Delete(path); // what was written is not complete
+        }
+    }
+}
+```
+
+How the clip is made:
+
+- A station that sends MP3 is copied as it came: nothing is encoded twice. Any other station (AAC, Ogg, FLAC and so on) is decoded and encoded as MP3, at the bitrate it was sent with (rounded to one that MP3 has), but at 320 kbps at most.
+- `seconds` that are more than the station holds give what it holds. A clip starts up to a second before the time asked for, at a place where the stream can be started: `Seconds` of the result is the real length.
+- The part that is written is kept in memory until the call ends, even when the buffer moves on meanwhile. A long clip of a station that is also playing therefore needs a little more memory for as long as it takes. The playback goes on, and several clips can be written at the same time.
+- `destination` is not closed. A stream that can seek (a `FileStream`) gets the length written into the file, any other gets a file that has no length in it, which players still play.
+- `progress` gets numbers from 0 to 1 on any thread, and 1 when everything is written.
+- It fails with `InvalidOperationException` when no station plays, or when less than a second is held, and with `ArgumentOutOfRangeException` when `seconds` is 0 or below. A call that was cancelled throws `OperationCanceledException`, and the plugin being stopped cancels it. What was written is not complete in that case.
 
 ---
 
@@ -1848,7 +1890,7 @@ The application log is the first place to look. Every line of a plugin starts wi
 
 ## A. API at a glance
 
-*In this chapter:* [Core](#core) · [IPluginMenu](#ipluginmenu) · [IPluginEditor](#iplugineditor) · [IEditorSession](#ieditorsession) · [IPluginSettings](#ipluginsettings) · [IPluginUI](#ipluginui) · [IPluginLibrary](#ipluginlibrary) · [IPluginTracks](#iplugintracks) · [IPluginPlayback](#ipluginplayback) · [IPluginEvents](#ipluginevents) · [IPluginQueue](#ipluginqueue) · [IPluginHTTP](#ipluginhttp) · [IPluginLog](#ipluginlog) · [Data types: menus](#data-types-menus) · [Data types: track editor](#data-types-track-editor) · [Data types: settings](#data-types-settings) · [Data types: tracks and library](#data-types-tracks-and-library) · [Data types: playback](#data-types-playback) · [Data types: web requests](#data-types-web-requests)
+*In this chapter:* [Core](#core) · [IPluginMenu](#ipluginmenu) · [IPluginEditor](#iplugineditor) · [IEditorSession](#ieditorsession) · [IPluginSettings](#ipluginsettings) · [IPluginUI](#ipluginui) · [IPluginLibrary](#ipluginlibrary) · [IPluginTracks](#iplugintracks) · [IPluginPlayback](#ipluginplayback) · [IPluginEvents](#ipluginevents) · [IPluginQueue](#ipluginqueue) · [IPluginRadio](#ipluginradio) · [IPluginHTTP](#ipluginhttp) · [IPluginLog](#ipluginlog) · [Data types: menus](#data-types-menus) · [Data types: track editor](#data-types-track-editor) · [Data types: settings](#data-types-settings) · [Data types: tracks and library](#data-types-tracks-and-library) · [Data types: playback](#data-types-playback) · [Data types: web requests](#data-types-web-requests)
 
 The contracts as they are in `MusicWaffle.Plugins.dll`, with the comments taken out. The explanations are in the chapters of [Part II. The API](#part-ii-the-api). One more type is not listed: `PluginPermissionException`, thrown for a missing permission, with the missing name in its `Permission` property ([Rules for permissions](#rules-for-permissions)).
 
@@ -1876,6 +1918,7 @@ public interface IPluginContext
     public IPluginTracks Tracks { get; }
     public IPluginPlayback Playback { get; }
     public IPluginQueue Queue { get; }
+    public IPluginRadio Radio { get; }
     public IPluginSettings Settings { get; }
     public IPluginMenu Menu { get; }
     public IPluginEditor Editor { get; }
@@ -1898,6 +1941,7 @@ public static class PluginPermission
     public const string PlaybackRead = "playback.read";
     public const string PlaybackControl = "playback.control";
     public const string QueueControl = "queue.control";
+    public const string RadioBuffer = "radio.buffer";
     public static IReadOnlyList<string> All { get; } =
     [
         Network,
@@ -1906,7 +1950,8 @@ public static class PluginPermission
         TracksWrite,
         PlaybackRead,
         PlaybackControl,
-        QueueControl
+        QueueControl,
+        RadioBuffer
     ];
 }
 ```
@@ -2047,6 +2092,16 @@ public interface IPluginQueue
     public Task AddNextAsync(MediaItemInfo item);
     public Task AddLastAsync(MediaItemInfo item);
     public Task PlayAsync(IReadOnlyList<MediaItemInfo> items, int startIndex = 0);
+}
+```
+
+### IPluginRadio
+
+```csharp
+public interface IPluginRadio
+{
+    public double BufferedSeconds { get; }
+    public Task<RadioClipInfo> GetClipAsync(double seconds, Stream destination, IProgress<double>? progress = null, CancellationToken cancel = default);
 }
 ```
 
@@ -2359,6 +2414,12 @@ public enum PlaybackState
     Stopped,
     Playing,
     Paused
+}
+
+public sealed class RadioClipInfo
+{
+    public required double Seconds { get; init; }
+    public required int BitRate { get; init; }
 }
 ```
 

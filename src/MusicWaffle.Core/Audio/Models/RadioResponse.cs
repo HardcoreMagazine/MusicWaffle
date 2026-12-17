@@ -1,6 +1,6 @@
 ﻿using System.Net.Sockets;
 
-namespace MusicWaffle.Core.Audio.Radio;
+namespace MusicWaffle.Core.Audio.Models;
 
 /// <summary>
 /// The answer of a radio server: its headers, and the body that follows them (the sound)

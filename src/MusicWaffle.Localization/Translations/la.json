@@ -404,5 +404,6 @@
   "PluginPermission_tracks_write": "Fasciculos cantuum mutare (tesserae, verba, imagines)",
   "PluginPermission_playback_read": "Videre quid sonetur",
   "PluginPermission_playback_control": "Sonationem regere",
-  "PluginPermission_queue_control": "Ordinem mutare"
+  "PluginPermission_queue_control": "Ordinem mutare",
+  "PluginPermission_radio_buffer": "Partem stationis radiophonicae in memoria servatam legere"
 }

@@ -1,4 +1,4 @@
-﻿namespace MusicWaffle.Core.Audio.Radio;
+﻿namespace MusicWaffle.Core.Audio.Models;
 
 /// <summary>
 /// Follows the bytes of a stream as they arrive: finds the places where a decoder can start, and the heads it needs there

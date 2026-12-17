@@ -81,6 +81,16 @@ public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
         session.Start();
     }
     
+    /// <summary>
+    /// Blocking, call from a background thread. Writes the last seconds of the station that are held (all of them, when there are less) as an MP3 stream.
+    /// Gives the length and the bitrate (kilobits per second) of what was written. Throws when no station is played or nothing of it is held yet
+    /// </summary>
+    public RadioClipResult WriteClip(double seconds, Stream destination, IProgress<double>? progress, CancellationToken token)
+    {
+        var session = _session ?? throw new InvalidOperationException("No station is playing");
+        return session.WriteClip(seconds, destination, progress, token);
+    }
+    
     public void Pause() => _session?.Pause();
     
     public void Resume() => _session?.Resume();

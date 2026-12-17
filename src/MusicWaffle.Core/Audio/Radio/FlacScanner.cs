@@ -1,4 +1,6 @@
-﻿namespace MusicWaffle.Core.Audio.Radio;
+﻿using MusicWaffle.Core.Audio.Models;
+
+namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
 /// Reads the start of a FLAC stream: the marker and the blocks of metadata that follow it are its head (a decoder needs them to know

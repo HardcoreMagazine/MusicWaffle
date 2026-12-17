@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using MusicWaffle.Core.Audio.Models;
 
 namespace MusicWaffle.Core.Audio.Radio;
 
@@ -70,8 +71,9 @@ internal sealed class TimeShiftBuffer
     private const int WaitMs = 100;
     private readonly object _sync = new();
     private readonly Dictionary<long, byte[]> _chunks = [];
-    private readonly List<(long Offset, double Time)> _index = [];
+    private readonly List<ArrivalMark> _index = [];
     private readonly List<StreamHead> _heads = [];
+    private readonly List<long> _holds = []; // the places that clips start at: the bytes from there on are not dropped until the clip is done
     private readonly double _windowSeconds;
     private readonly Func<double> _clock;
     private IStreamScanner? _scanner;
@@ -134,7 +136,7 @@ internal sealed class TimeShiftBuffer
                 _lastArrival = now;
                 if (place >= 0 && now - _lastEntry >= IndexSeconds)
                 {
-                    _index.Add((place, now));
+                    _index.Add(new ArrivalMark(place, now));
                     _lastEntry = now;
                 }
                 
@@ -251,6 +253,37 @@ internal sealed class TimeShiftBuffer
         }
     }
     
+    /// <summary>
+    /// Takes the last seconds of what is held (all of it, when it is less): keeps them, and the head of the stream that belongs to their start,
+    /// from being dropped until the hold is released. Null when there is nothing yet
+    /// </summary>
+    public BufferHold? TryHoldLast(double seconds)
+    {
+        lock (_sync)
+        {
+            BufferHold? held = null;
+            var live = GetLiveTime();
+            if (TryFindStart(live - seconds, out var start, out var found))
+            {
+                _holds.Add(start);
+                held = new BufferHold(start, _end, live - found);
+            }
+            
+            return held;
+        }
+    }
+    
+    /// <summary>
+    /// Lets go of what TryHoldLast kept. It is dropped by the next Append, when it is older than the window
+    /// </summary>
+    public void Release(BufferHold hold)
+    {
+        lock (_sync)
+        {
+            _holds.Remove(hold.Start);
+        }
+    }
+    
     private static Func<double> StopwatchClock()
     {
         var started = Stopwatch.GetTimestamp();
@@ -302,16 +335,17 @@ internal sealed class TimeShiftBuffer
         if (_index.Count > 0)
         {
             var oldest = _index[0].Offset;
-            while (_firstChunk < oldest / ChunkBytes)
+            var needed = _holds.Count > 0 ? Math.Min(oldest, _holds.Min()) : oldest;
+            while (_firstChunk < needed / ChunkBytes)
             {
                 _spare = _chunks[_firstChunk];
                 _chunks.Remove(_firstChunk);
                 _firstChunk++;
             }
             
-            // the head of the oldest song is needed, the ones before it are not
+            // the head of the oldest song that is kept is needed, the ones before it are not
             var firstHead = 0;
-            while (firstHead + 1 < _heads.Count && _heads[firstHead + 1].Start <= oldest)
+            while (firstHead + 1 < _heads.Count && _heads[firstHead + 1].Start <= needed)
             {
                 firstHead++;
             }

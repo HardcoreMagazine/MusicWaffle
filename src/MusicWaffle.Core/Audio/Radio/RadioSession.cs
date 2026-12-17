@@ -1,4 +1,5 @@
-﻿using MusicWaffle.Core.Diagnostics;
+﻿using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Diagnostics;
 using SoundFlow.Codecs.FFMpeg;
 using SoundFlow.Enums;
 using SoundFlow.Interfaces;
@@ -97,7 +98,7 @@ internal sealed class RadioSession
     private readonly CancellationTokenSource _cancel = new();
     private readonly object _lock = new();
     // the titles that came with the stream, with the place of the sound they belong to
-    private readonly List<(long Offset, string? Title)> _titles = [];
+    private readonly List<TitleMark> _titles = [];
     private volatile bool _finished;
     private volatile bool _paused;
     private volatile bool _live = true; // the sound follows the live edge: since the start or since a seek to it, and not paused since
@@ -207,6 +208,15 @@ internal sealed class RadioSession
         }
     }
     
+    /// <summary>
+    /// Blocking, call from a background thread. Writes the last seconds of the station that are held as an MP3 stream, see RadioClip. Throws when there is nothing held yet
+    /// </summary>
+    public RadioClipResult WriteClip(double seconds, Stream destination, IProgress<double>? progress, CancellationToken token)
+    {
+        var buffer = _buffer ?? throw new InvalidOperationException("The station is not connected yet");
+        return new RadioClip(_openDecoder).Write(buffer, seconds, destination, progress, token);
+    }
+    
     private static ISoundDecoder OpenDecoder(Stream stream, Action<string> onTags)
     {
         var decoder = new FFmpegDecoder(stream, AudioFormat.DvdHq);
@@ -260,10 +270,10 @@ internal sealed class RadioSession
     {
         try
         {
-            var found = Open();
-            if (found != null)
+            var response = Open(out var prefix);
+            if (response != null)
             {
-                Listen(found.Value.Response, found.Value.Prefix);
+                Listen(response, prefix);
             }
         }
         catch (Exception ex)
@@ -281,12 +291,13 @@ internal sealed class RadioSession
         }
     }
     
-    // tries the address, then the ones its playlists list, until a station answers. The sound is not read yet
-    private (RadioResponse Response, byte[] Prefix)? Open()
+    // tries the address, then the ones its playlists list, until a station answers. Gives the answer and the first bytes of its sound (the prefix)
+    private RadioResponse? Open(out byte[] prefix)
     {
         var addresses = new Queue<string>();
         addresses.Enqueue(_url);
-        (RadioResponse Response, byte[] Prefix)? found = null;
+        RadioResponse? found = null;
+        prefix = [];
         var attempts = 0;
         while (found == null && addresses.Count > 0 && attempts < MaxAttempts && !_cancel.IsCancellationRequested)
         {
@@ -298,10 +309,10 @@ internal sealed class RadioSession
                 response = RadioHttp.Open(address, _cancel.Token);
                 Publish(response);
                 
-                var prefix = ReadPrefix(response.Body);
-                if (RadioPlaylist.IsPlaylist(prefix))
+                var first = ReadPrefix(response.Body);
+                if (RadioPlaylist.IsPlaylist(first))
                 {
-                    var entries = RadioPlaylist.Parse(ReadPlaylist(response.Body, prefix), response.Address);
+                    var entries = RadioPlaylist.Parse(ReadPlaylist(response.Body, first), response.Address);
                     if (entries.Count == 0)
                     {
                         Log.Write(LogType.ERROR, $"[RadioSession] No station address in the playlist '{address}' (HLS streams are not supported)");
@@ -315,7 +326,8 @@ internal sealed class RadioSession
                 }
                 else
                 {
-                    found = (response, prefix);
+                    found = response;
+                    prefix = first;
                 }
             }
             catch (Exception ex)
@@ -578,7 +590,7 @@ internal sealed class RadioSession
     {
         lock (_lock)
         {
-            _titles.Add((buffer.EndOffset, RadioTitle.FromIcy(metadata)));
+            _titles.Add(new TitleMark(buffer.EndOffset, RadioTitle.FromIcy(metadata)));
             
             // the title of what is not held any more is not needed, but the last one of it: it is the title of the oldest sound
             while (_titles.Count > 1 && _titles[1].Offset <= buffer.StartOffset)

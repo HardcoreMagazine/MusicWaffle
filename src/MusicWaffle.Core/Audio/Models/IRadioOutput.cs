@@ -1,4 +1,4 @@
-﻿namespace MusicWaffle.Core.Audio.Radio;
+﻿namespace MusicWaffle.Core.Audio.Models;
 
 /// <summary>
 /// Where the sound of a radio stream goes. Disposing it stops the sound and lets go of the device

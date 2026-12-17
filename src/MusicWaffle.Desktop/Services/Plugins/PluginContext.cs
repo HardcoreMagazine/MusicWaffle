@@ -21,6 +21,7 @@ internal sealed class PluginContext : IPluginContext, IDisposable
     public PluginSettingsService HostSettings => _settings;
     public IReadOnlySet<string> Permissions => _permissions.Granted;
     public IPluginEvents Events => _events;
+    public IPluginRadio Radio => _radio;
     public IPluginSettings Settings => _settings;
     public IPluginMenu Menu => _menu;
     public IPluginEditor Editor => _editor;
@@ -38,6 +39,7 @@ internal sealed class PluginContext : IPluginContext, IDisposable
     
     private readonly PluginPermissions _permissions;
     private readonly PluginEvents _events;
+    private readonly PluginRadioService _radio;
     private readonly PluginSettingsService _settings;
     private readonly PluginMenu _menu;
     private readonly PluginEditor _editor;
@@ -63,6 +65,7 @@ internal sealed class PluginContext : IPluginContext, IDisposable
         Queue = new PluginQueueService(host, _permissions);
         
         _events = new PluginEvents(host.Events, _permissions, Log);
+        _radio = new PluginRadioService(host, _permissions);
         _settings = new PluginSettingsService(dataFolder, Log);
         _menu = new PluginMenu(manifest.ID, Log);
         _editor = new PluginEditor(manifest.ID, Log);
@@ -80,6 +83,7 @@ internal sealed class PluginContext : IPluginContext, IDisposable
         LanguageChanged = null;
         
         _events.Dispose();
+        _radio.Dispose();
         _menu.Dispose();
         _editor.Dispose();
         _ui.Dispose();

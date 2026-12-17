@@ -404,5 +404,6 @@
   "PluginPermission_tracks_write": "Change track files (tags, lyrics, pictures)",
   "PluginPermission_playback_read": "See what is playing",
   "PluginPermission_playback_control": "Control playback",
-  "PluginPermission_queue_control": "Change the queue"
+  "PluginPermission_queue_control": "Change the queue",
+  "PluginPermission_radio_buffer": "Read the buffered part of a radio station"
 }

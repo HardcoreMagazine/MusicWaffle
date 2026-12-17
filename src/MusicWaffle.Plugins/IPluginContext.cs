@@ -71,6 +71,11 @@ public interface IPluginContext
     public IPluginQueue Queue { get; }
     
     /// <summary>
+    /// Permission: radio.buffer
+    /// </summary>
+    public IPluginRadio Radio { get; }
+    
+    /// <summary>
     /// No permission needed: settings of the plugin itself
     /// </summary>
     public IPluginSettings Settings { get; }

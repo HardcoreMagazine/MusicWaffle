@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -247,6 +249,16 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
             // stopped: applied by Start()
             Position = seconds;
         }
+    }
+    
+    /// <summary>
+    /// Writes the last seconds of the station that plays (all that is held, when less) to the stream as MP3: on a thread of the pool.
+    /// Gives the length and the bitrate (kilobits per second) of what was written. Fails when no station is played or nothing of it is held yet
+    /// </summary>
+    public Task<RadioClipResult> WriteRadioClipAsync(double seconds, Stream destination, IProgress<double>? progress, CancellationToken token)
+    {
+        var radio = _player as SoundFlowRadioPlayer ?? throw new InvalidOperationException("No station is playing");
+        return Task.Run(() => radio.WriteClip(seconds, destination, progress, token), token);
     }
     
     public void Stop()

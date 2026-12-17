@@ -1,6 +1,7 @@
 ﻿using System.Net.Security;
 using System.Net.Sockets;
 using System.Text;
+using MusicWaffle.Core.Audio.Models;
 
 namespace MusicWaffle.Core.Audio.Radio;
 
@@ -81,7 +82,7 @@ internal static class RadioHttp
                 body.Write(Encoding.ASCII.GetBytes(request));
                 body.Flush();
                 
-                var (status, headers) = ReadHead(body);
+                var status = ReadHead(body, out var headers);
                 return new RadioResponse(status, address, headers, body, client);
             }
         }
@@ -92,7 +93,8 @@ internal static class RadioHttp
         }
     }
     
-    private static (int Status, Dictionary<string, string> Headers) ReadHead(Stream stream)
+    // gives the status of the answer, and the headers that follow it
+    private static int ReadHead(Stream stream, out Dictionary<string, string> headers)
     {
         var total = 0;
         var statusLine = ReadLine(stream, ref total);
@@ -102,7 +104,7 @@ internal static class RadioHttp
             throw new IOException($"Not a radio server, it answered '{statusLine}'");
         }
         
-        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var line = ReadLine(stream, ref total);
         while (line.Length > 0)
         {
@@ -114,7 +116,7 @@ internal static class RadioHttp
             line = ReadLine(stream, ref total);
         }
         
-        return (status, headers);
+        return status;
     }
     
     private static string ReadLine(Stream stream, ref int total)
