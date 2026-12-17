@@ -3,7 +3,7 @@
 /// <summary>
 /// A list to choose one entry from. The value is the "Value" of the chosen entry (a string)
 /// </summary>
-public sealed record ChoiceSetting : ValueSetting
+public sealed class ChoiceSetting : ValueSetting
 {
     public required IReadOnlyList<SettingChoice> Choices { get; init; }
     

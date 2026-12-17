@@ -3,7 +3,7 @@
 /// <summary>
 /// Anything the application can list or play: a track, a station, a playlist
 /// </summary>
-public sealed record MediaItemInfo
+public sealed class MediaItemInfo
 {
     public required MediaKind Kind { get; init; }
     

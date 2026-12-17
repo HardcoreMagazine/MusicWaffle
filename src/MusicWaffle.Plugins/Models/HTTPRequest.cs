@@ -3,7 +3,7 @@
 /// <summary>
 /// A web request. Only "http" and "https" addresses
 /// </summary>
-public sealed record HTTPRequest
+public sealed class HTTPRequest
 {
     public required string URL { get; init; }
     public HTTPMethod Method { get; init; } = HTTPMethod.Get;

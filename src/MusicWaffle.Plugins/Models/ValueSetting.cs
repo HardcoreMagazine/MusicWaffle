@@ -4,7 +4,7 @@
 /// A setting the user changes: its value is kept under the key ("IPluginSettings.Get" reads it).
 /// A change is saved at once, the page has no Apply button
 /// </summary>
-public abstract record ValueSetting : SettingItem
+public abstract class ValueSetting : SettingItem
 {
     /// <summary>
     /// Unique inside the plugin

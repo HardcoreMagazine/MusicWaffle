@@ -3,7 +3,7 @@
 /// <summary>
 /// A number box. The value is a double
 /// </summary>
-public sealed record NumberSetting : ValueSetting
+public sealed class NumberSetting : ValueSetting
 {
     public double Default { get; init; }
     public double Minimum { get; init; } = double.MinValue;

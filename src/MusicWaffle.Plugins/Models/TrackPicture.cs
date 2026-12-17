@@ -3,7 +3,7 @@
 /// <summary>
 /// A picture of a track file
 /// </summary>
-public sealed record TrackPicture
+public sealed class TrackPicture
 {
     public required PictureType Type { get; init; }
     

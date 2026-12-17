@@ -3,7 +3,7 @@
 /// <summary>
 /// A playlist file of the playlists folder
 /// </summary>
-public sealed record PlaylistInfo
+public sealed class PlaylistInfo
 {
     /// <summary>
     /// Full path of the playlist file

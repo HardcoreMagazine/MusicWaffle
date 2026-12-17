@@ -3,7 +3,7 @@
 /// <summary>
 /// A radio station of the library
 /// </summary>
-public sealed record RadioStationInfo
+public sealed class RadioStationInfo
 {
     public required int ID { get; init; }
     

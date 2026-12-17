@@ -4,7 +4,7 @@
 /// A track as the library knows it (a snapshot: it does not follow later changes).
 /// Text values are as they are in the tags: an empty text = no tag
 /// </summary>
-public sealed record TrackInfo
+public sealed class TrackInfo
 {
     /// <summary>
     /// Full path of the file

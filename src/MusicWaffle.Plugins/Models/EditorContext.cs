@@ -5,7 +5,7 @@ namespace MusicWaffle.Plugins.Models;
 /// <summary>
 /// What an action of the track editor works on
 /// </summary>
-public sealed record EditorContext
+public sealed class EditorContext
 {
     public required EditorSlot Slot { get; init; }
     

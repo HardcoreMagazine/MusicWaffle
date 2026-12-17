@@ -3,7 +3,7 @@
 /// <summary>
 /// What the menu was opened on
 /// </summary>
-public sealed record MenuContext
+public sealed class MenuContext
 {
     public required MenuSlot Slot { get; init; }
     

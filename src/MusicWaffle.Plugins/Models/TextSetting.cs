@@ -3,7 +3,7 @@
 /// <summary>
 /// A text box. The value is a string
 /// </summary>
-public sealed record TextSetting : ValueSetting
+public sealed class TextSetting : ValueSetting
 {
     public string Default { get; init; } = string.Empty;
     

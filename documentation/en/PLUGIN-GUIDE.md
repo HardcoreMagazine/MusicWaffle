@@ -1925,7 +1925,14 @@ public interface IPluginContext
     public IPluginUI UI { get; }
 }
 
-public sealed record PluginInfo(string ID, string Name, string Version, string Author, string Description);
+public sealed class PluginInfo
+{
+    public string ID { get; init; }
+    public string Name { get; init; }
+    public string Version { get; init; }
+    public string Author { get; init; }
+    public string Description { get; init; }
+}
 
 public static class PluginAPI
 {
@@ -2140,14 +2147,14 @@ public enum MenuSlot
     PluginsMenu
 }
 
-public sealed record MenuContext
+public sealed class MenuContext
 {
     public required MenuSlot Slot { get; init; }
     public IReadOnlyList<MediaItemInfo> Items { get; init; } = [];
     public IReadOnlyList<TrackInfo> Tracks { get; init; } = [];
 }
 
-public sealed record MenuItemDescriptor
+public sealed class MenuItemDescriptor
 {
     public required string ID { get; init; }
     public required string Text { get; init; }
@@ -2171,7 +2178,7 @@ public enum EditorSlot
     CoverArt
 }
 
-public sealed record EditorContext
+public sealed class EditorContext
 {
     public required EditorSlot Slot { get; init; }
     public required TrackInfo Track { get; init; }
@@ -2196,7 +2203,7 @@ public enum EditorField
     SyncedLyrics
 }
 
-public sealed record EditorActionDescriptor
+public sealed class EditorActionDescriptor
 {
     public required string ID { get; init; }
     public required string Text { get; init; }
@@ -2206,7 +2213,7 @@ public sealed record EditorActionDescriptor
     public int Order { get; init; }
 }
 
-public sealed record EditorToggleDescriptor
+public sealed class EditorToggleDescriptor
 {
     public required string ID { get; init; }
     public required string Text { get; init; }
@@ -2245,37 +2252,37 @@ public enum PictureType
 ### Data types: settings
 
 ```csharp
-public sealed record SettingsPage
+public sealed class SettingsPage
 {
     public required IReadOnlyList<SettingItem> Items { get; init; }
 }
 
-public abstract record SettingItem
+public abstract class SettingItem
 {
     public required string Label { get; init; }
     public string? Description { get; init; }
 }
 
-public sealed record HeadingSetting : SettingItem;
+public sealed class HeadingSetting : SettingItem {}
 
-public abstract record ValueSetting : SettingItem
+public abstract class ValueSetting : SettingItem
 {
     public required string Key { get; init; }
 }
 
-public sealed record ToggleSetting : ValueSetting
+public sealed class ToggleSetting : ValueSetting
 {
     public bool Default { get; init; }
 }
 
-public sealed record TextSetting : ValueSetting
+public sealed class TextSetting : ValueSetting
 {
     public string Default { get; init; } = string.Empty;
     public string? Placeholder { get; init; }
     public bool IsSecret { get; init; }
 }
 
-public sealed record NumberSetting : ValueSetting
+public sealed class NumberSetting : ValueSetting
 {
     public double Default { get; init; }
     public double Minimum { get; init; } = double.MinValue;
@@ -2284,19 +2291,19 @@ public sealed record NumberSetting : ValueSetting
     public int Decimals { get; init; }
 }
 
-public sealed record ChoiceSetting : ValueSetting
+public sealed class ChoiceSetting : ValueSetting
 {
     public required IReadOnlyList<SettingChoice> Choices { get; init; }
     public string Default { get; init; } = string.Empty;
 }
 
-public sealed record SettingChoice
+public sealed class SettingChoice
 {
     public required string Value { get; init; }
     public required string Label { get; init; }
 }
 
-public sealed record ButtonSetting : SettingItem
+public sealed class ButtonSetting : SettingItem
 {
     public required Func<Task> Execute { get; init; }
 }
@@ -2312,7 +2319,7 @@ public enum MediaKind
     Playlist
 }
 
-public sealed record MediaItemInfo
+public sealed class MediaItemInfo
 {
     public required MediaKind Kind { get; init; }
     public required string Location { get; init; }
@@ -2321,7 +2328,7 @@ public sealed record MediaItemInfo
     public double Duration { get; init; }
 }
 
-public sealed record TrackInfo
+public sealed class TrackInfo
 {
     public required string Location { get; init; }
     public string FileName { get; init; } = string.Empty;
@@ -2356,14 +2363,14 @@ public sealed record TrackInfo
     public DateTime AddedAt { get; init; }
 }
 
-public sealed record TrackDetails
+public sealed class TrackDetails
 {
     public required TrackInfo Info { get; init; }
     public string? UnsyncedLyrics { get; init; }
     public string? SyncedLyrics { get; init; }
 }
 
-public sealed record TrackChanges
+public sealed class TrackChanges
 {
     public string? Title { get; init; }
     public string? Artist { get; init; }
@@ -2384,20 +2391,20 @@ public sealed record TrackChanges
     public bool? IsFavorite { get; init; }
 }
 
-public sealed record TrackPicture
+public sealed class TrackPicture
 {
     public required PictureType Type { get; init; }
     public required byte[] Data { get; init; }
 }
 
-public sealed record PlaylistInfo
+public sealed class PlaylistInfo
 {
     public required string Location { get; init; }
     public string Title { get; init; } = string.Empty;
     public IReadOnlyList<MediaItemInfo> Entries { get; init; } = [];
 }
 
-public sealed record RadioStationInfo
+public sealed class RadioStationInfo
 {
     public required int ID { get; init; }
     public required string Location { get; init; }
@@ -2435,7 +2442,7 @@ public enum HTTPMethod
     Head
 }
 
-public sealed record HTTPRequest
+public sealed class HTTPRequest
 {
     public required string URL { get; init; }
     public HTTPMethod Method { get; init; } = HTTPMethod.Get;
