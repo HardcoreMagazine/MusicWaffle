@@ -128,7 +128,7 @@ jobs:
           set -euo pipefail
           data="$INSTALLER_ROOT/${{ matrix.folder }}/packages/com.musicwaffle.plugins/data/PluginsSetup"
           mkdir -p plugins-zip "$data"
-          for plugin in AutoTagger CoverArtFinder LyricsFinder; do
+          for plugin in AutoTagger CoverArtFinder LyricsFinder RadioExporter; do
             curl -fsSL "https://github.com/$PLUGINS_REPO/releases/latest/download/$plugin.zip" -o "plugins-zip/$plugin.zip"
             7z x "plugins-zip/$plugin.zip" -o"$data" -y > /dev/null
             test -f "$data/$plugin/plugin.json" || { echo "$plugin.zip has no $plugin/plugin.json"; exit 1; }

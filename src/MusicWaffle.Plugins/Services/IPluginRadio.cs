@@ -18,7 +18,7 @@ public interface IPluginRadio
     /// is where it was left: a stream that can seek gets the length written into the file.
     /// A station that sends MP3 is copied as it came. Any other (and an MP3 without a bitrate in its frames) is decoded and encoded again,
     /// at the bitrate of the station, and at 320 kbps when it is above that. The bitrate is rounded to one that MP3 has.
-    /// More seconds than are held give what is held. The part that is copied is kept in memory until the call ends, even when the buffer moves on.
+    /// More seconds than are held give what is held. The part that is written is kept in memory until the call ends, even when the buffer moves on.
     /// Runs on a thread of its own: the playback goes on. Several calls may run at the same time.
     /// Fails with InvalidOperationException when no station is played, or when less than a second is held;
     /// with ArgumentOutOfRangeException when "seconds" is 0 or below; with OperationCanceledException when cancelled or when the plugin is stopped

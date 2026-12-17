@@ -78,7 +78,7 @@
   "more.language.title": "Your language",
   "more.language.text": "Translations are plain JSON files. Add yours, no programming needed.",
   "more.plugins.title": "Plugins",
-  "more.plugins.text": "Add features and menu items. AutoTagger, CoverArtFinder and LyricsFinder are the official ones, off until you enable them.",
+  "more.plugins.text": "Add features and menu items. AutoTagger, CoverArtFinder, LyricsFinder and RadioExporter are the official ones, off until you enable them.",
   "privacy.eyebrow": "Privacy",
   "privacy.title": "Your music is your business.",
   "privacy.lead": "MusicWaffle does not know who you are.",
