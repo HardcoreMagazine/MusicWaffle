@@ -8,8 +8,8 @@
         <IsPackable>false</IsPackable>
         <Company>MusicWaffle</Company>
         <Product>MusicWaffle</Product>
-        <AssemblyVersion>2.5.1</AssemblyVersion>
-        <FileVersion>2.5.1</FileVersion>
+        <AssemblyVersion>2.5.2</AssemblyVersion>
+        <FileVersion>2.5.2</FileVersion>
         <ApplicationIcon>Assets\MusicWaffle-logo.ico</ApplicationIcon>
 
         <!-- the platforms the app is built for -->
@@ -56,6 +56,18 @@
     <Target Name="CheckSoundFlowNatives" BeforeTargets="BeforeBuild">
         <Error Condition="!Exists('$(MiniAudioNativeDir)')" Text="No miniaudio library for '$(RuntimeIdentifier)': $(MiniAudioNativeDir)" />
         <Error Condition="!Exists('$(FFmpegNativeDir)')" Text="No FFmpeg codec library for '$(RuntimeIdentifier)': $(FFmpegNativeDir)" />
+    </Target>
+
+    <!-- the SoundFlow projects copy their libraries of ALL platforms (runtimes\) and their XML help files into every project that references them; the lines above add only the libraries of this platform, so a publish drops the rest -->
+    <Target Name="TrimSoundFlowPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+        <PropertyGroup>
+            <SoundFlowFullDir>$([MSBuild]::NormalizeDirectory('$(SoundFlowDir)'))</SoundFlowFullDir>
+        </PropertyGroup>
+        <ItemGroup>
+            <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                                   Condition="$([System.String]::Copy('%(FullPath)').StartsWith('$(SoundFlowFullDir)', System.StringComparison.OrdinalIgnoreCase))
+                                              And ($([System.String]::Copy('%(RelativePath)').Replace('\', '/').StartsWith('runtimes/')) Or '%(Extension)' == '.xml')" />
+        </ItemGroup>
     </Target>
 
     <ItemGroup>
