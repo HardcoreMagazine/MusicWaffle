@@ -1,4 +1,4 @@
-﻿using MusicWaffle.Core.Audio.Models;
+﻿using MusicWaffle.Core.Audio.Models.Streams;
 using SoundFlow.Interfaces;
 
 namespace MusicWaffle.Core.Audio.Radio;

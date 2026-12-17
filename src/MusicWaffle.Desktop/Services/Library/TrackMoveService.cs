@@ -23,11 +23,11 @@ internal static class TrackMoveService
     /// <param name="resolve">Answers what to do with a name that is taken in the folder (see "FileMover")</param>
     /// <returns>Number of the tracks moved</returns>
     public static Task<int> MoveAsync(IReadOnlyList<Track> tracks, string directory, 
-        string playlistsDirectory, Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve)
+        string playlistsDirectory, Func<string, Task<CollisionAnswer>> resolve)
     {
         var items = tracks
             .Where(x => x.Data != null && !x.Inaccessible)
-            .Select(x => (Location: x.Data!.Location, Track: (Track?)x))
+            .Select(x => new MoveItem(x.Data!.Location, x))
             .ToList();
         return RunAsync(items, directory, playlistsDirectory, resolve);
     }
@@ -38,13 +38,8 @@ internal static class TrackMoveService
     /// </summary>
     /// <param name="resolve">Answers what to do with a name that is taken in the folder (see "FileMover")</param>
     /// <returns>Number of the files moved</returns>
-    public static async Task<int> MoveFilesAsync
-    (
-        IReadOnlyList<string> files, 
-        string directory, 
-        string playlistsDirectory, 
-        Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve
-    )
+    public static async Task<int> MoveFilesAsync(IReadOnlyList<string> files, string directory, string playlistsDirectory, 
+        Func<string, Task<CollisionAnswer>> resolve)
     {
         var known = new Dictionary<string, Track>(PathComparer);
         try
@@ -59,14 +54,14 @@ internal static class TrackMoveService
         
         var items = files
             .Distinct(PathComparer)
-            .Select(x => (Location: x, Track: (Track?)known.GetValueOrDefault(x)))
+            .Select(x => new MoveItem(x, known.GetValueOrDefault(x)))
             .ToList();
         return await RunAsync(items, directory, playlistsDirectory, resolve);
     }
     
     /// <param name="items">Where the file is and, when there is one, the track that is the file</param>
-    private static async Task<int> RunAsync(IReadOnlyList<(string Location, Track? Track)> items, 
-        string directory, string playlistsDirectory, Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve)
+    private static async Task<int> RunAsync(IReadOnlyList<MoveItem> items, string directory, 
+        string playlistsDirectory, Func<string, Task<CollisionAnswer>> resolve)
     {
         var mover = new FileMover(resolve);
         var moved = new List<Track>();
@@ -78,8 +73,10 @@ internal static class TrackMoveService
         try
         {
             // one by one: a name conflict is asked about in the middle of it
-            foreach (var (old, track) in items)
+            foreach (var item in items)
             {
+                var old = item.Location;
+                var track = item.Track;
                 var released = false;
                 var result = await mover.MoveAsync(old, directory, () =>
                 {

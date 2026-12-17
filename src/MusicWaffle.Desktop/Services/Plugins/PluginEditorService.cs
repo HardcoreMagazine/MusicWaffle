@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using MusicWaffle.Desktop.Models.Plugins;
 using MusicWaffle.Plugins.Models;
 using MusicWaffle.Plugins.Services;
 

@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using MusicWaffle.Core.Search;
+using MusicWaffle.Core.Search.Models;
+using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Services.GUI;
@@ -12,36 +13,36 @@ internal static class SearchOptionsService
     /// <summary>
     /// English field name -> localization key of its column header
     /// </summary>
-    private static readonly (string Field, string Key)[] FieldKeys =
+    private static readonly SearchFieldKey[] FieldKeys =
     [
-        ("title", "Common_Title"),
-        ("artist", "Common_SubTitle"),
-        ("albumartist", "Common_AlbumArtist"),
-        ("album", "Common_Album"),
-        ("composer", "Common_Composer"),
-        ("conductor", "Common_Conductor"),
-        ("publisher", "Common_Publisher"),
-        ("genre", "Common_Genre"),
-        ("comment", "Common_Comment"),
-        ("lyrics", "Common_Lyrics"),
-        ("filename", "Common_Filename"),
-        ("path", "Common_Location"),
-        ("codec", "Common_Codec"),
-        ("year", "Common_Year"),
-        ("number", "Common_Number"),
-        ("bitrate", "Common_Bitrate"),
-        ("samplerate", "Common_SampleRate"),
-        ("playcount", "Common_PlayCount"),
-        ("rating", "Common_TrackRating"),
-        ("albumrating", "Common_AlbumRating"),
-        ("duration", "Common_Duration"),
-        ("size", "Common_Size"),
-        ("added", "Common_AddedAt"),
-        ("modified", "Common_DateModified"),
-        ("created", "Common_DateCreated"),
-        ("lastplayed", "Common_LastPlayedAt"),
-        ("favorite", "Common_IsFavorite"),
-        ("items", "Common_ItemCount"),
+        new("title", "Common_Title"),
+        new("artist", "Common_SubTitle"),
+        new("albumartist", "Common_AlbumArtist"),
+        new("album", "Common_Album"),
+        new("composer", "Common_Composer"),
+        new("conductor", "Common_Conductor"),
+        new("publisher", "Common_Publisher"),
+        new("genre", "Common_Genre"),
+        new("comment", "Common_Comment"),
+        new("lyrics", "Common_Lyrics"),
+        new("filename", "Common_Filename"),
+        new("path", "Common_Location"),
+        new("codec", "Common_Codec"),
+        new("year", "Common_Year"),
+        new("number", "Common_Number"),
+        new("bitrate", "Common_Bitrate"),
+        new("samplerate", "Common_SampleRate"),
+        new("playcount", "Common_PlayCount"),
+        new("rating", "Common_TrackRating"),
+        new("albumrating", "Common_AlbumRating"),
+        new("duration", "Common_Duration"),
+        new("size", "Common_Size"),
+        new("added", "Common_AddedAt"),
+        new("modified", "Common_DateModified"),
+        new("created", "Common_DateCreated"),
+        new("lastplayed", "Common_LastPlayedAt"),
+        new("favorite", "Common_IsFavorite"),
+        new("items", "Common_ItemCount"),
     ];
     
     /// <summary>
@@ -57,7 +58,7 @@ internal static class SearchOptionsService
     /// </summary>
     public static string GetLabel(string field)
     {
-        var key = FieldKeys.FirstOrDefault(x => x.Field == field).Key;
+        var key = FieldKeys.FirstOrDefault(x => x.Field == field)?.Key;
         return key != null ? LocalizationManager.Instance[key] : field;
     }
     
@@ -86,8 +87,10 @@ internal static class SearchOptionsService
             return aliases;
         }
         
-        foreach (var (field, key) in FieldKeys)
+        foreach (var fieldKey in FieldKeys)
         {
+            var field = fieldKey.Field;
+            var key = fieldKey.Key;
             var label = LocalizationManager.Instance[key];
             var alias = string.Concat(label.Where(x => !char.IsWhiteSpace(x)));
             

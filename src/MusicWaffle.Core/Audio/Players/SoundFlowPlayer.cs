@@ -1,12 +1,13 @@
 ﻿using MusicWaffle.Core.Audio.Effects;
 using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Core.Audio.Output;
 using MusicWaffle.Core.Diagnostics;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Components;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
-using PlaybackState = MusicWaffle.Core.Audio.Models.PlaybackState;
+using PlaybackState = MusicWaffle.Core.Audio.Models.Playback.PlaybackState;
 
 namespace MusicWaffle.Core.Audio.Players;
 

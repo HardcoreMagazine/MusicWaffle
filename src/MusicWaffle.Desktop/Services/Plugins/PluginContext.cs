@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
+using MusicWaffle.Desktop.Models.Plugins;
 using MusicWaffle.Localization;
 using MusicWaffle.Plugins;
 using MusicWaffle.Plugins.Services;

@@ -1,4 +1,4 @@
-using MusicWaffle.Core.Search;
+using MusicWaffle.Core.Search.Models;
 
 namespace MusicWaffle.Desktop.Models.UI;
 

@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MusicWaffle.Core.Database.Library;
-using MusicWaffle.Core.Database.Preferences;
+using MusicWaffle.Core.Database.Models;
 
 namespace MusicWaffle.Core.Database;
 

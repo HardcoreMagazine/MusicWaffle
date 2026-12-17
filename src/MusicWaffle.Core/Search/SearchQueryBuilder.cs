@@ -1,3 +1,6 @@
+using MusicWaffle.Core.Search.Models;
+using MusicWaffle.Core.Search.Models.Builder;
+
 namespace MusicWaffle.Core.Search;
 
 /// <summary>
@@ -78,7 +81,7 @@ public static class SearchQueryBuilder
     /// Conditions top to bottom, each with the word that joins it to everything above it. Read strictly in that order:
     /// brackets are written wherever AND meets OR, so "A OR B AND C" means (A OR B) AND C
     /// </summary>
-    public static string Join(IReadOnlyList<(string Part, bool IsOr)> parts)
+    public static string Join(IReadOnlyList<SearchQueryPart> parts)
     {
         var text = string.Empty;
         string? last = null;
@@ -87,7 +90,7 @@ public static class SearchQueryBuilder
         {
             if (i == 0)
             {
-                text = parts[i].Part;
+                text = parts[i].Text;
                 continue;
             }
             
@@ -96,7 +99,7 @@ public static class SearchQueryBuilder
             {
                 text = $"({text})";
             }
-            text = $"{text} {word} {parts[i].Part}";
+            text = $"{text} {word} {parts[i].Text}";
             last = word;
         }
         

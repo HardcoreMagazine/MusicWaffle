@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
+using MusicWaffle.Desktop.Models.Plugins;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
 using MusicWaffle.Plugins;
@@ -285,7 +286,7 @@ internal sealed class PluginManager
         var minVersion = manifest.GetMinAppVersion();
         var unknownPermission = manifest.FindUnknownPermission();
         
-        // the API version is the major version of the application: a plugin of another one was built for other windows and menus
+        // a plugin of another API version was built for other windows and menus
         if (manifest.APIVersion != PluginAPI.Version)
         {
             reason = $"Plugin API {manifest.APIVersion}, but the application supports {PluginAPI.Version}";

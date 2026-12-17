@@ -1,4 +1,5 @@
-﻿using MusicWaffle.Core.Audio.Models;
+﻿using MusicWaffle.Core.Audio.Models.Clips;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Core.Audio.Output;
 using MusicWaffle.Core.Audio.Radio;
 

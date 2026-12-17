@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text.RegularExpressions;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Files;
 
 namespace MusicWaffle.Desktop.Services.Files;
 
@@ -41,7 +42,7 @@ internal static class LinuxTrash
             var fileMount = FindMount(folder);
             var homeMount = FindMount(ResolveFolder(GetDataHome()));
             
-            if (fileMount == null || homeMount == null || fileMount.Value.Device == homeMount.Value.Device)
+            if (fileMount == null || homeMount == null || fileMount.Device == homeMount.Device)
             {
                 // same drive as the home trash (or the drives are not known): a rename
                 MoveInto(homeTrash, file, file);
@@ -50,7 +51,7 @@ internal static class LinuxTrash
             else
             {
                 var onDrive = Path.Combine(folder, Path.GetFileName(file));
-                moved = TryMoveToDriveTrash(onDrive, fileMount.Value.MountPoint) || TryCopyToHomeTrash(file, homeTrash);
+                moved = TryMoveToDriveTrash(onDrive, fileMount.MountPoint) || TryCopyToHomeTrash(file, homeTrash);
             }
         }
         catch (Exception ex)
@@ -188,9 +189,9 @@ internal static class LinuxTrash
     /// of two mounts on the same place the later one
     /// </summary>
     /// <returns>Null when the mounts can not be read</returns>
-    private static (string Device, string MountPoint)? FindMount(string folder)
+    private static FolderMount? FindMount(string folder)
     {
-        (string Device, string MountPoint)? found = null;
+        FolderMount? found = null;
         
         try
         {
@@ -202,9 +203,9 @@ internal static class LinuxTrash
                     var mountPoint = MountEscape.Replace(fields[4], UnescapeMountPoint);
                     var prefix = mountPoint.EndsWith('/') ? mountPoint : mountPoint + "/";
                     var isInside = folder == mountPoint || folder.StartsWith(prefix, StringComparison.Ordinal);
-                    if (isInside && (found == null || mountPoint.Length >= found.Value.MountPoint.Length))
+                    if (isInside && (found == null || mountPoint.Length >= found.MountPoint.Length))
                     {
-                        found = (fields[2], mountPoint);
+                        found = new FolderMount(fields[2], mountPoint);
                     }
                 }
             }

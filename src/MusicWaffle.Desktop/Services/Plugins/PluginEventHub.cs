@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.Messaging;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.ViewModels.Main.Body;

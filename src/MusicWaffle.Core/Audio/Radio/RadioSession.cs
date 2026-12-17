@@ -1,4 +1,6 @@
-﻿using MusicWaffle.Core.Audio.Models;
+﻿using MusicWaffle.Core.Audio.Models.Clips;
+using MusicWaffle.Core.Audio.Models.Devices;
+using MusicWaffle.Core.Audio.Models.Streams;
 using MusicWaffle.Core.Diagnostics;
 using SoundFlow.Codecs.FFMpeg;
 using SoundFlow.Enums;

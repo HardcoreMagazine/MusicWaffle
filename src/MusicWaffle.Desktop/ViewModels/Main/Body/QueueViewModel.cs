@@ -8,9 +8,10 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using MusicWaffle.Core.Audio.Models;
-using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Audio.Models.Playback;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Files;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.Player.Lyrics;
@@ -1207,12 +1208,12 @@ internal partial class QueueViewModel : ViewModelBase,
     /// </summary>
     private async Task RemoveUnreachableAsync(IReadOnlyList<string> mounts)
     {
-        var affected = new List<(QueueItem Entry, string Location)>();
+        var affected = new List<ItemLocation<QueueItem>>();
         foreach (var entry in Items)
         {
             if (entry.Item is Track { Data: { } data } && DriveMonitorService.IsOn(data.Location, mounts))
             {
-                affected.Add((entry, data.Location));
+                affected.Add(new ItemLocation<QueueItem>(entry, data.Location));
             }
         }
         
@@ -1222,7 +1223,7 @@ internal partial class QueueViewModel : ViewModelBase,
             var lost = await Task.Run(() =>
             {
                 return affected
-                    .Where(x => !DriveMonitorService.IsReachable(x.Location)).Select(x => x.Entry)
+                    .Where(x => !DriveMonitorService.IsReachable(x.Location)).Select(x => x.Item)
                     .ToList();
             });
             

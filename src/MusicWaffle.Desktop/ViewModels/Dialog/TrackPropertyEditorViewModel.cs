@@ -332,11 +332,11 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     /// Tells the plugins what the user chose in their checkboxes (the changed ones), then rebuilds the buttons and checkboxes of
     /// the track if it is still shown: they follow the new state of the file and of the plugins. Runs when the window is closed too
     /// </summary>
-    private async Task CommitTogglesAsync(Track track, List<(PluginEditorToggleViewModel Toggle, bool Value)> changes)
+    private async Task CommitTogglesAsync(Track track, Dictionary<PluginEditorToggleViewModel, bool> changes)
     {
         if (changes.Count > 0)
         {
-            await Task.WhenAll(changes.Select(x => x.Toggle.CommitAsync(x.Value)));
+            await Task.WhenAll(changes.Select(x => x.Key.CommitAsync(x.Value)));
         }
         
         if (!IsReleased && ReferenceEquals(track, Track))
@@ -404,14 +404,13 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     /// <summary>
     /// The checkboxes of plugins the user changed, each with the state it has now
     /// </summary>
-    private List<(PluginEditorToggleViewModel Toggle, bool Value)> GetToggleChanges()
+    private Dictionary<PluginEditorToggleViewModel, bool> GetToggleChanges()
     {
         return PropertiesToggles
             .Concat(LyricsToggles)
             .Concat(CoverArtToggles)
             .Where(x => x.IsChanged)
-            .Select(x => (x, x.IsChecked))
-            .ToList();
+            .ToDictionary(x => x, x => x.IsChecked);
     }
     
     /// <summary>
@@ -420,11 +419,11 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     private Dictionary<PictureInfo.PIC_TYPE, byte[]?> GetPictureChanges()
     {
         var changes = new Dictionary<PictureInfo.PIC_TYPE, byte[]?>();
-        foreach (var (type, data) in _pictures)
+        foreach (var picture in _pictures)
         {
-            if (!_filePictures.TryGetValue(type, out var original) || !ReferenceEquals(original, data))
+            if (!_filePictures.TryGetValue(picture.Key, out var original) || !ReferenceEquals(original, picture.Value))
             {
-                changes[type] = data;
+                changes[picture.Key] = picture.Value;
             }
         }
         foreach (var type in _filePictures.Keys)

@@ -1,7 +1,8 @@
 ﻿using System.Globalization;
 using System.Text;
 using MusicWaffle.Core.Audio;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Playback;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Core.Diagnostics;
 
 namespace MusicWaffle.Core.Database.Library;

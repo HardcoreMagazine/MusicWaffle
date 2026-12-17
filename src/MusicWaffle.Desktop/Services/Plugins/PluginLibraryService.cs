@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.Services.Library;
 using MusicWaffle.Plugins;

@@ -4,8 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Messaging;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Files;
 using MusicWaffle.Desktop.Models.Messages;
@@ -77,12 +78,7 @@ internal static class PlaylistManagerService
     /// </summary>
     /// <param name="resolve">Answers what to do with a name that is taken in the folder (see "FileMover")</param>
     /// <returns>Number of the files moved</returns>
-    public static async Task<int> MoveFilesAsync
-    (
-        IReadOnlyList<string> files, 
-        string directory, 
-        Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve
-    )
+    public static async Task<int> MoveFilesAsync(IReadOnlyList<string> files, string directory, Func<string, Task<CollisionAnswer>> resolve)
     {
         var mover = new FileMover(resolve);
         var moved = 0;

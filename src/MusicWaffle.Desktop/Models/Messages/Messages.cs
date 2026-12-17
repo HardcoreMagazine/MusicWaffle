@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Desktop.Models.Player;
-using MusicWaffle.Desktop.Services.Plugins;
+using MusicWaffle.Desktop.Models.Plugins;
 
 namespace MusicWaffle.Desktop.Models.Messages;
 

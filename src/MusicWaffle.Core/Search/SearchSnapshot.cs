@@ -1,5 +1,7 @@
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Database.Models;
+using MusicWaffle.Core.Search.Models;
 
 namespace MusicWaffle.Core.Search;
 

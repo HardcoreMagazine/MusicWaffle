@@ -8,8 +8,8 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using ATL;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MusicWaffle.Core.Audio.Models;
-using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Audio.Models.Playback;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Player.Lyrics;
 using MusicWaffle.Desktop.Services.Files;
@@ -167,16 +167,16 @@ internal partial class Track : ObservableObject, IMediaItem
             // update pictures: only the changed types are touched, every other picture stays as ATL read it
             if (pictureChanges != null)
             {
-                foreach (var (type, data) in pictureChanges)
+                foreach (var change in pictureChanges)
                 {
                     // all pictures of the type go (the file may hold several), then the new one is written
-                    foreach (var old in atlTrack.EmbeddedPictures.Where(p => p.PicType == type).ToList())
+                    foreach (var old in atlTrack.EmbeddedPictures.Where(p => p.PicType == change.Key).ToList())
                     {
                         atlTrack.EmbeddedPictures.Remove(old);
                     }
-                    if (data != null)
+                    if (change.Value != null)
                     {
-                        atlTrack.EmbeddedPictures.Add(PictureInfo.fromBinaryData(data, type));
+                        atlTrack.EmbeddedPictures.Add(PictureInfo.fromBinaryData(change.Value, change.Key));
                     }
                 }
             }
@@ -284,25 +284,25 @@ internal partial class Track : ObservableObject, IMediaItem
         }
     }
     
-    private void Apply((TrackLyrics? Lyrics, byte[]? CoverArt)? restored)
+    private void Apply(RestoredTrackData? restored)
     {
         if (restored != null)
         {
-            Lyrics = restored.Value.Lyrics;
-            CoverArt = restored.Value.CoverArt;
+            Lyrics = restored.Lyrics;
+            CoverArt = restored.CoverArt;
             Inaccessible = false;
         }
     }
     
-    private static (TrackLyrics? Lyrics, byte[]? CoverArt)? ReadRestored(string location)
+    private static RestoredTrackData? ReadRestored(string location)
     {
-        (TrackLyrics? Lyrics, byte[]? CoverArt)? restored = null;
+        RestoredTrackData? restored = null;
         if (DriveMonitorService.IsReachable(location))
         {
             try
             {
                 var atlTrack = new ATL.Track(location);
-                restored = (GetLyricsFromFile(atlTrack), GetCoverArt(atlTrack));
+                restored = new RestoredTrackData(GetLyricsFromFile(atlTrack), GetCoverArt(atlTrack));
             }
             catch (Exception ex)
             {

@@ -31,7 +31,7 @@ internal static class DroppedFilesService
             try
             {
                 var items = source.TryGetFiles() ?? [];
-                return Classify(items.Select(x => (x.TryGetLocalPath(), x is IStorageFolder)).ToList());
+                return Classify(items.Select(x => new DroppedItem(x.TryGetLocalPath(), x is IStorageFolder)).ToList());
             }
             catch (Exception ex)
             {
@@ -42,13 +42,14 @@ internal static class DroppedFilesService
     }
     
     /// <param name="items">Local path (null when it is not a local item) and whether the item is a folder</param>
-    public static DroppedFiles Classify(IReadOnlyList<(string? Path, bool IsFolder)> items)
+    public static DroppedFiles Classify(IReadOnlyList<DroppedItem> items)
     {
         var kind = DroppedFileKind.None;
         var paths = new List<string>(items.Count);
-        foreach (var (path, isFolder) in items)
+        foreach (var item in items)
         {
-            var itemKind = path != null && !isFolder ? GetKind(path) : DroppedFileKind.None;
+            var path = item.Path;
+            var itemKind = path != null && !item.IsFolder ? GetKind(path) : DroppedFileKind.None;
             if (itemKind == DroppedFileKind.None || (kind != DroppedFileKind.None && kind != itemKind))
             {
                 // one item that does not fit refuses all of them

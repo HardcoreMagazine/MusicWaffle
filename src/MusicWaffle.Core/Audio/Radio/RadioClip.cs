@@ -1,4 +1,4 @@
-﻿using MusicWaffle.Core.Audio.Models;
+﻿using MusicWaffle.Core.Audio.Models.Clips;
 using SoundFlow.Enums;
 using SoundFlow.Interfaces;
 using SoundFlow.Structs;

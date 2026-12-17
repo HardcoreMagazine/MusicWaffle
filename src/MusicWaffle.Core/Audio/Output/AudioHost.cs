@@ -1,5 +1,5 @@
 ﻿using System.Runtime.InteropServices;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Devices;
 using MusicWaffle.Core.Diagnostics;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;

@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using MusicWaffle.Core.Database.Models;
 
 namespace MusicWaffle.Core.Database.Preferences;
 

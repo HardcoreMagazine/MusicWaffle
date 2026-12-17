@@ -1,7 +1,7 @@
 ﻿using System.Net.Security;
 using System.Net.Sockets;
 using System.Text;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Streams;
 
 namespace MusicWaffle.Core.Audio.Radio;
 

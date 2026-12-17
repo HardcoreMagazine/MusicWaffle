@@ -1,4 +1,7 @@
 using System.Text;
+using MusicWaffle.Core.Search.Models;
+using MusicWaffle.Core.Search.Models.Nodes;
+using MusicWaffle.Core.Search.Models.Tokens;
 
 namespace MusicWaffle.Core.Search;
 

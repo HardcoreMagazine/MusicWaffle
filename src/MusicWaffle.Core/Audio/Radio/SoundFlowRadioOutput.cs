@@ -1,4 +1,4 @@
-﻿using MusicWaffle.Core.Audio.Models;
+﻿using MusicWaffle.Core.Audio.Models.Devices;
 using MusicWaffle.Core.Audio.Output;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Components;

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
+using MusicWaffle.Core.Search.Models.Patterns;
 
 namespace MusicWaffle.Core.Search;
 

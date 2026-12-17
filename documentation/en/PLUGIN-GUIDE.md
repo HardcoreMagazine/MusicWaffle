@@ -315,7 +315,7 @@ Three numbers matter, and they are not the same thing.
 | Number | Whose | Meaning |
 |---|---|---|
 | `version` | yours | The version of your plugin. Free to choose |
-| `apiVersion` | the application's | The plugin API your plugin was built for. It equals the major version of the application. Application 1.x runs every plugin built for API 1 |
+| `apiVersion` | the application's | The plugin API your plugin was built for. It is NOT the application version. |
 | `minAppVersion` | yours | The oldest application that has everything you use |
 
 Inside one API version the contracts only grow: new services, members, permissions and menu slots appear, and nothing is changed or removed. So a plugin built today keeps working with later applications of the same API version. When you use something that was added later, set `minAppVersion`, and an older application will say so instead of failing in the middle of a call.

@@ -21,7 +21,7 @@ internal static class MoveDialogService
     /// <summary>
     /// A file of this name is in the folder already: replace it, skip the file or keep both (closing the window is "skip")
     /// </summary>
-    public static async Task<(FileCollision Choice, bool ApplyToAll)> AskAboutTakenNameAsync(Window owner, string fileName)
+    public static async Task<CollisionAnswer> AskAboutTakenNameAsync(Window owner, string fileName)
     {
         var dialog = new Choice
         (
@@ -41,6 +41,6 @@ internal static class MoveDialogService
             2 => FileCollision.KeepBoth,
             _ => FileCollision.Skip
         };
-        return (choice, dialog.ApplyToAll);
+        return new CollisionAnswer(choice, dialog.ApplyToAll);
     }
 }

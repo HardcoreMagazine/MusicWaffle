@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Clips;
+using MusicWaffle.Core.Audio.Models.Streams;
 
 namespace MusicWaffle.Core.Audio.Radio;
 

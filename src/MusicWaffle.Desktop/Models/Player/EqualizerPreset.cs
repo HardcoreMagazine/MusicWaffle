@@ -6,7 +6,7 @@ namespace MusicWaffle.Desktop.Models.Player;
 /// <summary>
 /// Ready-made band gains (dB) for the equalizer, in the order of "AudioEffects.Frequencies". The preamp is not part of it
 /// </summary>
-internal sealed record EqualizerPreset(string NameKey, double[] Gains)
+internal sealed class EqualizerPreset
 {
     public static IReadOnlyList<EqualizerPreset> All { get; } =
     [
@@ -25,5 +25,13 @@ internal sealed record EqualizerPreset(string NameKey, double[] Gains)
         new("Equalizer_Preset_Trading",       [ -8,  -4,   0,   2,   2,   0,  -3,  -4,  -3,  -5]),
     ];
     
+    public string NameKey { get; }
+    public double[] Gains { get; }
     public string Name => LocalizationManager.Instance[NameKey];
+    
+    public EqualizerPreset(string nameKey, double[] gains)
+    {
+        NameKey = nameKey;
+        Gains = gains;
+    }
 }
