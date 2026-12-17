@@ -695,6 +695,7 @@ context.Settings.SetPage(new SettingsPage
         new ToggleSetting { Key = "auto", Label = "Search automatically", Default = true },
         new TextSetting { Key = "name", Label = "Nickname", Placeholder = "optional" },
         new TextSetting { Key = "token", Label = "Access key", IsSecret = true },
+        new FolderSetting { Key = "folder", Label = "Folder for the files" },
         new NumberSetting { Key = "limit", Label = "Results", Default = 10, Minimum = 1, Maximum = 50 },
         new ChoiceSetting
         {
@@ -722,6 +723,7 @@ context.Settings.SetPage(new SettingsPage
 | `HeadingSetting` | A heading to group items. It has no key | nothing |
 | `ToggleSetting` | A check box | `bool` |
 | `TextSetting` | A text box. `Placeholder` is the hint, `IsSecret` hides the typing | `string` |
+| `FolderSetting` | A text box with a **Browse** button that opens the folder dialog of the application. `Placeholder` is the hint | `string` (the path) |
 | `NumberSetting` | A number, with `Minimum`, `Maximum`, `Step` and `Decimals` (digits after the point) | `double` |
 | `ChoiceSetting` | A drop-down. Each `SettingChoice` has a `Value` and a `Label` | `string` (the value) |
 | `ButtonSetting` | A button. `Execute` runs on a thread pool thread, a failure is logged | nothing |
@@ -731,6 +733,8 @@ Every item has a `Label` and an optional `Description`, the smaller text under i
 `Default` is what the control shows until the user changes it. `Settings.Get` does not know it, so pass the same default to `Get`, or the plugin and the user will see different values.
 
 `IsSecret` only hides the typing. The value is stored as plain text in the settings file, so do not treat it as protection.
+
+`FolderSetting` saves the user from typing a path. The path is not checked: the user may type anything, or empty the box. Check it before you use it (`Path.IsPathFullyQualified`), and create the folder when you need it.
 
 The page is shown while the plugin is running. A plugin that is not running has no page.
 
@@ -2280,6 +2284,12 @@ public sealed class TextSetting : ValueSetting
     public string Default { get; init; } = string.Empty;
     public string? Placeholder { get; init; }
     public bool IsSecret { get; init; }
+}
+
+public sealed class FolderSetting : ValueSetting
+{
+    public string Default { get; init; } = string.Empty;
+    public string? Placeholder { get; init; }
 }
 
 public sealed class NumberSetting : ValueSetting

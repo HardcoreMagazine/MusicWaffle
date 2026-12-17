@@ -1,7 +1,12 @@
-﻿using System.ComponentModel;
+﻿using System;
+using System.ComponentModel;
+using System.IO;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using MusicWaffle.Desktop.ViewModels;
+using MusicWaffle.Desktop.ViewModels.PluginSettings;
 using MusicWaffle.Localization;
 
 namespace MusicWaffle.Desktop.Views.Dialog;
@@ -12,6 +17,8 @@ namespace MusicWaffle.Desktop.Views.Dialog;
 /// </summary>
 internal partial class PluginSettings : Window
 {
+    private static readonly string HomeDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    
     private PluginSettings()
     {
         InitializeComponent();
@@ -49,6 +56,24 @@ internal partial class PluginSettings : Window
                     Close();
                 }
             });
+        }
+    }
+    
+    private async void BrowseFolderOnClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: PluginFolderItemViewModel item })
+        {
+            var options = new FolderPickerOpenOptions
+            {
+                Title = LocalizationManager.Instance["Dialog_SelectFolder"],
+                AllowMultiple = false,
+                SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Directory.Exists(item.Value) ? item.Value : HomeDir)
+            };
+            var results = await StorageProvider.OpenFolderPickerAsync(options);
+            if (results.Count > 0)
+            {
+                item.Value = results[0].Path.LocalPath;
+            }
         }
     }
 }

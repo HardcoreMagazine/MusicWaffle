@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:MusicWaffle.Desktop.ViewModels"
         xmlns:ps="clr-namespace:MusicWaffle.Desktop.ViewModels.PluginSettings"
+        xmlns:loc="clr-namespace:MusicWaffle.Localization;assembly=MusicWaffle.Localization"
         xmlns:pm="clr-namespace:MusicWaffle.Plugins.Models;assembly=MusicWaffle.Plugins"
         Width="500" 
         Height="550" 
@@ -46,6 +47,27 @@
                             <TextBox PasswordChar="{Binding PasswordChar}" 
                                      PlaceholderText="{Binding Placeholder}" 
                                      Text="{Binding Value, Mode=TwoWay}"/>
+                            
+                            <TextBlock Classes="font-s" 
+                                       TextWrapping="Wrap" 
+                                       IsVisible="{Binding HasDescription}" 
+                                       Text="{Binding Description}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                    
+                    <DataTemplate DataType="ps:PluginFolderItemViewModel">
+                        <StackPanel Orientation="Vertical" Margin="0,5">
+                            <TextBlock Text="{Binding Label}"/>
+                            
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <TextBox Grid.Column="0" 
+                                         PlaceholderText="{Binding Placeholder}" 
+                                         Text="{Binding Value, Mode=TwoWay}"/>
+                                
+                                <Button Grid.Column="1" 
+                                        Content="{loc:Localize Action_Browse}" 
+                                        Click="BrowseFolderOnClick"/>
+                            </Grid>
                             
                             <TextBlock Classes="font-s" 
                                        TextWrapping="Wrap" 
