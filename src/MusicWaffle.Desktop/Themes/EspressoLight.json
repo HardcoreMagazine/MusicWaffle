@@ -1,0 +1,12 @@
+﻿{
+  "Type" : "Light",
+  "DisplayName" : "Milky Espresso",
+  "TextForeground" : "#3A2D27",
+  "TextHighlightForeground" : "#1C1210",
+  "WindowBackground" : "#EFE6DD",
+  "NavPanelBackground" : "#E3D6CA",
+  "CentralTableBackground" : "#F8F3EE",
+  "StatusBarBackground" : "#E8DDD2",
+  "ActiveItemBackground" : "#F0884A",
+  "SelectedItemBackground" : "#E06A2C"
+}

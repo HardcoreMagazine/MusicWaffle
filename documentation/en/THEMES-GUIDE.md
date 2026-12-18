@@ -24,10 +24,12 @@ Open **Settings** and pick a theme in the theme list, then click "Apply" button.
 | Night (Default) | Dark | No. It is built into the app |
 | Day (Default) | Light | No. It is built into the app |
 | Espresso | Dark | Yes. It is a theme file |
-| Espresso (light version) | Light | Yes. It is a theme file |
-| SlateBlue | Dark | Yes. It is a theme file |
+| Milky Espresso | Light | Yes. It is a theme file |
+| Sage Paper | Light | Yes. It is a theme file |
+| Slate Blue | Dark | Yes. It is a theme file |
 
-The two built-in themes can only be changed by rebuilding the app. The three theme files are ordinary text files, see below.
+The built-in themes can only be changed by rebuilding the app. 
+Theme files are ordinary text files, see below.
 
 ## Where theme files are
 

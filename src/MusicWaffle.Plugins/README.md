@@ -13,7 +13,7 @@ Contracts may only grow within same major API version.
 - `PluginAPI.cs`: The version of the API
 - `PluginInfo.cs`: The description of a plugin, taken from its `plugin.json`
 - `PluginPermission.cs`, `PluginPermissionException.cs`: The permissions and the error for a missing one
-- `Services/`: Interfaces of what a plugin can use: menus, track editor, tracks, library, playback, queue, web requests, settings, messages, log, events
+- `Services/`: Interfaces of what a plugin can use: menus, track editor, tracks, library, playback, queue, radio buffer, web requests, settings, messages, log, events
 - `Models/`: The data types of the API
 
 

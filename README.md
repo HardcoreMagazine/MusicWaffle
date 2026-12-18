@@ -38,23 +38,43 @@
 >
 > SmartScreen may show "Windows protected your PC": click **More info**, then **Run anyway**.
 >
-> Smart App Control, if it is on, blocks unsigned apps and cannot allow just one: you can turn it off in Windows Security > App & browser control > Smart App Control settings.
+> Smart App Control, if it is on, blocks unsigned apps and cannot allow just one: you can turn it off 
+> in Windows Security > App & browser control > Smart App Control settings.
 
 </details>
 
 <details>
 <summary><b>Linux (64-bit) compatibility</b></summary>
 
-> Based on the official .NET 10 and Avalonia support lists.
+> **Works out of the box** on a regular desktop installation of:
 >
-> - **Supported:** Ubuntu 22.04 / 24.04 / 25.10 / 26.04 and flavors (Kubuntu, Xubuntu, ...), Debian 12 / 13, Fedora 42 / 43.
-> - **Likely works:** Linux Mint 21+, Pop!_OS 22.04+, RHEL / Rocky / AlmaLinux 9-10, openSUSE Leap 15.6 / 16, Arch-based (Arch, Manjaro, EndeavourOS, CachyOS), newer releases of the above, Ubuntu 20.04, Debian 11.
-> - **Likely doesn't work:** Alpine and other musl-based distributions, ARM and 32-bit systems, sessions without X11 or XWayland.
+> - Ubuntu 22.04 and newer (including flavors, e.g. Kubuntu, Xubuntu, ...), 
+>   Debian 12 / 13, Fedora 42 / 43, RHEL / Rocky / AlmaLinux 10, openSUSE Leap 15.6 / 16.
+> - Linux Mint 21+, Pop!_OS 22.04+, Arch-based (Arch, Manjaro, EndeavourOS, CachyOS).
 >
+> Other distributions need glibc 2.35 or newer.
+> Any modern desktop environment will do (KDE Plasma, GNOME, Xfce, Cinnamon, ...) with an X11 session or Wayland with XWayland.
 > The app is self-contained, so no .NET runtime installation is needed.
-> A regular desktop installation already has everything else.
-> Minimal installs may need these libraries: `libX11`, `libICE`, `libSM`, `libfontconfig`, `libasound` (ALSA), `libicu` (ICU), `libssl` (OpenSSL 3) and `libgssapi_krb5`, plus the `tzdata` and `ca-certificates` packages.
-> Needs glibc 2.27 or newer.
+>
+> A **minimal desktop** installation may be missing these libraries:
+> `libX11`, `libXcursor`, `libICE`, `libSM`, `libfontconfig`, `libpulse` (PulseAudio, PipeWire) or `libasound` (ALSA), 
+> `libicu` (ICU), `libssl` (OpenSSL 3) and `libgssapi_krb5`, plus the `tzdata` and `ca-certificates` packages.
+> Install what is missing with your package manager.
+>
+> Note: opening a link from the app needs a web browser, which is not part of every minimal desktop installation.
+>
+> **Older systems** (glibc older than 2.35: Ubuntu 20.04, Debian 11, RHEL / Rocky / AlmaLinux 8 and 9) 
+> and **musl-based systems** (Alpine) will need a different setup for the audio libraries of the app. Alternative options:
+>
+> - Upgrade to a newer release.
+> - Run the app in a container of a newer distribution, for example with Distrobox: it shares the display, the sound and the home folder with the host.
+> - Build `libminiaudio.so` and `libsoundflow-ffmpeg.so` for that system from the `Native` folder of the [SoundFlow fork](https://github.com/HardcoreMagazine/SoundFlow) 
+>   and replace the two files in the app folder. 
+>   Builds from other sources are not a replacement: the original SoundFlow libraries need the same glibc, 
+>   and its codec library lacks functions the app uses.
+>
+> **ARM and 32-bit systems** are not supported at the moment. 
+> Additional platforms may be added if there is demand: [open an issue](https://github.com/HardcoreMagazine/MusicWaffle/issues) to request one.
 
 </details>
 
