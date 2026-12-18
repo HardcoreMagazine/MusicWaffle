@@ -6,6 +6,7 @@
 // On Windows the removal needs administrator rights: the installer offers to restart elevated.
 
 var APP_NAME = "MusicWaffle";
+var REMOVAL_TIMEOUT_MS = 30000;
 
 function Controller()
 {
@@ -118,6 +119,19 @@ function restartAsAdministrator()
         "Start-Process -FilePath '" + path.replace(/\//g, "\\").replace(/'/g, "''") + "' -Verb RunAs"]);
 }
 
+// Windows: an exe can't delete itself while it runs. So purge deletes the app files and returns,
+// and a hidden script then deletes maintenancetool.exe and the install folder, about a second later.
+// The installer refuses a folder that still holds the tool ("already contains an installation"),
+// so wait until the folder is gone
+function waitForRemoval(folder)
+{
+    var deadline = new Date().getTime() + REMOVAL_TIMEOUT_MS;
+    while (installer.fileExists(folder) && new Date().getTime() < deadline)
+    {
+        installer.execute("powershell", ["-NoProfile", "-Command", "Start-Sleep 1"]);
+    }
+}
+
 function removeInstalledVersion()
 {
     if (!installer.isInstaller())
@@ -168,11 +182,16 @@ function removeInstalledVersion()
 
     var tool = maintenanceTool(folder);
     var purge = installer.execute(tool, ["purge", "--confirm-command"]);
+    var purged = purge && purge.length >= 2 && Number(purge[1]) === 0;
+    // Linux: the tool has removed itself and the folder before purge returns
+    if (purged && isWindows())
+    {
+        waitForRemoval(folder);
+    }
 
-    // success = exit code 0 and the app executable is gone. The maintenance tool itself is not
-    // checked, it can still exist after purge has finished (seen on Windows)
+    // success = exit code 0, and the app executable and the maintenance tool are gone
     var appFile = folder + "/" + APP_NAME + (isWindows() ? ".exe" : "");
-    if (!purge || purge.length < 2 || Number(purge[1]) !== 0 || installer.fileExists(appFile))
+    if (!purged || installer.fileExists(appFile) || installer.fileExists(tool))
     {
         QMessageBox.critical("musicwaffle.removeFailed", "The old version could not be removed",
             "MusicWaffle in " + folder + " could not be removed. Uninstall it manually, then start this installer again.",
