@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
 

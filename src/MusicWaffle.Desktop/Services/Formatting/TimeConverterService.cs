@@ -19,20 +19,21 @@ public static class TimeConverterService
     ];
     
     /// <summary>
-    /// Converts 'double' total seconds into 'h:mm:ss' | 'm:ss' string
+    /// Converts 'double' total seconds into 'h:mm:ss' | 'm:ss' string. A value below 0 (a place behind the live edge) gets a minus sign
     /// </summary>
     public static string DoubleToTimeString(double value)
     {
-        var ts = TimeSpan.FromSeconds(value);
+        var ts = TimeSpan.FromSeconds(Math.Abs(value));
+        var sign = value <= -1d ? "-" : string.Empty; // less than a second below 0 is "0:00", not "-0:00"
         if (ts.Days > 0)
         {
-            return ts.ToString(@"d\:hh\:mm\:ss");
+            return sign + ts.ToString(@"d\:hh\:mm\:ss");
         }
         if (ts.Hours > 0)
         {
-            return ts.ToString(@"h\:mm\:ss");
+            return sign + ts.ToString(@"h\:mm\:ss");
         }
-        return ts.ToString(@"m\:ss");
+        return sign + ts.ToString(@"m\:ss");
     }
 
     /// <summary>

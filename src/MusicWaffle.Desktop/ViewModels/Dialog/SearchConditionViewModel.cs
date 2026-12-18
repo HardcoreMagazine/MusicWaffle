@@ -5,6 +5,8 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicWaffle.Core.Search;
+using MusicWaffle.Core.Search.Models;
+using MusicWaffle.Core.Search.Models.Builder;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Localization;
 

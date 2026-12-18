@@ -88,3 +88,26 @@ Inside a type, in this order:
 - Build before you submit.
 - Explicitly state what you could not build / test / verify.
 - Changing the plugin API means updating the plugin guides.
+
+## Versioning
+
+The application version is `Major.Minor.Patch`. 
+It is set in `MusicWaffle.Desktop.csproj` (`AssemblyVersion` and `FileVersion`: the same number).
+
+| Part | Meaning |
+|---|---|
+| Major | A capital upgrade: switching from BASS to FOSS libraries, a GUI rework. Only a major version may raise the plugin API version (`PluginAPI.Version`) |
+| Minor | New features, minor GUI rework updates |
+| Patch | Bug fixes, small improvements, the tiniest GUI updates (recolor a button, move it 2 px left) |
+
+How the number changes:
+
+| Change | New version |
+|---|---|
+| New bug fix | Patch + 1 |
+| New feature | Minor + 1, patch is reset to 1 |
+| Major change (e.g. a new audio backend) | Major + 1, minor is reset to 0, patch to 1. If the plugin API was reworked, the API version goes up too |
+
+An update that holds a new feature and also bug fixes is best shipped as separate commits.
+
+An update that contains no fixes/logical changes/visual changes does not increase version (e.g. source dir re-structuration, documentation updates).

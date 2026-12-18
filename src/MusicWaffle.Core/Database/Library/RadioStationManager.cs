@@ -1,4 +1,6 @@
-﻿namespace MusicWaffle.Core.Database.Library;
+﻿using MusicWaffle.Core.Database.Models;
+
+namespace MusicWaffle.Core.Database.Library;
 
 public class RadioStationManager
 {

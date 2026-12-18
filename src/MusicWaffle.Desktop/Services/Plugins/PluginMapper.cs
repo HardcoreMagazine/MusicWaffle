@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ATL;
-using MusicWaffle.Core.Audio.Models;
-using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Audio.Models.Playback;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Plugins.Models;
 using Track = MusicWaffle.Desktop.Models.Player.Track;
 
@@ -172,12 +172,12 @@ internal static class PluginMapper
         }
         
         var result = new Dictionary<PictureInfo.PIC_TYPE, byte[]?>();
-        foreach (var (type, data) in pictures)
+        foreach (var picture in pictures)
         {
-            var atlType = ToATLPictureType(type);
+            var atlType = ToATLPictureType(picture.Key);
             if (atlType != PictureInfo.PIC_TYPE.Unsupported)
             {
-                result[atlType] = data;
+                result[atlType] = picture.Value;
             }
         }
         return result;

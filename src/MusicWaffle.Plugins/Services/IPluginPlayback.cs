@@ -23,7 +23,7 @@ public interface IPluginPlayback
     public PlaybackState State { get; }
     
     /// <summary>
-    /// Seconds. Permission: playback.read
+    /// Seconds. For a station: 0 at the live edge, below 0 for the seconds behind it. Permission: playback.read
     /// </summary>
     public double Position { get; }
     
@@ -53,7 +53,8 @@ public interface IPluginPlayback
     public Task StopAsync();
     
     /// <summary>
-    /// Moves inside the active item (not for a stream). Permission: playback.control
+    /// Moves inside the active item. For a station: inside the part of it that is held in memory, as seconds from the live edge
+    /// (0 is the live edge, minus the length that is held is the oldest part). Permission: playback.control
     /// </summary>
     public Task SeekAsync(double seconds);
     

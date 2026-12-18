@@ -16,5 +16,7 @@ Component.prototype.createOperations = function()
         component.addOperation("CopyDirectory", "@TargetDir@/PluginsSetup/CoverArtFinder", plugins + "/CoverArtFinder");
         component.addOperation("Mkdir", plugins + "/LyricsFinder", "UNDOOPERATION", "");
         component.addOperation("CopyDirectory", "@TargetDir@/PluginsSetup/LyricsFinder", plugins + "/LyricsFinder");
+        component.addOperation("Mkdir", plugins + "/RadioExporter", "UNDOOPERATION", "");
+        component.addOperation("CopyDirectory", "@TargetDir@/PluginsSetup/RadioExporter", plugins + "/RadioExporter");
     }
 }

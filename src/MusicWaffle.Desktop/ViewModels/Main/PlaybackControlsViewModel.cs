@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Desktop.Models.Messages;
@@ -14,7 +15,26 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
     public PlayerService Player { get; }
     public QueueViewModel Queue { get; }
     
+    /// <summary>
+    /// The start of the seek bar: 0 for a file. A station has no duration: its bar is the part of the stream that is held in memory,
+    /// counted back from the live edge, so its start is below 0
+    /// </summary>
+    public double SliderMinimum => Queue.ActiveItemIsStation ? -Math.Max(Player.BufferedSeconds, EmptyBarSeconds) : 0d;
+    
+    /// <summary>
+    /// The end of the seek bar: the duration of the item. For a station it is the live edge: 0
+    /// </summary>
+    public double SliderMaximum
+    {
+        get
+        {
+            var duration = Queue.Active?.Item.Duration ?? EmptyBarSeconds;
+            return Queue.ActiveItemIsStation ? 0d : duration;
+        }
+    }
+    
     [ObservableProperty] private double _sliderPosition = 0d; // avoid binding directly to Player.Position
+    private const double EmptyBarSeconds = 0.0001d; // never exactly 0: the bar is not empty when nothing plays
     private readonly SettingsService _settingsService;
     private bool _isSeeking = false;
     
@@ -30,6 +50,18 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
             if (e.PropertyName == nameof(Player.Position) && !_isSeeking)
             {
                 SliderPosition = Player.Position;
+            }
+            if (e.PropertyName == nameof(Player.BufferedSeconds))
+            {
+                OnPropertyChanged(nameof(SliderMinimum));
+            }
+        };
+        Queue.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Queue.Active))
+            {
+                OnPropertyChanged(nameof(SliderMinimum));
+                OnPropertyChanged(nameof(SliderMaximum));
             }
         };
     }

@@ -11,4 +11,6 @@ internal enum HotkeyAction
     ToggleMute,
     ToggleShuffle,
     ToggleRepeat,
+    
+    Refresh,
 }

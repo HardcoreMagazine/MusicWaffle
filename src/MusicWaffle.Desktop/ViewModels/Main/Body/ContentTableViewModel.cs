@@ -7,8 +7,8 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using MusicWaffle.Core.Audio.Models;
-using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Audio.Models.Playback;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Files;
 using MusicWaffle.Desktop.Models.Messages;
@@ -236,12 +236,12 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
     /// <returns>The tracks the trash could not take: they stay as they were (the file, the library entry, the row)</returns>
     public async Task<IReadOnlyList<Track>> DeleteFilesAsync(IReadOnlyList<Track> tracks, bool permanent)
     {
-        var targets = new List<(Track Track, string Location)>();
+        var targets = new List<ItemLocation<Track>>();
         foreach (var track in tracks)
         {
             if (track.Data != null)
             {
-                targets.Add((track, track.Data.Location));
+                targets.Add(new ItemLocation<Track>(track, track.Data.Location));
                 
                 // stop playback | clear active | remove from queue: the file has to be released first
                 WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(track));
@@ -249,12 +249,16 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
         }
         
         var locations = targets.Select(x => x.Location).ToList();
-        var (gone, notTrashed) = await Task.Run(() => DeleteLocations(locations, permanent));
+        var deletion = await Task.Run(() => DeleteLocations(locations, permanent));
+        var gone = deletion.Gone;
+        var notTrashed = deletion.NotTrashed;
         
         var deleted = new HashSet<IMediaItem>(ReferenceEqualityComparer.Instance);
         var kept = new List<Track>();
-        foreach (var (track, location) in targets)
+        foreach (var target in targets)
         {
+            var track = target.Item;
+            var location = target.Location;
             if (gone.Contains(location))
             {
                 try
@@ -326,7 +330,9 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
     public async Task<IReadOnlyList<Playlist>> DeletePlaylistsAsync(IReadOnlyList<Playlist> playlists, bool permanent)
     {
         var locations = playlists.Select(x => x.Location).ToList();
-        var (gone, notTrashed) = await Task.Run(() => DeleteLocations(locations, permanent));
+        var deletion = await Task.Run(() => DeleteLocations(locations, permanent));
+        var gone = deletion.Gone;
+        var notTrashed = deletion.NotTrashed;
         
         var deleted = new HashSet<IMediaItem>(ReferenceEqualityComparer.Instance);
         var kept = new List<Playlist>();
@@ -387,12 +393,12 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
     /// Where files dropped from outside onto the table go and what they have to be: the open folder takes tracks, the playlist
     /// table takes playlists. Null when the table takes no drop
     /// </summary>
-    public (string Directory, DroppedFileKind Kind)? GetDropFolder()
+    public DropFolder? GetDropFolder()
     {
         return Target switch
         {
-            NavigationTarget.LocalComputer when Folder != null => (Folder, DroppedFileKind.Tracks),
-            NavigationTarget.PlaylistExplorer => (PlaylistsDirectory, DroppedFileKind.Playlists),
+            NavigationTarget.LocalComputer when Folder != null => new DropFolder(Folder, DroppedFileKind.Tracks),
+            NavigationTarget.PlaylistExplorer => new DropFolder(PlaylistsDirectory, DroppedFileKind.Playlists),
             _ => null
         };
     }
@@ -401,7 +407,7 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
     /// Moves the files dropped from outside into the folder (library, queue and playlists follow the tracks)
     /// </summary>
     /// <param name="resolve">Answers what to do with a file name that is taken in the folder (and whether it is so for the rest)</param>
-    public Task<int> MoveFilesAsync(DroppedFiles files, string directory, Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve)
+    public Task<int> MoveFilesAsync(DroppedFiles files, string directory, Func<string, Task<CollisionAnswer>> resolve)
     {
         return DroppedFilesMoveService.MoveAsync(files, directory, PlaylistsDirectory, resolve);
     }
@@ -429,12 +435,12 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
         try
         {
             // the tracks that live on the drives that came or went
-            var affected = new List<(Track Track, string Location)>();
+            var affected = new List<ItemLocation<Track>>();
             foreach (var track in Rows.OfType<Track>())
             {
                 if (track.Data != null && DriveMonitorService.IsOn(track.Data.Location, mounts))
                 {
-                    affected.Add((track, track.Data.Location));
+                    affected.Add(new ItemLocation<Track>(track, track.Data.Location));
                 }
             }
             
@@ -444,14 +450,14 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
                 var present = await Task.Run(() =>
                 {
                     return affected
-                        .Where(x => DriveMonitorService.IsReachable(x.Location)).Select(x => x.Track)
+                        .Where(x => DriveMonitorService.IsReachable(x.Location)).Select(x => x.Item)
                         .ToHashSet();
                 });
                 
                 // the ones that went out are marked first: it is instant, reading the ones that came back is not
-                foreach (var item in affected.Where(x => !present.Contains(x.Track)))
+                foreach (var item in affected.Where(x => !present.Contains(x.Item)))
                 {
-                    item.Track.Inaccessible = true;
+                    item.Item.Inaccessible = true;
                 }
                 AvailabilityChanged?.Invoke();
                 
@@ -485,7 +491,7 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
         // the playlists that hold a file on the drives that came or went
         var affected = Rows.OfType<Playlist>()
             .Where(x => x.Entries.Any(entry => DriveMonitorService.IsOn(entry.Location, mounts)))
-            .Select(x => (x.Location, Files: PlaylistManagerService.GetEntryLocations(x)))
+            .Select(x => new PlaylistFiles(x.Location, PlaylistManagerService.GetEntryLocations(x)))
             .ToList();
         
         if (affected.Count > 0)
@@ -507,7 +513,7 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
         {
             // the entries are copied here: the lists belong to the UI thread, the files are looked at off it
             var playlists = rows.OfType<Playlist>()
-                .Select(x => (x.Location, Files: PlaylistManagerService.GetEntryLocations(x)))
+                .Select(x => new PlaylistFiles(x.Location, PlaylistManagerService.GetEntryLocations(x)))
                 .ToList();
             
             if (playlists.Count > 0)
@@ -536,7 +542,7 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
     /// Deletes the files one after another (runs off the UI thread)
     /// </summary>
     /// <returns>The files that are gone and the files the trash could not take. A file that failed is in neither (it is in the log)</returns>
-    private static (HashSet<string> Gone, HashSet<string> NotTrashed) DeleteLocations(IEnumerable<string> locations, bool permanent)
+    private static DeleteResult DeleteLocations(IEnumerable<string> locations, bool permanent)
     {
         var gone = new HashSet<string>();
         var notTrashed = new HashSet<string>();
@@ -573,6 +579,6 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
             }
         }
         
-        return (gone, notTrashed);
+        return new DeleteResult(gone, notTrashed);
     }
 }

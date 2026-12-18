@@ -53,7 +53,7 @@
                     Click="HelpOnClick"/>
             
             <Button Grid.Column="4" 
-                    Content="{loc:Localize Action_Refresh}" 
+                    Content="{loc:Localize Settings_Refresh}" 
                     Command="{Binding RefreshCommand}"/>
         </Grid>
         

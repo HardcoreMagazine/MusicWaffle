@@ -43,6 +43,11 @@ public static class PluginPermission
     public const string QueueControl = "queue.control";
     
     /// <summary>
+    /// "radio.buffer": the part of the radio station that the player holds in memory: its length and a copy of it as MP3 (IPluginRadio)
+    /// </summary>
+    public const string RadioBuffer = "radio.buffer";
+    
+    /// <summary>
     /// All permissions of this version of the API
     /// </summary>
     public static IReadOnlyList<string> All { get; } =
@@ -53,6 +58,7 @@ public static class PluginPermission
         TracksWrite,
         PlaybackRead,
         PlaybackControl,
-        QueueControl
+        QueueControl,
+        RadioBuffer
     ];
 }

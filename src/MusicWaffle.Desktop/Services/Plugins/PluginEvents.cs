@@ -1,5 +1,5 @@
 ﻿using System;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Plugins;
 using MusicWaffle.Plugins.Models;

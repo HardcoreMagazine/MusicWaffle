@@ -68,8 +68,8 @@ internal partial class TrackTrimmerViewModel : ViewModelBase
     private const double MinLength = 1d;
     private readonly string _source;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(40) };
-    private readonly Task<BassPreviewPlayer?> _previewOpening;
-    private BassPreviewPlayer? _preview;
+    private readonly Task<SoundFlowPreviewPlayer?> _previewOpening;
+    private SoundFlowPreviewPlayer? _preview;
     private bool _ticking; // the play head is moved by the playback, not by the user
     
     public TrackTrimmerViewModel(Track track)
@@ -89,7 +89,7 @@ internal partial class TrackTrimmerViewModel : ViewModelBase
         
         // opened in the background: the pre-scan of a long file takes a moment
         var source = _source;
-        _previewOpening = Task.Run(() => BassPreviewPlayer.Open(source));
+        _previewOpening = Task.Run(() => SoundFlowPreviewPlayer.Open(source));
     }
     
     partial void OnStartChanged(double value)

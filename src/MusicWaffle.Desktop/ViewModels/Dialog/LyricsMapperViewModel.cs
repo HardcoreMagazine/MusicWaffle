@@ -104,8 +104,8 @@ internal partial class LyricsMapperViewModel : ViewModelBase
     {
         Interval = TimeSpan.FromMilliseconds(40)
     };
-    private Task<BassPreviewPlayer?>? _previewOpening;
-    private BassPreviewPlayer? _preview;
+    private Task<SoundFlowPreviewPlayer?>? _previewOpening;
+    private SoundFlowPreviewPlayer? _preview;
     
     // the play head is set by the code, not by the user: the preview must not be sought
     private bool _ticking = false;
@@ -123,7 +123,7 @@ internal partial class LyricsMapperViewModel : ViewModelBase
         _timer.Tick += (_, _) => OnTick();
         
         // opened in the background: the pre-scan of a long file takes a moment
-        _previewOpening = Task.Run(() => BassPreviewPlayer.Open(_source));
+        _previewOpening = Task.Run(() => SoundFlowPreviewPlayer.Open(_source));
     }
     
     // the generated "Tolerance" calls this after every change: the box gets the corrected number back
@@ -157,7 +157,7 @@ internal partial class LyricsMapperViewModel : ViewModelBase
             WeakReferenceMessenger.Default.Send(new Messages.PauseRequested());
             
             // opened again when "Apply" gave the file up
-            _previewOpening ??= Task.Run(() => BassPreviewPlayer.Open(_source));
+            _previewOpening ??= Task.Run(() => SoundFlowPreviewPlayer.Open(_source));
             _preview = await _previewOpening;
             if (_preview != null)
             {

@@ -11,10 +11,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Audio;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Core.Search;
+using MusicWaffle.Core.Search.Models;
+using MusicWaffle.Core.Search.Models.Builder;
+using MusicWaffle.Desktop.Models.Files;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.Models.UI;
@@ -148,6 +152,9 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
             SearchNow();
         }
     }
+    
+    [GeneratedRegex(@"\btype:\S*\s*", RegexOptions.IgnoreCase)]
+    private static partial Regex TypeTokenRegex();
     
     public void SearchNow()
     {
@@ -352,9 +359,6 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
         SearchNow();
     }
     
-    [GeneratedRegex(@"\btype:\S*\s*", RegexOptions.IgnoreCase)]
-    private static partial Regex TypeTokenRegex();
-    
     private void RemoveCondition(SearchConditionViewModel row)
     {
         row.Changed -= RebuildQuery;
@@ -371,11 +375,15 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     /// </summary>
     private void RebuildQuery()
     {
-        var parts = Conditions
-            .Select(x => (Part: x.ToQueryPart(), IsOr: x.IsOr))
-            .Where(x => x.Part != null)
-            .Select(x => (Part: x.Part!, IsOr: x.IsOr))
-            .ToList();
+        var parts = new List<SearchQueryPart>();
+        foreach (var condition in Conditions)
+        {
+            var part = condition.ToQueryPart();
+            if (part != null)
+            {
+                parts.Add(new SearchQueryPart(part, condition.IsOr));
+            }
+        }
         
         QueryText = SearchQueryBuilder.Join(parts);
     }
@@ -484,7 +492,7 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
             
             // the entries are copied here: the lists belong to the UI thread, the files are looked at off it
             var playlists = items.OfType<Playlist>()
-                .Select(x => (x.Location, Files: PlaylistManagerService.GetEntryLocations(x)))
+                .Select(x => new PlaylistFiles(x.Location, PlaylistManagerService.GetEntryLocations(x)))
                 .ToList();
             
             // the disk is asked off the UI thread: a drive that is gone can answer slowly
@@ -509,12 +517,7 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     /// <summary>
     /// The track files that are not there, and the playlists none of whose files is there
     /// </summary>
-    private static List<string> FindMissing
-    (
-        IEnumerable<string> locations, 
-        IEnumerable<(string Location, List<string> Files)> playlists, 
-        CancellationToken token
-    )
+    private static List<string> FindMissing(IEnumerable<string> locations, IEnumerable<PlaylistFiles> playlists, CancellationToken token)
     {
         var gone = new List<string>();
         foreach (var location in locations)
@@ -563,7 +566,7 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
                 .ToList();
             var playlists = Rows.OfType<Playlist>()
                 .Where(x => x.Entries.Any(entry => DriveMonitorService.IsOn(entry.Location, mounts)))
-                .Select(x => (x.Location, Files: PlaylistManagerService.GetEntryLocations(x)))
+                .Select(x => new PlaylistFiles(x.Location, PlaylistManagerService.GetEntryLocations(x)))
                 .ToList();
             
             if (tracks.Count > 0 || playlists.Count > 0)
@@ -603,20 +606,22 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     private async Task<List<Track>> OpenTracksAsync(IEnumerable<IMediaItem> items)
     {
         var locations = items.OfType<LibraryTrack>().Select(x => x.Location).ToArray();
+        var missing = 0;
         
-        var opened = await Task.Run(() =>
+        var tracks = await Task.Run(() =>
         {
             var files = locations.Select(x => new FileInfo(x)).Where(x => x.Exists).ToArray();
-            return (Tracks: TrackManagerService.GetByLocations(files), Missing: locations.Length - files.Length);
+            missing = locations.Length - files.Length;
+            return TrackManagerService.GetByLocations(files);
         });
         
-        if (opened.Missing > 0)
+        if (missing > 0)
         {
             HasError = false;
             StatusText = LocalizationManager.Instance["Search_Status_FileMissing"];
         }
         
-        return opened.Tracks;
+        return tracks;
     }
     
     private IReadOnlyList<SearchBuilderField> CreateBuilderFields()
@@ -626,19 +631,28 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
             new(null, SearchFieldKind.Text, LocalizationManager.Instance["Search_Field_AnyText"], string.Empty)
         };
         
-        var schema = Target switch
+        switch (Target)
         {
-            SearchTarget.Station => SearchSchemas.Stations.Fields.Select(x => (x.Name, x.Kind, x.Example)),
-            SearchTarget.Playlist => SearchSchemas.Playlists.Fields.Select(x => (x.Name, x.Kind, x.Example)),
-            _ => SearchSchemas.Tracks.Fields.Select(x => (x.Name, x.Kind, x.Example))
-        };
+            case SearchTarget.Station:
+                AddBuilderFields(fields, SearchSchemas.Stations.Fields);
+                break;
+            case SearchTarget.Playlist:
+                AddBuilderFields(fields, SearchSchemas.Playlists.Fields);
+                break;
+            default:
+                AddBuilderFields(fields, SearchSchemas.Tracks.Fields);
+                break;
+        }
         
+        return fields;
+    }
+    
+    private static void AddBuilderFields<T>(List<SearchBuilderField> fields, IReadOnlyList<SearchField<T>> schema)
+    {
         // is: / has: are typed, not built
         fields.AddRange(schema
             .Where(x => x.Kind != SearchFieldKind.Flag)
             .Select(x => new SearchBuilderField(x.Name, x.Kind, SearchOptionsService.GetLabel(x.Name), x.Example)));
-        
-        return fields;
     }
     
     private IReadOnlyList<SearchHelpItem> CreateSyntax()

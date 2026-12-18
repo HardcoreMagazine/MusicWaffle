@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using MusicWaffle.Core.Database.Preferences;
 using MusicWaffle.Desktop.Models.Settings;
@@ -16,7 +17,9 @@ internal sealed class SettingsService
     
     public SettingsService()
     {
-        Live = PreferencesManager.Instance.Get(DbKey, new AppSettings());
+        var defaults = new AppSettings();
+        Live = PreferencesManager.Instance.Get(DbKey, defaults);
+        AddMissingHotkeys(defaults.General.Hotkeys);
     }
     
     public AppSettings GetLiveSnapshot()
@@ -54,5 +57,28 @@ internal sealed class SettingsService
     public void Save()
     {
         PreferencesManager.Instance.Set(DbKey, Live);
+    }
+    
+    /// <summary>
+    /// A hotkey that came with a newer version is not in the settings that were saved before: it is added with its default keys,
+    /// or with none when another action has them
+    /// </summary>
+    private void AddMissingHotkeys(HotkeyBinding[] defaults)
+    {
+        var added = new List<HotkeyBinding>();
+        foreach (var binding in defaults)
+        {
+            if (Live.General.Hotkeys.All(x => x.Action != binding.Action))
+            {
+                var taken = binding.Sequence.Count > 0 
+                            && Live.General.Hotkeys.Any(x => x.Sequence.SequenceEqual(binding.Sequence));
+                added.Add(taken ? new HotkeyBinding(binding.Action, []) : binding);
+            }
+        }
+        
+        if (added.Count > 0)
+        {
+            Live.General.Hotkeys = [.. Live.General.Hotkeys, .. added];
+        }
     }
 }

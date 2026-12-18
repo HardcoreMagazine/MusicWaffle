@@ -3,7 +3,7 @@
 /// <summary>
 /// A track as its file is now (read from the file, not from the library)
 /// </summary>
-public sealed record TrackDetails
+public sealed class TrackDetails
 {
     public required TrackInfo Info { get; init; }
     

@@ -1,3 +1,6 @@
+using MusicWaffle.Core.Search.Models;
+using MusicWaffle.Core.Search.Models.Nodes;
+
 namespace MusicWaffle.Core.Search;
 
 /// <summary>
@@ -494,11 +497,10 @@ internal class SearchCompiler<T>
             return;
         }
         
+        var typed = filter.Name.ToLowerInvariant();
         var suggestion = _schema.GetNames(_options)
-            .Select(name => (Name: name, Distance: Distance(name.ToLowerInvariant(), filter.Name.ToLowerInvariant())))
-            .Where(x => x.Distance <= (x.Name.Length <= 4 ? 1 : 2))
-            .OrderBy(x => x.Distance)
-            .Select(x => x.Name)
+            .Where(name => Distance(name.ToLowerInvariant(), typed) <= (name.Length <= 4 ? 1 : 2))
+            .OrderBy(name => Distance(name.ToLowerInvariant(), typed))
             .FirstOrDefault();
         
         if (suggestion != null)
@@ -536,7 +538,9 @@ internal class SearchCompiler<T>
                 var cost = a[i - 1] == b[j - 1] ? 0 : 1;
                 current[j] = Math.Min(Math.Min(current[j - 1] + 1, previous[j] + 1), previous[j - 1] + cost);
             }
-            (previous, current) = (current, previous);
+            var spare = previous;
+            previous = current;
+            current = spare;
         }
         
         return previous[b.Length];

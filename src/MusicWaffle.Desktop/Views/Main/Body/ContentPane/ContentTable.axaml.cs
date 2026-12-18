@@ -11,8 +11,8 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Messaging;
-using MusicWaffle.Core.Audio.Models;
-using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Audio.Models.Playback;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Files;
 using MusicWaffle.Desktop.Models.Messages;
@@ -150,8 +150,8 @@ internal partial class ContentTable : UserControl
                     await ResolveMissingAsync(missing);
                     break;
                 case Playlist unreachable when _vm.IsUnreachable(unreachable):
-                    // none of its files is there: a notice only (either button just closes it), nothing is played
-                    await new Confirm("Dialog_FileMissing", "Message_PlaylistFilesMissing").ShowDialog<bool>(Root);
+                    // none of its files is there: a notice only, nothing is played
+                    await new Notice("Dialog_FileMissing", "Message_PlaylistFilesMissing").ShowDialog(Root);
                     break;
                 case Playlist playlist:
                     // a playlist is not a queue item: its tracks are
@@ -436,6 +436,9 @@ internal partial class ContentTable : UserControl
             // converting is offered in the folder (local computer) node only
             var canConvert = editable && _vm?.Target == NavigationTarget.LocalComputer;
             
+            // refreshing is offered where the table lists what lies on the disk: a folder and the playlists
+            var canRefresh = _vm?.Target is NavigationTarget.LocalComputer or NavigationTarget.PlaylistExplorer;
+            
             // mapping the lyrics to timings is a part of the "Edit" submenu, it needs the unsynchronized lyrics the file has
             if (menu.Items.OfType<MenuItem>().FirstOrDefault(x => x.Name == nameof(TableTrackEdit)) is { } editMenu
                 && editMenu.Items.OfType<MenuItem>().FirstOrDefault(x => x.Name == nameof(TableTrackMapLyrics)) is { } mapLyricsItem)
@@ -486,10 +489,16 @@ internal partial class ContentTable : UserControl
                     nameof(TableTrackAddFavorite) => hasFavorite && !isFavorite && !multi,
                     nameof(TableTrackRemoveFavorite) => isFavorite && !multi,
                     nameof(TableTrackProperties) => hasProperties && !multi,
+                    nameof(TableRefreshSeparator) or nameof(TableRefresh) => canRefresh,
                     _ => true
                 };
             }
         }
+    }
+    
+    private void TableRefreshOnClick(object? sender, RoutedEventArgs e)
+    {
+        WeakReferenceMessenger.Default.Send(new Messages.RefreshRequested());
     }
     
     private async void TableStationAddOnClick(object? sender, RoutedEventArgs e)
@@ -645,9 +654,12 @@ internal partial class ContentTable : UserControl
     private void UpdateColumns()
     {
         // ContextMenu for empty table (outside of rows)
-        MainTable.ContextMenu = _vm?.Target == NavigationTarget.OnlineRadio 
-            ? Resources["TableEmptyAreaMenu"] as ContextMenu 
-            : null;
+        MainTable.ContextMenu = _vm?.Target switch
+        {
+            NavigationTarget.OnlineRadio => Resources["TableEmptyAreaMenu"] as ContextMenu,
+            NavigationTarget.LocalComputer or NavigationTarget.PlaylistExplorer => Resources["TableRefreshMenu"] as ContextMenu,
+            _ => null
+        };
         
         // TEST RADIO: https://25503.live.streamtheworld.com/RADIO_ENERGYAAC_H.aac
         MainTable.Columns.Clear();
@@ -830,8 +842,8 @@ internal partial class ContentTable : UserControl
             }
             else
             {
-                // too short to trim: either button just closes the dialog
-                await new Confirm("Action_Trim", "Message_TrackTooShortToTrim").ShowDialog<bool>(Root);
+                // too short to trim: a notice only
+                await new Notice("Action_Trim", "Message_TrackTooShortToTrim").ShowDialog(Root);
             }
         }
     }

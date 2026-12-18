@@ -13,7 +13,7 @@ internal static class DroppedFilesMoveService
     /// <param name="resolve">Answers what to do with a name that is taken in the folder (see "FileMover")</param>
     /// <returns>Number of the files moved</returns>
     public static Task<int> MoveAsync(DroppedFiles files, string directory, string playlistsDirectory, 
-        Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve)
+        Func<string, Task<CollisionAnswer>> resolve)
     {
         return files.Kind switch
         {

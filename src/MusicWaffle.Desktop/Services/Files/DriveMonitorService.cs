@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Files;
 
 namespace MusicWaffle.Desktop.Services.Files;
 
@@ -160,7 +161,7 @@ internal static class DriveMonitorService
     /// <summary>
     /// Linux: file system and device ("major:minor") of every mount, by mount point. Memory of the kernel, no disk is read
     /// </summary>
-    private static Dictionary<string, (string FileSystem, string Device)> ReadMountDetails()
+    private static Dictionary<string, MountDetail> ReadMountDetails()
     {
         try
         {
@@ -177,9 +178,9 @@ internal static class DriveMonitorService
     /// <summary>
     /// Line: "id parent major:minor root mount-point options [optional fields] - file-system source super-options"
     /// </summary>
-    private static Dictionary<string, (string FileSystem, string Device)> ParseMountInfo(IEnumerable<string> lines)
+    private static Dictionary<string, MountDetail> ParseMountInfo(IEnumerable<string> lines)
     {
-        var details = new Dictionary<string, (string FileSystem, string Device)>(Comparer);
+        var details = new Dictionary<string, MountDetail>(Comparer);
         foreach (var line in lines)
         {
             var separator = line.IndexOf(" - ", StringComparison.Ordinal);
@@ -190,15 +191,14 @@ internal static class DriveMonitorService
                 if (head.Length >= 5 && tail.Length >= 1)
                 {
                     var mount = MountEscape.Replace(head[4], x => ((char)Convert.ToInt32(x.Groups[1].Value, 8)).ToString());
-                    details[mount] = (tail[0], head[2]);
+                    details[mount] = new MountDetail(tail[0], head[2]);
                 }
             }
         }
         return details;
     }
     
-    private static async Task<bool> IsAliveAsync(string mount, Dictionary<string, 
-        (string FileSystem, string Device)> details, HashSet<string> network)
+    private static async Task<bool> IsAliveAsync(string mount, Dictionary<string, MountDetail> details, HashSet<string> network)
     {
         var alive = true;
         if (details.TryGetValue(mount, out var detail))

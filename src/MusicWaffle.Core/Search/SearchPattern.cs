@@ -1,3 +1,5 @@
+using MusicWaffle.Core.Search.Models.Patterns;
+
 namespace MusicWaffle.Core.Search;
 
 /// <summary>

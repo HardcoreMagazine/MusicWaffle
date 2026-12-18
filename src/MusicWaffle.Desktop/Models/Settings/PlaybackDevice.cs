@@ -2,15 +2,15 @@
 
 internal class PlaybackDevice
 {
-    public int Index { get; init; }
+    public string? Id { get; init; }
     public string Name { get; init; }
     
-    public PlaybackDevice(int index, string name)
+    public PlaybackDevice(string? id, string name)
     {
-        Index = index;
+        Id = id;
         Name = name;
     }
     
-    public override bool Equals(object? obj) => obj is PlaybackDevice other && other.Index == Index;
-    public override int GetHashCode() => Index;
+    public override bool Equals(object? obj) => obj is PlaybackDevice other && other.Id == Id;
+    public override int GetHashCode() => Id?.GetHashCode() ?? 0;
 }

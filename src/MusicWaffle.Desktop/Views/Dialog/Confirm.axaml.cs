@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+﻿using System;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using MusicWaffle.Localization;
 
@@ -17,6 +18,13 @@ public partial class Confirm : Window
         Message.Text = LocalizationManager.Instance[messageKey];
         OptionYes.Content = LocalizationManager.Instance[optionYesKey];
         OptionNo.Content = LocalizationManager.Instance[optionNoKey];
+    }
+    
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        // without a focused control here, the table behind the dialog takes the keyboard
+        OptionNo.Focus();
     }
     
     private void OptionYesBtnOnClick(object? sender, RoutedEventArgs e)

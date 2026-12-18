@@ -1,12 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Clips;
+using MusicWaffle.Core.Audio.Models.Playback;
+using MusicWaffle.Core.Audio.Output;
 using MusicWaffle.Core.Audio.Players;
-using MusicWaffle.Core.Database.Library;
+using MusicWaffle.Core.Database.Models;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
@@ -34,6 +38,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     
     [ObservableProperty] private bool _playing = false;
     [ObservableProperty] private double _position = 0d; // read-only for outsiders: use Seek()
+    [ObservableProperty] private double _bufferedSeconds = 0d; // a station: how much of it is held in memory (the length of the seek bar)
     [ObservableProperty] private double _volume;
     [ObservableProperty] private bool _muted;
     [ObservableProperty] private string? _nowPlaying; // live "artist - title" sent by the stream
@@ -61,7 +66,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     {
         SettingsService = settingsService;
         
-        _players = CreatePlayers(SettingsService.Live.Player.PlaybackDeviceIndex);
+        _players = CreatePlayers(SettingsService.Live.Player.PlaybackDeviceId);
         SetVolume();
         
         _timer.Tick += (_, _) => OnTick();
@@ -94,7 +99,6 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         }
         else // false -> pause|stop
         {
-            _timer.Stop();
             if (_player?.State == PlaybackState.Playing)
             {
                 _player.Pause();
@@ -102,6 +106,12 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
             else
             {
                 _player?.Stop();
+            }
+            
+            // a paused station goes on to be buffered: its seek bar goes on as well
+            if (_player is not SoundFlowRadioPlayer { State: PlaybackState.Paused })
+            {
+                _timer.Stop();
             }
         }
     }
@@ -163,9 +173,10 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         if (message.Begin)
         {
             // update begun
-            if (IsActiveTrack(message.Track))
+            if (IsActiveTrack(message.Track) && _player is not SoundFlowPlayer { HoldsFile: false })
             {
                 // the engine keeps the file open: release it, the position goes to the next start
+                // (a file that was read into memory is not held: it plays on)
                 _timer.Stop();
                 _player?.Stop();
             }
@@ -173,7 +184,10 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         else
         {
             // update finished
-            if (IsActiveTrack(message.Track) && _player != null && _activeItem != null && Playing)
+            // only a player that was stopped by "begun" starts again
+            if (IsActiveTrack(message.Track) 
+                && _player is { State: PlaybackState.Stopped } 
+                && _activeItem != null && Playing)
             {
                 Start(_player, _activeItem);
             }
@@ -185,7 +199,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         _timer.Stop();
         ReleasePlayers();
         
-        _players = CreatePlayers(SettingsService.Live.Player.PlaybackDeviceIndex);
+        _players = CreatePlayers(SettingsService.Live.Player.PlaybackDeviceId);
         SetVolume();
         
         _player = ResolvePlayer(_activeItem);
@@ -218,9 +232,17 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     
     public void Seek(double seconds)
     {
-        if (_player != null && _activeItem?.Duration > 0d)
+        // a file: its duration; a station: the part of it that is held in memory
+        var radio = _player as SoundFlowRadioPlayer;
+        var length = radio != null
+            ? radio.BufferedSeconds
+            : _activeItem?.Duration ?? 0d;
+        if (_player != null && length > 0d)
         {
-            seconds = Math.Clamp(seconds, 0d, _activeItem.Duration - 0.01d);
+            // a file is counted from its start, a station back from its live edge (0 is the live edge, the oldest part is minus its length)
+            seconds = radio != null
+                ? Math.Clamp(seconds, -length, 0d)
+                : Math.Clamp(seconds, 0d, length - 0.01d);
             if (_player.State is PlaybackState.Playing or PlaybackState.Paused)
             {
                 _player.Position = seconds;
@@ -230,11 +252,22 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         }
     }
     
+    /// <summary>
+    /// Writes the last seconds of the station that plays (all that is held, when less) to the stream as MP3: on a thread of the pool.
+    /// Gives the length and the bitrate (kilobits per second) of what was written. Fails when no station is played or nothing of it is held yet
+    /// </summary>
+    public Task<RadioClipResult> WriteRadioClipAsync(double seconds, Stream destination, IProgress<double>? progress, CancellationToken token)
+    {
+        var radio = _player as SoundFlowRadioPlayer ?? throw new InvalidOperationException("No station is playing");
+        return Task.Run(() => radio.WriteClip(seconds, destination, progress, token), token);
+    }
+    
     public void Stop()
     {
         _timer.Stop();
         _player?.Stop();
         Position = 0d;
+        BufferedSeconds = 0d;
         Playing = false;
     }
     
@@ -243,18 +276,19 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     /// </summary>
     public void RefreshEffects()
     {
-        if (_players.TryGetValue(NavigationTarget.LocalComputer, out var player) && player is BassPlayer local)
+        if (_players.TryGetValue(NavigationTarget.LocalComputer, out var player) && player is SoundFlowPlayer local)
         {
             local.SetEffects(SettingsService.Live.Effects);
         }
     }
     
-    private Dictionary<NavigationTarget, IPlayer> CreatePlayers(int device)
+    private Dictionary<NavigationTarget, IPlayer> CreatePlayers(string? device)
     {
-        var local = new BassPlayer(device); // init BASS
+        AudioHost.DeviceId = device;
+        var local = new SoundFlowPlayer();
         local.SetEffects(SettingsService.Live.Effects); // load effects
         
-        var radio = new BassRadioPlayer(local); // streams run on the device initialized above
+        var radio = new SoundFlowRadioPlayer();
         radio.NowPlayingChanged += value => Dispatcher.UIThread.Post(() => NowPlaying = value);
         radio.StationNameChanged += value => Dispatcher.UIThread.Post(() => StreamName = value);
         
@@ -289,6 +323,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         _timer.Stop();
         _player?.Stop();
         Position = 0d;
+        BufferedSeconds = 0d;
         
         _player = ResolvePlayer(item);
         _activeItem = _player != null ? item : null;
@@ -316,6 +351,10 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         {
             player.Position = Position; // seek called while stopped || carried over by SetDevice
         }
+        if (player is SoundFlowRadioPlayer radio)
+        {
+            radio.BufferMinutes = SettingsService.Live.Player.RadioBufferMinutes;
+        }
         player.Play(item);
     }
     
@@ -329,11 +368,13 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
                 if (_player.Duration > 0d && _player.Position >= _player.Duration)
                 {
                     // this is required as ATL.Track reports approximate "Duration" values (bad metadata, headers, etc.),
-                    // while BASS reads the file and reports back the real "Duration" value
+                    // while the decoder reads the file and reports back the real "Duration" value
                     OnItemEnded();
                 }
                 else
                 {
+                    // the length of the bar of a station first: a position that is past the old length would be cut to it
+                    BufferedSeconds = (_player as SoundFlowRadioPlayer)?.BufferedSeconds ?? 0d;
                     Position = _player.Position;
                     if (_activeItem is Track { Data: { } data } track && IsStalled(_player))
                     {
@@ -364,6 +405,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         {
             _timer.Stop();
             Position = 0d;
+            BufferedSeconds = 0d;
             
             // live streams have no duration (end): an idle engine there is a dropped connection, not a finished item
             if (_activeItem != null && _activeItem.Duration > 0d)
@@ -423,7 +465,8 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     
     /// <summary>
     /// Checks whether the playing file can still be read. If not, the playback is lost: it is stopped, logged and the user is told. 
-    /// If it can be read, nothing changes: the stall has another cause
+    /// If it can be read but the output device has stopped asking for sound, the device is gone: the playback is stopped and logged.
+    /// Otherwise nothing changes: the stall has another cause
     /// </summary>
     private async Task ConfirmLossAsync(Track track, string location)
     {
@@ -447,13 +490,31 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
                 }
                 else
                 {
-                    _stalledTicks = 0;
-                    _timer.Start();
+                    if (_player is SoundFlowPlayer { IsOutputLost: true } local)
+                    {
+                        OnOutputLost(local);
+                    }
+                    else
+                    {
+                        _stalledTicks = 0;
+                        _timer.Start();
+                    }
                 }
             }
             
             _checkingLoss = false;
         }
+    }
+    
+    /// <summary>
+    /// The output device stopped asking for sound (unplugged, switched off): playback is stopped and the device let go, 
+    /// so that the next Play opens the device that is there then, or plays in silence when it is not
+    /// </summary>
+    private void OnOutputLost(SoundFlowPlayer player)
+    {
+        Log.Write(LogType.ERROR, "[PlayerService] Playback stopped, the output device is gone");
+        Stop();
+        player.ReleaseOutput();
     }
     
     private void OnPlaybackLost(Track track, string location)

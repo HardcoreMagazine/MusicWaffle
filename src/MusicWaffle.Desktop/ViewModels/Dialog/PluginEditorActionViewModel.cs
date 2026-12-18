@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MusicWaffle.Desktop.Models.Plugins;
 using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Plugins.Models;
 

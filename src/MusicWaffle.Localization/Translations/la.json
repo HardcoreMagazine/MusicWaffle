@@ -1,6 +1,7 @@
 ﻿{
   "DockMenu_File": "_Fasciculus",
   "DockMenu_AddFilesToLibrary": "_Addere fasciculos ad bibliothecam...",
+  "DockMenu_Refresh": "_Renovare",
   "DockMenu_ScanFoldersForNewFiles": "_Perscrutari directoria pro fasciculis novis...",
   "DockMenu_Settings": "_Optiones",
   "DockMenu_Exit": "E_xire",
@@ -129,6 +130,7 @@
   "Settings_SaveTimeOnShutdown": "Tempus sonationis elementi activi in clausura servare et restituere",
   "Settings_BeginPlaybackOnDPC": "Sonationem duplici pressione incipere",
   "Settings_RestartOnPreviousAfterX": "Pulsator 'Praecedens' sonationem de integro incipit post 20 s",
+  "Settings_RadioBufferMinutes": "Memoria radiophonii interretialis (minuta)",
   "Settings_TableRowDensity": "Densitas linearum tabulae",
   "Settings_TableRowDensitySparse": "Rara",
   "Settings_TableRowDensityDense": "Densa",
@@ -140,6 +142,7 @@
   "Settings_ToggleMute": "Silentium commutare",
   "Settings_ToggleShuffle": "Modum fortuitum commutare",
   "Settings_ToggleRepeat": "Modum repetitionis commutare",
+  "Settings_Refresh": "Renovare",
   "Settings_AvailableColumns": "Columnae praesto",
   "Settings_ActiveColumns": "Columnae activae",
   "Settings_PlaybackDevice": "Apparatus sonationis",
@@ -175,10 +178,12 @@
   "Dialog_FileMissing": "Fasciculus non inventus",
   "Dialog_PlaybackLost": "Sonatio cessavit",
   "Dialog_UpdateAvailable": "Renovatio praesto est",
+  "Dialog_Warning": "Monitum",
   
   "Action_SkipConfiguration": "Configurationem omittere",
   "Action_Confirm": "Confirmare",
   "Action_Cancel": "Abrogare",
+  "Action_Ok": "Bene",
   "Action_Apply": "Applicare",
   "Action_Reset": "Restituere",
   "Action_Edit": "Mutare",
@@ -207,7 +212,6 @@
   "Action_Stop": "Sistere",
   "Action_ZoomToSelection": "Ad selectionem amplificare",
   "Action_ZoomOut": "Minuere",
-  "Action_Refresh": "Renovare",
   "Action_Search": "Quaerere",
   "Action_AddToFavorites": "Ad dilecta addere",
   "Action_RemoveFromFavorites": "Ex dilectis removere",
@@ -229,6 +233,7 @@
   "Message_ResetInterface": "Esne certus te optiones interfaciei ad praefinita restituere velle?",
   "Message_ResetAppSettings": "Esne certus te optiones programmatis ad praefinita restituere velle?",
   "Message_ConfirmHotkeyOverride": "Haec combinatio clavium iam in usu est. Clavis compendiaria exstans delebitur.",
+  "Message_HotkeyReserved": "Haec combinatio clavium a programmate reservata est et ut clavis compendiaria adhiberi non potest.",
   "Message_ClearHotkey": "Clavem compendiariam delere",
   "Message_PressKey": "Aliquam clavem preme...",
   "Message_Version": "Versio",
@@ -399,5 +404,6 @@
   "PluginPermission_tracks_write": "Fasciculos cantuum mutare (tesserae, verba, imagines)",
   "PluginPermission_playback_read": "Videre quid sonetur",
   "PluginPermission_playback_control": "Sonationem regere",
-  "PluginPermission_queue_control": "Ordinem mutare"
+  "PluginPermission_queue_control": "Ordinem mutare",
+  "PluginPermission_radio_buffer": "Partem stationis radiophonicae in memoria servatam legere"
 }

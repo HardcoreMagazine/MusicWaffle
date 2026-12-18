@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Diagnostics;
 using MusicWaffle.Desktop.Models.Messages;
+using MusicWaffle.Desktop.Models.Plugins;
 using MusicWaffle.Desktop.Services.Plugins;
 using MusicWaffle.Desktop.ViewModels.PluginSettings;
 using MusicWaffle.Localization;

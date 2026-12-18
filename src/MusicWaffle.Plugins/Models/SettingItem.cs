@@ -3,7 +3,7 @@
 /// <summary>
 /// A line of the settings page of a plugin
 /// </summary>
-public abstract record SettingItem
+public abstract class SettingItem
 {
     /// <summary>
     /// Shown as it is: the plugin translates it

@@ -114,6 +114,7 @@ The menu has these entries. The keys are the left part of the lines:
 |---|---|---|
 | File | `DockMenu_File` | The menu itself |
 | | `DockMenu_AddFilesToLibrary` | Add Files to Library... |
+| | `DockMenu_Refresh` | Refresh |
 | | `DockMenu_Settings` | Settings |
 | | `DockMenu_Exit` | Exit |
 | Tools | `DockMenu_Tools` | The menu itself |

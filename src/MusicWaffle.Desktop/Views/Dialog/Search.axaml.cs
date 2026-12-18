@@ -9,9 +9,9 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using MusicWaffle.Core.Audio.Models;
-using MusicWaffle.Core.Database.Library;
-using MusicWaffle.Core.Search;
+using MusicWaffle.Core.Audio.Models.Playback;
+using MusicWaffle.Core.Database.Models;
+using MusicWaffle.Core.Search.Models;
 using MusicWaffle.Desktop.Converters.Binding;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.UI;
@@ -279,8 +279,8 @@ internal partial class Search : Window
                 }
                 break;
             case Playlist:
-                // none of its files is there: a notice only (either button just closes it), the playlist file is not in the library
-                await new Confirm("Dialog_FileMissing", "Message_PlaylistFilesMissing").ShowDialog<bool>(this);
+                // none of its files is there: a notice only, the playlist file is not in the library
+                await new Notice("Dialog_FileMissing", "Message_PlaylistFilesMissing").ShowDialog(this);
                 break;
             default:
                 break;

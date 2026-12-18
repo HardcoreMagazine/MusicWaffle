@@ -15,6 +15,13 @@
                       Click="TableStationAddOnClick"/>
         </ContextMenu>
         
+        <!-- the folder and the playlists: the list can be empty, so there may be no row to right-click -->
+        <ContextMenu x:Key="TableRefreshMenu">
+            <!--NOTE: "Key" is used in code-behind, do not remove!! -->
+            <MenuItem Header="{loc:Localize Settings_Refresh}" 
+                      Click="TableRefreshOnClick"/>
+        </ContextMenu>
+        
         <DataTemplate x:Key="TableFavoriteCell" x:DataType="player:Track">
             <Border HorizontalAlignment="Center" 
                     Background="Transparent" 
@@ -168,6 +175,11 @@
                         <MenuItem x:Name="TableTrackProperties" 
                                   Header="{loc:Localize Common_Properties}" 
                                   Click="TableTrackPropertiesOnClick"/>
+                        <Separator x:Name="TableRefreshSeparator" />
+                        
+                        <MenuItem x:Name="TableRefresh" 
+                                  Header="{loc:Localize Settings_Refresh}" 
+                                  Click="TableRefreshOnClick"/>
                     </ContextMenu>
                 </Setter>
             </Style>

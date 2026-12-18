@@ -60,6 +60,7 @@ internal partial class AppSettings
             new HotkeyBinding(HotkeyAction.ToggleMute, [Key.LeftAlt, Key.M]),
             new HotkeyBinding(HotkeyAction.ToggleShuffle, []), // unbound by default
             new HotkeyBinding(HotkeyAction.ToggleRepeat, []),
+            new HotkeyBinding(HotkeyAction.Refresh, [Key.F5]),
         ];
     }
 }

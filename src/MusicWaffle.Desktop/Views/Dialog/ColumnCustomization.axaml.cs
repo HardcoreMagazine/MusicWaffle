@@ -160,7 +160,7 @@ public partial class ColumnCustomization : Window
     /// under the lower half, at the end when the pointer is in the empty space under the last row) and the place of the line, from the top of the list.
     /// Null when the pointer is not at a place a drop can go to
     /// </summary>
-    private (int Index, double Y)? GetDropPosition(ListBox list, DragEventArgs e)
+    private DropPosition? GetDropPosition(ListBox list, DragEventArgs e)
     {
         if (DataContext is ColumnCustomizationViewModel vm)
         {
@@ -168,7 +168,7 @@ public partial class ColumnCustomization : Window
             if (columns.Count == 0)
             {
                 // an empty list takes the drop anywhere
-                return (0, 0);
+                return new DropPosition(0, 0);
             }
             
             if (RowOf(e.Source) is { DataContext: ColumnItem row } container)
@@ -178,14 +178,14 @@ public partial class ColumnCustomization : Window
                 {
                     var after = e.GetPosition(container).Y >= container.Bounds.Height / 2;
                     var y = container.TranslatePoint(new Point(0, after ? container.Bounds.Height : 0), list)?.Y ?? 0;
-                    return (after ? index + 1 : index, y);
+                    return new DropPosition(after ? index + 1 : index, y);
                 }
             }
             
             var last = list.ContainerFromIndex(columns.Count - 1);
             if (last?.TranslatePoint(new Point(0, last.Bounds.Height), list) is { } bottom && e.GetPosition(list).Y >= bottom.Y)
             {
-                return (columns.Count, bottom.Y);
+                return new DropPosition(columns.Count, bottom.Y);
             }
         }
         return null;

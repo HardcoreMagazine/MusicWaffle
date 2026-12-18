@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ATL;
 using CommunityToolkit.Mvvm.Messaging;
 using MusicWaffle.Core.Database.Library;
 using MusicWaffle.Desktop.Models.Messages;
+using MusicWaffle.Desktop.Models.Plugins;
 using MusicWaffle.Desktop.Services.Library;
 using MusicWaffle.Plugins;
 using MusicWaffle.Plugins.Models;
@@ -43,8 +43,8 @@ internal sealed class PluginTrackService : IPluginTracks
         _permissions.Require(PluginPermission.TracksRead);
         ArgumentException.ThrowIfNullOrWhiteSpace(location);
         
-        var (track, _) = await OpenAsync(location, cancellationToken).ConfigureAwait(false);
-        if (track is not { Data: { } data, Lyrics: { } lyrics })
+        var opened = await OpenAsync(location, cancellationToken).ConfigureAwait(false);
+        if (opened.Track is not { Data: { } data, Lyrics: { } lyrics })
         {
             return null;
         }
@@ -63,17 +63,25 @@ internal sealed class PluginTrackService : IPluginTracks
         _permissions.Require(PluginPermission.TracksRead);
         ArgumentException.ThrowIfNullOrWhiteSpace(location);
         
-        var (track, _) = await OpenAsync(location, cancellationToken).ConfigureAwait(false);
+        var track = (await OpenAsync(location, cancellationToken).ConfigureAwait(false)).Track;
         if (track == null)
         {
             return [];
         }
         
-        return await Task.Run<IReadOnlyList<TrackPicture>>(() => track.ReadPictures()
-            .Select(x => (Type: PluginMapper.ToPictureType(x.Key), x.Value))
-            .Where(x => x.Type != null)
-            .Select(x => new TrackPicture { Type = x.Type!.Value, Data = x.Value })
-            .ToList(), cancellationToken).ConfigureAwait(false);
+        return await Task.Run<IReadOnlyList<TrackPicture>>(() =>
+        {
+            var pictures = new List<TrackPicture>();
+            foreach (var picture in track.ReadPictures())
+            {
+                var type = PluginMapper.ToPictureType(picture.Key);
+                if (type != null)
+                {
+                    pictures.Add(new TrackPicture { Type = type.Value, Data = picture.Value });
+                }
+            }
+            return pictures;
+        }, cancellationToken).ConfigureAwait(false);
     }
     
     public async Task WriteAsync(string location, TrackChanges changes, CancellationToken cancellationToken = default)
@@ -86,13 +94,14 @@ internal sealed class PluginTrackService : IPluginTracks
         try
         {
             // a private copy: nothing the user sees is touched until the file is written
-            var (track, inLibrary) = await OpenAsync(location, cancellationToken).ConfigureAwait(false);
+            var opened = await OpenAsync(location, cancellationToken).ConfigureAwait(false);
+            var track = opened.Track;
             if (track is not { Inaccessible: false, Data: not null, Lyrics: not null })
             {
                 throw new FileNotFoundException("The file does not exist or can not be read", location);
             }
             
-            await PluginUIThread.RunAsync(() => WriteAndAnnounceAsync(track, changes, inLibrary)).ConfigureAwait(false);
+            await PluginUIThread.RunAsync(() => WriteAndAnnounceAsync(track, changes, opened.InLibrary)).ConfigureAwait(false);
         }
         finally
         {
@@ -153,28 +162,28 @@ internal sealed class PluginTrackService : IPluginTracks
     /// Reads the file, and takes the values the library keeps (rating, play count...) when the library knows the file.
     /// The track is null when the file does not exist or can not be read. The file is not added to the library
     /// </summary>
-    private async Task<(Track? Track, bool InLibrary)> OpenAsync(string location, CancellationToken cancellationToken)
+    private async Task<OpenedTrack> OpenAsync(string location, CancellationToken cancellationToken)
     {
         try
         {
-            return await Task.Run<(Track? Track, bool InLibrary)>(() =>
+            return await Task.Run<OpenedTrack>(() =>
             {
                 var file = new FileInfo(location);
                 if (!file.Exists)
                 {
-                    return (null, false);
+                    return new OpenedTrack(null, false);
                 }
                 
                 var row = LibraryManager.Instance.GetByPath(file.FullName);
                 var track = new Track(file);
                 track.Hydrate(row);
-                return (track, row != null);
+                return new OpenedTrack(track, row != null);
             }, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _log.Error($"Failed to read '{location}'", ex);
-            return (null, false);
+            return new OpenedTrack(null, false);
         }
     }
     

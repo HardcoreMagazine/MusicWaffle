@@ -4,7 +4,7 @@
 /// A checkbox on a tab of the track editor. Clicking it changes nothing yet: the plugin hears the choice of the user when the
 /// editor applies its changes (Apply, Previous, Next), after the track was written. Cancel throws the choice away
 /// </summary>
-public sealed record EditorToggleDescriptor
+public sealed class EditorToggleDescriptor
 {
     /// <summary>
     /// Unique inside the plugin (all tabs together, buttons and checkboxes together)

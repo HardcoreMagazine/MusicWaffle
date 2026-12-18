@@ -38,23 +38,43 @@
 >
 > SmartScreen may show "Windows protected your PC": click **More info**, then **Run anyway**.
 >
-> Smart App Control, if it is on, blocks unsigned apps and cannot allow just one: you can turn it off in Windows Security > App & browser control > Smart App Control settings.
+> Smart App Control, if it is on, blocks unsigned apps and cannot allow just one: you can turn it off 
+> in Windows Security > App & browser control > Smart App Control settings.
 
 </details>
 
 <details>
 <summary><b>Linux (64-bit) compatibility</b></summary>
 
-> Based on the official .NET 10 and Avalonia support lists.
+> **Works out of the box** on a regular desktop installation of:
 >
-> - **Supported:** Ubuntu 22.04 / 24.04 / 25.10 / 26.04 and flavors (Kubuntu, Xubuntu, ...), Debian 12 / 13, Fedora 42 / 43.
-> - **Likely works:** Linux Mint 21+, Pop!_OS 22.04+, RHEL / Rocky / AlmaLinux 9-10, openSUSE Leap 15.6 / 16, Arch-based (Arch, Manjaro, EndeavourOS, CachyOS), newer releases of the above, Ubuntu 20.04, Debian 11.
-> - **Likely doesn't work:** Alpine and other musl-based distributions, ARM and 32-bit systems, sessions without X11 or XWayland.
+> - Ubuntu 22.04 and newer (including flavors, e.g. Kubuntu, Xubuntu, ...), 
+>   Debian 12 / 13, Fedora 42 / 43, RHEL / Rocky / AlmaLinux 10, openSUSE Leap 15.6 / 16.
+> - Linux Mint 21+, Pop!_OS 22.04+, Arch-based (Arch, Manjaro, EndeavourOS, CachyOS).
 >
+> Other distributions need glibc 2.35 or newer.
+> Any modern desktop environment will do (KDE Plasma, GNOME, Xfce, Cinnamon, ...) with an X11 session or Wayland with XWayland.
 > The app is self-contained, so no .NET runtime installation is needed.
-> A regular desktop installation already has everything else.
-> Minimal installs may need these libraries: `libX11`, `libICE`, `libSM`, `libfontconfig`, `libasound` (ALSA), `libicu` (ICU), `libssl` (OpenSSL 3) and `libgssapi_krb5`, plus the `tzdata` and `ca-certificates` packages.
-> Needs glibc 2.27 or newer.
+>
+> A **minimal desktop** installation may be missing these libraries:
+> `libX11`, `libXcursor`, `libICE`, `libSM`, `libfontconfig`, `libpulse` (PulseAudio, PipeWire) or `libasound` (ALSA), 
+> `libicu` (ICU), `libssl` (OpenSSL 3) and `libgssapi_krb5`, plus the `tzdata` and `ca-certificates` packages.
+> Install what is missing with your package manager.
+>
+> Note: opening a link from the app needs a web browser, which is not part of every minimal desktop installation.
+>
+> **Older systems** (glibc older than 2.35: Ubuntu 20.04, Debian 11, RHEL / Rocky / AlmaLinux 8 and 9) 
+> and **musl-based systems** (Alpine) will need a different setup for the audio libraries of the app. Alternative options:
+>
+> - Upgrade to a newer release.
+> - Run the app in a container of a newer distribution, for example with Distrobox: it shares the display, the sound and the home folder with the host.
+> - Build `libminiaudio.so` and `libsoundflow-ffmpeg.so` for that system from the `Native` folder of the [SoundFlow fork](https://github.com/HardcoreMagazine/SoundFlow) 
+>   and replace the two files in the app folder. 
+>   Builds from other sources are not a replacement: the original SoundFlow libraries need the same glibc, 
+>   and its codec library lacks functions the app uses.
+>
+> **ARM and 32-bit systems** are not supported at the moment. 
+> Additional platforms may be added if there is demand: [open an issue](https://github.com/HardcoreMagazine/MusicWaffle/issues) to request one.
 
 </details>
 
@@ -90,7 +110,7 @@
 ### 🔊 Audio Playback
 
 - Plays local audio files: MP3, OGG, WAV, AIFF, AIF, FLAC, OPUS, M4A, MP4, AAC, APE, MKA, WEBM.
-- Plays online radio streams.
+- Plays online radio streams (HLS streams, `mms://` addresses are NOT supported).
 - Playback queue, repeat and shuffle modes, choice of the output device.
 - 10-band equalizer with presets (Rock, Jazz, Bass boost and more!), stereo balance and playback speed (0.2x to 3x) for local tracks.
 - Shows file info (default) or lyrics next to the playing track. Switch between them in one click.
@@ -118,7 +138,7 @@
 
 - Extend the app with plugins: add features, tools and menu items.
 - New plugins are off by default. Enable them in Settings → Plugins.
-- [Official plugins](https://github.com/HardcoreMagazine/MusicWaffle.OfficialPlugins) are included with the installer: AutoTagger, CoverArtFinder and LyricsFinder.
+- [Official plugins](https://github.com/HardcoreMagazine/MusicWaffle.OfficialPlugins) are included with the installer: AutoTagger, CoverArtFinder, LyricsFinder and RadioExporter.
 - A plugin may send data over the network. The official plugins say what they send in their READMEs.
 - **NOTE**: A plugin has the same access to your files as the app itself, so *install plugins only from authors you trust*.
 
@@ -193,8 +213,8 @@ Themes, translations and plugins are loaded from standard application data folde
 
 - .NET 10 (C#).
 - **UI**: [Avalonia UI](https://avaloniaui.net/) 12, MVVM with [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), [ProDataGrid](https://github.com/wieslawsoltes/ProDataGrid).
-- **Audio Engine**: ManagedBass (wrapper) + BASS (native libraries).
-- **Metadata**: [ATL .NET](https://github.com/Zeugma440/atldotnet).
+- **Audio Engine**: fork of [SoundFlow](https://github.com/HardcoreMagazine/SoundFlow) (in `external/SoundFlow`): miniaudio plays the sound, FFmpeg decodes and encodes it.
+- **Metadata**: [ATL .NET](https://github.com/Zeugma440/atldotnet) (audio files).
 - **Persistence Layer**: Entity Framework Core & SQLite.
 
 ### Solution Structure
@@ -214,11 +234,13 @@ Themes, translations and plugins are loaded from standard application data folde
 
 **Clone and build**
 ```
-git clone https://github.com/HardcoreMagazine/MusicWaffle.git
+git clone --recurse-submodules https://github.com/HardcoreMagazine/MusicWaffle.git
 cd MusicWaffle
 dotnet restore
 dotnet build
 ```
+`--recurse-submodules` also downloads SoundFlow, the audio library, into `external/SoundFlow`.
+If you cloned without it, run `git submodule update --init`.
 
 **Run**
 ```
@@ -239,8 +261,9 @@ Clean/delete the folder before you publish again, so no old files stay.
 
 - Either platform can be published from either OS.
   The first publish for each platform downloads that platform's .NET runtime. Later publishes use the local cache.
-- `-r` also selects the BASS libraries.
-  They come from `src/MusicWaffle.Core/runtimes/<platform>/native/`, and the build stops with "No BASS libraries for ..." when that folder is missing.
+- `-r` also selects the audio libraries (miniaudio and FFmpeg).
+  They come from the SoundFlow folder: `external/SoundFlow/Src/Backends/MiniAudio/runtimes/<platform>/native/` and `external/SoundFlow/Codecs/SoundFlow.Codecs.FFMpeg/runtimes/<platform>/native/`.
+  The build stops with "No miniaudio library for ..." or "No FFmpeg codec library for ..." when one of them is missing.
   Only `win-x64` and `linux-x64` are supported at this moment.
 - Linux files published on Windows lose the "executable" flag. After copying them to Linux, run `chmod +x MusicWaffle`.
 - Debug info is embedded in the DLLs: there are no `.pdb` files in the output.
@@ -252,4 +275,6 @@ Clean/delete the folder before you publish again, so no old files stay.
 Licensed under the [AGPL-3](LICENSE.md).
 
 **Dependencies have their own licenses.** 
-Notably, the bundled [BASS](https://www.un4seen.com/) audio library is proprietary.
+The audio library is a fork of [SoundFlow](https://github.com/LSXPrime/SoundFlow): the original code is MIT, the changes made in the fork are AGPL-3. 
+It bundles [FFmpeg](https://ffmpeg.org/) and LAME (LGPL), miniaudio (MIT or Unlicense), libogg, libvorbis and libopus (BSD-3-Clause). 
+The full notices are in `external/SoundFlow/SOUNDFLOW-THIRD-PARTY-NOTICES.txt`.

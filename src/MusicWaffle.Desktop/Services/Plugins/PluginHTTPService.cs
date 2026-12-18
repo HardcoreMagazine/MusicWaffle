@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using MusicWaffle.Desktop.Models.Plugins;
 using MusicWaffle.Plugins;
 using MusicWaffle.Plugins.Models;
 using MusicWaffle.Plugins.Services;
@@ -93,12 +94,12 @@ internal sealed class PluginHTTPService : IPluginHTTP
             }
             if (request.Headers != null)
             {
-                foreach (var (name, value) in request.Headers)
+                foreach (var header in request.Headers)
                 {
-                    message.Headers.Remove(name); // "User-Agent" replaces the default one
-                    if (!message.Headers.TryAddWithoutValidation(name, value))
+                    message.Headers.Remove(header.Key); // "User-Agent" replaces the default one
+                    if (!message.Headers.TryAddWithoutValidation(header.Key, header.Value))
                     {
-                        message.Content?.Headers.TryAddWithoutValidation(name, value); // a header of the content, e.g. "Content-Language"
+                        message.Content?.Headers.TryAddWithoutValidation(header.Key, header.Value); // a header of the content, e.g. "Content-Language"
                     }
                 }
             }

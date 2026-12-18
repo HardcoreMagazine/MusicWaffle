@@ -3,7 +3,7 @@
 /// <summary>
 /// One item of a menu: it has an action, or it has child items (one level)
 /// </summary>
-public sealed record MenuItemDescriptor
+public sealed class MenuItemDescriptor
 {
     /// <summary>
     /// Unique inside the plugin (all slots together)

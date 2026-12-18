@@ -3,7 +3,7 @@
 /// <summary>
 /// An entry of a "ChoiceSetting"
 /// </summary>
-public sealed record SettingChoice
+public sealed class SettingChoice
 {
     /// <summary>
     /// What is stored

@@ -3,7 +3,7 @@
 /// <summary>
 /// A button on a tab of the track editor
 /// </summary>
-public sealed record EditorActionDescriptor
+public sealed class EditorActionDescriptor
 {
     /// <summary>
     /// Unique inside the plugin (all tabs together, buttons and checkboxes together)

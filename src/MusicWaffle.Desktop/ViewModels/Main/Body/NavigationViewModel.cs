@@ -73,7 +73,7 @@ internal partial class NavigationViewModel : ViewModelBase
     /// Moves the files of the tracks into the folder (library, queue and playlists follow)
     /// </summary>
     /// <param name="resolve">Answers what to do with a file name that is taken in the folder (and whether it is so for the rest)</param>
-    public Task MoveTracksAsync(IReadOnlyList<Track> tracks, string directory, Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve)
+    public Task MoveTracksAsync(IReadOnlyList<Track> tracks, string directory, Func<string, Task<CollisionAnswer>> resolve)
     {
         return TrackMoveService.MoveAsync(tracks, directory, SettingsService.Live.General.PlaylistsDirectory, resolve);
     }
@@ -82,7 +82,7 @@ internal partial class NavigationViewModel : ViewModelBase
     /// Moves the files dropped from outside into the folder (library, queue and playlists follow the tracks)
     /// </summary>
     /// <param name="resolve">Answers what to do with a file name that is taken in the folder (and whether it is so for the rest)</param>
-    public Task<int> MoveFilesAsync(DroppedFiles files, string directory, Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve)
+    public Task<int> MoveFilesAsync(DroppedFiles files, string directory, Func<string, Task<CollisionAnswer>> resolve)
     {
         return DroppedFilesMoveService.MoveAsync(files, directory, PlaylistsDirectory, resolve);
     }

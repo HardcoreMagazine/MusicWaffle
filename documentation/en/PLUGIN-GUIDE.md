@@ -26,7 +26,7 @@ This guide starts off where the [quick start](PLUGIN-QUICKSTART.md) ends: you ha
 **[Part II. The API](#part-ii-the-api)** — What the context offers: one chapter for each service.
 
 - [5. The context](#5-the-context) — IPluginContext: everything the application gives to a plugin.
-- [6. Permissions](#6-permissions) — The seven permissions, what each one allows, and how to check them.
+- [6. Permissions](#6-permissions) — The eight permissions, what each one allows, and how to check them.
 - [7. Menus](#7-menus) — Where items can go, what they can do, and how they behave.
 - [8. The track editor](#8-the-track-editor) — Buttons that change what the user is editing, and checkboxes that pass a choice to the plugin.
 - [9. The settings page](#9-the-settings-page) — A settings page without any UI code, and stored values.
@@ -97,6 +97,7 @@ A plugin can:
 - show messages and questions ([10. Messages and questions](#10-messages-and-questions));
 - read the library ([11. The library](#11-the-library)), and read and write track files ([12. Track files](#12-track-files));
 - watch and control playback ([13. Playback and events](#13-playback-and-events)) and the queue ([14. The queue](#14-the-queue));
+- take a copy of the part of a radio station that the player holds in memory ([The radio buffer](#the-radio-buffer));
 - make web requests ([15. Web requests](#15-web-requests));
 - keep files in its data folder.
 
@@ -314,7 +315,7 @@ Three numbers matter, and they are not the same thing.
 | Number | Whose | Meaning |
 |---|---|---|
 | `version` | yours | The version of your plugin. Free to choose |
-| `apiVersion` | the application's | The plugin API your plugin was built for. It equals the major version of the application. Application 1.x runs every plugin built for API 1 |
+| `apiVersion` | the application's | The plugin API your plugin was built for. It is NOT the application version. |
 | `minAppVersion` | yours | The oldest application that has everything you use |
 
 Inside one API version the contracts only grow: new services, members, permissions and menu slots appear, and nothing is changed or removed. So a plugin built today keeps working with later applications of the same API version. When you use something that was added later, set `minAppVersion`, and an older application will say so instead of failing in the middle of a call.
@@ -375,6 +376,7 @@ One chapter for each thing a plugin can use. They can be read in any order, so u
 | `Playback` | State and control of playback ([13. Playback and events](#13-playback-and-events)) | `playback.read`, `playback.control` |
 | `Events` | Playback and library events ([Events](#events)) | `playback.read` |
 | `Queue` | The queue ([14. The queue](#14-the-queue)) | `playback.read`, `queue.control` |
+| `Radio` | The part of the radio station that is held in memory ([The radio buffer](#the-radio-buffer)) | `radio.buffer` |
 
 Every service always exists. When the plugin has no permission for a call, that call throws `PluginPermissionException` ([6. Permissions](#6-permissions)). Reading the property is fine.
 
@@ -399,6 +401,7 @@ A permission is a word in the `permissions` list of `plugin.json`. The user sees
 | `playback.read` | The state of playback (`Playback.State`, `Position`, `Volume`, `IsMuted`, `ActiveItem`, `ActiveTrack`), all `Events`, and reading the queue (`Queue.GetItemsAsync`, `GetActiveIndexAsync`) |
 | `playback.control` | Play, pause, stop, seek, volume, mute, previous, next |
 | `queue.control` | Changing the queue: `PlayNowAsync`, `AddNextAsync`, `AddLastAsync`, `PlayAsync` |
+| `radio.buffer` | `Radio.BufferedSeconds` and `Radio.GetClipAsync`: the length of the part of the radio station that is held in memory, and a copy of it as MP3 |
 
 No permission is needed for `Settings`, `Menu`, `Editor`, `UI` and `Log`.
 
@@ -692,6 +695,7 @@ context.Settings.SetPage(new SettingsPage
         new ToggleSetting { Key = "auto", Label = "Search automatically", Default = true },
         new TextSetting { Key = "name", Label = "Nickname", Placeholder = "optional" },
         new TextSetting { Key = "token", Label = "Access key", IsSecret = true },
+        new FolderSetting { Key = "folder", Label = "Folder for the files" },
         new NumberSetting { Key = "limit", Label = "Results", Default = 10, Minimum = 1, Maximum = 50 },
         new ChoiceSetting
         {
@@ -719,6 +723,7 @@ context.Settings.SetPage(new SettingsPage
 | `HeadingSetting` | A heading to group items. It has no key | nothing |
 | `ToggleSetting` | A check box | `bool` |
 | `TextSetting` | A text box. `Placeholder` is the hint, `IsSecret` hides the typing | `string` |
+| `FolderSetting` | A text box with a **Browse** button that opens the folder dialog of the application. `Placeholder` is the hint | `string` (the path) |
 | `NumberSetting` | A number, with `Minimum`, `Maximum`, `Step` and `Decimals` (digits after the point) | `double` |
 | `ChoiceSetting` | A drop-down. Each `SettingChoice` has a `Value` and a `Label` | `string` (the value) |
 | `ButtonSetting` | A button. `Execute` runs on a thread pool thread, a failure is logged | nothing |
@@ -728,6 +733,8 @@ Every item has a `Label` and an optional `Description`, the smaller text under i
 `Default` is what the control shows until the user changes it. `Settings.Get` does not know it, so pass the same default to `Get`, or the plugin and the user will see different values.
 
 `IsSecret` only hides the typing. The value is stored as plain text in the settings file, so do not treat it as protection.
+
+`FolderSetting` saves the user from typing a path. The path is not checked: the user may type anything, or empty the box. Check it before you use it (`Path.IsPathFullyQualified`), and create the folder when you need it.
 
 The page is shown while the plugin is running. A plugin that is not running has no page.
 
@@ -975,7 +982,7 @@ public static async Task ShowLyricsAsync(IPluginContext context, TrackInfo track
 
 ## 13. Playback and events
 
-*In this chapter:* [State and control](#state-and-control) · [Events](#events)
+*In this chapter:* [State and control](#state-and-control) · [Events](#events) · [The radio buffer](#the-radio-buffer)
 
 ### State and control
 
@@ -986,12 +993,12 @@ Reading needs `playback.read`, control needs `playback.control`.
 | `ActiveItem` | The item that is selected for playback, as `MediaItemInfo`. `null` when there is none |
 | `ActiveTrack` | The library data of the active item when it is a track |
 | `State` | `Stopped`, `Playing` or `Paused` (not playing, position not at the start) |
-| `Position` | Seconds |
+| `Position` | Seconds. For a station: 0 at the live edge, below 0 for the seconds behind it |
 | `Volume` | 0 to 100 |
 | `IsMuted` | Mute flag |
 | `PlayAsync()` | Starts or resumes the active item |
 | `PauseAsync()`, `StopAsync()` | Pause, or stop and go back to the start |
-| `SeekAsync(seconds)` | Moves inside the item. Not for a stream |
+| `SeekAsync(seconds)` | Moves inside the item. For a station: inside the part that is held in memory, as seconds from the live edge (0 is the live edge, minus the length that is held is the oldest part) |
 | `SetVolumeAsync(volume)`, `SetMutedAsync(muted)` | Volume and mute |
 | `PreviousAsync()`, `NextAsync()` | Like the buttons of the player |
 
@@ -1044,6 +1051,45 @@ How handlers are called:
 - A handler that throws is logged and skipped. The next event still arrives.
 - Handlers are removed when the plugin stops.
 - A handler may run at the same time as a menu action or a settings change of the same plugin, so lock shared data ([17. Threading and timing](#17-threading-and-timing)).
+
+### The radio buffer
+
+While a radio station plays, the player keeps its last minutes in memory (the user decides how many: 1 to 120, in Settings). `Radio` tells how much that is, and writes a copy of the end of it to a stream as an MP3 file. Both need `radio.buffer`.
+
+| Member | What it is |
+|---|---|
+| `BufferedSeconds` | How much of the station is held now, in seconds. 0 when no station plays |
+| `GetClipAsync(seconds, destination, progress, cancel)` | Writes the last `seconds` of what is held to `destination` as an MP3 file. Returns the length and the bitrate of what was written (`RadioClipInfo`) |
+
+```csharp
+public static async Task SaveLastMinutesAsync(IPluginContext context, string path, CancellationToken cancel)
+{
+    if (context.Radio.BufferedSeconds >= 1)
+    {
+        try
+        {
+            using (var file = new FileStream(path, FileMode.Create, FileAccess.Write))
+            {
+                var clip = await context.Radio.GetClipAsync(300, file, cancel: cancel);
+                context.Log.Info($"Saved {clip.Seconds:0} seconds at {clip.BitRate} kbps");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            File.Delete(path); // what was written is not complete
+        }
+    }
+}
+```
+
+How the clip is made:
+
+- A station that sends MP3 is copied as it came: nothing is encoded twice. Any other station (AAC, Ogg, FLAC and so on) is decoded and encoded as MP3, at the bitrate it was sent with (rounded to one that MP3 has), but at 320 kbps at most.
+- `seconds` that are more than the station holds give what it holds. A clip starts up to a second before the time asked for, at a place where the stream can be started: `Seconds` of the result is the real length.
+- The part that is written is kept in memory until the call ends, even when the buffer moves on meanwhile. A long clip of a station that is also playing therefore needs a little more memory for as long as it takes. The playback goes on, and several clips can be written at the same time.
+- `destination` is not closed. A stream that can seek (a `FileStream`) gets the length written into the file, any other gets a file that has no length in it, which players still play.
+- `progress` gets numbers from 0 to 1 on any thread, and 1 when everything is written.
+- It fails with `InvalidOperationException` when no station plays, or when less than a second is held, and with `ArgumentOutOfRangeException` when `seconds` is 0 or below. A call that was cancelled throws `OperationCanceledException`, and the plugin being stopped cancels it. What was written is not complete in that case.
 
 ---
 
@@ -1848,7 +1894,7 @@ The application log is the first place to look. Every line of a plugin starts wi
 
 ## A. API at a glance
 
-*In this chapter:* [Core](#core) · [IPluginMenu](#ipluginmenu) · [IPluginEditor](#iplugineditor) · [IEditorSession](#ieditorsession) · [IPluginSettings](#ipluginsettings) · [IPluginUI](#ipluginui) · [IPluginLibrary](#ipluginlibrary) · [IPluginTracks](#iplugintracks) · [IPluginPlayback](#ipluginplayback) · [IPluginEvents](#ipluginevents) · [IPluginQueue](#ipluginqueue) · [IPluginHTTP](#ipluginhttp) · [IPluginLog](#ipluginlog) · [Data types: menus](#data-types-menus) · [Data types: track editor](#data-types-track-editor) · [Data types: settings](#data-types-settings) · [Data types: tracks and library](#data-types-tracks-and-library) · [Data types: playback](#data-types-playback) · [Data types: web requests](#data-types-web-requests)
+*In this chapter:* [Core](#core) · [IPluginMenu](#ipluginmenu) · [IPluginEditor](#iplugineditor) · [IEditorSession](#ieditorsession) · [IPluginSettings](#ipluginsettings) · [IPluginUI](#ipluginui) · [IPluginLibrary](#ipluginlibrary) · [IPluginTracks](#iplugintracks) · [IPluginPlayback](#ipluginplayback) · [IPluginEvents](#ipluginevents) · [IPluginQueue](#ipluginqueue) · [IPluginRadio](#ipluginradio) · [IPluginHTTP](#ipluginhttp) · [IPluginLog](#ipluginlog) · [Data types: menus](#data-types-menus) · [Data types: track editor](#data-types-track-editor) · [Data types: settings](#data-types-settings) · [Data types: tracks and library](#data-types-tracks-and-library) · [Data types: playback](#data-types-playback) · [Data types: web requests](#data-types-web-requests)
 
 The contracts as they are in `MusicWaffle.Plugins.dll`, with the comments taken out. The explanations are in the chapters of [Part II. The API](#part-ii-the-api). One more type is not listed: `PluginPermissionException`, thrown for a missing permission, with the missing name in its `Permission` property ([Rules for permissions](#rules-for-permissions)).
 
@@ -1876,13 +1922,21 @@ public interface IPluginContext
     public IPluginTracks Tracks { get; }
     public IPluginPlayback Playback { get; }
     public IPluginQueue Queue { get; }
+    public IPluginRadio Radio { get; }
     public IPluginSettings Settings { get; }
     public IPluginMenu Menu { get; }
     public IPluginEditor Editor { get; }
     public IPluginUI UI { get; }
 }
 
-public sealed record PluginInfo(string ID, string Name, string Version, string Author, string Description);
+public sealed class PluginInfo
+{
+    public string ID { get; init; }
+    public string Name { get; init; }
+    public string Version { get; init; }
+    public string Author { get; init; }
+    public string Description { get; init; }
+}
 
 public static class PluginAPI
 {
@@ -1898,6 +1952,7 @@ public static class PluginPermission
     public const string PlaybackRead = "playback.read";
     public const string PlaybackControl = "playback.control";
     public const string QueueControl = "queue.control";
+    public const string RadioBuffer = "radio.buffer";
     public static IReadOnlyList<string> All { get; } =
     [
         Network,
@@ -1906,7 +1961,8 @@ public static class PluginPermission
         TracksWrite,
         PlaybackRead,
         PlaybackControl,
-        QueueControl
+        QueueControl,
+        RadioBuffer
     ];
 }
 ```
@@ -2050,6 +2106,16 @@ public interface IPluginQueue
 }
 ```
 
+### IPluginRadio
+
+```csharp
+public interface IPluginRadio
+{
+    public double BufferedSeconds { get; }
+    public Task<RadioClipInfo> GetClipAsync(double seconds, Stream destination, IProgress<double>? progress = null, CancellationToken cancel = default);
+}
+```
+
 ### IPluginHTTP
 
 ```csharp
@@ -2085,14 +2151,14 @@ public enum MenuSlot
     PluginsMenu
 }
 
-public sealed record MenuContext
+public sealed class MenuContext
 {
     public required MenuSlot Slot { get; init; }
     public IReadOnlyList<MediaItemInfo> Items { get; init; } = [];
     public IReadOnlyList<TrackInfo> Tracks { get; init; } = [];
 }
 
-public sealed record MenuItemDescriptor
+public sealed class MenuItemDescriptor
 {
     public required string ID { get; init; }
     public required string Text { get; init; }
@@ -2116,7 +2182,7 @@ public enum EditorSlot
     CoverArt
 }
 
-public sealed record EditorContext
+public sealed class EditorContext
 {
     public required EditorSlot Slot { get; init; }
     public required TrackInfo Track { get; init; }
@@ -2141,7 +2207,7 @@ public enum EditorField
     SyncedLyrics
 }
 
-public sealed record EditorActionDescriptor
+public sealed class EditorActionDescriptor
 {
     public required string ID { get; init; }
     public required string Text { get; init; }
@@ -2151,7 +2217,7 @@ public sealed record EditorActionDescriptor
     public int Order { get; init; }
 }
 
-public sealed record EditorToggleDescriptor
+public sealed class EditorToggleDescriptor
 {
     public required string ID { get; init; }
     public required string Text { get; init; }
@@ -2190,37 +2256,43 @@ public enum PictureType
 ### Data types: settings
 
 ```csharp
-public sealed record SettingsPage
+public sealed class SettingsPage
 {
     public required IReadOnlyList<SettingItem> Items { get; init; }
 }
 
-public abstract record SettingItem
+public abstract class SettingItem
 {
     public required string Label { get; init; }
     public string? Description { get; init; }
 }
 
-public sealed record HeadingSetting : SettingItem;
+public sealed class HeadingSetting : SettingItem {}
 
-public abstract record ValueSetting : SettingItem
+public abstract class ValueSetting : SettingItem
 {
     public required string Key { get; init; }
 }
 
-public sealed record ToggleSetting : ValueSetting
+public sealed class ToggleSetting : ValueSetting
 {
     public bool Default { get; init; }
 }
 
-public sealed record TextSetting : ValueSetting
+public sealed class TextSetting : ValueSetting
 {
     public string Default { get; init; } = string.Empty;
     public string? Placeholder { get; init; }
     public bool IsSecret { get; init; }
 }
 
-public sealed record NumberSetting : ValueSetting
+public sealed class FolderSetting : ValueSetting
+{
+    public string Default { get; init; } = string.Empty;
+    public string? Placeholder { get; init; }
+}
+
+public sealed class NumberSetting : ValueSetting
 {
     public double Default { get; init; }
     public double Minimum { get; init; } = double.MinValue;
@@ -2229,19 +2301,19 @@ public sealed record NumberSetting : ValueSetting
     public int Decimals { get; init; }
 }
 
-public sealed record ChoiceSetting : ValueSetting
+public sealed class ChoiceSetting : ValueSetting
 {
     public required IReadOnlyList<SettingChoice> Choices { get; init; }
     public string Default { get; init; } = string.Empty;
 }
 
-public sealed record SettingChoice
+public sealed class SettingChoice
 {
     public required string Value { get; init; }
     public required string Label { get; init; }
 }
 
-public sealed record ButtonSetting : SettingItem
+public sealed class ButtonSetting : SettingItem
 {
     public required Func<Task> Execute { get; init; }
 }
@@ -2257,7 +2329,7 @@ public enum MediaKind
     Playlist
 }
 
-public sealed record MediaItemInfo
+public sealed class MediaItemInfo
 {
     public required MediaKind Kind { get; init; }
     public required string Location { get; init; }
@@ -2266,7 +2338,7 @@ public sealed record MediaItemInfo
     public double Duration { get; init; }
 }
 
-public sealed record TrackInfo
+public sealed class TrackInfo
 {
     public required string Location { get; init; }
     public string FileName { get; init; } = string.Empty;
@@ -2301,14 +2373,14 @@ public sealed record TrackInfo
     public DateTime AddedAt { get; init; }
 }
 
-public sealed record TrackDetails
+public sealed class TrackDetails
 {
     public required TrackInfo Info { get; init; }
     public string? UnsyncedLyrics { get; init; }
     public string? SyncedLyrics { get; init; }
 }
 
-public sealed record TrackChanges
+public sealed class TrackChanges
 {
     public string? Title { get; init; }
     public string? Artist { get; init; }
@@ -2329,20 +2401,20 @@ public sealed record TrackChanges
     public bool? IsFavorite { get; init; }
 }
 
-public sealed record TrackPicture
+public sealed class TrackPicture
 {
     public required PictureType Type { get; init; }
     public required byte[] Data { get; init; }
 }
 
-public sealed record PlaylistInfo
+public sealed class PlaylistInfo
 {
     public required string Location { get; init; }
     public string Title { get; init; } = string.Empty;
     public IReadOnlyList<MediaItemInfo> Entries { get; init; } = [];
 }
 
-public sealed record RadioStationInfo
+public sealed class RadioStationInfo
 {
     public required int ID { get; init; }
     public required string Location { get; init; }
@@ -2360,6 +2432,12 @@ public enum PlaybackState
     Playing,
     Paused
 }
+
+public sealed class RadioClipInfo
+{
+    public required double Seconds { get; init; }
+    public required int BitRate { get; init; }
+}
 ```
 
 ### Data types: web requests
@@ -2374,7 +2452,7 @@ public enum HTTPMethod
     Head
 }
 
-public sealed record HTTPRequest
+public sealed class HTTPRequest
 {
     public required string URL { get; init; }
     public HTTPMethod Method { get; init; } = HTTPMethod.Get;

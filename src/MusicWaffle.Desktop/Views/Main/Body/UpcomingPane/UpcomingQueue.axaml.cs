@@ -276,7 +276,7 @@ internal partial class UpcomingQueue : UserControl
     /// Where a drop at the pointer inserts: the index in the queue (in front of the row under the upper half of the pointer, behind the row
     /// under the lower half, at the end when the pointer is not over a row) and the place of the line, from the top of the queue box
     /// </summary>
-    private (int Index, double Y)? GetDropPosition(DragEventArgs e)
+    private DropPosition? GetDropPosition(DragEventArgs e)
     {
         if (DataContext is QueueViewModel vm && QueueDropLine.GetVisualParent() is { } box)
         {
@@ -287,13 +287,13 @@ internal partial class UpcomingQueue : UserControl
                 {
                     var after = e.GetPosition(container).Y >= container.Bounds.Height / 2;
                     var y = container.TranslatePoint(new Point(0, after ? container.Bounds.Height : 0), box)?.Y ?? 0;
-                    return (after ? index + 1 : index, y);
+                    return new DropPosition(after ? index + 1 : index, y);
                 }
             }
             
             var last = vm.Items.Count > 0 ? QueueList.ContainerFromIndex(vm.Items.Count - 1) : null;
             var bottom = last?.TranslatePoint(new Point(0, last.Bounds.Height), box)?.Y ?? 0;
-            return (vm.Items.Count, bottom);
+            return new DropPosition(vm.Items.Count, bottom);
         }
         return null;
     }

@@ -13,14 +13,14 @@ Contracts may only grow within same major API version.
 - `PluginAPI.cs`: The version of the API
 - `PluginInfo.cs`: The description of a plugin, taken from its `plugin.json`
 - `PluginPermission.cs`, `PluginPermissionException.cs`: The permissions and the error for a missing one
-- `Services/`: Interfaces of what a plugin can use: menus, track editor, tracks, library, playback, queue, web requests, settings, messages, log, events
+- `Services/`: Interfaces of what a plugin can use: menus, track editor, tracks, library, playback, queue, radio buffer, web requests, settings, messages, log, events
 - `Models/`: The data types of the API
 
 
 ## Where the rest is
 
 - The plugin system itself (loading, permissions, the services behind the interfaces) is in `MusicWaffle.Desktop`, folder `Services/Plugins/`
-- Guides: [quick start](../../docs/en/PLUGIN-QUICKSTART.md), [full reference](../../docs/en/PLUGIN-GUIDE.md)
+- Guides: [quick start](../../documentation/en/PLUGIN-QUICKSTART.md), [full reference](../../documentation/en/PLUGIN-GUIDE.md)
 - Changing this project often means updating the guides
 
 ## Licensing

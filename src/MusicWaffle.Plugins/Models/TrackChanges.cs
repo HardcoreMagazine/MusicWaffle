@@ -4,7 +4,7 @@
 /// What to change in a track: a property that is null stays as it is.
 /// A text that is empty removes the tag
 /// </summary>
-public sealed record TrackChanges
+public sealed class TrackChanges
 {
     public string? Title { get; init; }
     public string? Artist { get; init; }

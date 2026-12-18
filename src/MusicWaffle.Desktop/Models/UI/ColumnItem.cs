@@ -9,11 +9,11 @@ namespace MusicWaffle.Desktop.Models.UI;
 internal class ColumnItem
 {
     [JsonIgnore]
-    public string Header => LocalizationManager.Instance[(Target, Key) switch
+    public string Header => LocalizationManager.Instance[Target switch
     {
         // certain items require special handling - one key can mean different things under different 'NavigationTarget'
         // note: write only exceptions here, not 'everything'
-        (NavigationTarget.OnlineRadio, nameof(Track.Data.SubTitle)) => $"Common_{nameof(Track.Data.Genre)}",
+        NavigationTarget.OnlineRadio when Key == nameof(Track.Data.SubTitle) => $"Common_{nameof(Track.Data.Genre)}",
         _ => $"Common_{Key}"
     }];
     

@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MusicWaffle.Core.Search;
+using MusicWaffle.Core.Search.Models;
 
 namespace MusicWaffle.Desktop.Views.Components;
 

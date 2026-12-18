@@ -85,25 +85,33 @@ public partial class SettingsWindow
             var sequence = KeyBuffer.ToList();
             ClearRebind();
             
-            // same sequence as it already has is not a conflict
-            var conflictingBind = target.Sequence.SequenceEqual(sequence)
-                ? null
-                : vm.Snapshot.General.Hotkeys.FirstOrDefault(x => x.Sequence.SequenceEqual(sequence));
-            
-            if (conflictingBind != null)
+            if (ReservedHotkeys.IsReserved(sequence))
             {
-                // if conflicting binding exists -> confirm override
-                var dialog = new Confirm("Dialog_ConfirmAction", "Message_ConfirmHotkeyOverride");
-                if (await dialog.ShowDialog<bool>(this))
-                {
-                    conflictingBind.Sequence = [];
-                    target.Sequence = sequence;
-                }
+                // hardcoded in the app -> notice only, the binding stays as it was
+                await new Notice("Dialog_Warning", "Message_HotkeyReserved").ShowDialog(this);
             }
             else
             {
-                // otherwise -> apply keybind update
-                target.Sequence = sequence;
+                // same sequence as it already has is not a conflict
+                var conflictingBind = target.Sequence.SequenceEqual(sequence)
+                    ? null
+                    : vm.Snapshot.General.Hotkeys.FirstOrDefault(x => x.Sequence.SequenceEqual(sequence));
+                
+                if (conflictingBind != null)
+                {
+                    // if conflicting binding exists -> confirm override
+                    var dialog = new Confirm("Dialog_ConfirmAction", "Message_ConfirmHotkeyOverride");
+                    if (await dialog.ShowDialog<bool>(this))
+                    {
+                        conflictingBind.Sequence = [];
+                        target.Sequence = sequence;
+                    }
+                }
+                else
+                {
+                    // otherwise -> apply keybind update
+                    target.Sequence = sequence;
+                }
             }
         }
     }

@@ -29,6 +29,7 @@ internal abstract class PluginSettingItemViewModel : ViewModelBase, IDisposable
             HeadingSetting => new PluginHeadingItemViewModel(item),
             ToggleSetting toggle => new PluginToggleItemViewModel(toggle, settings),
             TextSetting text => new PluginTextItemViewModel(text, settings),
+            FolderSetting folder => new PluginFolderItemViewModel(folder, settings),
             NumberSetting number => new PluginNumberItemViewModel(number, settings),
             ChoiceSetting choice => new PluginChoiceItemViewModel(choice, settings),
             ButtonSetting button => new PluginButtonItemViewModel(button, settings),

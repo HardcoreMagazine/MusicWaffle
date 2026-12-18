@@ -119,7 +119,7 @@ internal partial class App : Application
                 // plugins stop first: they may still use the player
                 Task.Run(() => PluginManager.StopAsync()).GetAwaiter().GetResult();
                 
-                vm.PlayerService.Dispose(); // DISPOSE NOT OPTIONAL, BASS RUNS ON C/C++
+                vm.PlayerService.Dispose(); // DISPOSE NOT OPTIONAL, THE AUDIO ENGINE RUNS ON C/C++
             }
         }
         catch (Exception ex)

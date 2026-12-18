@@ -8,8 +8,8 @@
         <IsPackable>false</IsPackable>
         <Company>MusicWaffle</Company>
         <Product>MusicWaffle</Product>
-        <AssemblyVersion>1.3.2</AssemblyVersion>
-        <FileVersion>1.3.2</FileVersion>
+        <AssemblyVersion>2.5.2</AssemblyVersion>
+        <FileVersion>2.5.2</FileVersion>
         <ApplicationIcon>Assets\MusicWaffle-logo.ico</ApplicationIcon>
 
         <!-- the platforms the app is built for -->
@@ -17,11 +17,10 @@
         <!-- no platform given (a build or run from the IDE): use the one of this computer. Publishing sets its own, so these two are skipped then -->
         <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</RuntimeIdentifier>
         <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</RuntimeIdentifier>
-        <!-- Windows finds the format plugins by the already loaded bass.dll; on Linux a plugin looks for libbass.so in its own folder, so there they sit next to it -->
-        <BassPluginDir Condition="'$(RuntimeIdentifier)' == 'linux-x64'"/>
-        <BassPluginDir Condition="'$(RuntimeIdentifier)' != 'linux-x64'">runtimes\$(RuntimeIdentifier)\native\</BassPluginDir>
-        <!-- the BASS libraries of the platform being built; copied into the output below, so only that platform's files ship -->
-        <BassNativeDir>$(MSBuildThisFileDirectory)..\MusicWaffle.Core\runtimes\$(RuntimeIdentifier)\native\</BassNativeDir>
+        <!-- the audio libraries of the platform being built: the output (miniaudio) and the codecs (FFmpeg) of SoundFlow; copied into the output below, so only that platform's files ship -->
+        <SoundFlowDir>$(MSBuildThisFileDirectory)..\..\external\SoundFlow\</SoundFlowDir>
+        <MiniAudioNativeDir>$(SoundFlowDir)Src\Backends\MiniAudio\runtimes\$(RuntimeIdentifier)\native\</MiniAudioNativeDir>
+        <FFmpegNativeDir>$(SoundFlowDir)Codecs\SoundFlow.Codecs.FFMpeg\runtimes\$(RuntimeIdentifier)\native\</FFmpegNativeDir>
 
         <!-- embed PDB into DLL | no separate shipping -->
         <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
@@ -46,19 +45,29 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- BassPlayer.LoadPlugin loads these format plugins by full path: from runtimes/win-x64/native on Windows, next to libbass.so on Linux -->
-        <BassPlugin Include="$(BassNativeDir)*bassflac*;$(BassNativeDir)*bassopus*;$(BassNativeDir)*bassalac*;$(BassNativeDir)*bass_aac*;$(BassNativeDir)*bassape*;$(BassNativeDir)*basswebm*" />
-        <!-- everything else is found by name: next to the executeable -->
-        <BassMain Include="$(BassNativeDir)*" Exclude="@(BassPlugin)" />
-
-        <None Include="@(BassMain)" Link="%(Filename)%(Extension)" Visible="false"
+        <!-- SoundFlow finds its libraries by name, next to the executable -->
+        <None Include="$(MiniAudioNativeDir)*;$(FFmpegNativeDir)*" Link="%(Filename)%(Extension)" Visible="false"
               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-        <None Include="@(BassPlugin)" Link="$(BassPluginDir)%(Filename)%(Extension)" Visible="false"
+        <!-- the licences of those libraries (FFmpeg, LAME, libopus and others) go next to them, as their terms ask -->
+        <None Include="$(SoundFlowDir)SOUNDFLOW-THIRD-PARTY-NOTICES.txt" Link="SOUNDFLOW-THIRD-PARTY-NOTICES.txt" Visible="false"
               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
-    <Target Name="CheckBassNatives" BeforeTargets="BeforeBuild">
-        <Error Condition="!Exists('$(BassNativeDir)')" Text="No BASS libraries for '$(RuntimeIdentifier)': $(BassNativeDir)" />
+    <Target Name="CheckSoundFlowNatives" BeforeTargets="BeforeBuild">
+        <Error Condition="!Exists('$(MiniAudioNativeDir)')" Text="No miniaudio library for '$(RuntimeIdentifier)': $(MiniAudioNativeDir)" />
+        <Error Condition="!Exists('$(FFmpegNativeDir)')" Text="No FFmpeg codec library for '$(RuntimeIdentifier)': $(FFmpegNativeDir)" />
+    </Target>
+
+    <!-- the SoundFlow projects copy their libraries of ALL platforms (runtimes\) and their XML help files into every project that references them; the lines above add only the libraries of this platform, so a publish drops the rest -->
+    <Target Name="TrimSoundFlowPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+        <PropertyGroup>
+            <SoundFlowFullDir>$([MSBuild]::NormalizeDirectory('$(SoundFlowDir)'))</SoundFlowFullDir>
+        </PropertyGroup>
+        <ItemGroup>
+            <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                                   Condition="$([System.String]::Copy('%(FullPath)').StartsWith('$(SoundFlowFullDir)', System.StringComparison.OrdinalIgnoreCase))
+                                              And ($([System.String]::Copy('%(RelativePath)').Replace('\', '/').StartsWith('runtimes/')) Or '%(Extension)' == '.xml')" />
+        </ItemGroup>
     </Target>
 
     <ItemGroup>

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.Messaging;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Player;
 using MusicWaffle.Desktop.ViewModels.Main.Body;
@@ -66,7 +66,8 @@ internal sealed class PluginEventHub :
         {
             return PlaybackState.Playing;
         }
-        return _player.Position > 0d ? PlaybackState.Paused : PlaybackState.Stopped;
+        // a station that is paused is behind its live edge: its position is below 0
+        return _player.Position != 0d ? PlaybackState.Paused : PlaybackState.Stopped;
     }
     
     public void Receive(Messages.ActiveItemChanged message)

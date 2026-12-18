@@ -13,11 +13,11 @@ namespace MusicWaffle.Desktop.Services.Files;
 internal sealed class FileMover
 {
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-    private readonly Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> _resolve;
+    private readonly Func<string, Task<CollisionAnswer>> _resolve;
     private FileCollision? _remembered;
     
     /// <param name="resolve">Gets the file name, answers what to do with it and whether the answer is for all the next ones too</param>
-    public FileMover(Func<string, Task<(FileCollision Choice, bool ApplyToAll)>> resolve)
+    public FileMover(Func<string, Task<CollisionAnswer>> resolve)
     {
         _resolve = resolve;
     }
@@ -37,7 +37,7 @@ internal sealed class FileMover
     /// </summary>
     /// <param name="beforeMove">Called right before the file is touched (not called when nothing is moved)</param>
     /// <returns>New location of the file and whether it replaced a file; null when the file stayed where it was (already there, skipped, failed)</returns>
-    public async Task<(string Location, bool Replaced)?> MoveAsync(string source, string directory, Action? beforeMove = null)
+    public async Task<MovedFile?> MoveAsync(string source, string directory, Action? beforeMove = null)
     {
         if (IsInDirectory(source, directory))
         {
@@ -71,7 +71,7 @@ internal sealed class FileMover
         {
             beforeMove?.Invoke();
             await Task.Run(() => File.Move(source, target, replace));
-            return (target, replace);
+            return new MovedFile(target, replace);
         }
         catch (Exception ex)
         {
@@ -88,12 +88,12 @@ internal sealed class FileMover
         }
         else
         {
-            var (choice, applyToAll) = await _resolve(fileName);
-            if (applyToAll)
+            var answer = await _resolve(fileName);
+            if (answer.ApplyToAll)
             {
-                _remembered = choice;
+                _remembered = answer.Choice;
             }
-            return choice;
+            return answer.Choice;
         }
     }
     

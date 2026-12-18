@@ -1,6 +1,7 @@
 ﻿{
   "DockMenu_File": "_File",
   "DockMenu_AddFilesToLibrary": "_Add Files to Library...",
+  "DockMenu_Refresh": "_Refresh",
   "DockMenu_ScanFoldersForNewFiles": "Scan _Folders for New Files...",
   "DockMenu_Settings": "_Settings",
   "DockMenu_Exit": "_Exit",
@@ -129,6 +130,7 @@
   "Settings_SaveTimeOnShutdown": "Save & restore playtime of current active item on shutdown",
   "Settings_BeginPlaybackOnDPC": "Begin playback on double-click",
   "Settings_RestartOnPreviousAfterX": "'Previous' button restarts the playback after 20s has passed",
+  "Settings_RadioBufferMinutes": "Online radio buffer (minutes)",
   "Settings_TableRowDensity": "Table row density",
   "Settings_TableRowDensitySparse": "Sparse",
   "Settings_TableRowDensityDense": "Dense",
@@ -140,6 +142,7 @@
   "Settings_ToggleMute": "Toggle Mute",
   "Settings_ToggleShuffle": "Toggle Shuffle Mode",
   "Settings_ToggleRepeat": "Toggle Repeat Mode",
+  "Settings_Refresh": "Refresh",
   "Settings_AvailableColumns": "Available Columns",
   "Settings_ActiveColumns": "Active Columns",
   "Settings_PlaybackDevice": "Playback Device",
@@ -175,10 +178,12 @@
   "Dialog_FileMissing": "File not found",
   "Dialog_PlaybackLost": "Playback stopped",
   "Dialog_UpdateAvailable": "Update available",
+  "Dialog_Warning": "Warning",
   
   "Action_SkipConfiguration": "Skip configuration",
   "Action_Confirm": "Confirm",
   "Action_Cancel": "Cancel",
+  "Action_Ok": "OK",
   "Action_Apply": "Apply",
   "Action_Reset": "Reset",
   "Action_Edit": "Edit",
@@ -207,7 +212,6 @@
   "Action_Stop": "Stop",
   "Action_ZoomToSelection": "Zoom To Selection",
   "Action_ZoomOut": "Zoom Out",
-  "Action_Refresh": "Refresh",
   "Action_Search": "Search",
   "Action_AddToFavorites": "Add To Favorites",
   "Action_RemoveFromFavorites": "Remove From Favorites",
@@ -229,6 +233,7 @@
   "Message_ResetInterface": "Are you sure you want to reset user interface settings to default?",
   "Message_ResetAppSettings": "Are you sure you want to reset application settings to default?",
   "Message_ConfirmHotkeyOverride": "This key combination is already in use. Existing hotkey will be cleared.",
+  "Message_HotkeyReserved": "This key combination is reserved by the application and cannot be used as a hotkey.",
   "Message_ClearHotkey": "Clear Hotkey",
   "Message_PressKey": "Press any key...",
   "Message_Version": "Version",
@@ -399,5 +404,6 @@
   "PluginPermission_tracks_write": "Change track files (tags, lyrics, pictures)",
   "PluginPermission_playback_read": "See what is playing",
   "PluginPermission_playback_control": "Control playback",
-  "PluginPermission_queue_control": "Change the queue"
+  "PluginPermission_queue_control": "Change the queue",
+  "PluginPermission_radio_buffer": "Read the buffered part of a radio station"
 }

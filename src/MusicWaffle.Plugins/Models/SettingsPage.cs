@@ -5,7 +5,7 @@
 /// the host shows it in a window of its own (Settings -> Plugins -> the Settings button of the plugin)
 /// while the plugin is running
 /// </summary>
-public sealed record SettingsPage
+public sealed class SettingsPage
 {
     public required IReadOnlyList<SettingItem> Items { get; init; }
 }

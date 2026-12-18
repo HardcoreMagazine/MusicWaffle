@@ -8,7 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using MusicWaffle.Core.Audio;
-using MusicWaffle.Core.Audio.Models;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Desktop.Models.UI;
 using MusicWaffle.Desktop.ViewModels.Dialog;
 using MusicWaffle.Localization;
@@ -199,7 +199,7 @@ public partial class PlaylistPropertyEditor : Window
     /// under the lower half, at the end when the pointer is in the empty space under the last row) and the place of the line, from the top of the list.
     /// Null when the pointer is not at a place a drop can go to
     /// </summary>
-    private (int Index, double Y)? GetDropPosition(DragEventArgs e)
+    private DropPosition? GetDropPosition(DragEventArgs e)
     {
         if (DataContext is PlaylistPropertyEditorViewModel vm)
         {
@@ -210,14 +210,14 @@ public partial class PlaylistPropertyEditor : Window
                 {
                     var after = e.GetPosition(container).Y >= container.Bounds.Height / 2;
                     var y = container.TranslatePoint(new Point(0, after ? container.Bounds.Height : 0), EntriesList)?.Y ?? 0;
-                    return (after ? index + 1 : index, y);
+                    return new DropPosition(after ? index + 1 : index, y);
                 }
             }
             
             var last = vm.Entries.Count > 0 ? EntriesList.ContainerFromIndex(vm.Entries.Count - 1) : null;
             if (last?.TranslatePoint(new Point(0, last.Bounds.Height), EntriesList) is { } bottom && e.GetPosition(EntriesList).Y >= bottom.Y)
             {
-                return (vm.Entries.Count, bottom.Y);
+                return new DropPosition(vm.Entries.Count, bottom.Y);
             }
         }
         return null;

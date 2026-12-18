@@ -5,8 +5,10 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using MusicWaffle.Core.Audio.Models;
+using CommunityToolkit.Mvvm.Messaging;
+using MusicWaffle.Core.Audio.Models.Playback;
 using MusicWaffle.Core.Diagnostics;
+using MusicWaffle.Desktop.Models.Messages;
 using MusicWaffle.Desktop.Models.Settings;
 using MusicWaffle.Desktop.Services.App;
 using MusicWaffle.Desktop.ViewModels;
@@ -161,6 +163,9 @@ internal partial class MainWindow : Window
             case HotkeyAction.ToggleRepeat:
                 vm.PlaybackControls.ToggleRepeatModeCommand.Execute(null);
                 break;
+            case HotkeyAction.Refresh:
+                WeakReferenceMessenger.Default.Send(new Messages.RefreshRequested());
+                break;
             case HotkeyAction.None:
             default:
                 break;
@@ -208,7 +213,7 @@ internal partial class MainWindow : Window
         if (!_playbackLostPending)
         {
             _playbackLostPending = true;
-            await new Confirm("Dialog_PlaybackLost", "Message_PlaybackLost").ShowDialog<bool>(this);
+            await new Notice("Dialog_PlaybackLost", "Message_PlaybackLost").ShowDialog(this);
             _playbackLostPending = false;
         }
     }

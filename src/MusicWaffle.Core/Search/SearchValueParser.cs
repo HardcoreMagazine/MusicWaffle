@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using MusicWaffle.Core.Search.Models;
 
 namespace MusicWaffle.Core.Search;
 
