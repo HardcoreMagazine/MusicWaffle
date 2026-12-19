@@ -85,7 +85,7 @@
   "privacy.i1": "<0>No account, no tracking.</0> No personal data is collected or sent anywhere.",
   "privacy.i2": "<0>Works offline.</0> Only online features, like radio, need a connection.",
   "privacy.i3": "<0>Updates are your call.</0> The update check is off by default. When on, it only asks GitHub whether a newer version exists. Nothing is downloaded or installed automatically.",
-  "privacy.i4": "<0>Fully open source.</0>",
+  "privacy.i4": "<0>Fully open source</0> (starting from version 2.5.2).",
   "join.eyebrow": "Help wanted",
   "join.title": "Help shape MusicWaffle.",
   "join.lead": "It is a young project and every kind of help counts.",
