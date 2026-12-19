@@ -23,7 +23,7 @@ public enum MenuSlot
     /// </summary>
     PlaylistTable,
     /// <summary>
-    /// An entry of the queue. "MenuContext.Items" holds the entry
+    /// An entry of the queue. "MenuContext.Items" holds the entry, or the selected entries when several are selected
     /// </summary>
     Queue,
     /// <summary>

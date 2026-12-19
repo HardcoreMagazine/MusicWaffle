@@ -100,7 +100,7 @@ internal sealed class PluginQueueService : IPluginQueue
         {
             WeakReferenceMessenger.Default.Send(new Messages.QueueRebuildRequest(resolved, start));
             
-            // the queue starts playing only when the user's setting says so for a double click
+            // the queue starts the item only when the user's double-click setting says so: this request makes it play in any case
             WeakReferenceMessenger.Default.Send(new Messages.PlayRequested());
         }).ConfigureAwait(false);
     }

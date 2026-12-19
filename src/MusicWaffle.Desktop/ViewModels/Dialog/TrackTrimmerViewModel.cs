@@ -199,7 +199,7 @@ internal partial class TrackTrimmerViewModel : ViewModelBase
             {
                 await Task.Run(() =>
                 {
-                    // same format as the source, never overwrites: "name (1).ext"
+                    // same format as the source (FLAC when there is no preset for it), never overwrites: "name (1).ext"
                     var preset = FileConverterService.GetSourcePreset(source);
                     var target = FileConverterService.GetFreePath(directory, Path.GetFileNameWithoutExtension(source), preset.Extension);
                     FileConverterService.Convert(source, target, preset, start, end);

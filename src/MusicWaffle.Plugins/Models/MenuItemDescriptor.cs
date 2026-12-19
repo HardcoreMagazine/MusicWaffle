@@ -43,7 +43,7 @@ public sealed class MenuItemDescriptor
     
     /// <summary>
     /// Flag: the item can work with several items at once. False (default): the item is not shown when the menu is opened on a selection
-    /// of several items of a table. True: "MenuContext.Items" and "Tracks" hold all of them, in the order of the table.
+    /// of several items of a table or of the queue. True: "MenuContext.Items" and "Tracks" hold all of them, in the order shown on screen.
     /// The children of an item have a flag of their own
     /// </summary>
     public bool AllowMultiple { get; init; }

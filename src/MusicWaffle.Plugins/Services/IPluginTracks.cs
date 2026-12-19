@@ -18,7 +18,7 @@ public interface IPluginTracks
     public Task<IReadOnlyList<TrackPicture>> ReadPicturesAsync(string location, CancellationToken cancellationToken = default);
     
     /// <summary>
-    /// Writes the changes into the file and into the library, then tells the application (tables, queue, lyrics view...).
+    /// Writes the changes into the file and, when the library knows the file, into the library too, then tells the application (tables, queue, lyrics view...).
     /// A track that is playing is released for the write and continues afterwards. Writes of all plugins go one after another.
     /// Throws when the file does not exist or can not be written: nothing is changed then. Permission: tracks.write
     /// </summary>

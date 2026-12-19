@@ -19,7 +19,8 @@ public static class TimeConverterService
     ];
     
     /// <summary>
-    /// Converts 'double' total seconds into 'h:mm:ss' | 'm:ss' string. A value below 0 (a place behind the live edge) gets a minus sign
+    /// Converts 'double' total seconds into 'h:mm:ss' | 'm:ss' string ('d:hh:mm:ss' from one day on).
+    /// A value below 0 (a place behind the live edge) gets a minus sign
     /// </summary>
     public static string DoubleToTimeString(double value)
     {

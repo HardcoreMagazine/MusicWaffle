@@ -77,7 +77,8 @@ internal static class FileConverterService
     }
     
     /// <summary>
-    /// The preset that keeps the format of the file, lossy formats get the closest bitrate
+    /// The preset that keeps the format of the file, lossy formats get the closest bitrate.
+    /// A format the app plays but has no preset for (M4A, AAC and the like) becomes FLAC
     /// </summary>
     public static ConverterPreset GetSourcePreset(string source)
     {

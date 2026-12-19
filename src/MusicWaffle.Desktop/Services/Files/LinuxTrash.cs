@@ -23,7 +23,7 @@ internal static class LinuxTrash
     private const string ProcessStatus = "/proc/self/status";
     
     // the home trash must not be filled up to the last byte
-    private const long FreeSpaceReserve = 100L * 1024 * 1024; // 100MB buffer
+    private const long FreeSpaceReserve = 256L * 1024 * 1024; // 256 MB
     
     // "mount point" in the mount info is written with octal escapes for these four characters
     private static readonly Regex MountEscape = new Regex(@"\\(040|011|012|134)");

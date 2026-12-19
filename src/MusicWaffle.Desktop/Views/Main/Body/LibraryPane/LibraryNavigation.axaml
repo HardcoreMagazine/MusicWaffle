@@ -88,7 +88,7 @@
                         </TreeViewItem.Header>
                     </TreeViewItem>
                     
-                    <!--Recently Added (global library, top 50 rows, sort by AddedAt DESC-->
+                    <!--Recently Added (global library, top 100 rows, sort by AddedAt DESC)-->
                     <TreeViewItem Tag="{x:Static ui:NavigationTarget.RecentlyAdded}">
                         <TreeViewItem.Header>
                             <Grid ColumnDefinitions="Auto,*">
@@ -98,7 +98,7 @@
                         </TreeViewItem.Header>
                     </TreeViewItem>
                     
-                    <!--Recently Modified (global library, top 50 rows, sort by ModifyDate DESC-->
+                    <!--Recently Modified (global library, top 100 rows, sort by DateModified DESC)-->
                     <TreeViewItem Tag="{x:Static ui:NavigationTarget.RecentlyModified}">
                         <TreeViewItem.Header>
                             <Grid ColumnDefinitions="Auto,*">
@@ -118,7 +118,7 @@
                         </TreeViewItem.Header>
                     </TreeViewItem>
                     
-                    <!--Playback History (global library, top 50 rows, sort by last played DESC-->
+                    <!--Playback History (global library, top 100 rows, sort by last played DESC)-->
                     <TreeViewItem Tag="{x:Static ui:NavigationTarget.PlaybackHistory}">
                         <TreeViewItem.Header>
                             <Grid ColumnDefinitions="Auto,*">

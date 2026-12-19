@@ -4,7 +4,8 @@ namespace MusicWaffle.Plugins.Services;
 
 /// <summary>
 /// What the library holds. The answers come from the library database: no track file is opened (so they are quick),
-/// and they are as old as the last scan of the file. Permission: library.read
+/// and they are as old as the last scan of the file. The calls with a count give at most that many tracks;
+/// the count is kept between 1 and 1000. Permission: library.read
 /// </summary>
 public interface IPluginLibrary
 {

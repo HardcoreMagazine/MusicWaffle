@@ -29,7 +29,7 @@ public interface IPluginContext
     public string DataFolder { get; }
     
     /// <summary>
-    /// Language of the application, "IETF BCP 47" code ("en", "de-DE"...). The plugin translates its own texts
+    /// Language of the application, "IETF BCP 47" code ("en-001", "de-DE"...). The plugin translates its own texts
     /// </summary>
     public string Language { get; }
     

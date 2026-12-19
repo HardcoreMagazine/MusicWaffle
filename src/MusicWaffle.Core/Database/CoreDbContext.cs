@@ -43,7 +43,7 @@ public class CoreDbContext : DbContext
         
         // --- Indexes --- //
         
-        // Used by the "last played" sub-menu
+        // Used by the "Playback History" sub-menu
         tracksLib.HasIndex(x => x.LastPlayedAt);
         
         // Used by the "recently added" sub-menu

@@ -63,7 +63,7 @@ internal static class UpdateCheckService
     }
     
     /// <summary>
-    /// Release tags are "Major.Minor.Patch" (no prefix): anything else is not a version and not an update.
+    /// Release tags are "Major.Minor.Patch" (no prefix): a tag with a prefix ("v1.0.10") or any other text is not a version and not an update.
     /// Compared as numbers, so "1.0.9" is older than "1.0.10"
     /// </summary>
     private static bool IsNewer(string? releaseTag, Version current)

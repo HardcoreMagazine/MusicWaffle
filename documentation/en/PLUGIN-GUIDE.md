@@ -362,7 +362,7 @@ One chapter for each thing a plugin can use. They can be read in any order, so u
 | `Info` | `ID`, `Name`, `Version`, `Author`, `Description`, as written in `plugin.json` | none |
 | `PluginFolder` | The plugin's own folder (read-only for the plugin): put definition files and texts here | none |
 | `DataFolder` | A folder for settings, caches and databases. It exists and stays between updates | none |
-| `Language` | The language of the application: `en`, `de-DE` and so on | none |
+| `Language` | The language of the application: `en-001` (the English that comes with it), `de-DE` and so on | none |
 | `LanguageChanged` | Event, raised when the language changes ([16. Logging and texts](#16-logging-and-texts)) | none |
 | `Permissions` | The permissions the plugin has, as a set of names ([6. Permissions](#6-permissions)) | none |
 | `Log` | The application log ([The log](#the-log)) | none |
@@ -449,7 +449,7 @@ Menu items are the main way for a plugin to be used. You describe an item, the a
 | `TrackAutoTag` | The Auto-Tag submenu of a track. The submenu belongs to the application, you add items to it | The row, or the selected rows that can be edited |
 | `StationTable` | Right-click on a radio station | The row, or all selected rows |
 | `PlaylistTable` | Right-click on a playlist | The row, or all selected rows |
-| `Queue` | Right-click on an entry of the queue | The entry |
+| `Queue` | Right-click on an entry of the queue | The entry, or all selected entries |
 | `PlaybackProgress` | Right-click on the progress bar of the player | The active item |
 | `Lyrics` | Right-click on the lyrics of the active item (not while they are edited) | The active item |
 | `PluginsMenu` | Tools > Plugins: commands that are not about an item | Nothing |
@@ -496,9 +496,9 @@ context.Menu.Add(MenuSlot.TrackTable, new MenuItemDescriptor
 
 ### Several rows at once
 
-When the user selects several rows of a table and right-clicks, an item without `AllowMultiple = true` is **not shown**. It is easy to forget, and then the item "disappears" when more than one row is selected.
+When the user selects several rows of a table or of the queue and right-clicks, an item without `AllowMultiple = true` is **not shown**. It is easy to forget, and then the item "disappears" when more than one row is selected.
 
-With `AllowMultiple = true`, `menu.Items` and `menu.Tracks` hold every selected row, in the order of the table. `Items` has every row as a `MediaItemInfo`. `Tracks` has the library data of those rows that are tracks, so it is empty for stations and playlists.
+With `AllowMultiple = true`, `menu.Items` and `menu.Tracks` hold every selected row, in the order shown on screen. `Items` has every row as a `MediaItemInfo`. `Tracks` has the library data of those rows that are tracks, so it is empty for stations and playlists.
 
 Do one pass over all rows, and show **one** message at the end, not one per row. A failure on one row should not stop the others ([Quick tag](#quick-tag) does it that way).
 
@@ -760,7 +760,7 @@ context.Settings.Remove("last-run");
 - A number from a `NumberSetting` is a `double`: ask for `Get("limit", 10d)` and convert.
 - `Set` accepts anything that can be written as JSON. Setting the same value again changes nothing.
 - `Changed` is raised for the changes the user makes on the page and for your own `Set` and `Remove`. It runs on a thread pool thread, in order, one at a time.
-- The values live in `settings.json` in the data folder. They are saved half a second after the last change, and when the plugin stops. A plugin that stores nothing leaves no file. A file that cannot be read is replaced by defaults.
+- The values live in `settings.json` in the data folder. A change is saved half a second later (changes made within that time are written together), and when the plugin stops. A plugin that stores nothing leaves no file. A file that cannot be read is replaced by defaults.
 
 ---
 
@@ -822,6 +822,8 @@ The answers come from the database. No file is opened, so they are quick. They a
 | `GetTrackAsync(location)` | One track, or `null` when the library does not know the file |
 | `GetPlaylistsAsync()` | The playlists of the playlists folder, with their entries |
 | `GetRadioStationsAsync()` | The radio stations |
+
+The four calls with a `count` give at most that many tracks. The count is kept between 1 and 1000: a smaller number is treated as 1, a larger one as 1000.
 
 Every call accepts an optional `CancellationToken`.
 
@@ -899,8 +901,8 @@ public static async Task ReadAsync(IPluginContext context, string location)
 
 - A property that is `null` stays as it is.
 - A text that is empty **removes** the tag.
-- `Number` must be a number, such as `"7"`. Anything else is not written.
-- `TrackRating` is 0 to 5. `IsFavorite` is a flag.
+- `Number`, `NumberOfTotal` and `Year` must be whole numbers, such as `"7"`. Any other text is not written.
+- `TrackRating` is 0 to 5. `IsFavorite` is a flag. The library keeps both, not the file, so they are saved only for a track the library knows.
 
 ```csharp
 public static Task WriteAsync(IPluginContext context, string location)
@@ -918,7 +920,7 @@ public static Task WriteAsync(IPluginContext context, string location)
 
 What the call does:
 
-- The file and the library are both updated. Then the application is told, so tables, queue and lyrics view show the change.
+- The file is written, and the library too when it knows the file. Then the application is told, so tables, queue and lyrics view show the change.
 - A track that is playing is released for the write and carries on afterwards.
 - Writes of all plugins run one after another.
 - It throws when the file does not exist or cannot be written, and then nothing is changed.
@@ -1084,7 +1086,7 @@ public static async Task SaveLastMinutesAsync(IPluginContext context, string pat
 
 How the clip is made:
 
-- A station that sends MP3 is copied as it came: nothing is encoded twice. Any other station (AAC, Ogg, FLAC and so on) is decoded and encoded as MP3, at the bitrate it was sent with (rounded to one that MP3 has), but at 320 kbps at most.
+- A station that sends MP3 is copied as it came: nothing is encoded twice. Any other station (AAC, Ogg, FLAC and so on) is decoded and encoded as MP3, at the bitrate it was sent with, rounded to one that MP3 has and then down to 320, 256, 192 or 128 kbps (224 gives 192; a station below 128 keeps the rounded value).
 - `seconds` that are more than the station holds give what it holds. A clip starts up to a second before the time asked for, at a place where the stream can be started: `Seconds` of the result is the real length.
 - The part that is written is kept in memory until the call ends, even when the buffer moves on meanwhile. A long clip of a station that is also playing therefore needs a little more memory for as long as it takes. The playback goes on, and several clips can be written at the same time.
 - `destination` is not closed. A stream that can seek (a `FileStream`) gets the length written into the file, any other gets a file that has no length in it, which players still play.
@@ -1217,7 +1219,7 @@ Log what helps to find a problem: a failure with its exception, a start of a lon
 
 The application does not translate anything of a plugin. Every `Text`, `Label` and window title is shown exactly as you give it, so translating is your job.
 
-- `context.Language` is the language of the application, as a code such as `en` or `de-DE`.
+- `context.Language` is the language of the application, as a code such as `en-001` (the English that comes with it) or `de-DE`.
 - `context.LanguageChanged` is raised when it changes, on a thread pool thread.
 
 There is no required format. This one is simple and works well: a flat file of keys and texts for each language, next to `plugin.json`.
@@ -1366,7 +1368,7 @@ So the top of every background loop, thread, timer callback and fire-and-forget 
 | A web request | 15 seconds, 5 MB, and a one-second pause per server ([15. Web requests](#15-web-requests)) |
 | Message and question windows | One at a time for all plugins ([10. Messages and questions](#10-messages-and-questions)) |
 | Track writes | One at a time for all plugins ([Writing](#writing)) |
-| Settings | Saved half a second after the last change, and at stop ([Reading and writing values](#reading-and-writing-values)) |
+| Settings | Saved half a second after a change (changes in that time are written together), and at stop ([Reading and writing values](#reading-and-writing-values)) |
 
 ---
 

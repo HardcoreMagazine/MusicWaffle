@@ -17,7 +17,7 @@ public sealed class TrackChanges
     public string? Comment { get; init; }
     
     /// <summary>
-    /// A number: "7". Text that is not a number is not written
+    /// A number: "7". Text that is not a number is not written (the same goes for "NumberOfTotal" and "Year")
     /// </summary>
     public string? Number { get; init; }
     public string? NumberOfTotal { get; init; }
@@ -40,7 +40,7 @@ public sealed class TrackChanges
     public IReadOnlyDictionary<PictureType, byte[]?>? Pictures { get; init; }
     
     /// <summary>
-    /// 0-5
+    /// 0-5. The library keeps the rating and the favorite flag, not the file: they are saved only for a track the library knows
     /// </summary>
     public int? TrackRating { get; init; }
     public bool? IsFavorite { get; init; }
