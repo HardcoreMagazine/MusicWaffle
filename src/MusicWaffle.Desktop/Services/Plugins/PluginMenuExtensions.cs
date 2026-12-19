@@ -23,7 +23,7 @@ internal static class PluginMenuExtensions
     }
     
     /// <summary>
-    /// A submenu that belongs to the application (the "Auto-tag" submenu, the "Tools" - "Plugins" submenu of the window): the items of the slot
+    /// A submenu that belongs to the application (the "Auto-Tag" submenu, the "Tools" - "Plugins" submenu of the window): the items of the slot
     /// replace the ones of the previous call. The caller hides the submenu when the result is 0
     /// </summary>
     /// <returns>The number of items added</returns>

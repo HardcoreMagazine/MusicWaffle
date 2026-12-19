@@ -446,7 +446,7 @@ Menu items are the main way for a plugin to be used. You describe an item, the a
 | Slot | Where | `menu.Items` holds |
 |---|---|---|
 | `TrackTable` | Right-click on a track in a table | The row, or all selected rows |
-| `TrackAutoTag` | The Auto-tag submenu of a track. The submenu belongs to the application, you add items to it | The row, or the selected rows that can be edited |
+| `TrackAutoTag` | The Auto-Tag submenu of a track. The submenu belongs to the application, you add items to it | The row, or the selected rows that can be edited |
 | `StationTable` | Right-click on a radio station | The row, or all selected rows |
 | `PlaylistTable` | Right-click on a playlist | The row, or all selected rows |
 | `Queue` | Right-click on an entry of the queue | The entry |
@@ -1668,7 +1668,7 @@ Things to notice:
 
 ### Quick tag
 
-Fills the genre of the selected tracks from a web service, from the Auto-tag submenu. In the track editor, a button fills the genre field of the track being edited. The address of the service is a placeholder: put in one you really use.
+Fills the genre of the selected tracks from a web service, from the Auto-Tag submenu. In the track editor, a button fills the genre field of the track being edited. The address of the service is a placeholder: put in one you really use.
 
 It shows: the `TrackAutoTag` slot, `AllowMultiple`, `IsVisible`, web requests, writing tags, and an editor button that changes the draft.
 
@@ -1705,7 +1705,7 @@ public sealed class QuickTagPlugin : IPlugin
     {
         _context = context;
 
-        // the "Auto-tag" submenu of a track: works with a selection of tracks
+        // the "Auto-Tag" submenu of a track: works with a selection of tracks
         context.Menu.Add(MenuSlot.TrackAutoTag, new MenuItemDescriptor
         {
             ID = "quicktag.genre",

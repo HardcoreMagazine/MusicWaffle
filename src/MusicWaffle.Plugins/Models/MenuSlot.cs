@@ -10,7 +10,7 @@ public enum MenuSlot
     /// </summary>
     TrackTable,
     /// <summary>
-    /// The "Auto-tag" submenu of the track of a table: the items that fill tags and pictures from the outside.
+    /// The "Auto-Tag" submenu of the track of a table: the items that fill tags and pictures from the outside.
     /// The submenu is the host's, the plugin adds its items into it. "MenuContext.Items" holds the row, or the selected rows that can be edited when several are selected
     /// </summary>
     TrackAutoTag,

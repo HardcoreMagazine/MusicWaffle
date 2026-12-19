@@ -446,7 +446,7 @@ internal partial class ContentTable : UserControl
                 mapLyricsItem.IsVisible = editable && item is Track { Lyrics.HasEmbeddedUnsynced: true };
             }
             
-            // items of plugins: the "Auto-tag" submenu (the tracks that can be edited) and the items at the end of the menu
+            // items of plugins: the "Auto-Tag" submenu (the tracks that can be edited) and the items at the end of the menu
             var autoTagCount = 0;
             var editableTargets = targets.OfType<Track>().Where(IsEditable).Cast<IMediaItem>().ToList();
             if (editableTargets.Count > 0 && menu.Items.OfType<MenuItem>().FirstOrDefault(x => x.Name == nameof(TableTrackAutoTag)) is { } autoTagMenu)
