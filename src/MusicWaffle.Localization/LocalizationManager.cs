@@ -62,7 +62,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
             if (!File.Exists(filePath))
             {
                 filePath = Path.Combine(_translationsDir, $"{localeCode.Split('-').First()}.json");
-                // when fallback is missing - do nothing
+                // no fallback file either: do nothing
                 if (!File.Exists(filePath))
                 {
                     throw new Exception("Fallback locale is missing");
@@ -82,7 +82,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
             _localizableStrings = merged;
             CurrentCulture = localeCode;
             
-            // trigger UI updates
+            // tell the UI to refresh its bindings
             OnPropertyChanged("Item[]");
             OnPropertyChanged("Item");
             OnPropertyChanged(nameof(CurrentCulture));

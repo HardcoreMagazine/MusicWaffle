@@ -1,55 +1,56 @@
 ﻿namespace MusicWaffle.Plugins.Models;
 
 /// <summary>
-/// One item of a menu: it has an action, or it has child items (one level)
+/// One menu item. It either has an action or has child items (one level deep)
 /// </summary>
 public sealed class MenuItemDescriptor
 {
     /// <summary>
-    /// Unique inside the plugin (all slots together)
+    /// Unique within the plugin, across all slots
     /// </summary>
     public required string ID { get; init; }
     
     /// <summary>
-    /// Shown as it is: the plugin translates it
+    /// The text shown to the user. The plugin translates it itself
     /// </summary>
     public required string Text { get; init; }
     
     /// <summary>
-    /// Called on a click, on a thread pool thread. An exception is logged, nothing more.
+    /// Called on a thread pool thread when the item is clicked. An exception is only logged.
     /// Null for an item that only holds "Children"
     /// </summary>
     public Func<MenuContext, Task>? Execute { get; init; }
     
     /// <summary>
-    /// Asked every time the menu opens, instead of "Text" ("Start recording" / "Stop recording (03:12)"). Must be quick
+    /// Called every time the menu opens, and used instead of "Text" when set (for example "Start recording" or "Stop recording (03:12)").
+    /// Must return quickly
     /// </summary>
     public Func<MenuContext, string>? GetText { get; init; }
     
     /// <summary>
-    /// Asked every time the menu opens; null = always shown. Must be quick
+    /// Called every time the menu opens. Null means always visible. Must return quickly
     /// </summary>
     public Func<MenuContext, bool>? IsVisible { get; init; }
     
     /// <summary>
-    /// Asked every time the menu opens; null = always enabled. Must be quick
+    /// Called every time the menu opens. Null means always enabled. Must return quickly
     /// </summary>
     public Func<MenuContext, bool>? IsEnabled { get; init; }
     
     /// <summary>
-    /// Items go from the lowest to the highest; the same order = the order they were added in
+    /// Items are sorted by this value, lowest first. Items with the same value keep the order in which they were added
     /// </summary>
     public int Order { get; init; }
     
     /// <summary>
-    /// Flag: the item can work with several items at once. False (default): the item is not shown when the menu is opened on a selection
-    /// of several items of a table or of the queue. True: "MenuContext.Items" and "Tracks" hold all of them, in the order shown on screen.
-    /// The children of an item have a flag of their own
+    /// Whether the item can work on several items at once. False (the default): the item is hidden when the menu is opened
+    /// on a selection of several rows of a table or of the queue. True: "MenuContext.Items" and "Tracks" hold all of them, in the order shown on screen.
+    /// Each child item has its own flag
     /// </summary>
     public bool AllowMultiple { get; init; }
     
     /// <summary>
-    /// A submenu: the items of it do not need "Order" (the order of the list is used) and have no children of their own
+    /// A submenu. Its items need no "Order" (the list order is used) and have no children of their own
     /// </summary>
     public IReadOnlyList<MenuItemDescriptor>? Children { get; init; }
 }

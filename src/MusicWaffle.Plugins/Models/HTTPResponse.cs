@@ -3,12 +3,12 @@
 namespace MusicWaffle.Plugins.Models;
 
 /// <summary>
-/// Answer of a web server. A status like 404 is an answer, not an error
+/// The answer of a web server. A status such as 404 is still an answer, not an error
 /// </summary>
 public sealed class HTTPResponse
 {
     /// <summary>
-    /// "Data" as text: in the encoding the server named, UTF-8 when there is none; a BOM is skipped
+    /// "Data" decoded as text, using the encoding the server named, or UTF-8 if it named none. A BOM is skipped
     /// </summary>
     public string Body => _body ??= Decode();
     public bool IsSuccess => StatusCode is >= 200 and < 300;
@@ -19,27 +19,27 @@ public sealed class HTTPResponse
     public required int StatusCode { get; init; }
     
     /// <summary>
-    /// Where the answer came from: the address that was requested or the one it was redirected to
+    /// The address the answer came from: the requested one, or the one it was redirected to
     /// </summary>
     public required string URL { get; init; }
     
     /// <summary>
-    /// Content as it came (after decompression)
+    /// The content as received, after decompression
     /// </summary>
     public required byte[] Data { get; init; }
     
     /// <summary>
-    /// "Content-Type" of the answer without parameters ("text/html"), empty when the server did not tell
+    /// The "Content-Type" of the answer without its parameters ("text/html"). Empty if the server sent none
     /// </summary>
     public string ContentType { get; init; } = string.Empty;
     
     /// <summary>
-    /// Encoding named by the server ("utf-8"), empty when it did not tell
+    /// The encoding the server named ("utf-8"). Empty if it named none
     /// </summary>
     public string Charset { get; init; } = string.Empty;
     
     /// <summary>
-    /// Headers of the answer (a header that came twice is joined with ", ")
+    /// The headers of the answer. A header that was sent twice is joined with ", "
     /// </summary>
     public IReadOnlyDictionary<string, string> Headers { get; init; } = new Dictionary<string, string>();
     
@@ -56,7 +56,7 @@ public sealed class HTTPResponse
             }
             catch (ArgumentException)
             {
-                // a name this system does not know: UTF-8 is what the web uses
+                // an encoding name this system does not know falls back to UTF-8, which is what the web uses
             }
         }
         return encoding.GetString(Data).TrimStart('\uFEFF');

@@ -1,8 +1,7 @@
 ﻿namespace MusicWaffle.Plugins.Models;
 
 /// <summary>
-/// What the plugin wants to be asked about:
-/// the host shows it in a window of its own (Settings -> Plugins -> the Settings button of the plugin)
+/// The questions a plugin asks the user. The host shows them in a window of their own (Settings > Plugins > the plugin's Settings button)
 /// while the plugin is running
 /// </summary>
 public sealed class SettingsPage

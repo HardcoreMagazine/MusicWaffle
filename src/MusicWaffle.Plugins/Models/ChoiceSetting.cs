@@ -8,7 +8,7 @@ public sealed class ChoiceSetting : ValueSetting
     public required IReadOnlyList<SettingChoice> Choices { get; init; }
     
     /// <summary>
-    /// "Value" of the entry chosen until the user chooses another one
+    /// The "Value" of the entry that is selected until the user picks another one
     /// </summary>
     public string Default { get; init; } = string.Empty;
 }

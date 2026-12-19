@@ -1,8 +1,8 @@
 ﻿namespace MusicWaffle.Plugins.Models;
 
 /// <summary>
-/// A track as the library knows it (a snapshot: it does not follow later changes).
-/// Text values are as they are in the tags: an empty text = no tag
+/// A track as the library knows it. This is a snapshot and does not follow later changes.
+/// Text values are as in the tags: an empty text means there is no tag
 /// </summary>
 public sealed class TrackInfo
 {

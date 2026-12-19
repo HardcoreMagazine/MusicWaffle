@@ -13,7 +13,7 @@ public sealed class TextSetting : ValueSetting
     public string? Placeholder { get; init; }
     
     /// <summary>
-    /// The characters are hidden (a key, a password). The value is stored as a plain text in the plugin's data folder
+    /// The typed characters are hidden (for a key or a password), but the value is stored as plain text in the plugin's data folder
     /// </summary>
     public bool IsSecret { get; init; }
 }

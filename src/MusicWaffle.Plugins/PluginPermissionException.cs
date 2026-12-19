@@ -1,7 +1,7 @@
 ﻿namespace MusicWaffle.Plugins;
 
 /// <summary>
-/// The plugin used a service it has no permission for: add the permission to "permissions" of plugin.json
+/// The plugin used a service it has no permission for. Add the permission to "permissions" in plugin.json
 /// </summary>
 public sealed class PluginPermissionException : InvalidOperationException
 {

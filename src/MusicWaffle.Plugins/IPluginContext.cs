@@ -3,13 +3,14 @@
 namespace MusicWaffle.Plugins;
 
 /// <summary>
-/// Everything the host gives to one plugin: every plugin gets its own instance.
-/// All services exist always; a call that needs a permission the plugin has not declared throws "PluginPermissionException"
+/// Everything the host gives to one plugin; every plugin gets its own instance.
+/// All services are always present. A call that needs a permission the plugin has not declared throws "PluginPermissionException"
 /// </summary>
 public interface IPluginContext
 {
     /// <summary>
-    /// Raised on a thread pool thread, in order. The new language code is the same as "Language"
+    /// Raised when the application language changes, on a thread pool thread and in order.
+    /// The argument is the new language code, the same value "Language" then returns
     /// </summary>
     public event Action<string>? LanguageChanged;
     
@@ -19,22 +20,22 @@ public interface IPluginContext
     public PluginInfo Info { get; }
     
     /// <summary>
-    /// Folder of the plugin (the one with plugin.json): read-only for the plugin, its own files (e.g. provider definitions) are here
+    /// The plugin's own folder, the one that holds plugin.json. It is read-only for the plugin and contains its own files, such as provider definitions
     /// </summary>
     public string PluginFolder { get; }
     
     /// <summary>
-    /// Folder for files of the plugin (settings, caches, databases): it exists and stays between app and plugin updates
+    /// The plugin's folder for its own data, such as settings, caches and databases. It already exists and is kept across app and plugin updates
     /// </summary>
     public string DataFolder { get; }
     
     /// <summary>
-    /// Language of the application, "IETF BCP 47" code ("en-001", "de-DE"...). The plugin translates its own texts
+    /// The application's language as an IETF BCP 47 code ("en-001", "de-DE", ...). The plugin translates its own texts
     /// </summary>
     public string Language { get; }
     
     /// <summary>
-    /// Permissions granted to the plugin: the ones of plugin.json
+    /// The permissions granted to the plugin, as listed in its plugin.json
     /// </summary>
     public IReadOnlySet<string> Permissions { get; }
     

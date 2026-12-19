@@ -11,7 +11,7 @@ public sealed class SettingChoice
     public required string Value { get; init; }
     
     /// <summary>
-    /// What is shown: the plugin translates it
+    /// The text shown to the user. The plugin translates it itself
     /// </summary>
     public required string Label { get; init; }
 }

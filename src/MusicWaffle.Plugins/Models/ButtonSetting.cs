@@ -6,7 +6,7 @@
 public sealed class ButtonSetting : SettingItem
 {
     /// <summary>
-    /// Called on a thread pool thread. The button is disabled until the task ends. An exception is logged, nothing more
+    /// Called on a thread pool thread. The button stays disabled until the task ends. An exception is only logged
     /// </summary>
     public required Func<Task> Execute { get; init; }
 }

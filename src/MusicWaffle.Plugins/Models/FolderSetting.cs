@@ -1,8 +1,8 @@
 ﻿namespace MusicWaffle.Plugins.Models;
 
 /// <summary>
-/// A folder: a text box with a "Browse" button that opens the folder dialog of the application. The value is the path, a string.
-/// The path is not checked: the user may type anything, or empty the box
+/// A folder setting: a text box with a "Browse" button that opens the application's folder dialog. The value is the path, as a string.
+/// The path is not validated: the user may type anything or leave the box empty
 /// </summary>
 public sealed class FolderSetting : ValueSetting
 {

@@ -10,7 +10,7 @@ public sealed class EditorContext
     public required EditorSlot Slot { get; init; }
     
     /// <summary>
-    /// The shown track as it was when the editor showed it (before the changes of the user)
+    /// The track as it was when the editor opened it, before any change by the user
     /// </summary>
     public required TrackInfo Track { get; init; }
     

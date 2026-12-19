@@ -2,8 +2,8 @@
 
 /// <summary>
 /// What a plugin may ask for in "permissions" of plugin.json. The user sees the list in the Plugins tab before enabling the plugin.
-/// A call of a service the plugin has no permission for throws "PluginPermissionException".
-/// The permissions are an agreement between the plugin and the user, enforced by the API: they do not sandbox the plugin's own code
+/// A call to a service the plugin has no permission for throws "PluginPermissionException".
+/// The permissions are an agreement between the plugin and the user that the API enforces; they do not sandbox the plugin's own code
 /// </summary>
 public static class PluginPermission
 {

@@ -6,7 +6,7 @@
 public abstract class SettingItem
 {
     /// <summary>
-    /// Shown as it is: the plugin translates it
+    /// The text shown to the user. The plugin translates it itself
     /// </summary>
     public required string Label { get; init; }
     
