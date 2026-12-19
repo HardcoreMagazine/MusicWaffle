@@ -95,7 +95,7 @@ public partial class InitialSetup : Window
         {
             if (vm.IsThirdStep)
             {
-                Close(); // CompleteSetup(...) is called inside 'OnClosing'
+                Close(); // the setup is saved in 'OnClosing'
             }
             else
             {

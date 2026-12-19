@@ -362,7 +362,7 @@ internal partial class QueueViewModel : ViewModelBase,
     {
         if (message.Item.Duration > 0 && message.Item is Track t && IsPlayable(t))
         {
-            // this event only occurs when item has reached end of stream (position >= duration)
+            // sent only when the player reports the item as ended: the position reached the duration, or the engine went idle
             TrackManagerService.IncrementPlayCount(t);
             WeakReferenceMessenger.Default.Send(new Messages.QueueRequest(t, TableAction.UpdateItem));
         }

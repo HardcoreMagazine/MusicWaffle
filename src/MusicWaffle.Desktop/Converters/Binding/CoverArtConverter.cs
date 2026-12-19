@@ -10,7 +10,6 @@ namespace MusicWaffle.Desktop.Converters.Binding;
 
 public class CoverArtConverter : IValueConverter
 {
-    //TODO: med: replace with actual placeholder image
     private static readonly Bitmap DefaultCover =
         new Bitmap(AssetLoader.Open(new Uri("avares://MusicWaffle/Assets/MusicWaffle-cover-art-missing.png")));
     

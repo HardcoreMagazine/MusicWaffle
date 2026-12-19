@@ -349,7 +349,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         _timer.Start();
         if (Position > 0d && item.Duration > 0d)
         {
-            player.Position = Position; // seek called while stopped || carried over by SetDevice
+            player.Position = Position; // seek called while stopped || carried over by a playback device change
         }
         if (player is SoundFlowRadioPlayer radio)
         {

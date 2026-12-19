@@ -8,7 +8,7 @@ namespace MusicWaffle.Desktop.Models.Messages;
 internal static class Messages
 {
     /// <summary>
-    /// Table -> Queue
+    /// Table, Search, editors, LyricsMapper, Player, Plugins -> Queue, Body, Plugins
     /// </summary>
     public sealed record QueueRequest(IMediaItem Item, TableAction Action);
     
@@ -18,27 +18,27 @@ internal static class Messages
     public sealed record QueueBatchRequest(IReadOnlyList<IMediaItem> Items, IMediaItem Target, TableAction Action);
     
     /// <summary>
-    /// Table [double-click] -> Queue
+    /// Table [double-click], Search, Plugins -> Queue
     /// </summary>
     public sealed record QueueRebuildRequest(IReadOnlyList<IMediaItem> Items, IMediaItem Start);
     
     /// <summary>
-    /// Queue -> Player
+    /// Queue -> Player, Plugins
     /// </summary>
     public sealed record ActiveItemChanged(IMediaItem? Item);
     
     /// <summary>
-    /// Queue -> Player
+    /// Queue, Plugins -> Player
     /// </summary>
     public sealed record PlayRequested;
 
     /// <summary>
-    /// Queue -> Player
+    /// Queue, Plugins -> Player
     /// </summary>
     public sealed record StopRequested;
     
     /// <summary>
-    /// Player -> Queue, Main
+    /// Player -> Queue, Plugins
     /// </summary>
     public sealed record ItemEnded(IMediaItem Item);
     
@@ -48,12 +48,12 @@ internal static class Messages
     public sealed record QueueEnded;
     
     /// <summary>
-    /// Controls -> Body
+    /// Controls, Queue, Search -> Body
     /// </summary>
     public sealed record LocateRequest(IMediaItem Item);
     
     /// <summary>
-    /// Details, TrackEditor -> PlayerService, ContentTable, Queue, PlaybackControls
+    /// TrackEditor, LyricsMapper, Queue, TrackMoveService, Plugins -> PlayerService
     /// </summary>
     public sealed record TrackTwoStageUpdate(Track Track, bool Begin);
     
@@ -78,27 +78,27 @@ internal static class Messages
     public sealed record LibraryChanged;
     
     /// <summary>
-    /// Service -> Queue
+    /// Table, Search -> Queue
     /// </summary>
     public sealed record ItemDeleted(IMediaItem Item);
     
     /// <summary>
-    /// Service -> Queue
+    /// Service -> Queue, Body
     /// </summary>
     public sealed record TrackMoved(string OldLocation, Track Track);
     
     /// <summary>
-    /// Converter, Trimmer, AddPlaylist, PlaylistEditor -> Body
+    /// Converter, Trimmer, AddPlaylist, PlaylistEditor, Table, Service -> Body
     /// </summary>
     public sealed record FolderContentChanged(string Directory);
     
     /// <summary>
-    /// Table menu, Hotkey -> Body
+    /// Table menu, Header menu, Hotkey -> Body
     /// </summary>
     public sealed record RefreshRequested;
     
     /// <summary>
-    /// Trimmer -> Player
+    /// Trimmer, LyricsMapper, Plugins -> Player
     /// </summary>
     public sealed record PauseRequested;
     

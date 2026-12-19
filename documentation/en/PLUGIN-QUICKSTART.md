@@ -40,7 +40,7 @@ Delete `Class1.cs`. Copy `MusicWaffle.Plugins.dll` into a `lib` folder inside th
 </Project>
 ```
 
-`<Private>false</Private>` is optional, but makes the job easier by NOT copying API.dll into output folder on build, as the main app already has this API and it must not be duplicated.
+`<Private>false</Private>` is optional, but makes the job easier by NOT copying MusicWaffle.Plugins.dll into output folder on build, as the main app already has this API, and it must not be duplicated.
 
 
 ## 2. Write the plugin
@@ -129,7 +129,7 @@ Settings -> Plugins has a button that opens this folder.
 |---|---|---|
 | Disabled | Found, not ticked | Tick it |
 | Running | It works | Nothing |
-| Faulted: *reason* | It failed to start and was switched off | Fix the reason, tick it again |
+| Failed: *reason* | It failed to start and was switched off | Fix the reason, tick it again |
 | Incompatible: *reason* | Built for another API version, or needs a newer application, or is not for this system. It cannot be ticked | Rebuild it, check `apiVersion` |
 
 Not in the list at all? Then `plugin.json` is missing, is not directly in the plugin's folder, is not valid, or you did not restart. The application log says which.

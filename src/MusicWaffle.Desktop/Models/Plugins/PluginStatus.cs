@@ -15,7 +15,8 @@ internal enum PluginStatus
     /// </summary>
     Faulted,
     /// <summary>
-    /// Built for another version of the plugin API or for another platform: never started (and switched off)
+    /// Cannot run in this application: another plugin API version, an application that is too old, a permission the application does not know.
+    /// Never started (and switched off)
     /// </summary>
     Incompatible
 }

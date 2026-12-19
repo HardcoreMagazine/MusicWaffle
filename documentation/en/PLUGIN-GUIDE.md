@@ -1383,7 +1383,7 @@ So the top of every background loop, thread, timer callback and fire-and-forget 
 | **Disabled** | Found, but not started: not ticked, or stopped | Unticked |
 | **Starting** | Ticked, and `InitializeAsync` has not finished | "Starting" |
 | **Running** | `InitializeAsync` finished | "Running", the settings page, the permissions |
-| **Faulted** | Failed to load or to initialize, or did not answer in 10 seconds | "Faulted: the reason". The plugin is switched off. Ticking it again tries again |
+| **Faulted** | Failed to load or to initialize, or did not answer in 10 seconds | "Failed: the reason" ('Faulted' is the name of the status in this guide). The plugin is switched off. Ticking it again tries again |
 | **Incompatible** | Another API version, an application that is too old, a permission this application does not know, or another platform | "Incompatible: the reason". The tick is locked, the plugin never starts |
 
 The exact words follow the language of the application.
@@ -1808,15 +1808,15 @@ The application log is the first place to look. Every line of a plugin starts wi
 | **Incompatible: Needs application X or newer** | `minAppVersion` is higher than the application | Update the application, or lower `minAppVersion` if you do not use newer members |
 | **Incompatible: Needs a newer application (permission 'x')** | The permission is misspelled, or comes from a newer application | Check the spelling against [The list](#the-list) |
 | **Incompatible: Not built for linux-x64** (or `win-x64`) | `platforms` does not list this system | Add it, or build for it |
-| **Faulted: Entry assembly 'X.dll' is not in the plugin folder** | `entry` is misspelled, or the library was not copied | Fix `entry`, copy the file |
-| **Faulted: The entry assembly has no public class that implements IPlugin** | The class is not `public`, does not implement `IPlugin`, or `entry` names another library | Fix the class, or `entry` |
-| **Faulted: The entry assembly has N classes that implement IPlugin** | More than one public class implements it | Keep one |
-| **Faulted: The constructor failed: ...** | The constructor throws | Empty it, do the work in `InitializeAsync` |
-| **Faulted: No answer in 10 seconds** | `InitializeAsync` is slow or blocks | Return quickly, do the slow part in a task ([The two methods](#the-two-methods)) |
-| **Faulted: Could not load file or assembly 'X'** | A library is missing in the plugin folder, or the application has an older version of it | Copy all of the build output, including `.deps.json` ([Libraries your plugin needs](#libraries-your-plugin-needs)) |
-| **Faulted: The plugin has no permission 'x' ...** | A call in `InitializeAsync` needs a permission that is not listed | Add it to `permissions` |
-| **Faulted: Menu item 'x' is added already** | Two items with the same `ID` | Make the IDs unique |
-| **Faulted: Editor action 'x' is added already** (or *Editor checkbox 'x'*) | Two buttons or checkboxes of the plugin have the same `ID`, on any tab | Make the IDs unique |
+| **Failed: Entry assembly 'X.dll' is not in the plugin folder** | `entry` is misspelled, or the library was not copied | Fix `entry`, copy the file |
+| **Failed: The entry assembly has no public class that implements IPlugin** | The class is not `public`, does not implement `IPlugin`, or `entry` names another library | Fix the class, or `entry` |
+| **Failed: The entry assembly has N classes that implement IPlugin** | More than one public class implements it | Keep one |
+| **Failed: The constructor failed: ...** | The constructor throws | Empty it, do the work in `InitializeAsync` |
+| **Failed: No answer in 10 seconds** | `InitializeAsync` is slow or blocks | Return quickly, do the slow part in a task ([The two methods](#the-two-methods)) |
+| **Failed: Could not load file or assembly 'X'** | A library is missing in the plugin folder, or the application has an older version of it | Copy all of the build output, including `.deps.json` ([Libraries your plugin needs](#libraries-your-plugin-needs)) |
+| **Failed: The plugin has no permission 'x' ...** | A call in `InitializeAsync` needs a permission that is not listed | Add it to `permissions` |
+| **Failed: Menu item 'x' is added already** | Two items with the same `ID` | Make the IDs unique |
+| **Failed: Editor action 'x' is added already** (or *Editor checkbox 'x'*) | Two buttons or checkboxes of the plugin have the same `ID`, on any tab | Make the IDs unique |
 
 ### Menus, buttons and settings
 

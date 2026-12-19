@@ -6,7 +6,7 @@ namespace MusicWaffle.Core.Database.Models;
 public class RadioStation : IMediaItem
 {
     /// <summary>
-    /// Unused / always returns 0 (live stream)
+    /// Always 0: a live stream has no length (the player and the queue read 0 as "no end")
     /// </summary>
     public double Duration => 0d;
     

@@ -28,10 +28,10 @@ A lightweight localization system for MusicWaffle using JSON.
 <TextBlock Text="{loc:Localize Common_Library}" />
 
 <!-- Binding with string format -->
-<TextBlock Text="{loc:Localize About, StringFormat='MusicWaffle - {0}'}" />
+<TextBlock Text="{loc:Localize Dialog_AboutApp, StringFormat='MusicWaffle - {0}'}" />
 
 <!-- Binding with string format and escape character -->
-<TextBlock Text="{loc:Localize About, StringFormat='{}{0} - MusicWaffle'}" />
+<TextBlock Text="{loc:Localize Dialog_AboutApp, StringFormat='{}{0} - MusicWaffle'}" />
 ```
 
 

@@ -19,7 +19,7 @@ public class LocalizeExtension : MarkupExtension
             StringFormat = StringFormat
         };
         // adding StringFormat allows use of
-        // "<... Title="{loc:Localize About, StringFormat='MusicWaffle - {0}'}">"
+        // "<... Title="{loc:Localize Dialog_AboutApp, StringFormat='MusicWaffle - {0}'}">"
         return translatedString;
     }
 }
