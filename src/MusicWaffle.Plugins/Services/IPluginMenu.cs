@@ -8,8 +8,7 @@ namespace MusicWaffle.Plugins.Services;
 public interface IPluginMenu
 {
     /// <summary>
-    /// Throws ArgumentException when the item is not usable (no ID, no text, no action and no children)
-    /// or the plugin has an item with this ID already
+    /// Throws ArgumentException when the item is unusable (no ID, no text, and neither an action nor children), or when the plugin already has an item with this ID
     /// </summary>
     public void Add(MenuSlot slot, MenuItemDescriptor item);
     

@@ -10,8 +10,8 @@ namespace MusicWaffle.Desktop.Services.Files;
 internal static class FileManagerService
 {
     /// <summary>
-    /// Opens the system file manager with the file selected.
-    /// File missing -> its folder is opened, folder missing too -> nothing happens
+    /// Opens the system file manager with the file selected. If the file is missing its folder is opened,
+    /// and if the folder is missing too nothing happens
     /// </summary>
     public static async Task RevealAsync(string path)
     {
@@ -30,7 +30,7 @@ internal static class FileManagerService
                 }
                 else
                 {
-                    // no file manager that supports "select" -> the folder is opened without selection
+                    // no file manager supports "select": open the folder without a selection
                     if (!await ShowItemsAsync(path) && directory != null)
                     {
                         OpenDirectory(directory);

@@ -13,13 +13,13 @@ namespace MusicWaffle.Core.Audio.Radio;
 /// </summary>
 internal sealed class SoundFlowRadioOutput : IRadioOutput
 {
-    // a device asks for sound every few milliseconds: a second of silence from it is not a hiccup
+    // a device asks for sound every few milliseconds, so a second without a request is not a hiccup
     public bool IsLost => Environment.TickCount64 - Volatile.Read(ref _lastRenderTick) > OutputLostMs;
     
     private const long OutputLostMs = 1000;
     private readonly AudioPlaybackDevice _device;
     private readonly SoundPlayer _player;
-    private long _lastRenderTick; // when the device asked for sound the last time
+    private long _lastRenderTick; // when the device last asked for sound
     private bool _isDisposed = false;
     
     public SoundFlowRadioOutput(AudioFormat format, ISoundDataProvider provider)

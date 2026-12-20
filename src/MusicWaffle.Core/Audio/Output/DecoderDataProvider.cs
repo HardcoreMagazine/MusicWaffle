@@ -7,8 +7,8 @@ using SoundFlow.Structs;
 namespace MusicWaffle.Core.Audio.Output;
 
 /// <summary>
-/// Feeds a SoundFlow player from a file. SoundFlow's own stream provider hides the channel count of the decoder,
-/// and it does not guard the decoder: the native one must not decode and seek at the same time
+/// Feeds a SoundFlow player from a file. SoundFlow's own stream provider hides the decoder's channel count and does not guard the decoder,
+/// but the native decoder must not decode and seek at the same time
 /// </summary>
 internal sealed class DecoderDataProvider : ISoundDataProvider
 {
@@ -19,7 +19,7 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
     public bool CanSeek => _stream.CanSeek;
     
     /// <summary>
-    /// The file stays open while the sound plays: nobody else can write it. A small file is read into memory instead
+    /// True when the file stays open while the sound plays, so nobody else can write it. A small file is read into memory instead
     /// </summary>
     public bool HoldsFile => _stream is FileStream;
     
@@ -42,7 +42,7 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
     public bool IsDisposed { get; private set; }
     
     /// <summary>
-    /// Samples (all channels together) after which the sound ends, -1 = the end of the file
+    /// The number of samples (all channels together) after which the sound ends; -1 means the end of the file
     /// </summary>
     public int EndLimit { get; set; } = -1;
     
@@ -53,7 +53,7 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
     private readonly ISoundDecoder _decoder;
     private readonly Stream _stream;
     private readonly object _lock = new();
-    private int _rampedFrames = 0; // frames of the start ramp that are done: the open or the last seek restarts it
+    private int _rampedFrames = 0; // frames of the start ramp already played; opening the file or the last seek restarts it
     
     private DecoderDataProvider(ISoundDecoder decoder, Stream stream)
     {
@@ -175,8 +175,8 @@ internal sealed class DecoderDataProvider : ISoundDataProvider
     
     private void OnEndOfStream(object? sender, EventArgs args) => EndOfStreamReached?.Invoke(this, args);
     
-    /// <param name="samples">The samples that were read, they start at "Position"</param>
-    /// <param name="decoderEnded">Flag: the decoder had less to give than was asked: this is the end of the file</param>
+    /// <param name="samples">The samples that were read; they start at "Position"</param>
+    /// <param name="decoderEnded">Whether the decoder had less to give than was asked, which means this is the end of the file</param>
     private void Ramp(Span<float> samples, bool decoderEnded)
     {
         var channels = _decoder.Channels;

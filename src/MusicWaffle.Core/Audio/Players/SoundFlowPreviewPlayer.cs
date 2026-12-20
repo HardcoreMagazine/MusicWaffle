@@ -7,7 +7,7 @@ using SoundPlaybackState = SoundFlow.Enums.PlaybackState;
 namespace MusicWaffle.Core.Audio.Players;
 
 /// <summary>
-/// Plays a part of a file on its own output, independent of the main player. Plays at the volume the main player had when the preview was opened
+/// Plays a part of a file on its own output, independent of the main player, at the volume the main player had when the preview was opened
 /// </summary>
 public sealed class SoundFlowPreviewPlayer : IDisposable
 {
@@ -26,8 +26,7 @@ public sealed class SoundFlowPreviewPlayer : IDisposable
     }
     
     /// <summary>
-    /// Null when the file cannot be opened.
-    /// Opening a long file takes a moment: call from a background thread
+    /// Returns null when the file cannot be opened. Opening a long file takes a moment, so call it from a background thread
     /// </summary>
     public static SoundFlowPreviewPlayer? Open(string path)
     {

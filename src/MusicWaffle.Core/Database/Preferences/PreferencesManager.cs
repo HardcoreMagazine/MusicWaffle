@@ -22,7 +22,7 @@ public class PreferencesManager
             var pref = db.Preferences.Find(key);
             if (pref == null)
             {
-                // add && save if not found
+                // add and save when not found
                 db.Preferences.Add(new UserPreference
                 {
                     Key = key,

@@ -12,7 +12,7 @@ namespace MusicWaffle.Desktop.Behaviors;
 internal static class SliderResetBehavior
 {
     /// <summary>
-    /// Value the slider gets on right click, NaN (default) - the slider is left alone
+    /// The value the slider gets on right click. NaN (the default) leaves the slider alone
     /// </summary>
     public static readonly AttachedProperty<double> DefaultValueProperty = 
         AvaloniaProperty.RegisterAttached<Slider, double>("DefaultValue", typeof(SliderResetBehavior), double.NaN);

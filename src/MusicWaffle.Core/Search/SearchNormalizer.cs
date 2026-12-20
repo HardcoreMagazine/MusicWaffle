@@ -67,7 +67,7 @@ internal static class SearchNormalizer
             return '\'';
         }
         
-        // fallback / default:
+        // any other character stays as it is
         return c;
     }
 }

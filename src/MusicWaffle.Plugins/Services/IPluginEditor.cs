@@ -8,7 +8,7 @@ namespace MusicWaffle.Plugins.Services;
 public interface IPluginEditor
 {
     /// <summary>
-    /// Throws ArgumentException when the action is not usable (no ID, no text, no action) or the plugin has an action or a checkbox with this ID already
+    /// Throws ArgumentException when the action is unusable (no ID, no text or no action), or when the plugin already has an action or a checkbox with this ID
     /// </summary>
     public void AddAction(EditorSlot slot, EditorActionDescriptor action);
     
@@ -18,7 +18,7 @@ public interface IPluginEditor
     public void RemoveAction(string id);
     
     /// <summary>
-    /// Throws ArgumentException when the checkbox is not usable (no ID, no text, no "GetValue", no "Apply") or the plugin has an action or a checkbox with this ID already
+    /// Throws ArgumentException when the checkbox is unusable (no ID, no text, no "GetValue" or no "Apply"), or when the plugin already has an action or a checkbox with this ID
     /// </summary>
     public void AddToggle(EditorSlot slot, EditorToggleDescriptor toggle);
     

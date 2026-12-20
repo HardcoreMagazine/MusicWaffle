@@ -13,7 +13,7 @@ internal static partial class RadioTitle
     private static partial Regex StreamTitleRegex();
     
     /// <summary>
-    /// "artist - title" of an inline metadata block (see IcyStream), null when it holds no title
+    /// The "artist - title" text of an inline metadata block (see IcyStream), or null when it holds no title
     /// </summary>
     public static string? FromIcy(string metadata)
     {
@@ -22,7 +22,7 @@ internal static partial class RadioTitle
     }
     
     /// <summary>
-    /// "artist - title" of the tags of the decoder: one "key=value" per line (Vorbis comments of an Ogg stream). Null when there is no title
+    /// The "artist - title" text from the decoder's tags: one "key=value" per line (Vorbis comments of an Ogg stream). Null when there is no title
     /// </summary>
     public static string? FromTags(string tags)
     {
@@ -55,7 +55,7 @@ internal static partial class RadioTitle
     }
 
     /// <summary>
-    /// The encoding of ICY text is not specified: UTF-8 when valid, else Latin-1. The empty bytes that pad the text are cut off
+    /// The encoding of ICY text is not specified, so UTF-8 is used when the bytes are valid and Latin-1 otherwise. The empty bytes that pad the text are cut off
     /// </summary>
     public static string Decode(byte[] bytes)
     {

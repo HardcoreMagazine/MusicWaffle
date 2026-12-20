@@ -4,8 +4,8 @@ using SoundFlow.Interfaces;
 namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
-/// A decoder that works from one place of the buffer on. Cancelling it makes a decoder that waits for bytes return, so that the session can
-/// move to another place (a seek). Cancelling the token of the session does the same
+/// A decoder that works from one point of the buffer onward. Cancelling it makes a decoder that is waiting for bytes return, so that the session can
+/// move to another point (a seek). Cancelling the session's token does the same
 /// </summary>
 internal sealed class RadioSegment : IDisposable
 {

@@ -10,17 +10,17 @@ using SoundFlow.Structs;
 namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
-/// One listening to one station: connects, keeps the last minutes of the stream in memory, decodes it and plays it, on threads of its own.
-/// It ends when the stream does or when cancelled, and can not be started again
+/// One listening session to one station: it connects, keeps the last minutes of the stream in memory, then decodes and plays it, on threads of its own.
+/// It ends when the stream ends or when it is cancelled, and cannot be started again
 /// </summary>
 internal sealed class RadioSession
 {
-    // raised on a thread of the session or of the pool, only when the value changed
+    // raised on a session thread or a pool thread, and only when the value changed
     public event Action<string?>? NowPlayingChanged;
     public event Action<string?>? StationNameChanged;
     
     /// <summary>
-    /// Connecting, buffering and playing all count: false once the session ended, by itself or cancelled
+    /// True while connecting, buffering or playing; false once the session has ended, by itself or by cancellation
     /// </summary>
     public bool IsActive => !_finished;
     
@@ -52,7 +52,7 @@ internal sealed class RadioSession
     }
     
     /// <summary>
-    /// How much of the stream is held in memory, in seconds: from the oldest place that can be played to the live edge. Never more than the window
+    /// How many seconds of the stream are held in memory, from the oldest point that can be played to the live edge. Never more than the window
     /// </summary>
     public double BufferedSeconds
     {
@@ -64,7 +64,7 @@ internal sealed class RadioSession
     }
     
     /// <summary>
-    /// Where the sound that is heard is: 0 at the live edge, below 0 for the seconds that it is behind it (down to minus "BufferedSeconds").
+    /// Where the heard sound is: 0 at the live edge, below 0 for the seconds it is behind it (down to minus "BufferedSeconds").
     /// A sound that nobody moved away from the live edge is at 0, however late the decoder started with it
     /// </summary>
     public double Position
@@ -76,7 +76,7 @@ internal sealed class RadioSession
         }
     }
     
-    // a station may list mirrors, and a mirror may list more: so many addresses are tried at most
+    // a station may list mirrors, and a mirror may list more, so at most this many addresses are tried
     private const int MaxAttempts = 10;
     // the first bytes of the body: enough to tell a playlist from a sound
     private const int PrefixBytes = 64;
@@ -84,9 +84,9 @@ internal sealed class RadioSession
     private const int ChunkFrames = 4096;
     // the bytes of the network are taken in pieces of this size
     private const int PumpBytes = 16384;
-    // a seek that comes this close to the live edge goes to the live edge
+    // a seek within this many seconds of the live edge goes to the live edge
     private const int LiveEdgeSeconds = 1;
-    // the sound starts when this much is buffered, and after every gap as well
+    // the sound starts once this much is buffered, and again after every gap
     private const int PrebufferSeconds = 1;
     // the decoder runs ahead of the sound by this much at most: what is not played yet is not read from the network
     private const int BufferSeconds = 10;
@@ -155,8 +155,8 @@ internal sealed class RadioSession
     }
     
     /// <summary>
-    /// Moves the sound to a place of what is held: seconds from the live edge, 0 or below (a place past it is the live edge,
-    /// a place older than all that is held is the oldest place)
+    /// Moves the sound to a point within what is held, given as seconds from the live edge (0 or below). A point past the live edge means the live edge,
+    /// and a point older than everything held means the oldest point
     /// </summary>
     public void Seek(double seconds)
     {
@@ -172,14 +172,14 @@ internal sealed class RadioSession
     }
     
     /// <summary>
-    /// Silences the sound. The stream goes on to be read and kept
+    /// Silences the sound. The stream is still read and kept
     /// </summary>
     public void Pause()
     {
         lock (_lock)
         {
             _paused = true;
-            _live = false; // the live edge goes on, the sound does not
+            _live = false; // the live edge keeps moving, the sound does not
             if (_provider != null)
             {
                 _provider.IsPaused = true;
@@ -195,13 +195,13 @@ internal sealed class RadioSession
             _paused = false;
             if (_provider != null)
             {
-                // paused for longer than the buffer holds: where it was paused is gone, the sound goes on from the oldest place
+                // paused for longer than the buffer holds: the point where it was paused is gone, so the sound continues from the oldest point
                 if (buffer != null && PlayTime() < buffer.OldestTime)
                 {
                     RequestSeek(buffer.OldestTime, buffer);
                 }
                 
-                // a seek that is not done yet releases the sound itself, when it is
+                // a seek that is still in progress releases the sound itself once it is done
                 if (_pending == null)
                 {
                     _provider.IsPaused = false;
@@ -211,7 +211,7 @@ internal sealed class RadioSession
     }
     
     /// <summary>
-    /// Blocking, call from a background thread. Writes the last seconds of the station that are held as an MP3 stream, see RadioClip. Throws when there is nothing held yet
+    /// Blocking: call it from a background thread. Writes the last seconds of the station that are held as an MP3 stream (see RadioClip). Throws when nothing is held yet
     /// </summary>
     public RadioClipResult WriteClip(double seconds, Stream destination, IProgress<double>? progress, CancellationToken token)
     {
@@ -280,7 +280,7 @@ internal sealed class RadioSession
         }
         catch (Exception ex)
         {
-            // a cancelled session ends with errors of the closed connection: nobody needs to read about them
+            // a cancelled session ends with errors from the closed connection, and nobody needs to read about them
             if (!_cancel.IsCancellationRequested)
             {
                 Log.Write(LogType.ERROR, $"[RadioSession] Error while playing '{_url}': '{ex.Message}'");
@@ -293,7 +293,7 @@ internal sealed class RadioSession
         }
     }
     
-    // tries the address, then the ones its playlists list, until a station answers. Gives the answer and the first bytes of its sound (the prefix)
+    // tries the address, then the addresses its playlists list, until a station answers. Returns the answer and the first bytes of its sound (the prefix)
     private RadioResponse? Open(out byte[] prefix)
     {
         var addresses = new Queue<string>();
@@ -369,7 +369,7 @@ internal sealed class RadioSession
         Play(buffer);
     }
     
-    // reads the network on a thread of its own: the decoder (or a pause) never makes the server wait
+    // reads the network on a thread of its own, so the decoder (or a pause) never makes the server wait
     private void Pump(RadioResponse response, byte[] prefix, TimeShiftBuffer buffer)
     {
         try
@@ -387,7 +387,7 @@ internal sealed class RadioSession
         }
         catch (Exception ex)
         {
-            // a cancelled session ends with errors of the closed connection: nobody needs to read about them
+            // a cancelled session ends with errors from the closed connection, and nobody needs to read about them
             if (!_cancel.IsCancellationRequested)
             {
                 Log.Write(LogType.ERROR, $"[RadioSession] Error while reading '{_url}': '{ex.Message}'");
@@ -457,7 +457,7 @@ internal sealed class RadioSession
         }
     }
     
-    // decodes into the queue of sound until the stream is over. A seek makes it start again from another place
+    // decodes into the sound queue until the stream is over. A seek makes it start again from another point
     private void Decode(TimeShiftBuffer buffer, PcmRing ring, RadioSegment first)
     {
         var samples = new float[ChunkFrames * first.Channels];
@@ -478,10 +478,10 @@ internal sealed class RadioSession
                 }
                 catch (Exception) when (segment.IsCancelled)
                 {
-                    // a decoder that was woken up to move (or to end) may fail on the bytes it did not get: that is not an error
+                    // a decoder that was woken up to move (or to end) may fail on the bytes it did not get, which is not an error
                 }
                 
-                // a decoder that got no bytes any more returns 0 as well: only an uncancelled segment tells that the stream is over
+                // a decoder that gets no more bytes returns 0 as well, so only an uncancelled segment means the stream is over
                 if (!segment.IsCancelled)
                 {
                     if (read > 0)
@@ -497,7 +497,7 @@ internal sealed class RadioSession
         }
     }
     
-    // moves to the place that a seek asked for: the sound that was not played is thrown away, the decoder starts again from there
+    // moves to the point that a seek asked for: unplayed sound is discarded and the decoder starts again from there
     private RadioSegment Reposition(TimeShiftBuffer buffer, PcmRing ring)
     {
         long offset;
@@ -532,7 +532,7 @@ internal sealed class RadioSession
         return segment;
     }
     
-    // the one that was there before is let go of. A seek that came meanwhile is not lost: the new one starts cancelled
+    // the previous segment is released. A seek that came in the meantime is not lost: the new segment starts cancelled
     private RadioSegment NewSegment(TimeShiftBuffer buffer, long offset, StreamHead? head)
     {
         var segment = new RadioSegment(buffer, offset, head, _cancel.Token);
@@ -587,14 +587,14 @@ internal sealed class RadioSession
         }
     }
     
-    // raised on the thread that reads the network, by the stream: a block with the title of the song. It belongs to the sound that comes next
+    // raised by the stream on the thread that reads the network: a block with the song title. It belongs to the sound that comes next
     private void OnIcy(string metadata, TimeShiftBuffer buffer)
     {
         lock (_lock)
         {
             _titles.Add(new TitleMark(buffer.EndOffset, RadioTitle.FromIcy(metadata)));
             
-            // the title of what is not held any more is not needed, but the last one of it: it is the title of the oldest sound
+            // titles of data that is no longer held are not needed, except the last of them: it is the title of the oldest held sound
             while (_titles.Count > 1 && _titles[1].Offset <= buffer.StartOffset)
             {
                 _titles.RemoveAt(0);
@@ -624,7 +624,7 @@ internal sealed class RadioSession
         }
     }
     
-    // raised on the thread of the session, by the decoder: the tags of an Ogg stream. The titles of the others come inline
+    // raised by the decoder on the session thread: the tags of an Ogg stream. The other formats deliver titles inline
     private void OnTags(string tags)
     {
         if (_interval == 0)

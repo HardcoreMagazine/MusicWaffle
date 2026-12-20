@@ -4,9 +4,8 @@ using System.Globalization;
 namespace MusicWaffle.Core.Search;
 
 /// <summary>
-/// Lyrics as they are searched. The database keeps them as written in the file: synced lyrics are one
-/// "[mm:ss.fff] text" per line, unsynced ones plain text with line breaks and punctuation.
-/// The search form holds only the words: no timestamps, one space between words, no punctuation.
+/// Lyrics in the form they are searched: words only, no timestamps, no punctuation, one space between words.
+/// The database keeps them as written in the file ("[mm:ss.fff] text" per line when synced, plain text otherwise).
 /// The same conversion is applied to the stored lyrics and to the typed value, so both sides always agree
 /// </summary>
 internal static class SearchLyrics

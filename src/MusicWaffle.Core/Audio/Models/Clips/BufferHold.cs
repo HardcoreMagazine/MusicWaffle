@@ -1,8 +1,8 @@
 ﻿namespace MusicWaffle.Core.Audio.Models.Clips;
 
 /// <summary>
-/// A part of the buffer that is kept from being dropped, until it is released: the end of what was held when it was taken.
-/// The head of the stream that belongs to its start (Ogg, FLAC) is kept as well: TimeShiftBuffer.HeadFor gives it
+/// A part of the buffer that is protected from being dropped until it is released: it ends where the held data ended when the hold was taken.
+/// The head of the stream that belongs to its start (Ogg, FLAC) is kept as well; TimeShiftBuffer.HeadFor retirns it
 /// </summary>
 internal sealed class BufferHold
 {

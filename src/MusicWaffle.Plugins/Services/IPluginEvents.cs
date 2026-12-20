@@ -3,21 +3,21 @@
 namespace MusicWaffle.Plugins.Services;
 
 /// <summary>
-/// What happens in the player. Every handler is called on a thread pool thread, in the order the events happened, one at a time
-/// (a slow handler delays the next events of this plugin only); a handler that throws is logged and skipped.
+/// What happens in the player. Every handler is called on a thread pool thread, one at a time, in the order the events happened
+/// (a slow handler delays only the later events of its own plugin). A handler that throws is logged and skipped.
 /// Handlers are removed when the plugin is stopped. Permission: playback.read
 /// </summary>
 public interface IPluginEvents
 {
     /// <summary>
-    /// The queue has another active item (null = there is none). Raised for items that can be played only
+    /// The active item of the queue changed (null means there is none). Raised only for items that can be played
     /// </summary>
     public event Action<MediaItemInfo?>? ActiveItemChanged;
     
     public event Action<PlaybackState>? PlaybackStateChanged;
     
     /// <summary>
-    /// A track played to its end (a stream never ends, a skip is not an end)
+    /// A track played to its end. A stream never ends, and a skip is not an end
     /// </summary>
     public event Action<MediaItemInfo>? ItemEnded;
     

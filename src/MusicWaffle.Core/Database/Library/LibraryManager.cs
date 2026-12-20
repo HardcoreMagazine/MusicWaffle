@@ -207,7 +207,7 @@ public class LibraryManager
                     }
                 }
                 db.SaveChanges();
-                db.ChangeTracker.Clear(); // don't let tracked entities pile up across chunks
+                db.ChangeTracker.Clear(); // keeps tracked entities from piling up across chunks
             }
         }
     }

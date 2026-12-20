@@ -3,8 +3,8 @@
 namespace MusicWaffle.Plugins.Services;
 
 /// <summary>
-/// The playback queue. Items are tracks (by file path) and stations (by address, they must be in the library);
-/// a playlist is not an item: its entries are
+/// The playback queue. Its items are tracks (identified by file path) and stations (identified by address; they must be in the library).
+/// A playlist is not an item, but its entries are
 /// </summary>
 public interface IPluginQueue
 {

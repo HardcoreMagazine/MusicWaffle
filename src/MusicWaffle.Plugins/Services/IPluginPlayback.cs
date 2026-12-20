@@ -53,8 +53,8 @@ public interface IPluginPlayback
     public Task StopAsync();
     
     /// <summary>
-    /// Moves inside the active item. For a station: inside the part of it that is held in memory, as seconds from the live edge
-    /// (0 is the live edge, minus the length that is held is the oldest part). Permission: playback.control
+    /// Moves the position inside the active item. For a station the position is in seconds from the live edge, within the part held in memory:
+    /// 0 is the live edge and minus the held length is the oldest part. Permission: playback.control
     /// </summary>
     public Task SeekAsync(double seconds);
     
@@ -69,12 +69,12 @@ public interface IPluginPlayback
     public Task SetMutedAsync(bool muted);
     
     /// <summary>
-    /// The queue goes to the previous item (the rules of the previous-button). Permission: playback.control
+    /// Moves the queue to the previous item, following the rules of the previous button. Permission: playback.control
     /// </summary>
     public Task PreviousAsync();
     
     /// <summary>
-    /// The queue goes to the next item (the rules of the next-button). Permission: playback.control
+    /// Moves the queue to the next item, following the rules of the next button. Permission: playback.control
     /// </summary>
     public Task NextAsync();
 }

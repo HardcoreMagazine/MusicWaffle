@@ -3,22 +3,22 @@
 public interface IMediaItem
 {
     /// <summary>
-    /// Where item is located (e.g. file path or a stream URL)
+    /// Where the item is located, for example a file path or a stream URL
     /// </summary>
     public string Location { get; }
     
     /// <summary>
-    /// Item title (e.g. track title/station name/episode title)
+    /// The item's title: a track title, a station name or an episode title
     /// </summary>
     public string Title { get; }
     
     /// <summary>
-    /// Item's subtitle (e.g. artist/station genre/podcast name)
+    /// The item's subtitle: an artist, a station genre or a podcast name
     /// </summary>
     public string SubTitle { get; }
     
     /// <summary>
-    /// Duration is seconds. Value of 0 means unknown / live stream.
+    /// Duration in seconds. 0 means unknown or a live stream
     /// </summary>
     public double Duration { get; }
 }

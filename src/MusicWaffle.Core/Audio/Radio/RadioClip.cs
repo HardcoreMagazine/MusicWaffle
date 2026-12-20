@@ -7,12 +7,12 @@ using SoundFlow.Utils;
 namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
-/// Writes the last part of what a station buffer holds as an MP3 stream. A station that sends MP3 gets its bytes copied as they came (nothing is encoded twice),
-/// any other (and an MP3 that has no bitrate in its frames) is decoded and encoded again, at the bitrate that the bytes of the clip tell
+/// Writes the last part of what a station buffer holds as an MP3 stream. A station that sends MP3 gets its bytes copied unchanged (nothing is encoded twice).
+/// Any other station (and an MP3 with no bitrate in its frames) is decoded and encoded again, at the bitrate that the bytes of the clip show
 /// </summary>
 internal sealed class RadioClip
 {
-    // the bitrate is the bytes divided by the seconds: for less than this many seconds that is no measure
+    // the bitrate is measured as bytes divided by seconds, which says nothing for a clip shorter than this many seconds
     private const double MinSeconds = 1d;
     // the first bytes of the clip tell whether it is MP3
     private const int ProbeBytes = 8192;
@@ -20,10 +20,32 @@ internal sealed class RadioClip
     private const int ChunkFrames = 4096;
     // the MP3 encoder takes mono or stereo sound only
     private const int Mp3Channels = 2;
-    // the bitrates of MP3 (kilobits per second): the one that is nearest to the measured one is the bitrate of the clip
-    private static readonly int[] StandardRates = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
-    // a clip that is encoded again gets the highest of these that its measured bitrate reaches (below the last one: as it is)
-    private static readonly int[] Presets = [320, 256, 192, 128];
+    // the bitrates MP3 defines (kilobits per second); the one nearest to the measured bitrate becomes the bitrate of the clip
+    private static readonly int[] StandardRates =
+    [
+        32,
+        40,
+        48,
+        56,
+        64,
+        80,
+        96,
+        112,
+        128,
+        160,
+        192,
+        224,
+        256,
+        320
+    ];
+    // a clip that is encoded again gets the highest of these that its measured bitrate reaches; below the last one it keeps the measured bitrate
+    private static readonly int[] Presets =
+    [
+        320,
+        256,
+        192,
+        128
+    ];
     private readonly Func<Stream, Action<string>, ISoundDecoder> _openDecoder;
     private readonly Func<Stream, AudioFormat, int, IClipEncoder> _openEncoder;
     
@@ -33,7 +55,7 @@ internal sealed class RadioClip
     {
     }
     
-    // what is done with the sound is given from outside, so that the clip can be tested without the native libraries
+    // the sound handling is passed in so that the clip can be tested without the native libraries
     private RadioClip(Func<Stream, Action<string>, ISoundDecoder> openDecoder, Func<Stream, AudioFormat, int, IClipEncoder> openEncoder)
     {
         _openDecoder = openDecoder;
@@ -41,9 +63,9 @@ internal sealed class RadioClip
     }
     
     /// <summary>
-    /// Blocking, call from a background thread. Writes the last seconds that are held (all of them, when there are less) to the destination, and does not close it.
-    /// Gives the length that was written (a little more than asked for, up to a second: the clip starts at a place that can be decoded) and its bitrate in kilobits per second.
-    /// Progress: 0 to 1, until the last bytes are written. Throws OperationCanceledException when cancelled (what was written is not complete then)
+    /// Blocking: call it from a background thread. Writes the last seconds held (all of them if fewer) to the destination, which stays open.
+    /// Returns the length written and the bitrate in kilobits per second. The length can be up to a second more than asked for, because the clip starts at a point that can be decoded.
+    /// Progress runs from 0 to 1 until the last bytes are written. Throws OperationCanceledException when cancelled (what was written is incomplete)
     /// </summary>
     public RadioClipResult Write(TimeShiftBuffer buffer, double seconds, Stream destination, IProgress<double>? progress, CancellationToken token)
     {
@@ -66,7 +88,7 @@ internal sealed class RadioClip
             RadioClipResult result;
             if (frame != null)
             {
-                // a decoder that starts in the middle of an MP3 stream skips to its first frame: a player that opens the clip does the same, but here it is cut
+                // a decoder that starts in the middle of an MP3 stream skips to its first frame, and so does a player that opens the clip; here the part before it is cut off
                 Copy(buffer, frame.Value, hold.End, destination, progress, token);
                 result = new RadioClipResult(hold.Seconds, rate);
             }
@@ -83,7 +105,7 @@ internal sealed class RadioClip
         }
         catch (Exception) when (token.IsCancellationRequested)
         {
-            // a decoder that got no more bytes may fail on them: that is not an error
+            // a decoder that gets no more bytes may fail on them, which is not an error
             throw new OperationCanceledException(token);
         }
         finally
@@ -92,7 +114,7 @@ internal sealed class RadioClip
         }
     }
     
-    // bytes divided by seconds, in kilobits per second: the nearest bitrate that MP3 has (a stream above the highest one gets the highest)
+    // bytes divided by seconds, in kilobits per second, mapped to the nearest MP3 bitrate (a stream above the highest one gets the highest)
     private static int Measure(long bytes, double seconds)
     {
         var measured = bytes * 8d / 1000d / seconds;
@@ -108,14 +130,14 @@ internal sealed class RadioClip
         return nearest;
     }
     
-    // a stream that is encoded again does not get more than 320, and falls to the step below its bitrate (a 224 gets 192)
+    // a stream that is encoded again never gets more than 320 and falls to the step below its bitrate (224 gives 192)
     private static int Flatten(int rate)
     {
         var step = Array.Find(Presets, preset => rate >= preset);
         return step != 0 ? step : rate;
     }
     
-    // the place of the first frame of MP3 in the clip. Null when the clip is not MP3
+    // the offset of the first MP3 frame in the clip, or null when the clip is not MP3
     private static long? FindFrame(TimeShiftBuffer buffer, long start, long end, CancellationToken token)
     {
         using (var probe = new MemoryStream())
@@ -126,7 +148,7 @@ internal sealed class RadioClip
         }
     }
     
-    // copies the bytes of the buffer from one offset to another one. They are held: the buffer does not drop them
+    // copies the bytes of the buffer between two offsets; they are held, so the buffer does not drop them
     private static void Copy(TimeShiftBuffer buffer, long start, long stop, Stream destination, IProgress<double>? progress, CancellationToken token)
     {
         var chunk = new byte[CopyBytes];
@@ -165,7 +187,7 @@ internal sealed class RadioClip
         }
     }
     
-    // decodes the frames and encodes them, until the decoder has no more. Gives the count of the frames
+    // decodes and encodes the frames until the decoder has no more, and returns the number of frames
     private static long Transfer(ISoundDecoder decoder, IClipEncoder encoder, int encoderChannels, double expectedFrames, IProgress<double>? progress, CancellationToken token)
     {
         var channels = decoder.Channels;
@@ -197,7 +219,7 @@ internal sealed class RadioClip
         return frames;
     }
     
-    // tells the progress when the percent changed (not for every piece). Never 100: the end is told by the caller
+    // reports the progress only when the percentage changed, not for every piece. It never reports 100; the caller reports the end
     private static void Report(IProgress<double>? progress, double fraction, ref int last)
     {
         var percent = (int)(Math.Clamp(fraction, 0d, 0.99d) * 100d);

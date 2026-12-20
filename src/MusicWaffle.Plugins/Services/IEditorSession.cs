@@ -3,9 +3,8 @@
 namespace MusicWaffle.Plugins.Services;
 
 /// <summary>
-/// The track the editor shows, as the user is editing it: the draft. What is set here is not written into the file:
-/// the user does it with Apply (or Previous / Next), like with the text typed by hand.
-/// Every call throws InvalidOperationException after the editor moved to another track or closed
+/// The track the editor shows, as the user is editing it (the draft). What is set here is not written into the file: the user does that with
+/// Apply (or Previous / Next), just as for text typed by hand. Every call throws InvalidOperationException once the editor has moved to another track or closed
 /// </summary>
 public interface IEditorSession
 {
@@ -20,7 +19,7 @@ public interface IEditorSession
     public Task SetFieldAsync(EditorField field, string? value);
     
     /// <summary>
-    /// The picture of the type as it is in the editor now. Null = there is none
+    /// The picture of this type as it is in the editor now, or null when there is none
     /// </summary>
     public Task<byte[]?> GetPictureAsync(PictureType type);
     

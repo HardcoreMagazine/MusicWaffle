@@ -6,12 +6,12 @@ using MusicWaffle.Core.Audio.Radio;
 namespace MusicWaffle.Core.Audio.Players;
 
 /// <summary>
-/// Plays online radio stations on the output device of AudioHost. The last minutes of the station are kept in memory:
-/// the player can be paused (the station goes on to be read) and moved back, up to the live edge
+/// Plays online radio stations on the output device of AudioHost. The last minutes of the station are kept in memory,
+/// so the player can be paused (the station keeps being read) and can move back and forth within the held part, up to the live edge
 /// </summary>
 public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
 {
-    // raised on a thread of the stream: the owner moves it to the UI thread
+    // raised on a stream thread; the owner moves it to the UI thread
     public event Action<string?>? NowPlayingChanged;
     public event Action<string?>? StationNameChanged;
     
@@ -20,7 +20,7 @@ public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
     public const int DefaultBufferMinutes = 5;
     
     /// <summary>
-    /// Connecting and buffering are "playing" too: "not yet" must not look like "stopped" to the owner
+    /// Connecting and buffering count as "playing" too, so that "not yet" is not mistaken for "stopped" by the owner
     /// </summary>
     public PlaybackState State => _session switch
     {
@@ -29,15 +29,15 @@ public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
         _ => PlaybackState.Stopped
     };
     
-    public double Duration => 0d; // livestream has no duration
+    public double Duration => 0d; // a live stream has no duration
     
     /// <summary>
-    /// How much of the station is held now, in seconds (never more than the buffer minutes): the Position goes from minus this up to 0
+    /// How many seconds of the station are held now (never more than the buffer minutes). The Position runs from minus this value up to 0
     /// </summary>
     public double BufferedSeconds => _session?.BufferedSeconds ?? 0d;
     
     /// <summary>
-    /// 0 at the live edge, below 0 for the seconds that the sound is behind it. Set: moves the sound there (0 or above is the live edge)
+    /// 0 at the live edge, below 0 for the seconds the sound is behind it. Setting it moves the sound there (0 or above means the live edge)
     /// </summary>
     public double Position
     {
@@ -46,7 +46,7 @@ public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
     }
     
     /// <summary>
-    /// How much of the station is held at least (applies to the station that is played next). Kept between the limits
+    /// The minimum number of minutes of the station to hold. It applies to the station played next and is kept between the limits
     /// </summary>
     public int BufferMinutes { get; set; } = DefaultBufferMinutes;
     
@@ -59,7 +59,7 @@ public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
         
         var session = new RadioSession(item.Location, TimeSpan.FromMinutes(Math.Clamp(BufferMinutes, MinBufferMinutes, MaxBufferMinutes)));
         
-        // what an old session says late is not of interest
+        // titles that an old session reports late are ignored
         session.NowPlayingChanged += value =>
         {
             if (ReferenceEquals(_session, session))
@@ -83,8 +83,8 @@ public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
     }
     
     /// <summary>
-    /// Blocking, call from a background thread. Writes the last seconds of the station that are held (all of them, when there are less) as an MP3 stream.
-    /// Gives the length and the bitrate (kilobits per second) of what was written. Throws when no station is played or nothing of it is held yet
+    /// Blocking: call it from a background thread. Writes the last seconds of the station that are held (all of them, if fewer are held) as an MP3 stream.
+    /// Returns the length and the bitrate (kilobits per second) of what was written. Throws when no station is playing or nothing is held yet
     /// </summary>
     public RadioClipResult WriteClip(double seconds, Stream destination, IProgress<double>? progress, CancellationToken token)
     {

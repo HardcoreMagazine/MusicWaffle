@@ -6,8 +6,8 @@ using MusicWaffle.Core.Audio.Models.Streams;
 namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
-/// A small HTTP client for radio streams. HttpClient can not be used: Shoutcast servers answer "ICY 200 OK" instead of "HTTP/1.x 200 OK".
-/// Proxy settings of the system are not used
+/// A small HTTP client for radio streams. HttpClient cannot be used here, because Shoutcast servers answer "ICY 200 OK" instead of "HTTP/1.x 200 OK".
+/// The proxy settings of the system are not used
 /// </summary>
 internal static class RadioHttp
 {
@@ -17,8 +17,8 @@ internal static class RadioHttp
     private const int TimeoutMs = 15000;
     
     /// <summary>
-    /// Connects and reads the headers, follows the redirects. Blocking: call from a background thread.
-    /// Cancelling the token cuts the connection. Throws when the server can not be reached or does not answer with a 2xx status
+    /// Connects, reads the headers and follows redirects. Blocking: call it from a background thread. Cancelling the token cuts the connection.
+    /// Throws when the server cannot be reached or does not answer with a 2xx status
     /// </summary>
     public static RadioResponse Open(string url, CancellationToken token)
     {
@@ -74,7 +74,7 @@ internal static class RadioHttp
                     stream = secure;
                 }
                 
-                // the headers are read byte by byte: the buffer keeps that from being a call to the system for every byte
+                // the headers are read byte by byte; the buffer keeps that from costing a system call per byte
                 var body = new BufferedStream(stream, BufferSize);
                 
                 // HTTP/1.0: the server must not answer in chunks. Icy-MetaData: asks for the titles of the songs

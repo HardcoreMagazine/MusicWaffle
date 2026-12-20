@@ -31,14 +31,14 @@ internal static class DynamicAssetsManagementService
     {
         try
         {
-            // lookup source, without it, we can't copy assets
+            // find the source folder; without it the assets cannot be copied
             var sourceDir = Path.Combine(AppContext.BaseDirectory, folderName);
             if (!Directory.Exists(sourceDir))
             {
                 throw new Exception($"Source directory not found: '{sourceDir}'");
             }
             
-            // lookup target, if not found -> create
+            // find the target folder, creating it if it is missing
             var targetDir = Path.Combine(TargetRootDir, folderName);
             if (!Directory.Exists(targetDir))
             {
@@ -47,7 +47,7 @@ internal static class DynamicAssetsManagementService
             
             // copy files from source to the target
             // - when file was not found
-            // - OR
+            // OR
             // - when file in target is older
             foreach (var sourceFile in Directory.EnumerateFiles(sourceDir, "*.json"))
             {

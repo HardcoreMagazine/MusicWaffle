@@ -7,8 +7,8 @@ using SoundFlow.Structs;
 namespace MusicWaffle.Core.Audio.Effects;
 
 /// <summary>
-/// Equalizer bands and balance of AudioEffects, for the sound of one player.
-/// The bands are SoundFlow's own equalizer, the balance comes after it
+/// The equalizer bands and the balance of AudioEffects, applied to the sound of one player.
+/// The bands are SoundFlow's own equalizer; the balance is applied after it
 /// </summary>
 public sealed class AudioEffectsModifier : SoundModifier
 {
@@ -25,7 +25,7 @@ public sealed class AudioEffectsModifier : SoundModifier
         _channels = format.Channels;
         _equalizer = new ParametricEqualizer(format);
         
-        // a band can't be centered above half of the sample rate (low-quality files): such bands move below it
+        // a band cannot be centered above half the sample rate (low-quality files), so such bands are moved below it
         var limit = _sampleRate * 0.45f;
         var bands = new List<EqualizerBand>();
         foreach (var frequency in AudioEffects.Frequencies)
@@ -39,7 +39,7 @@ public sealed class AudioEffectsModifier : SoundModifier
     }
     
     /// <summary>
-    /// Safe to call while the sound plays. A band with no gain does not touch the sound, and the switch does not click
+    /// Safe to call while the sound plays. A band with no gain leaves the sound untouched, and switching it on or off does not click
     /// </summary>
     public void Apply(AudioEffects effects)
     {
@@ -49,7 +49,7 @@ public sealed class AudioEffectsModifier : SoundModifier
             _equalizer.Bands[band].GainDb = enabled ? (float)effects.GetGain(band) : 0f;
         }
         
-        // the center keeps both sides at full volume, a move to one side only turns the other side down
+        // at the center both sides stay at full volume; moving to one side only turns the other side down
         var balance = (float)Math.Clamp(effects.Balance, -1d, 1d);
         lock (_lock)
         {

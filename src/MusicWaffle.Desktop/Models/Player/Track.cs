@@ -60,7 +60,7 @@ internal partial class Track : ObservableObject, IMediaItem
         Lyrics = GetLyricsFromFile(atlTrack);
         CoverArt = GetCoverArt(atlTrack);
         
-        // "Lyrics" must be filled ahead of "Data"!!!
+        // "Lyrics" must be filled before "Data"
         Data = Fill(atlTrack, fileInfo);
     }
     
@@ -72,7 +72,7 @@ internal partial class Track : ObservableObject, IMediaItem
     }
     
     /// <summary>
-    /// LibraryTrack does not notify about its own changes: re-publishes Data so bindings re-read its values
+    /// LibraryTrack does not notify about its own changes, so Data is set again to make bindings re-read its values
     /// </summary>
     public void RefreshData()
     {
@@ -125,15 +125,14 @@ internal partial class Track : ObservableObject, IMediaItem
     }
     
     /// <summary>
-    /// Writes tags, lyrics and the changed pictures into the file, then re-reads LibraryTrack from it.
-    /// Could throw an exception, handle with care.
+    /// Writes tags, lyrics and the changed pictures into the file, then reads LibraryTrack from it again. May throw, so handle with care
     /// </summary>
     /// <param name="pictureChanges">
-    /// Picture type -> new picture (added or replaced) or null (removed); types not listed are not changed
+    /// Maps a picture type to its new picture (added or replaced) or to null (removed); types not listed are left unchanged
     /// </param>
     public async Task SaveChangesAsync(IReadOnlyDictionary<PictureInfo.PIC_TYPE, byte[]?>? pictureChanges = null)
     {
-        // safety net: if file was deleted, but object still exists in memory -> do nothing
+        // safety net: if the file was deleted but the object still exists in memory, do nothing
         if (!Inaccessible && Data != null && File.Exists(Data.Location) && Lyrics != null)
         {
             var atlTrack = new ATL.Track(Data.Location);
@@ -197,7 +196,7 @@ internal partial class Track : ObservableObject, IMediaItem
                 throw new IOException($"Failed to write file: '{Data.Location}'");
             }
             
-            // the file changed on disk -> the whole object follows it
+            // the file changed on disk, so the whole object follows it
             var fresh = new Track(new FileInfo(Data.Location));
             fresh.Hydrate(Data);
             Data = fresh.Data;
@@ -231,8 +230,7 @@ internal partial class Track : ObservableObject, IMediaItem
     }
     
     /// <summary>
-    /// The file was moved: Data follows it with the same tags and statistics.
-    /// Only the place and what the new file tells about itself (name, size, dates) are different
+    /// The file was moved: Data follows it, with the same tags and statistics. Only the location and what the new file reports about itself (name, size, dates) differ
     /// </summary>
     public void MoveTo(FileInfo moved)
     {
@@ -383,8 +381,8 @@ internal partial class Track : ObservableObject, IMediaItem
         {
             var unSyncInfo = new LyricsInfo
             {
-                // FLAC, OGG etc. hold one lyrics text and only save an entry marked UNSYNCHRONIZED;
-                // marked so only when there are no synced lyrics, which keep their priority there
+                // FLAC, OGG etc. hold one lyrics text and save only an entry marked UNSYNCHRONIZED.
+                // The entry is marked so only when there are no synced lyrics, which keep their priority there
                 Format = result.Count == 0 
                     ? LyricsInfo.LyricsFormat.UNSYNCHRONIZED 
                     : LyricsInfo.LyricsFormat.LRC,
@@ -441,9 +439,9 @@ internal partial class Track : ObservableObject, IMediaItem
         }
     }
     
-    // ATL trims the text of a row and takes a row without a text ("[00:12.00]") for a metadata tag, so such a row is lost when the file is read.
-    // A row without a text (a pause) is written as one line break, a row that holds only line breaks gets one more:
-    // the first one marks the row, the rest are the line breaks of the user (see "UnmarkBlankRow")
+    // ATL trims the text of a row and reads a row without a text ("[00:12.00]") as a metadata tag, so such a row would be lost when the file is read.
+    // So a row without a text (a pause) is written as one line break, and a row that holds only line breaks gets one more:
+    // the first one marks the row and the rest are the user's own line breaks (see "UnmarkBlankRow")
     private static string MarkBlankRow(string text)
     {
         var core = text.Trim();
@@ -452,7 +450,7 @@ internal partial class Track : ObservableObject, IMediaItem
             : text;
     }
     
-    // the other way around: a row of line breaks only has one less than the file holds, a pause has none
+    // the reverse of MarkBlankRow: a row of only line breaks has one less than the file holds, and a pause has none
     private static string UnmarkBlankRow(string text)
     {
         var core = text.Trim();

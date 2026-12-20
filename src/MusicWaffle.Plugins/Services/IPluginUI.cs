@@ -1,8 +1,8 @@
 ﻿namespace MusicWaffle.Plugins.Services;
 
 /// <summary>
-/// Windows of a plugin: they belong to the main window of the application. All texts are shown as they are:
-/// the plugin translates them. The task ends when the user closes the window
+/// Windows a plugin can open; they belong to the application's main window. All texts are shown as given, so the plugin translates them itself.
+/// Each task ends when the user closes the window
 /// </summary>
 public interface IPluginUI
 {
@@ -19,7 +19,7 @@ public interface IPluginUI
     public Task<bool> ConfirmAsync(string title, string message, string? yes = null, string? no = null);
     
     /// <summary>
-    /// A question that is answered with a text. Null = the user cancelled
+    /// Asks for a text. Returns null when the user cancelled
     /// </summary>
     public Task<string?> PromptAsync(string title, string message, string? defaultValue = null);
 }

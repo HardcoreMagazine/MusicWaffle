@@ -6,9 +6,9 @@ using SoundFlow.Structs;
 namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
-/// Feeds a SoundFlow player from the queue of a radio stream. Runs on the audio thread: it never waits for the network.
-/// When the queue runs dry the player gets silence, and sound comes back only after the queue filled up again (sound in crumbs is worse than a pause).
-/// While paused it gets silence as well, and the queue is left as it is
+/// Feeds a SoundFlow player from the queue of a radio stream. Runs on the audio thread, so it never waits for the network.
+/// When the queue runs dry the player gets silence, and sound comes back only after the queue has filled up again (sound in crumbs is worse than a pause).
+/// While paused it also gets silence, and the queue is left as it is
 /// </summary>
 internal sealed class RadioDataProvider : ISoundDataProvider
 {
@@ -16,7 +16,7 @@ internal sealed class RadioDataProvider : ISoundDataProvider
     public event EventHandler<PositionChangedEventArgs>? PositionChanged;
     
     public int Position => 0;
-    public int Length => 0; // 0 is how SoundFlow knows a live stream: it does not end
+    public int Length => 0; // 0 tells SoundFlow this is a live stream that does not end
     public bool CanSeek => false;
     public SampleFormat SampleFormat => SampleFormat.F32;
     public int SampleRate => _format.SampleRate;
@@ -47,7 +47,7 @@ internal sealed class RadioDataProvider : ISoundDataProvider
     }
     
     /// <summary>
-    /// Always fills the whole buffer (a live stream has no end, 0 would not mean one)
+    /// Always fills the whole buffer (a live stream has no end, so 0 would not signal one)
     /// </summary>
     public int ReadBytes(Span<float> buffer)
     {

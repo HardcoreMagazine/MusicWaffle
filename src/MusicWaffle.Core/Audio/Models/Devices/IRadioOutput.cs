@@ -11,7 +11,7 @@ internal interface IRadioOutput : IDisposable
     public bool IsLost { get; }
     
     /// <summary>
-    /// The volume of the application changed: take it
+    /// The application volume changed; apply the new value
     /// </summary>
     public void ApplyVolume();
 }

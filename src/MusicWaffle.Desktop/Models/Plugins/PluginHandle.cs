@@ -18,8 +18,8 @@ internal sealed class PluginHandle
     public string? StatusReason { get; set; }
     
     /// <summary>
-    /// Flag: the user has enabled the plugin. The manager switches it off (and saves that) when the plugin is Incompatible, is not
-    /// found on disk any more or fails to start: it is enabled again by hand once it is fixed
+    /// Whether the user has enabled the plugin. The manager switches it off (and saves that) when the plugin is Incompatible, is no longer found on disk
+    /// or fails to start; the user enables it again by hand once it is fixed
     /// </summary>
     public bool IsEnabled { get; set; }
     

@@ -74,7 +74,7 @@ internal static class AutoScrollBehavior
             }
             else
             {
-                container.BringIntoView(); // magic
+                container.BringIntoView(); // fallback when the offset cannot be computed: let the control bring the container into view
             }
         }
     }

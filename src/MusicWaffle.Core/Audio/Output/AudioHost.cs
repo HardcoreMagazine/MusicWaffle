@@ -9,7 +9,7 @@ using SoundFlow.Structs;
 namespace MusicWaffle.Core.Audio.Output;
 
 /// <summary>
-/// The audio engine of the application and the way to its sound output (the engine is global).
+/// The application's audio engine (one global instance) and the entry point to its sound output.
 /// Players and previews open their own output through it
 /// </summary>
 public static class AudioHost
@@ -31,8 +31,8 @@ public static class AudioHost
     public const string NoSoundId = "none";
     
     /// <summary>
-    /// Output device of the application (see OutputDevice.Id), null = whatever device the system uses by default, NoSoundId = no sound.
-    /// A device that is not there any more means no sound too. Applies to outputs opened after the change
+    /// The application's output device (see OutputDevice.Id). Null means the system default device, NoSoundId means no sound.
+    /// A device that is no longer present also means no sound. A change applies to outputs opened afterwards
     /// </summary>
     public static string? DeviceId { get; set; }
     
@@ -75,13 +75,13 @@ public static class AudioHost
     }
     
     /// <summary>
-    /// SoundFlow lowers a sound by 3 dB in the center of its pan (where the balance rests by default), and does it twice (player, then mixer).
+    /// SoundFlow lowers a sound by 3 dB at the center of its pan (where the balance rests by default), and it does so twice: in the player, then in the mixer.
     /// To keep the original loudness, both lift the sound back by this gain. Mono sound has no pan
     /// </summary>
     public static float PanLawGain(int channels) => channels < 2 ? 1f : MathF.Sqrt(2f);
     
     /// <summary>
-    /// Gain of the master mixer: the volume of the application, nothing when there is no sound
+    /// Gain of the master mixer: the application volume, or silence when there is no sound
     /// </summary>
     public static float MixerGain(int channels)
     {
@@ -92,8 +92,8 @@ public static class AudioHost
     }
     
     /// <summary>
-    /// Opens the output device (not started) in the format of the sound: the sound is not converted by SoundFlow, the device does it for the hardware.
-    /// With no sound, the default device is opened and muted: the track still plays on, in silence
+    /// Opens the output device (not started) in the format of the sound. SoundFlow does not convert the sound; the device does that for the hardware.
+    /// With no sound selected, the default device is opened and muted, so the track still plays on, in silence
     /// </summary>
     public static AudioPlaybackDevice CreateDevice(AudioFormat format)
     {
@@ -104,7 +104,7 @@ public static class AudioHost
             _silent = DeviceId == NoSoundId;
             if (DeviceId != null && !_silent)
             {
-                // the ids of the previous list are gone with the next one: find the device and open it right away
+                // the ids of the previous device list are invalid once the list is refreshed: find the device and open it right away
                 engine.UpdateAudioDevicesInfo();
                 info = FindDevice(engine, DeviceId);
                 if (info == null)
@@ -123,7 +123,7 @@ public static class AudioHost
     private static MiniAudioEngine CreateEngine()
     {
         var engine = new MiniAudioEngine();
-        engine.RegisterCodecFactory(new FFmpegCodecFactory()); // the codecs of the engine itself can not read most of the formats the app plays
+        engine.RegisterCodecFactory(new FFmpegCodecFactory()); // the engine's built-in codecs cannot read most of the formats the app plays
         return engine;
     }
     
@@ -139,7 +139,7 @@ public static class AudioHost
         return null;
     }
     
-    // SoundFlow gives a pointer into the list of miniaudio, that is valid only until the list is updated: the bytes behind it are the real id
+    // SoundFlow gives a pointer into miniaudio's device list, valid only until the list is updated: the bytes behind it are the real id
     private static string ReadId(DeviceInfo info)
     {
         var bytes = new byte[DeviceIdSize];

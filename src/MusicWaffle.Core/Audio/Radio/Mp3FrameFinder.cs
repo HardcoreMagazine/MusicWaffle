@@ -1,15 +1,15 @@
 ﻿namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
-/// Tells whether bytes are MP3 (MPEG audio, layer III) and where the first frame of it starts. Other formats that look alike (AAC in ADTS, MP2) are not taken.
-/// A stream whose frames have no bitrate in their headers ("free format") is not taken either: only the frames that say how long they are can be followed
+/// Tells whether bytes are MP3 (MPEG audio, layer III) and where its first frame starts. Look-alike formats (AAC in ADTS, MP2) are rejected.
+/// So is a stream whose frame headers carry no bitrate ("free format"): only frames that say how long they are can be followed
 /// </summary>
 internal static class Mp3FrameFinder
 {
-    // frames that follow one another, each one where the one before it ends: bytes that only look like a header do not do that
+    // how many frames in a row, each starting where the previous one ends, are required; bytes that merely look like a header do not do that
     private const int RequiredFrames = 3;
     private const int HeaderBytes = 4;
-    // the bitrate (in kilobits per second) of the index in the header. 0: the first index (free format) and the last one (not allowed)
+    // the bitrate (in kilobits per second) for each index in the header; 0 for the first index (free format) and for the last one (not allowed)
     private static readonly int[] RatesMpeg1 =
     [
         0,
@@ -56,7 +56,7 @@ internal static class Mp3FrameFinder
     ];
     
     /// <summary>
-    /// The place of the first frame that is followed by more of them. Null when there is none
+    /// The offset of the first frame that is followed by more frames, or null when there is none
     /// </summary>
     public static int? FindStart(ReadOnlySpan<byte> data)
     {
@@ -109,11 +109,11 @@ internal static class Mp3FrameFinder
             {
                 var kilobits = (version == 3 ? RatesMpeg1 : RatesMpeg2)[rateIndex];
                 
-                // the sample rates of MPEG 2 are half of those of MPEG 1, of MPEG 2.5 a quarter
+                // MPEG 2 sample rates are half those of MPEG 1, and MPEG 2.5 a quarter
                 var sampleRate = SampleRatesMpeg1[sampleIndex] >> (version == 3 ? 0 : (version == 2 ? 1 : 2));
                 if (kilobits > 0)
                 {
-                    // MPEG 1 has 1152 samples in a frame, the others 576: a frame is 144 (or 72) times the bitrate, divided by the sample rate, bytes long
+                    // MPEG 1 has 1152 samples per frame and the others 576, so a frame is 144 (or 72) times the bitrate divided by the sample rate, in bytes
                     length = (version == 3 ? 144 : 72) * kilobits * 1000 / sampleRate + padding;
                     kind = (version << 2) | sampleIndex;
                     valid = true;

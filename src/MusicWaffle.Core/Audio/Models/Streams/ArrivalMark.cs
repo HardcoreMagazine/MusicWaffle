@@ -1,7 +1,7 @@
 ﻿namespace MusicWaffle.Core.Audio.Models.Streams;
 
 /// <summary>
-/// A place of the stream that a sound can be started at, and the time it came (seconds of the clock of the buffer)
+/// A point of the stream where playback can start, and the time it arrived (in seconds on the buffer's clock)
 /// </summary>
 internal sealed class ArrivalMark
 {

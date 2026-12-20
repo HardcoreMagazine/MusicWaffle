@@ -1,7 +1,7 @@
 ﻿namespace MusicWaffle.Core.Audio.Models.Clips;
 
 /// <summary>
-/// Encodes the sound of a clip into a stream. Disposing it without Finish ends the stream too, but does not tell when that fails
+/// Encodes the sound of a clip into a stream. Disposing it without calling Finish ends the stream too, but gives no notice if that fails
 /// </summary>
 internal interface IClipEncoder : IDisposable
 {

@@ -9,7 +9,7 @@ public sealed class OutputDevice
     public string Name { get; }
     
     /// <summary>
-    /// Flag: the system uses this device by default now
+    /// Whether the system uses this device by default right now
     /// </summary>
     public bool IsDefault { get; }
     

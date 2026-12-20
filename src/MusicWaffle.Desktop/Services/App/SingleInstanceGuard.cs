@@ -18,7 +18,7 @@ internal static class SingleInstanceGuard
     private static readonly string LockFolder = 
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MusicWaffle");
     
-    // held in a field, if it gets collected the lock is gone
+    // held in a static field: if it were garbage-collected the lock would be gone
     private static FileStream? _lock;
     
     /// <summary>

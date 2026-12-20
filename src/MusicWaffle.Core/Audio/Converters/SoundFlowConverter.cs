@@ -18,10 +18,9 @@ public static class SoundFlowConverter
     private const int Mp3Channels = 2;
     
     /// <summary>
-    /// Blocking, call from a background thread.
-    /// Handle with care: throws when the conversion failed.
-    /// Bitrate: kilobits per second, for MP3 and Opus. Quality: oggenc scale (-1 to 10), for Vorbis. Null = encoder defaults.
-    /// Start/End: the part of the source to encode in seconds, the whole file by default
+    /// Blocking: call it from a background thread. Throws when the conversion fails, so handle it with care.
+    /// Bitrate is in kilobits per second, for MP3 and Opus. Quality is on the oggenc scale (-1 to 10), for Vorbis.
+    /// Null means the encoder defaults. Start and End select the part of the source to encode, in seconds; the default is the whole file
     /// </summary>
     public static void Convert(string source, string target, FileFormat format, int? bitrate, float? quality, double start = 0d, double? end = null)
     {

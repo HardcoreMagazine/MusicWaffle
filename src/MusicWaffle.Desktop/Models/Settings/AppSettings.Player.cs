@@ -14,12 +14,12 @@ internal partial class AppSettings
         [ObservableProperty] private string? _playbackDeviceId = null;
         
         /// <summary>
-        /// Flag: save position of the active item between sessions
+        /// Whether to save the position of the active item between sessions
         /// </summary>
         [ObservableProperty] private bool _saveActiveTrackPlaytime = false;
         
         /// <summary>
-        /// Flag: double-clicking on item begins playback
+        /// Whether double-clicking an item starts playback
         /// </summary>
         [ObservableProperty] private bool _beginPlayOnDoubleClick = true;
         
@@ -29,12 +29,12 @@ internal partial class AppSettings
         [ObservableProperty] private bool _restartOnPreviousAfterXSeconds = true;
         
         /// <summary>
-        /// Minutes of an online radio station that are kept in memory: the playback can be moved back inside them (1-120)
+        /// Minutes of an online radio station that are kept in memory; playback can be moved back within them (1-120)
         /// </summary>
         [ObservableProperty] private int _radioBufferMinutes = SoundFlowRadioPlayer.DefaultBufferMinutes;
         
         /// <summary>
-        /// Folders, which user marked as "library" - fully scanned on initialization and on user's demand
+        /// Folders the user marked as "library"; they are fully scanned at initialization and on the user's request
         /// </summary>
         [ObservableProperty] private List<string> _deepScanPaths = [];
         

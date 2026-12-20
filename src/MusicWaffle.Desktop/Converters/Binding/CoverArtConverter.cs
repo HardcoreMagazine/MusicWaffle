@@ -27,8 +27,7 @@ public class CoverArtConverter : IValueConverter
             }
             catch (Exception ex)
             {
-                // when user is rapidly changing active track - an error might occur,
-                // in such case - show default cover instead
+                // when the user changes the active track quickly an error may occur; show the default cover instead
                 
                 // logging is disabled here for a simple reason: this error occurs way too often
                 //Log.Write(Core.Diagnostics.LogType.WARNING, $"[CoverArtConverter] Failed to read bitmap: '{ex.Message}'");
@@ -38,7 +37,7 @@ public class CoverArtConverter : IValueConverter
         }
         else
         {
-            // null or empty array -> use default
+            // null or empty data: use the default cover
             return DefaultCover;
         }
     }

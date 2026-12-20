@@ -11,7 +11,7 @@ public enum LogType
     /// </summary>
     ERROR,
     /// <summary>
-    /// Anything that can cripple/limit app functionality, e.g. core component initialization failure
+    /// Anything that can cripple or limit app functionality, for example a core component failing to initialize
     /// </summary>
     CRIT,
     /// <summary>

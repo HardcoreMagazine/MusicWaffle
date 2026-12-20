@@ -32,8 +32,8 @@ internal static partial class RadioPlaylist
     }
     
     /// <summary>
-    /// The addresses of the stations in the playlist, in its order. Only http(s) addresses count, relative ones are resolved against the address of the playlist.
-    /// HLS (#EXT-X-) lists pieces of one stream, not stations: nothing is returned for it
+    /// The addresses of the stations in the playlist, in its order. Only http(s) addresses count, and relative ones are resolved against the playlist's address.
+    /// HLS (#EXT-X-) lists pieces of one stream, not stations, so nothing is returned for it
     /// </summary>
     public static IReadOnlyList<string> Parse(string text, Uri playlistAddress)
     {

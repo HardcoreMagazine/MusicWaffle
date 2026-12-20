@@ -2,7 +2,7 @@
 
 /// <summary>
 /// The sound of a Shoutcast / Icecast stream, without the titles that the server mixes into it: after every "interval" bytes of sound
-/// comes a block of text (one byte for its length in 16 byte units, then the text). The text goes to the callback, the rest to the reader.
+/// comes a block of text (one byte for its length in 16-byte units, then the text). The text goes to the callback and the rest to the reader.
 /// An interval of 0 means the stream has no such blocks
 /// </summary>
 internal sealed class IcyStream : Stream
@@ -27,7 +27,7 @@ internal sealed class IcyStream : Stream
     private bool _ended;
     
     /// <param name="inner">The connection, after the headers</param>
-    /// <param name="prefix">The bytes taken from the connection already, they come first</param>
+    /// <param name="prefix">The bytes already taken from the connection; they come first</param>
     /// <param name="interval">The "icy-metaint" header of the server</param>
     /// <param name="onMetadata">Gets the text of every block, on the thread that reads</param>
     public IcyStream(Stream inner, byte[] prefix, int interval, Action<string> onMetadata)

@@ -11,13 +11,13 @@ internal class ColumnItem
     [JsonIgnore]
     public string Header => LocalizationManager.Instance[Target switch
     {
-        // certain items require special handling - one key can mean different things under different 'NavigationTarget'
-        // note: write only exceptions here, not 'everything'
+        // some items need special handling: one key can mean different things under different NavigationTarget values.
+        // List only the exceptions here, not everything
         NavigationTarget.OnlineRadio when Key == nameof(Track.Data.SubTitle) => $"Common_{nameof(Track.Data.Genre)}",
         _ => $"Common_{Key}"
     }];
     
-    public string Key { get; init; } // 'init' locks setter after object initialization, making object read-only
+    public string Key { get; init; } // init makes the property read-only after the object is initialized
     
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public NavigationTarget Target { get; init; }

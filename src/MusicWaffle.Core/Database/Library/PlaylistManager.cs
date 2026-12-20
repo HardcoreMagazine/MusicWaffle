@@ -75,7 +75,7 @@ public static class PlaylistManager
                         var location = ToLocalPath(line, folder);
                         if (location != null)
                         {
-                            // no display text in the file -> only the file name is left
+                            // no display text in the file: fall back to the file name
                             entries.Add(new PlaylistEntry(location, text.Length > 0 ? text : Path.GetFileName(location),
                                 string.Empty, duration));
                         }
@@ -105,7 +105,7 @@ public static class PlaylistManager
             }
         }
         
-        // no title in the file -> the filename is the title
+        // no title in the file: the file name is the title
         var playlistTitle = !string.IsNullOrWhiteSpace(tempTitle) 
             ? tempTitle 
             : Path.GetFileNameWithoutExtension(file.Name);

@@ -79,7 +79,7 @@ internal sealed partial class PluginManifest
     }
     
     /// <summary>
-    /// Flag: the plugin is built for the OS and the CPU we run on
+    /// Whether the plugin is built for the OS and the CPU the app runs on
     /// </summary>
     public bool SupportsCurrentPlatform()
     {

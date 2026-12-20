@@ -8,9 +8,9 @@ using Avalonia.Media;
 namespace MusicWaffle.Desktop.Controls;
 
 /// <summary>
-/// Five stars for a whole-number rating (0-5):
-/// - click star N: rating = N; click the star that equals the rating: rating = 0 (no rating)
-/// - press and hold: slides over the stars (1-5), release sets the rating
+/// Five stars for a whole-number rating (0-5).
+/// Click star N to set the rating to N; click the star that equals the current rating to clear it (0 means no rating).
+/// Press and hold to slide over the stars (1-5); releasing sets the rating
 /// </summary>
 internal class StarRating : Control
 {
@@ -67,7 +67,7 @@ internal class StarRating : Control
     
     static StarRating()
     {
-        // runtime theme changes
+        // repaint when the theme changes at runtime
         AffectsRender<StarRating>(ValueProperty, StarGeometryProperty, FilledBrushProperty, EmptyBrushProperty);
     }
 

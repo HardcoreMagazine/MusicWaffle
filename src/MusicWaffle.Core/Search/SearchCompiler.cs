@@ -205,7 +205,7 @@ internal class SearchCompiler<T>
             return item => _matcher.IsEqual(get(item), value);
         }
         
-        // fallback / default:
+        // the ':' operator is the default: the text contains the value
         return item => _matcher.Contains(get(item), value);
     }
     

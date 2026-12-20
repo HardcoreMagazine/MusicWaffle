@@ -32,12 +32,12 @@ public sealed class AudioEffects
     ];
 
     /// <summary>
-    /// Flag: bands and preamp are applied. Balance and speed work either way
+    /// Whether the bands and the preamp are applied. Balance and speed work either way
     /// </summary>
     public bool EqualizerEnabled { get; set; } = false;
 
     /// <summary>
-    /// Gain before the bands, in dB (MinGain..MaxGain): lowered to keep boosted bands from clipping
+    /// Gain applied before the bands, in dB (MinGain..MaxGain). Lowering it keeps boosted bands from clipping
     /// </summary>
     public double Preamp { get; set; } = 0d;
 
@@ -52,12 +52,12 @@ public sealed class AudioEffects
     public double Balance { get; set; } = 0d;
 
     /// <summary>
-    /// Playback speed (MinSpeed..MaxSpeed), the pitch stays the same: 1 is normal
+    /// Playback speed (MinSpeed..MaxSpeed); the pitch stays the same. 1 is normal speed
     /// </summary>
     public double Speed { get; set; } = 1d;
 
     /// <summary>
-    /// Gain of the band, 0 when the band is missing (settings saved by an older version)
+    /// Gain of the band, or 0 when the band is missing (settings saved by an older version)
     /// </summary>
     public double GetGain(int band)
     {

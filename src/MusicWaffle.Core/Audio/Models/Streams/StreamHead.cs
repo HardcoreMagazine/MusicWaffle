@@ -1,15 +1,15 @@
 ﻿namespace MusicWaffle.Core.Audio.Models.Streams;
 
 /// <summary>
-/// The start of a stream that a decoder needs to make sense of the rest of it: the headers of an Ogg stream (every song of a chained one has its own),
-/// or the metadata of a FLAC stream. These are the bytes from Start up to End
+/// The start of a stream that a decoder needs in order to make sense of the rest: the headers of an Ogg stream (every song of a chained
+/// stream has its own) or the metadata of a FLAC stream. These are the bytes from Start up to End
 /// </summary>
 internal sealed class StreamHead
 {
     /// <summary>
-    /// A head that is longer is not kept: what a stream says before its sound is small
+    /// A longer head is not kept, because what a stream says before its sound is small
     /// </summary>
-    public const int MaxBytes = 4194304;
+    public const int MaxBytes = 4194304; // 4 MB
     
     public long Start { get; }
     public long End { get; }

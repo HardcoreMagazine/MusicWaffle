@@ -18,7 +18,7 @@ internal partial class TrackLyrics : ObservableObject
     {
         get
         {
-            // BOTH -> SYNC -> UNSYNC -> NONE
+            // checked in this order: both, synced only, unsynchronized only, none
             if (SyncedLyrics != null && UnsyncedLyrics != null)
             {
                 return LocalizationManager.Instance["Data_LyricsAll"];
@@ -96,17 +96,17 @@ internal partial class TrackLyrics : ObservableObject
         _previewText = null;
         var sanitized = Sanitize(text);
         
-        // format was not sent by the caller, try to detect from text
+        // the caller gave no format: detect it from the text
         if (format == null)
         {
             if (!string.IsNullOrWhiteSpace(sanitized))
             {
-                // user typed something -> figure out the type from the text
+                // the user typed something: work out the format from the text
                 format = DetectFormat(sanitized);
             }
             else
             {
-                // user cleared the box -> clear whatever the box was showing
+                // the user cleared the box: clear whatever it was showing
                 if (SyncedLyrics != null)
                 {
                     // box was showing synced lyrics (synced has priority)
@@ -154,7 +154,7 @@ internal partial class TrackLyrics : ObservableObject
                 return LyricsInfo.LyricsFormat.LRC;
             }
         }
-        // default:
+        // any other text is unsynchronized lyrics
         return LyricsInfo.LyricsFormat.UNSYNCHRONIZED;
     }
     

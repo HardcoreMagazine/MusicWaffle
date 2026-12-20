@@ -4,18 +4,18 @@ using MusicWaffle.Core.Audio.Models.Streams;
 namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
-/// Walks the pages of an Ogg stream: a decoder can start at the start of any page. The head of a song is the pages from the one that is marked
-/// as the first of it up to the first page with sound. A chained stream has one for every song
+/// Walks the pages of an Ogg stream: a decoder can start at the start of any page. The head of a song is the run of pages from the one marked
+/// as its first up to the first page with sound. A chained stream has one head per song
 /// </summary>
 internal sealed class OggScanner : IStreamScanner
 {
-    // "OggS", the version, the type of the page, the position, the serial number, the number of the page, the checksum, the count of segments
+    // the fixed part of a page header: "OggS", the version, the type of the page, the position, the serial number, the number of the page, the checksum, the count of segments
     private const int FixedBytes = 27;
     private const int SegmentCountIndex = 26;
     private const byte FirstPageFlag = 0x02;
     private readonly byte[] _page = new byte[FixedBytes + 255];
     private int _have; // bytes of the header of the page that are in _page
-    private int _need = FixedBytes; // bytes the header has: known when the first 27 are in
+    private int _need = FixedBytes; // size of the header in bytes; known once the first 27 bytes are in
     private long _bodyLeft;
     private long _pageStart;
     private long _headStart;
@@ -49,7 +49,7 @@ internal sealed class OggScanner : IStreamScanner
                 position += taken;
                 SkipToPage();
                 
-                // 4 bytes that are "OggS": a page starts here
+                // the 4 bytes are "OggS", so a page starts here
                 if (_have >= 4 && first < 0 && _pageStart > _reported)
                 {
                     first = _pageStart;
@@ -113,7 +113,7 @@ internal sealed class OggScanner : IStreamScanner
         DropLongHead();
     }
     
-    // a stream that says that much before its sound is not one to keep a head of
+    // a stream that says this much before its sound is not worth keeping a head for
     private void DropLongHead()
     {
         if (_head is { Length: > StreamHead.MaxBytes })

@@ -19,12 +19,12 @@ internal static class SliderWheelBehavior
 
     static SliderWheelBehavior()
     {
-        // Replaces .Subscribe with Avalonia's strongly-typed class handler
+        // uses Avalonia's strongly typed class handler
         StepProperty.Changed.AddClassHandler<Slider, double>(OnStepChanged);
     }
 
     /// <summary>
-    /// Sets the Step property && enforces step value to always be >= 0
+    /// Sets the Step property and keeps the value at 0 or above
     /// </summary>
     public static void SetStep(Slider element, double value) => element.SetValue(StepProperty, Math.Max(0d, value));
     

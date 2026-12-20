@@ -22,7 +22,7 @@ internal sealed class PcmRing
     }
     
     /// <summary>
-    /// How many samples were taken from the queue since it was created or cleared last
+    /// How many samples were taken from the queue since it was created or last cleared
     /// </summary>
     public long Played
     {
@@ -50,7 +50,7 @@ internal sealed class PcmRing
     }
     
     /// <summary>
-    /// Waits for room when the queue is full. False when the token was cancelled before everything was written
+    /// Waits for room when the queue is full. Returns false when the token was cancelled before everything was written
     /// </summary>
     public bool Write(ReadOnlySpan<float> samples, CancellationToken token)
     {
@@ -106,7 +106,7 @@ internal sealed class PcmRing
     }
     
     /// <summary>
-    /// Throws away what is in the queue (it was not played yet) and starts counting the played samples from 0. A writer that waits for room goes on
+    /// Discards what is in the queue (it was not played yet) and restarts the count of played samples at 0. A writer that is waiting for room continus
     /// </summary>
     public void Clear()
     {
@@ -125,7 +125,7 @@ internal sealed class PcmRing
     }
     
     /// <summary>
-    /// Waits until the queue is empty (it was played), for the time given at most
+    /// Waits until the queue is empty (it was played), but no longer than the given timeout
     /// </summary>
     public void WaitEmpty(int timeoutMs, CancellationToken token)
     {

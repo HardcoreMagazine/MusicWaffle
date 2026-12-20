@@ -19,15 +19,14 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
     public double Duration => _player?.Duration ?? 0d;
     
     /// <summary>
-    /// The output device has not asked for sound for a while (it was unplugged or switched off): the track that plays is stuck
+    /// The output device has not asked for sound for a while (it was unplugged or switched off), so the playing track is stuck
     /// </summary>
     public bool IsOutputLost => State == PlaybackState.Playing 
                                 && _device != null 
                                 && Environment.TickCount64 - Volatile.Read(ref _lastRenderTick) > OutputLostMs;
     
     /// <summary>
-    /// The file of the track that plays is open and can not be written.
-    /// A small file is read into memory and let go at the start
+    /// The file of the playing track is open and cannot be written. A small file is read into memory and released at the start
     /// </summary>
     public bool HoldsFile => _provider is { HoldsFile: true };
     
@@ -42,7 +41,7 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
                 return _lastPosition;
             }
             
-            // the decoder may stop a little before its announced length: that is the end as well
+            // the decoder may stop a little before its announced length, which also counts as the end
             return _ended ? _player.Duration : _player.Time;
         }
         set
@@ -55,7 +54,7 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
         }
     }
     
-    // a device asks for sound every few milliseconds: a second of silence from it is not a hiccup
+    // a device asks for sound every few milliseconds, so a second without a request is not a hiccup
     private const long OutputLostMs = 1000;
     private double _lastPosition = 0d;
     private AudioPlaybackDevice? _device;
@@ -64,18 +63,18 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
     private AudioEffectsModifier? _effectsModifier;
     private AudioEffects _effects = new();
     private volatile bool _ended;
-    private long _lastRenderTick; // when the device asked for sound the last time
+    private long _lastRenderTick; // when the device last asked for sound
     private bool _isDisposed = false;
     
     public SoundFlowPlayer()
     {
-        // the engine takes a moment to start: better now than at the first track
+        // the engine takes a moment to start; starting it now avoids a delay at the first track
         _ = Task.Run(() => AudioHost.Engine);
     }
     
     /// <summary>
     /// Equalizer, balance and speed: applied to the playing track at once and to every track started later.
-    /// The object is kept, not copied: call again after changing it
+    /// The object is kept, not copied, so call this again after changing it
     /// </summary>
     public void SetEffects(AudioEffects effects)
     {
@@ -96,7 +95,7 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
     {
         if (File.Exists(track.Location))
         {
-            // can't have 2+ tracks playing at the same time
+            // only one track can play at a time
             Stop();
             
             try
@@ -142,7 +141,7 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
     }
     
     /// <summary>
-    /// Stops and lets go of the output device: the next Play opens it again, on the device that is there then
+    /// Stops and releases the output device. The next Play opens it again, on whichever device is available then
     /// </summary>
     public void ReleaseOutput()
     {
@@ -180,7 +179,7 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
         player.PlaybackEnded += OnPlaybackEnded;
         provider.EndOfStreamReached += OnEndOfStream;
         
-        // use _lastPosition if USER updated position before hitting "play"
+        // use _lastPosition when the user moved the position before pressing play
         if (_lastPosition > 0d)
         {
             SeekTo(_lastPosition);
@@ -217,7 +216,7 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
             var preamp = _effects.EqualizerEnabled 
                 ? Math.Clamp(_effects.Preamp, AudioEffects.MinGain, AudioEffects.MaxGain) 
                 : 0d;
-            _player.Volume = (float)Math.Pow(10d, preamp / 20d) * AudioHost.PanLawGain(_player.Format.Channels); // dB -> linear
+            _player.Volume = (float)Math.Pow(10d, preamp / 20d) * AudioHost.PanLawGain(_player.Format.Channels); // convert dB to a linear factor
             
             // the speed changes, the pitch stays the same
             _player.PlaybackSpeed = (float)Math.Clamp(_effects.Speed, AudioEffects.MinSpeed, AudioEffects.MaxSpeed);
@@ -244,7 +243,7 @@ public sealed class SoundFlowPlayer : IPlayer, IDisposable
     // raised on the audio thread
     private void OnPlaybackEnded(object? sender, EventArgs args)
     {
-        // the state stays "playing", as the owner decides what comes next; the position says it is the end
+        // the state stays "playing" because the owner decides what comes next; the position tells that it is the end
         _ended = true;
     }
     

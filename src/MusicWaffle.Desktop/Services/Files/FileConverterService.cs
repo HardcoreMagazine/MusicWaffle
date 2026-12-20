@@ -48,8 +48,8 @@ internal static class FileConverterService
     }
     
     /// <summary>
-    /// Blocking, call from a background thread. Throws when the conversion failed.
-    /// Start/End: the part of the source to keep in seconds, the whole file by default
+    /// Blocking: call it from a background thread. Throws when the conversion fails.
+    /// Start and End select the part of the source to keep, in seconds; the default is the whole file
     /// </summary>
     public static void Convert(string source, string target, ConverterPreset preset, double start = 0d, double? end = null)
     {
@@ -69,7 +69,7 @@ internal static class FileConverterService
         {
             if (File.Exists(target))
             {
-                // remove half-written file when exists
+                // remove a half-written file if there is one
                 File.Delete(target);
             }
             throw;

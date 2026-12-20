@@ -6,7 +6,7 @@ namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
 /// The last minutes of a radio stream as they came from the server, not decoded: one thread appends, others read and wait for more.
-/// Time is the time the bytes arrived. A place to start decoding at is remembered for every second of it
+/// Time is the time the bytes arrived. A point to start decoding at is remembered for every second of it
 /// </summary>
 internal sealed class TimeShiftBuffer
 {
@@ -25,7 +25,7 @@ internal sealed class TimeShiftBuffer
     }
     
     /// <summary>
-    /// The count of the bytes that came: the next one gets this offset
+    /// The number of bytes that have arrived; the next byte gets this offset
     /// </summary>
     public long EndOffset
     {
@@ -39,7 +39,7 @@ internal sealed class TimeShiftBuffer
     }
     
     /// <summary>
-    /// The time (in seconds) of the oldest place a decoder can start at
+    /// The time (in seconds) of the oldest point a decoder can start at
     /// </summary>
     public double OldestTime
     {
@@ -53,7 +53,7 @@ internal sealed class TimeShiftBuffer
     }
     
     /// <summary>
-    /// Now, or when the last bytes came, once the stream is over
+    /// The current time, or the time the last bytes arrived once the stream is over
     /// </summary>
     public double LiveTime
     {
@@ -74,12 +74,12 @@ internal sealed class TimeShiftBuffer
     private readonly Dictionary<long, byte[]> _chunks = [];
     private readonly List<ArrivalMark> _index = [];
     private readonly List<StreamHead> _heads = [];
-    private readonly List<long> _holds = []; // the places that clips start at: the bytes from there on are not dropped until the clip is done
+    private readonly List<long> _holds = []; // the points that clips start at; the bytes from there on are kept until the clip is done
     private readonly double _windowSeconds;
     private readonly Func<double> _clock;
     private IStreamScanner? _scanner;
     private bool _scannerChosen;
-    private byte[]? _spare; // the chunk that was dropped last: the next one is not allocated again
+    private byte[]? _spare; // the chunk dropped last, reused so the next chunk need not be allocated
     private long _firstChunk;
     private long _end;
     private bool _completed;
@@ -91,7 +91,7 @@ internal sealed class TimeShiftBuffer
     {
     }
     
-    // the clock is given from outside, so that the buffer can be tested without waiting
+    // the clock is passed in so that the buffer can be tested without waiting
     private TimeShiftBuffer(TimeSpan window, Func<double> clock)
     {
         _windowSeconds = window.TotalSeconds;
@@ -171,7 +171,7 @@ internal sealed class TimeShiftBuffer
             var waiting = !destination.IsEmpty;
             while (waiting && !token.IsCancellationRequested)
             {
-                // what the offset points to is gone: go on with the oldest byte
+                // the data at the offset is gone: continue with the oldest byte
                 offset = Math.Max(offset, _firstChunk * ChunkBytes);
                 if (offset < _end)
                 {
@@ -199,8 +199,8 @@ internal sealed class TimeShiftBuffer
     }
     
     /// <summary>
-    /// Finds the place to start decoding at for a time: the last one that is not later (the oldest one for a time older than all of them).
-    /// False when there is none yet
+    /// Finds the point to start decoding at for a time: the last one that is not later (the oldest one when the time is older than all of them).
+    /// Returns false when there is none yet
     /// </summary>
     public bool TryFindStart(double time, out long offset, out double found)
     {
@@ -255,7 +255,7 @@ internal sealed class TimeShiftBuffer
     }
     
     /// <summary>
-    /// Takes the last seconds of what is held (all of it, when it is less): keeps them, and the head of the stream that belongs to their start,
+    /// Takes the last seconds of what is held (all of it, if less is held) and keeps them, together with the head of the stream that belongs to their start,
     /// from being dropped until the hold is released. Null when there is nothing yet
     /// </summary>
     public BufferHold? TryHoldLast(double seconds)
@@ -275,7 +275,7 @@ internal sealed class TimeShiftBuffer
     }
     
     /// <summary>
-    /// Lets go of what TryHoldLast kept. It is dropped by the next Append, when it is older than the window
+    /// Releases what TryHoldLast kept. The next Append drops it if it is older than the window
     /// </summary>
     public void Release(BufferHold hold)
     {
@@ -318,7 +318,7 @@ internal sealed class TimeShiftBuffer
         return _completed ? _lastArrival : _clock();
     }
     
-    // keeps the places that are not older than the window, and the one before them (so that the window is not shorter than it should be)
+    // keeps the points that are not older than the window, plus the one before them, so that the window is not shorter than it should be
     private void Trim(double now)
     {
         var limit = now - _windowSeconds;
@@ -344,7 +344,7 @@ internal sealed class TimeShiftBuffer
                 _firstChunk++;
             }
             
-            // the head of the oldest song that is kept is needed, the ones before it are not
+            // the head of the oldest song that is kept is needed; the heads before it are not
             var firstHead = 0;
             while (firstHead + 1 < _heads.Count && _heads[firstHead + 1].Start <= needed)
             {

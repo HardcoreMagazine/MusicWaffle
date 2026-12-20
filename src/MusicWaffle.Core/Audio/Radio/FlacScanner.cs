@@ -3,8 +3,8 @@
 namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
-/// Reads the start of a FLAC stream: the marker and the blocks of metadata that follow it are its head (a decoder needs them to know
-/// the format of the sound). A frame of sound can start anywhere in the rest: the decoder finds the next one itself
+/// Reads the start of a FLAC stream: the marker and the metadata blocks after it are its head (a decoder needs them to know the format of the sound).
+/// A frame of sound can start anywhere in the rest, and the decoder finds the next one itself
 /// </summary>
 internal sealed class FlacScanner : IStreamScanner
 {
@@ -53,7 +53,7 @@ internal sealed class FlacScanner : IStreamScanner
             position += taken;
             if (_head.Length > StreamHead.MaxBytes)
             {
-                _stage = StageDone; // a stream that says that much before its sound is not one to keep a head of
+                _stage = StageDone; // a stream that says this much before its sound is not worth keeping a head for
             }
         }
         

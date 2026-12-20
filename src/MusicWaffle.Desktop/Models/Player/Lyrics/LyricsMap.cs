@@ -5,10 +5,9 @@ using System.Linq;
 namespace MusicWaffle.Desktop.Models.Player.Lyrics;
 
 /// <summary>
-/// Unsynchronized lyrics that get their timings by hand: one line - one timing, in the order of the text.
-/// The lines are the lines of the text that are not empty. Between them go the stamps without a text,
-/// the marks of the parts where nothing is sung (an intro, an instrumental part, the end).
-/// The rows are in the order of time: nothing is added before the time of the last row
+/// Unsynchronized lyrics that get their timings by hand: one line, one timing, in the order of the text.
+/// The lines are the non-empty lines of the text. Between them go stamps without a text, which mark the parts where nothing is sung
+/// (an intro, an instrumental part, the end). The rows are in time order: nothing is added before the time of the last row
 /// </summary>
 internal sealed class LyricsMap
 {
@@ -58,7 +57,7 @@ internal sealed class LyricsMap
     }
     
     /// <summary>
-    /// The position is before the time of the last row: the rows would not be in the order of time
+    /// True when the position is before the time of the last row, which would break the time order of the rows
     /// </summary>
     /// <param name="position">Seconds</param>
     public bool IsBehind(double position)
@@ -68,7 +67,7 @@ internal sealed class LyricsMap
     
     /// <summary>
     /// Gives the next line the time of the press moved back by the tolerance (the time the user needs to react),
-    /// but never a time before the one of the row above
+    /// but never a time before the row above
     /// </summary>
     /// <param name="position">Seconds</param>
     /// <param name="tolerance">Milliseconds</param>
@@ -86,8 +85,8 @@ internal sealed class LyricsMap
     }
     
     /// <summary>
-    /// Adds a stamp without a text: the lyrics show nothing from this time on, until the next row.
-    /// It takes no line, so it is possible at any moment: before the first line, between two, after the last
+    /// Adds a stamp without a text: from this time on the lyrics show nothing, until the next row.
+    /// It takes no line, so it is possible at any moment: before the first line, between two lines or after the last
     /// </summary>
     /// <param name="position">Seconds</param>
     /// <param name="tolerance">Milliseconds</param>
@@ -132,7 +131,7 @@ internal sealed class LyricsMap
     
     private TimeSpan GetTime(double position, double tolerance)
     {
-        // a number that makes no sense neither throws nor moves the time later
+        // a position that is not a finite number is taken as 0: it neither throws nor moves the time later
         var seconds = double.IsFinite(position) ? position : 0d;
         var shift = double.IsFinite(tolerance) ? Math.Max(tolerance, 0d) : 0d;
         var time = TimeSpan.FromMilliseconds(Math.Round(Math.Max(seconds * 1000d - shift, 0d)));

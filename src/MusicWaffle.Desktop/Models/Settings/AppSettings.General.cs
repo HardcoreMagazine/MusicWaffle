@@ -10,7 +10,7 @@ internal partial class AppSettings
     public partial class GeneralSettings : ObservableObject
     {
         /// <summary>
-        /// Flag: first-run setup is complete
+        /// Whether the first-run setup is complete
         /// </summary>
         [ObservableProperty] private bool _initialized = false;
         
@@ -25,17 +25,17 @@ internal partial class AppSettings
         [ObservableProperty] private string _themeName = "Night (Default)";
         
         /// <summary>
-        /// Flag: automatically check for updates on app startup (every startup)
+        /// Whether to check for updates automatically on every app start-up
         /// </summary>
         [ObservableProperty] private bool _checkForUpdatesOnStartup = false;
         
         /// <summary>
-        /// Flag: popup-confirm move item on drag and drop
+        /// Whether to ask for confirmation (a popup) before an item is moved by drag and drop
         /// </summary>
         [ObservableProperty] private bool _confirmMoveOnDragDrop = true;
         
         /// <summary>
-        /// Flag: popup-confirm closing the app when item is playing
+        /// Whether to ask for confirmation (a popup) before closing the app while an item is playing
         /// </summary>
         [ObservableProperty] private bool _confirmAppCloseOnPlaying = false;
         

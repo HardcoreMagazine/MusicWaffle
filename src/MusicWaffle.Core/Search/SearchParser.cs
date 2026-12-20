@@ -425,7 +425,7 @@ internal class SearchParser
             return new AndNode(children);
         }
         
-        // fallback / default:
+        // otherwise the children are joined with OR
         return new OrNode(children);
     }
 }

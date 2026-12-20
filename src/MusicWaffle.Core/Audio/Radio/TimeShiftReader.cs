@@ -3,8 +3,8 @@
 namespace MusicWaffle.Core.Audio.Radio;
 
 /// <summary>
-/// The bytes of a time shift buffer from an offset on, as a stream for a decoder. Waits at the end of the buffer for what comes next.
-/// Reads 0 bytes when the stream is over, when the end that was given is reached, or when the token was cancelled (that is how a decoder that waits here is made to give up)
+/// The bytes of a time shift buffer from an offset onward, as a stream for a decoder. Waits at the end of the buffer for what comes next.
+/// Reads 0 bytes when the stream is over, when the given end is reached, or when the token was cancelled (that is how a decoder that waits here is made to give up)
 /// </summary>
 internal sealed class TimeShiftReader : Stream
 {
@@ -27,10 +27,10 @@ internal sealed class TimeShiftReader : Stream
     private long _offset;
     
     /// <param name="buffer">The bytes of the stream</param>
-    /// <param name="offset">Where in the stream to start. Must be a place that a decoder can start at</param>
-    /// <param name="head">What the decoder needs to know before it can make sense of the bytes: it comes first. Null when there is none</param>
+    /// <param name="offset">Where in the stream to start. Must be a point where a decoder can start</param>
+    /// <param name="head">What the decoder needs before it can make sense of the bytes; it comes first. Null when there is none</param>
     /// <param name="token">Cancelling it ends the reading</param>
-    /// <param name="end">The offset where the reading ends, whatever follows it: by default it goes on with the stream</param>
+    /// <param name="end">The offset where the reading ends, whatever follows it. By default it continues with the stream</param>
     public TimeShiftReader(TimeShiftBuffer buffer, long offset, StreamHead? head, CancellationToken token, long end = long.MaxValue)
     {
         _buffer = buffer;

@@ -9,7 +9,7 @@ namespace MusicWaffle.Desktop.Models.UI;
 internal static class ColumnBinding
 {
     /// <summary>
-    /// List of targets that use exact same data type (MusicWaffle.Desktop.Models.Player.Track)
+    /// Targets that use exactly the same data type (MusicWaffle.Desktop.Models.Player.Track)
     /// </summary>
     private static readonly NavigationTarget[] TrackDataGroup = 
     [
@@ -24,7 +24,7 @@ internal static class ColumnBinding
     
     public static ReflectionBinding Create(string key, NavigationTarget target)
     {
-        // if target is Track -> use "Data." prefix, otherwise [target is IMediaItem's child] -> no prefix
+        // a Track is read through its "Data." prefix; any other target (a child of IMediaItem) has no prefix
         var prefix = TrackDataGroup.Contains(target) 
             ? $"{nameof(Track.Data)}." // e.g. "Data.Filename"
             : string.Empty;

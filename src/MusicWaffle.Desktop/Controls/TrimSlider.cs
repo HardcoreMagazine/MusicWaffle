@@ -9,12 +9,12 @@ using MusicWaffle.Desktop.Models.UI;
 namespace MusicWaffle.Desktop.Controls;
 
 /// <summary>
-/// One time axis (seconds) with three handles and a scroll strip:
-/// - upper half: the "start" and "end" markers (the closest one to the pointer takes the press)
-/// - lower half: the play head (always inside start-end)
+/// One time axis (in seconds) with three handles and a scroll strip:
+/// - upper half: the "start" and "end" markers (the one closest to the pointer takes the press)
+/// - lower half: the play head (always between start and end)
 /// - bottom strip: scroll, only when zoomed in
-/// Wheel = zoom at the pointer, Shift+wheel | sideways scroll = move the visible part.
-/// The markers and the play head never depend on the visible part: zoom and scroll do not change them
+/// The wheel zooms at the pointer; Shift+wheel or sideways scroll moves the visible part.
+/// The markers and the play head never depend on the visible part: zooming and scrolling do not change them
 /// </summary>
 internal class TrimSlider : Control
 {
