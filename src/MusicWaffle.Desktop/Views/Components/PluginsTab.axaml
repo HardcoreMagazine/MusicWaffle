@@ -16,7 +16,7 @@
                    VerticalAlignment="Center" 
                    Text="{loc:Localize Settings_PluginsHint}" />
         
-        <!-- no plugins msg -->
+        <!-- message shown when there are no plugins -->
         <TextBlock Grid.Row="1" 
                    IsVisible="{Binding !HasPlugins}"
                    Text="{loc:Localize Settings_PluginsNone}" />

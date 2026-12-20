@@ -15,7 +15,7 @@ namespace MusicWaffle.Desktop.Services.Library;
 internal static class TrackManagerService
 {
     /// <summary>
-    /// Pull as many as (count * N) items - not fool-proof, but a basic safety net
+    /// Pulls count * N items instead of count: not fool-proof, but a basic safety net
     /// </summary>
     private const int OverFetch = 2;
     private static readonly StringComparison SCM = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
@@ -42,12 +42,12 @@ internal static class TrackManagerService
                 existing.TryGetValue(fileInfo.FullName, out var row);
                 if (row != null && row.DateModified == fileInfo.LastWriteTime && row.Size == fileInfo.Length)
                 {
-                    // matches DB, no update needed
+                    // the row matches the file: no update needed
                     result.Add(new Track(row, fileInfo.FullName));
                 }
                 else
                 {
-                    // exists in DB, but was modified outside of program
+                    // the row exists but the file was modified outside the app
                     var track = new Track(fileInfo);
                     track.Hydrate(row);
                     toUpdate.Add(track);
@@ -161,7 +161,6 @@ internal static class TrackManagerService
         var tracks = new List<Track>();
         var missing = new List<string>();
         
-        // process every item
         foreach (var row in rows)
         {
             if (tracks.Count >= limit)
@@ -179,7 +178,7 @@ internal static class TrackManagerService
                 // file is inaccessible: check if folder exists
                 if (Directory.Exists(Path.GetDirectoryName(row.Location)))
                 {
-                    // folder exists, file does not -> file gone, delete DB record
+                    // the folder exists but the file does not: the file is gone, so delete its DB record
                     missing.Add(row.Location);
                 }
                 else

@@ -101,7 +101,7 @@ internal partial class FileExplorerViewModel : ViewModelBase
         }
     }
     
-    // used by computer tree view on key down handler (on key press nav)
+    // used by the key-down handler of the computer tree view (keyboard navigation)
     public IEnumerable<FileNodeViewModel> GetVisibleNodes(IEnumerable<FileNodeViewModel> nodes)
     {
         foreach (var node in nodes)
@@ -238,7 +238,7 @@ internal partial class FileExplorerViewModel : ViewModelBase
                 {
                     var files = new DirectoryInfo(folderPath)
                         .EnumerateFiles()
-                        // no dot (e.g. ".gitignore"), no hidden files
+                        // skip hidden files, including dot-files (e.g. ".gitignore")
                         .Where(f => !f.Name.StartsWith('.') && (f.Attributes & FileAttributes.Hidden) == 0)
                         // only supported formats
                         .Where(f => Core.Audio.SupportedFormats.Audio.Contains(f.Extension.ToLowerInvariant()))
@@ -246,7 +246,7 @@ internal partial class FileExplorerViewModel : ViewModelBase
                     return files;
                 });
                 
-                // selection changed while app was reading -> outdated result
+                // apply the result only if the selection did not change while the folder was being read
                 if (SelectedNode?.FullPath == folderPath)
                 {
                     FilesLoaded?.Invoke(files);

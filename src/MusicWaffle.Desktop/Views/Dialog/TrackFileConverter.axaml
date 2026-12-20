@@ -51,7 +51,7 @@
                     Click="BrowseBtnOnClick"/>
             
             <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3">
-                <!-- only 1 error can be displayed at the time, so we can stack them on top of each other -->
+                <!-- only one error can be displayed at a time, so they can be stacked on top of each other -->
                 <TextBlock Text="{loc:Localize Message_BadOutputDirectory}"
                            IsVisible="{Binding BadPath}"/>
                 

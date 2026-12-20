@@ -15,7 +15,7 @@
         <Grid Grid.Column="0" Classes="playback-controls-grid">
             <StackPanel>
                 <!-- previous -->
-                <!-- binding to local -->
+                <!-- bound to a command of this view model, not of the player -->
                 <Button Classes="btn-playback-ctrl" 
                         Command="{Binding PreviousCommand}">
                     <PathIcon Classes="icon-b" Data="{StaticResource PreviousItemIcon}"/>
@@ -83,7 +83,7 @@
             
             <!-- Progress bar -->
             <Grid Grid.Row="2">
-                <!--'Minimum' and 'Maximum' must be set before 'Value' for 'session restore playtime' function to work properly!-->
+                <!-- Minimum and Maximum must be set before Value: otherwise restoring the playtime from the last session does not work properly -->
                 <Slider x:Name="ProgressBarSlider" 
                         Minimum="{Binding SliderMinimum, Mode=OneWay}" 
                         Maximum="{Binding SliderMaximum, Mode=OneWay}" 

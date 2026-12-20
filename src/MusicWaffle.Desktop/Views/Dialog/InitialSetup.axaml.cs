@@ -99,21 +99,21 @@ public partial class InitialSetup : Window
             }
             else
             {
-                // if on a 2nd step && clicked "Next" -> run a deep scan, then increment step
+                // going from the 2nd step to the 3rd: run a deep scan first
                 if (vm.CurrentStep + 1 == 3)
                 {
-                    // temporarily disable control buttons
+                    // disable the location buttons while the scan runs
                     AddLocationBtn.IsEnabled = false;
                     EditLocationBtn.IsEnabled = false;
                     RemoveLocationBtn.IsEnabled = false;
-                    // temporarily disable "next" button so the user doesn't panic / clicks more
+                    // disable "Next" as well, so that the user does not click it again during the scan
                     vm.CanGoNext = false;
                     
                     await LibraryScannerService.DeepScanDirectoriesAsync(vm.Directories.ToArray());
                     
-                    // restore functionality
+                    // the scan is done: enable "Next" again
                     vm.CanGoNext = true;
-                    // don't bother with other buttons - there is no 'go back' option
+                    // the location buttons stay disabled: there is no way back to this step
                 }
                 vm.CurrentStep += 1;
             }

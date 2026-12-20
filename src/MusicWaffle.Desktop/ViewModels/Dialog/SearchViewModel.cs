@@ -649,7 +649,7 @@ internal partial class SearchViewModel : ViewModelBase, IDisposable
     
     private static void AddBuilderFields<T>(List<SearchBuilderField> fields, IReadOnlyList<SearchField<T>> schema)
     {
-        // is: / has: are typed, not built
+        // the "is:" and "has:" filters are typed in the query text; the builder does not build them
         fields.AddRange(schema
             .Where(x => x.Kind != SearchFieldKind.Flag)
             .Select(x => new SearchBuilderField(x.Name, x.Kind, SearchOptionsService.GetLabel(x.Name), x.Example)));

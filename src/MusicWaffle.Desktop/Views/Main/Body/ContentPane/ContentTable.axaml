@@ -10,14 +10,14 @@
     <UserControl.Resources>
         <!-- 'OnlineRadio' only: the list can be empty, so there may be no row to right-click -->
         <ContextMenu x:Key="TableEmptyAreaMenu">
-            <!--NOTE: "Key" is used in code-behind, do not remove!! -->
+            <!-- "Key" is used in the code-behind: do not remove -->
             <MenuItem Header="{loc:Localize Action_AddStation}" 
                       Click="TableStationAddOnClick"/>
         </ContextMenu>
         
         <!-- the folder and the playlists: the list can be empty, so there may be no row to right-click -->
         <ContextMenu x:Key="TableRefreshMenu">
-            <!--NOTE: "Key" is used in code-behind, do not remove!! -->
+            <!-- "Key" is used in the code-behind: do not remove -->
             <MenuItem Header="{loc:Localize Settings_Refresh}" 
                       Click="TableRefreshOnClick"/>
         </ContextMenu>

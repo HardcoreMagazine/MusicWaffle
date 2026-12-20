@@ -16,11 +16,12 @@ using MusicWaffle.Localization;
 namespace MusicWaffle.Desktop.ViewModels.Dialog;
 
 /// <summary>
-/// Gives the unsynchronized lyrics of a track their timings by hand: the track plays (a preview, like in the trimmer), 
-/// a press of the space bar gives the next line the time of the press moved back by the tolerance (the time the user needs to react),
-/// a press of the enter key (a pause: an intro, an instrumental part, the end) gives a stamp without a text the same way.
-/// The play head can be moved (slider, arrow keys, reset), but the rows stay in the order of time: nothing is stamped
-/// while the play head is before the last stamp. "Apply" writes the rows as the synchronized lyrics of the file, once every line has its time
+/// Gives the unsynchronized lyrics of a track their timings by hand. The track plays as a preview, like in the trimmer:
+/// - Space gives the next line the time of the press, moved back by the tolerance (the time the user needs to react)
+/// - Enter does the same for a pause (an intro, an instrumental part, the end): a stamp without a text
+/// The play head can be moved (slider, arrow keys, reset), but the rows must stay in time order,
+/// so nothing is stamped while the play head is before the last stamp.
+/// "Apply" writes the rows as the synchronized lyrics of the file, once every line has its time
 /// </summary>
 internal partial class LyricsMapperViewModel : ViewModelBase
 {

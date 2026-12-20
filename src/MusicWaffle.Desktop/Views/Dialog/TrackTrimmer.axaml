@@ -133,7 +133,7 @@
                         Click="BrowseBtnOnClick"/>
             </Grid>
             
-            <!-- error messages (only 1 can be shown at the time, so we stack them) -->
+            <!-- error messages (only one can be shown at a time, so they are stacked) -->
             <Grid Grid.Row="5">
                 <TextBlock Text="{loc:Localize Message_BadOutputDirectory}"
                            IsVisible="{Binding BadPath}"/>

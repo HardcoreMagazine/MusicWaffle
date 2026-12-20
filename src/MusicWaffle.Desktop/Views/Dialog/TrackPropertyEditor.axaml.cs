@@ -77,7 +77,7 @@ public partial class TrackPropertyEditor : Window
             {
                 vm.UpdateTrackCommand.Execute(null);
             }
-            // shift index
+            // move to the previous track in the list
             vm.PreviousTrackCommand.Execute(null);
         }
     }
@@ -91,7 +91,7 @@ public partial class TrackPropertyEditor : Window
             {
                 vm.UpdateTrackCommand.Execute(null);
             }
-            // shift index
+            // move to the next track in the list
             vm.NextTrackCommand.Execute(null);
         }
     }

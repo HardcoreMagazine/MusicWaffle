@@ -465,7 +465,7 @@ internal sealed class PluginManager
         }
         catch (ReflectionTypeLoadException ex)
         {
-            // some of the types need an assembly we do not have: the rest is still usable
+            // some of the types need an assembly that is not available, but the rest are still usable
             types = ex.Types.Where(x => x != null).ToArray()!;
         }
         

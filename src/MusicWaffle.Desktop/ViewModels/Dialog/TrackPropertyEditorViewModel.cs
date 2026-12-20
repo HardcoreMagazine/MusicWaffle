@@ -74,7 +74,7 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
     private OrderedDictionary<PictureInfo.PIC_TYPE, byte[]> _pictures = new();
     
     /// <summary>
-    /// Every passed track must have: Inaccessible == false, Data != null, Lyrics != null
+    /// Every track passed in must have Inaccessible set to false and Data and Lyrics not null
     /// </summary>
     public TrackPropertyEditorViewModel(Track[] albumTracks, Track targetTrack)
     {
@@ -217,9 +217,8 @@ internal partial class TrackPropertyEditorViewModel : ViewModelBase
         var saved = false;
         try
         {
-            // pass changes upstream before attempting file write (file could be busy by Player)
+            // tell the rest of the app about the changes before the file is written: the player may be holding the file open
             WeakReferenceMessenger.Default.Send(new Messages.TrackTwoStageUpdate(t, true));
-            // write into file
             await t.SaveChangesAsync(pictureChanges);
             saved = true;
         }

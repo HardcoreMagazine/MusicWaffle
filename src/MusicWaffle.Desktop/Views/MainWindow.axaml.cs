@@ -74,7 +74,7 @@ internal partial class MainWindow : Window
         {
             PushKey(e.Key);
             
-            // try find existing keybind
+            // look for an existing binding for the typed keys
             var binding = vm.SettingsService.Live.General.Hotkeys.FirstOrDefault(x => x.Sequence.SequenceEqual(KeyBuffer));
             if (binding != null)
             {
@@ -123,12 +123,11 @@ internal partial class MainWindow : Window
     {
         if (KeyBuffer.Count == MaxKeyBufferSize)
         {
-            // [A, B, C] + D -> [B, C, D]
+            // the buffer is full: drop the oldest key, e.g. [A, B, C] + D becomes [B, C, D]
             KeyBuffer.RemoveAt(0);
         }
         KeyBuffer.Add(key);
         
-        // start the timer if not active
         if (!_keyBufferTimer.IsEnabled)
         {
             _keyBufferTimer.Start();

@@ -59,7 +59,7 @@ internal partial class QueueViewModel : ViewModelBase,
         {
             if (Active != null)
             {
-                // local item -> when subtitle (artist) & title are present -> show "artist - title"
+                // local item: show "artist - title" when both are present
                 if (IsLocalTrack(Active.Item))
                 {
                     if (!string.IsNullOrWhiteSpace(Active.Item.SubTitle)
@@ -69,14 +69,14 @@ internal partial class QueueViewModel : ViewModelBase,
                     }
                     else
                     {
-                        // local item, either prop is empty -> show filename
+                        // local item with the artist or the title missing: show the file name
                         return $"{(Active.Item as Track)!.Data?.Filename}";
                     }
                 }
                 else
                 {
-                    // non-local item -> live data from the stream when present;
-                    // else stored title + [genre/book name/podcast name/series name - when exists]
+                    // non-local item: the live data from the stream when there is any,
+                    // otherwise the stored title followed by the genre, book, podcast or series name when it has one
                     if (!string.IsNullOrWhiteSpace(_playerService.NowPlaying))
                     {
                         return _playerService.NowPlaying;
@@ -262,7 +262,7 @@ internal partial class QueueViewModel : ViewModelBase,
     
     partial void OnShuffleEnabledChanged(bool value)
     {
-        // when active is empty OR only 2 items in the queue -> nothing to shuffle
+        // nothing to shuffle when there is no active item or the queue has 2 items or fewer
         if (Items.Count > 2 && Active != null)
         {
             List<QueueItem> reorderedItems;
@@ -277,7 +277,7 @@ internal partial class QueueViewModel : ViewModelBase,
                 var current = Items.ToHashSet();
                 var known = _unshuffledItems.Where(current.Contains).ToList();
                 var knownSet = known.ToHashSet();
-                // known items order restored, added items appended to the end of existing list
+                // the known order is restored; items added since are appended at the end
                 reorderedItems = [.. known, .. Items.Where(q => !knownSet.Contains(q))];
             }
             
@@ -635,7 +635,7 @@ internal partial class QueueViewModel : ViewModelBase,
     /// </summary>
     private void RebuildQueue(IEnumerable<IMediaItem> values, IMediaItem clickTarget)
     {
-        if (IsPlayable(clickTarget)) // validate if clickTarget is playable; defaults to TRUE for non-file items 
+        if (IsPlayable(clickTarget)) // clickTarget must be playable (items that are not files always count as playable)
         {
             // not all object types can be queued
             if (!IsLocalTrack(clickTarget))
@@ -679,8 +679,8 @@ internal partial class QueueViewModel : ViewModelBase,
                 }
                 else
                 {
-                    // safeguard: if item is currently playing - stop the playback, then set new active
-                    // otherwise it might confuse the user, as they had item playing, then disabled the setting, double-clicked - and it kept on playing!
+                    // stop the playback first if something is playing: otherwise a user who turned off
+                    // "begin playback on double-click" would see the old item keep playing after a double-click
                     WeakReferenceMessenger.Default.Send(new Messages.StopRequested());
                     SetActive(startItem);
                 }
@@ -864,7 +864,7 @@ internal partial class QueueViewModel : ViewModelBase,
         }
     }
     
-    // <previous item> command isn't here - special rules, logic governed outside of VM as well
+    // there is no "previous item" command here: it has special rules, and part of its logic lives outside this view model
     
     [RelayCommand]
     private void QueueSetActive(QueueItem? queueItem)
@@ -1081,14 +1081,12 @@ internal partial class QueueViewModel : ViewModelBase,
         {
             if (idx == 0 && RepeatMode == Repeat.All)
             {
-                // when first && Repat.All -> go to last item
+                // when first and Repeat.All is on: go to the last item
                 SetActive(Items[^1]);
             }
             else
             {
-                // otherwise - either the only item in queue or Repeat.One
-                // -> check if any items, and if any items
-                // --> restart playback of current item
+                // otherwise (the only item in the queue, or Repeat.One): restart the current item if there is one
                 if (idx >= 0)
                 {
                     SetActive(Items[idx]);

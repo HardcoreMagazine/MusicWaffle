@@ -81,9 +81,8 @@ internal static class ThemeEngine
             // Update application resources on runtime
             foreach (var key in resolved.Keys)
             {
-                // Removing/adding the resource dictionary itself
-                // will cause DynamicResource bindings to "lag" (not appear)
-                // until the next visual invalidation (mouse hover/click) occurs
+                // set the values one by one: replacing the dictionary itself leaves DynamicResource bindings stale
+                // until the next repaint (mouse hover or click)
                 _liveDictionary[key] = resolved[key];
             }
 

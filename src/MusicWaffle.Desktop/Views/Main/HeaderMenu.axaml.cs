@@ -109,7 +109,6 @@ internal partial class HeaderMenu : UserControl
     
     private void OpenSettings(bool showPlugins)
     {
-        // if window is not initialized -> initialize
         if (_settingsWindow == null)
         {
             if (Root.DataContext is MainViewModel vm)
@@ -125,7 +124,7 @@ internal partial class HeaderMenu : UserControl
         }
         else
         {
-            // otherwise - window initialized -> bring window up-front
+            // the window exists already: bring it to the front
             _settingsWindow.Activate();
         }
         
@@ -142,7 +141,6 @@ internal partial class HeaderMenu : UserControl
     
     private void AboutBtnOnClick(object? sender, RoutedEventArgs e)
     {
-        // if window is not initialized -> initialize
         if (_aboutWindow == null)
         {
             _aboutWindow = new AboutWindow();
@@ -151,7 +149,7 @@ internal partial class HeaderMenu : UserControl
         }
         else
         {
-            // otherwise - window initialized -> bring window up-front
+            // the window exists already: bring it to the front
             _aboutWindow.Activate();
         }
     }

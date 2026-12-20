@@ -46,7 +46,7 @@
                                     <Setter Property="CornerRadius" Value="5"/>
                                     <Setter Property="Background" Value="{DynamicResource WindowBackground}"/>
                                     
-                                    <!-- in case when hotkey is cleared - we want to leave a bigger 'rebind key' hitbox -->
+                                    <!-- when the hotkey is cleared, the "rebind key" click area is made bigger -->
                                     <Setter Property="MinWidth" Value="50"/>
                                     
                                     <Style Selector="^ TextBlock">

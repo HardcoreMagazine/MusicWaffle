@@ -31,7 +31,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     IRecipient<Messages.PauseRequested>
 {
     /// <summary>
-    /// The file that was playing can not be read any more (its drive was disconnected): playback is stopped. Raised on the UI thread
+    /// The file that was playing cannot be read any more (its drive was disconnected): playback is stopped. Raised on the UI thread
     /// </summary>
     public event Action<IMediaItem>? PlaybackLost;
     public double LastVolume => _lastVolume;
@@ -253,8 +253,8 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     }
     
     /// <summary>
-    /// Writes the last seconds of the station that plays (all that is held, when less) to the stream as MP3: on a thread of the pool.
-    /// Gives the length and the bitrate (kilobits per second) of what was written. Fails when no station is played or nothing of it is held yet
+    /// Writes the last seconds of the station that is playing (all that is held, if less) to the stream as MP3, on a thread-pool thread.
+    /// Returns the length and the bitrate (kilobits per second) of what was written. Fails when no station is playing or nothing is held yet
     /// </summary>
     public Task<RadioClipResult> WriteRadioClipAsync(double seconds, Stream destination, IProgress<double>? progress, CancellationToken token)
     {
@@ -364,11 +364,11 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         {
             if (_player.State is PlaybackState.Playing or PlaybackState.Paused)
             {
-                // if not livestream && player position reached end of file -> item playback ended
+                // not a live stream, and the position reached the end of the file: the item has ended
                 if (_player.Duration > 0d && _player.Position >= _player.Duration)
                 {
-                    // this is required as ATL.Track reports approximate "Duration" values (bad metadata, headers, etc.),
-                    // while the decoder reads the file and reports back the real "Duration" value
+                    // this is needed because ATL.Track reports approximate durations (bad metadata, headers, etc.),
+                    // while the decoder reads the file and reports the real one
                     OnItemEnded();
                 }
                 else
@@ -384,7 +384,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
             }
             else
             {
-                // engine went idle/timed out
+                // the engine went idle or timed out
                 OnItemEnded();
             }
         }

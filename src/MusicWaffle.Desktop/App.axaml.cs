@@ -35,14 +35,14 @@ internal partial class App : Application
         // initialize logger service first
         Log.Init(typeof(App).Assembly.GetName().Version!.ToString(3));
         
-        // seed application assets to [appdata system folder]
+        // copy the default assets to the app data folder
         DynamicAssetsManagementService.SeedDefaultAssets();
         
         // initialize settings service
         SettingsService = new SettingsService();
         
-        // load localizations && refresh preferred locale
-        // (first run: the language of the system when the app has it; next runs: the one the user saved)
+        // load the localizations and the preferred language
+        // (first run: the system language when the app has it; later runs: the one the user saved)
         var localeChange = SettingsService.GetLiveSnapshot();
         
         localeChange.General.LocaleCode = 
@@ -57,7 +57,7 @@ internal partial class App : Application
         // load themes
         ThemeEngine.Initialize(SettingsService.Live.General.ThemeName);
         
-        // warmup SQLite service for faster access (otherwise - cold-reading may seem like a system lag)
+        // warm up the SQLite service so that the first read does not feel like a lag
         Task.Run(() => LibraryManager.Instance);
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -119,7 +119,7 @@ internal partial class App : Application
                 // plugins stop first: they may still use the player
                 Task.Run(() => PluginManager.StopAsync()).GetAwaiter().GetResult();
                 
-                vm.PlayerService.Dispose(); // DISPOSE NOT OPTIONAL, THE AUDIO ENGINE RUNS ON C/C++
+                vm.PlayerService.Dispose(); // dispose is required: the audio engine runs native (C/C++) code
             }
         }
         catch (Exception ex)

@@ -108,7 +108,7 @@
             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
             
             <Style Selector="^ ListBox">
-                <!--DO NOT REMOVE TRANSPARENT BACKGROUND! LISTBOX BRINGS ITS OWN OVERRIDES THAT LOOK ALIKE THE DEFAULT THEME-->
+                <!-- keep the transparent background: ListBox brings its own overrides, which look like the default theme -->
                 <Setter Property="Background" Value="Transparent"/>
                 
                 <Style Selector="^ ListBoxItem">

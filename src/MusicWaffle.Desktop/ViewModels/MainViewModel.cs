@@ -37,7 +37,7 @@ internal partial class MainViewModel : ViewModelBase
         
         try
         {
-            // in this exact order: volume, then muted
+            // in this exact order: the volume first, then muted (while muted, a volume above 0 is forced back to 0)
             PlayerService.Volume = session.Volume;
             PlayerService.Muted = session.Muted;
             

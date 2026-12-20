@@ -52,7 +52,7 @@ internal partial class LibraryNavigation : UserControl
         if (DataContext is NavigationViewModel { RestoreTarget: { } target } vm)
         {
             SelectTarget(target);
-            vm.RestoreTarget = null; // reset: already restored
+            vm.RestoreTarget = null; // clear it: the saved target is applied only once
         }
     }
 

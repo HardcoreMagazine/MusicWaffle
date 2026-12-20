@@ -155,7 +155,7 @@ internal partial class EqualizerViewModel : ViewModelBase
             ? 1d + position * (1d - AudioEffects.MinSpeed)
             : 1d + position * (AudioEffects.MaxSpeed - 1d);
         
-        // 0.05x steps
+        // round to steps of 0.05x
         return Math.Clamp(Math.Round(Math.Round(speed / 0.05d) * 0.05d, 2), AudioEffects.MinSpeed, AudioEffects.MaxSpeed);
     }
     
@@ -179,7 +179,7 @@ internal partial class EqualizerViewModel : ViewModelBase
             effects.EqualizerEnabled = IsEqualizerEnabled;
             effects.Preamp = Preamp;
             effects.Gains = Bands.Select(x => x.Gain).ToArray();
-            effects.Balance = Math.Round(Balance, 2); // wheel steps add up tiny errors
+            effects.Balance = Math.Round(Balance, 2); // round: many wheel steps add up small floating-point errors
             effects.Speed = Math.Round(Speed, 2);
             
             _player.RefreshEffects();

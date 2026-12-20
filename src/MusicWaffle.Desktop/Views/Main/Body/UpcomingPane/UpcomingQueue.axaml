@@ -28,7 +28,7 @@
                 
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <!-- DO NOT REMOVE Background=Transparent FROM THE GRID! IT HOLDS THE CONTEXT MENU TOGETHER! -->
+                        <!-- do not remove Background=Transparent from the grid: the context menu depends on it -->
                         <Grid RowDefinitions="Auto,Auto" 
                               ColumnDefinitions="*,Auto" 
                               Background="Transparent"

@@ -72,7 +72,7 @@ internal static class PluginMenuService
     }
     
     /// <summary>
-    /// Flag: some plugin has an item in the slot (the visibility of the items is not asked)
+    /// Whether some plugin has an item in the slot (the visibility of the items is not asked)
     /// </summary>
     public static bool HasItems(MenuSlot slot)
     {

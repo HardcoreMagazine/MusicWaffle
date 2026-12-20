@@ -52,7 +52,7 @@ public partial class PluginsTab : UserControl
         {
             if (!Directory.Exists(PluginManager.PluginsFolder))
             {
-                // additional safeguard in case user decides to delete plugins folder on runtime
+                // create the folder again in case the user deleted it while the app is running
                 Directory.CreateDirectory(PluginManager.PluginsFolder);
             }
             

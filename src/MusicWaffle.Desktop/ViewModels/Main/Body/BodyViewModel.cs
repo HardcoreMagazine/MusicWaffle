@@ -200,7 +200,7 @@ internal partial class BodyViewModel : ViewModelBase,
                         }
                     }
                     break;
-                case RadioStation station: // NavigationTarget.OnlineRadio
+                case RadioStation station: // stations are listed under the OnlineRadio target
                     if (ContentTable.Target == NavigationTarget.OnlineRadio)
                     {
                         ContentTable.Select(station);
@@ -272,7 +272,7 @@ internal partial class BodyViewModel : ViewModelBase,
             }
             else
             {
-                // ignored / stale request
+                // a newer request took over: ignore this one
             }
         }
         catch (Exception ex)

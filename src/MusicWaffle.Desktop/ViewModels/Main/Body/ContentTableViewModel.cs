@@ -243,7 +243,7 @@ internal partial class ContentTableViewModel : ViewModelBase, IRecipient<Message
             {
                 targets.Add(new ItemLocation<Track>(track, track.Data.Location));
                 
-                // stop playback | clear active | remove from queue: the file has to be released first
+                // the file has to be released first: ItemDeleted stops playback, clears the active item and removes the track from the queue
                 WeakReferenceMessenger.Default.Send(new Messages.ItemDeleted(track));
             }
         }

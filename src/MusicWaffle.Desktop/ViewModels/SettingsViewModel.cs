@@ -51,7 +51,7 @@ internal partial class SettingsViewModel : ViewModelBase
         }
         else
         {
-            // something has gone wrong, device was lost -> reset to "none"
+            // the saved playback device is not available any more: fall back to "no sound"
             Snapshot.Player.PlaybackDeviceId = AudioHost.NoSoundId;
             SelectedDevice = AvailableDevices.FirstOrDefault(x => x.Id == AudioHost.NoSoundId);
             
@@ -86,7 +86,7 @@ internal partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     private void ApplySnapshot()
     {
-        // we can't send 'Messages.PlaybackDeviceChanged' right away as the backend logic relies on "Live" value
+        // do not send PlaybackDeviceChanged yet: the backend reads the "Live" value, which has no change until the settings are applied
         var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceId != Snapshot.Player.PlaybackDeviceId;
         var densityChanged = _settingsService.Live.General.TableRowDensity != Snapshot.General.TableRowDensity;
         
@@ -118,7 +118,7 @@ internal partial class SettingsViewModel : ViewModelBase
         Snapshot.General = defaults.General;
         Snapshot.Player = defaults.Player;
         
-        // we can't send 'Messages.PlaybackDeviceChanged' right away as the backend logic relies on "Live" value
+        // do not send PlaybackDeviceChanged yet: the backend reads the "Live" value, which has no change until the settings are applied
         var playDeviceChanged = _settingsService.Live.Player.PlaybackDeviceId != Snapshot.Player.PlaybackDeviceId;
         var densityChanged = _settingsService.Live.General.TableRowDensity != Snapshot.General.TableRowDensity;
         

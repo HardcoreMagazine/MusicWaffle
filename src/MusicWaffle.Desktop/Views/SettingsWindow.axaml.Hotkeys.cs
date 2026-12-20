@@ -36,7 +36,6 @@ public partial class SettingsWindow
                 return;
             }
             
-            // start the timer if not active
             if (!_keyCaptureTimer.IsEnabled)
             {
                 _keyCaptureTimer.Start();

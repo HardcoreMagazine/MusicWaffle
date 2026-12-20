@@ -22,9 +22,9 @@
         <MiniAudioNativeDir>$(SoundFlowDir)Src\Backends\MiniAudio\runtimes\$(RuntimeIdentifier)\native\</MiniAudioNativeDir>
         <FFmpegNativeDir>$(SoundFlowDir)Codecs\SoundFlow.Codecs.FFMpeg\runtimes\$(RuntimeIdentifier)\native\</FFmpegNativeDir>
 
-        <!-- embed PDB into DLL | no separate shipping -->
+        <!-- embed the PDB into the DLL, so that no separate file is shipped -->
         <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
-        <!-- disable full path logging, just the in-project names -->
+        <!-- full build paths are replaced with the project name, so stack traces show only in-project names -->
         <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=MusicWaffle.Desktop</PathMap>
     </PropertyGroup>
 

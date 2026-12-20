@@ -203,7 +203,7 @@ internal partial class UpcomingQueue : UserControl
         {
             switch (menuItem.Name)
             {
-                // menu item is a part of DataTemplate, so `nameof(<x:Name_value>)` is not available
+                // the menu item is part of a DataTemplate, so nameof() of its x:Name is not available: the name is matched as a string
                 case "QueueItemPlayNow":
                     vm.QueuePlayNowCommand.Execute(item);
                     break;

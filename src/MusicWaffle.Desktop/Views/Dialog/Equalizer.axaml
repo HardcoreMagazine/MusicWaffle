@@ -100,7 +100,7 @@
             <Separator Grid.Row="1"/>
             
             <!-- L-R balance, playback speed -->
-            <!-- column #3 has absolute width because element binding is mutable (changeable) -->
+            <!-- column 3 has a fixed width because the bound element can change -->
             <Grid Grid.Row="2" RowDefinitions="*,*" ColumnDefinitions="Auto,*,75">
                 <!-- L-R (ear) balance -->
                 <TextBlock Grid.Column="0" Grid.Row="0" Text="{loc:Localize Equalizer_Balance}"/>

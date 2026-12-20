@@ -24,8 +24,8 @@ internal class ThemeDefinition
         && !string.IsNullOrWhiteSpace(SelectedItemBackground);
     
     /// <summary>
-    /// Used only for themes from "Default" folder.
-    /// If set - color strings are ignored, data loaded from XAML instead.
+    /// Used only by the themes of the "Default" folder.
+    /// When set, the color strings are ignored and the colors are loaded from the XAML instead
     /// </summary>
     [JsonIgnore]
     public Uri? CompiledSource { get; set; }

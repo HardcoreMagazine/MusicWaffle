@@ -46,7 +46,7 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
         
         Player.PropertyChanged += (_, e) =>
         {
-            // update came from player -> if user is NOT seeking (holding slider) - update the slider
+            // the player moved: update the slider unless the user is seeking (holding the slider)
             if (e.PropertyName == nameof(Player.Position) && !_isSeeking)
             {
                 SliderPosition = Player.Position;
@@ -85,7 +85,7 @@ internal partial class PlaybackControlsViewModel : ViewModelBase
         {
             _isSeeking = false;
             Player.Seek(SliderPosition);
-            SliderPosition = Player.Position; // update instantly (change could've been rejected, e.g. live stream)
+            SliderPosition = Player.Position; // refresh the slider right away: the player may have rejected the seek (a live stream, say)
         }
     }
     

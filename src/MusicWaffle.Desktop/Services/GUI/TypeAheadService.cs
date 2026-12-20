@@ -6,7 +6,7 @@ namespace MusicWaffle.Desktop.Services.GUI;
 internal static class TypeAheadService
 {
     /// <summary>
-    /// Finds next item starting with the typed char (wraps around), -1 if none
+    /// Finds the next item that starts with the typed character, wrapping around. Returns -1 if there is none
     /// </summary>
     public static int FindNext<T>(IReadOnlyList<T> ordered, int current, string? input, Func<T, string?> text)
     {

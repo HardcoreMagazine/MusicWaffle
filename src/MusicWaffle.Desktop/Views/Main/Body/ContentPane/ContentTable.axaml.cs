@@ -178,7 +178,7 @@ internal partial class ContentTable : UserControl
         }
         else
         {
-            // the payload of our own targets (the grid's own one is for its reordering, which is refused)
+            // the payload for the app's own drop targets (the grid's built-in payload is for reordering rows, which is refused)
             data.Add(DataTransferItem.Create(TableDragData.Format, new TableDragData(tracks)));
         }
     }
@@ -324,8 +324,8 @@ internal partial class ContentTable : UserControl
     {
         if (e.Key == Key.Delete && GetSelection() is { Count: > 0 } selection)
         {
-            // Del: trash (only files) || Shift+Del: remove permanently (default for non-files)
-            e.Handled = true; // set to true BEFORE async operation!
+            // Del moves files to the trash; Shift+Del deletes permanently (also what happens to items that are not files)
+            e.Handled = true; // mark the event as handled before the first await: after it the event has already bubbled on
             await DeleteItemsAsync(selection, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
         }
         else
@@ -383,9 +383,9 @@ internal partial class ContentTable : UserControl
                 .Where(IsEditable)
                 .ToArray();
             
-            // take snapshot of active items (reads every file: off the UI thread)
+            // copy the items to edit (each copy re-reads its file, so this runs off the UI thread)
             var copies = await Task.Run(() => originals.Select(x => x.Clone()).ToArray());
-            // use it in vm
+            // give the copies to the editor view model
             var teVm = new TrackPropertyEditorViewModel(copies, copies[Array.IndexOf(originals, track)]);
             
             // only 1 property editor window can exist at the time
@@ -400,7 +400,7 @@ internal partial class ContentTable : UserControl
             }
             else
             {
-                // window exists -> override context, then bring window into view
+                // the window exists: give it the new data and bring it to the front
                 _trackPropertyEditor.DataContext = teVm;
                 _trackPropertyEditor.Activate();
             }
@@ -429,8 +429,8 @@ internal partial class ContentTable : UserControl
             var isFavorite = item is Track { Data.IsFavorite: true };
             
             // properties are hidden when:
-            // - current location is "NavigationTarget.Music" -- may contain too many items, disabled to avoid lag
-            // - track is inaccessible (was unable to read on load, thus can't update/save/write)
+            // - the current location is "NavigationTarget.Music": it may hold too many items, and the editor would lag
+            // - the track is inaccessible: it could not be read on load, so it cannot be saved
             var hasProperties = editable && !isMusic;
             
             // converting is offered in the folder (local computer) node only
@@ -599,8 +599,8 @@ internal partial class ContentTable : UserControl
     {
         if (MainTable.CollectionView is { } cv)
         {
-            // at least N rows are visible at all times (min window height): 24 dense rows, 16 sparse rows
-            // keep N/2 rows of context on both sides so the item is easy to spot
+            // the minimum window height always shows at least N rows: 24 for dense rows, 16 for sparse ones.
+            // N/2 rows are kept visible on each side of the item as context, so it is easy to spot
             var visibleRows = _vm?.IsDenseRows == true ? 24 : 16;
             var halfViewport = visibleRows / 2;
             var items = cv.OfType<IMediaItem>().ToList();

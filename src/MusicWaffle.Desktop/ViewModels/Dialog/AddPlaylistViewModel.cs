@@ -37,7 +37,7 @@ internal partial class AddPlaylistViewModel : ViewModelBase
         var name = Name.Trim();
         if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
         {
-            // default on empty or invalid file name
+            // use the default name when the given one is empty or not a valid file name
             name = DefaultName();
         }
         

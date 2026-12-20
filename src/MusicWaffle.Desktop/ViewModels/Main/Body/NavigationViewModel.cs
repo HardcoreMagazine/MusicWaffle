@@ -46,7 +46,7 @@ internal partial class NavigationViewModel : ViewModelBase
 
     public void RestorePartial(ActiveSession session)
     {
-        // a folder is selected through Explorer, anything else - by the view
+        // a folder is selected through Explorer; any other target is selected by the view
         Explorer.RestoreDirectoryNodes(session.DirectoryNodes);
         RestoreTarget = session.ActiveTarget;
     }

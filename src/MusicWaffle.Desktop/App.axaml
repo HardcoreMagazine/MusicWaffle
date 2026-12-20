@@ -31,10 +31,10 @@
     <Application.Styles>
         <FluentTheme />
         
-        <!-- package-brought styles -->
+        <!-- styles that come from the packages -->
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.v2.xaml" />
         
-        <!-- app own styles (globally available) -->
+        <!-- the app's own styles (available everywhere) -->
         <StyleInclude Source="avares://MusicWaffle/Styles/Global.axaml" />
     </Application.Styles>
     
