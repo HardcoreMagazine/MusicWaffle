@@ -43,6 +43,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
     [ObservableProperty] private bool _muted;
     [ObservableProperty] private string? _nowPlaying; // live "artist - title" sent by the stream
     [ObservableProperty] private string? _streamName; // station name sent by the stream
+    [ObservableProperty] private int _streamBitRate = 0; // a station: kilobits per second, measured from the stream; 0 = not yet known
     
     // the position of a playing file changes on every tick: the same position for this many ticks (2 seconds) means the playback stalled
     private const int StallTicks = 20;
@@ -268,6 +269,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         _player?.Stop();
         Position = 0d;
         BufferedSeconds = 0d;
+        StreamBitRate = 0;
         Playing = false;
     }
     
@@ -324,6 +326,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
         _player?.Stop();
         Position = 0d;
         BufferedSeconds = 0d;
+        StreamBitRate = 0;
         
         _player = ResolvePlayer(item);
         _activeItem = _player != null ? item : null;
@@ -376,6 +379,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
                     // the length of the bar of a station first: a position that is past the old length would be cut to it
                     BufferedSeconds = (_player as SoundFlowRadioPlayer)?.BufferedSeconds ?? 0d;
                     Position = _player.Position;
+                    StreamBitRate = (_player as SoundFlowRadioPlayer)?.BitRate ?? 0;
                     if (_activeItem is Track { Data: { } data } track && IsStalled(_player))
                     {
                         _ = ConfirmLossAsync(track, data.Location);
@@ -406,6 +410,7 @@ internal sealed partial class PlayerService : ObservableObject, IDisposable,
             _timer.Stop();
             Position = 0d;
             BufferedSeconds = 0d;
+            StreamBitRate = 0;
             
             // live streams have no duration (end): an idle engine there is a dropped connection, not a finished item
             if (_activeItem != null && _activeItem.Duration > 0d)

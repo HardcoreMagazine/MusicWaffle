@@ -76,6 +76,19 @@ internal sealed class RadioSession
         }
     }
     
+    /// <summary>
+    /// The bitrate of the stream in kilobits per second, measured from the bytes that arrive and rounded to a multiple of 8 (the usual bitrates are).
+    /// 0 until it is known, which takes a few seconds
+    /// </summary>
+    public int BitRate
+    {
+        get
+        {
+            var buffer = _buffer;
+            return buffer != null && buffer.TryMeasureRate(out var kilobits) ? (int)Math.Round(kilobits / 8d) * 8 : 0;
+        }
+    }
+    
     // a station may list mirrors, and a mirror may list more, so at most this many addresses are tried
     private const int MaxAttempts = 10;
     // the first bytes of the body: enough to tell a playlist from a sound

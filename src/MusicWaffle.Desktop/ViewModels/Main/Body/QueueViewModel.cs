@@ -154,7 +154,10 @@ internal partial class QueueViewModel : ViewModelBase,
             }
             else
             {
-                return string.Empty;
+                // a station: its bitrate is measured while it plays, so there is none in the first seconds
+                return ActiveItemIsStation && _playerService.StreamBitRate > 0
+                    ? $"~{_playerService.StreamBitRate} kbps"
+                    : string.Empty;
             }
         }
     }
@@ -240,6 +243,9 @@ internal partial class QueueViewModel : ViewModelBase,
                 case nameof(PlayerService.NowPlaying) or nameof(PlayerService.StreamName):
                     OnPropertyChanged(nameof(ActiveItemFullName));
                     OnPropertyChanged(nameof(ActiveItemAlbum));
+                    break;
+                case nameof(PlayerService.StreamBitRate):
+                    OnPropertyChanged(nameof(ActiveItemDetails));
                     break;
             }
         };

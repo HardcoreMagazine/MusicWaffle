@@ -37,6 +37,11 @@ public sealed class SoundFlowRadioPlayer : IPlayer, IDisposable
     public double BufferedSeconds => _session?.BufferedSeconds ?? 0d;
     
     /// <summary>
+    /// The bitrate of the station in kilobits per second, measured from the bytes that arrive. 0 until it is known, which takes a few seconds
+    /// </summary>
+    public int BitRate => _session?.BitRate ?? 0;
+    
+    /// <summary>
     /// 0 at the live edge, below 0 for the seconds the sound is behind it. Setting it moves the sound there (0 or above means the live edge)
     /// </summary>
     public double Position

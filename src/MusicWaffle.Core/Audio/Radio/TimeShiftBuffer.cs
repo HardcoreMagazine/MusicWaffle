@@ -68,6 +68,12 @@ internal sealed class TimeShiftBuffer
     
     private const int ChunkBytes = 65536;
     private const double IndexSeconds = 1d;
+    // the rate is measured over this many of the last seconds (the buffer holds a minute at least, so the points of that time are still there)
+    private const double RateSeconds = 30d;
+    // a server may send the start of a stream faster than it plays, so the first seconds are not measured
+    private const double RateSkipSeconds = 2d;
+    // a shorter time says too little about the rate
+    private const double RateMinSeconds = 5d;
     // a reader that waits for bytes looks at its token this often
     private const int WaitMs = 100;
     private readonly object _sync = new();
@@ -282,6 +288,44 @@ internal sealed class TimeShiftBuffer
         lock (_sync)
         {
             _holds.Remove(hold.Start);
+        }
+    }
+    
+    /// <summary>
+    /// The bitrate of the stream in kilobits per second. It is worked out from what arrived, not from the audio or from the headers of the server.
+    /// About once per second the index notes how many bytes have arrived so far and when. The rate is the bytes between the newest point
+    /// and the oldest one within the last 30 seconds, divided by the seconds between them. The first 2 seconds are left out,
+    /// because a server may send the start of a stream faster than it plays.
+    /// False while the two points are less than 5 seconds apart, which is the case in the first seconds of a station
+    /// </summary>
+    public bool TryMeasureRate(out double kilobits)
+    {
+        lock (_sync)
+        {
+            var measured = false;
+            kilobits = 0d;
+            if (_index.Count > 1)
+            {
+                var last = _index[^1];
+                
+                // the first point is the start of the stream until it is dropped after the window, and by then the other limit is the later one
+                var from = Math.Max(_index[0].Time + RateSkipSeconds, last.Time - RateSeconds);
+                
+                // walks back from the newest point, so only the points of the measured seconds are visited
+                var first = last;
+                for (var i = _index.Count - 2; i >= 0 && _index[i].Time >= from; i--)
+                {
+                    first = _index[i];
+                }
+                
+                if (last.Time - first.Time >= RateMinSeconds)
+                {
+                    kilobits = (last.Offset - first.Offset) * 8d / 1000d / (last.Time - first.Time);
+                    measured = true;
+                }
+            }
+            
+            return measured;
         }
     }
     
