@@ -490,7 +490,8 @@ internal partial class QueueViewModel : ViewModelBase,
                 ? _unshuffledItems.Select(x => Items.IndexOf(x)).Where(i => i >= 0).ToList()
                 : [];
             session.ActiveItemIndex = ActiveIndex;
-            session.ActiveItemPosition = _playerService.Position;
+            // a station is a live stream: there is no position to come back to
+            session.ActiveItemPosition = ActiveItemIsTrack ? _playerService.Position : 0d;
         }
         session.ShuffleEnabled = ShuffleEnabled;
         session.RepeatMode = RepeatMode;
@@ -528,7 +529,8 @@ internal partial class QueueViewModel : ViewModelBase,
                 if (active is { Item: not Track or Track { Inaccessible: false } })
                 {
                     SetActive(active);
-                    if (_settingsService.Live.Player.SaveActiveTrackPlaytime)
+                    // a station is a live stream: it always starts at the live edge
+                    if (IsLocalTrack(active.Item) && _settingsService.Live.Player.SaveActiveTrackPlaytime)
                     {
                         _playerService.Seek(session.ActiveItemPosition);
                     }
