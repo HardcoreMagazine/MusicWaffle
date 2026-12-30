@@ -81,7 +81,7 @@
 ## 🖥️ System Requirements
 
 - **Screen with a resolution of at least 1280 by 720 pixels** (lower resolutions are not supported).
-- SSD is recommended for large libraries.
+- SSD is **recommended** for large libraries.
 
 
 ## 📸 Screenshots
