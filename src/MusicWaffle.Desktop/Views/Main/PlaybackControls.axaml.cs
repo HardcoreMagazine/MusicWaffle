@@ -77,7 +77,11 @@ internal partial class PlaybackControls : UserControl
 
     private void ProgressBarSliderOnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (DataContext is PlaybackControlsViewModel vm && e.GetCurrentPoint(ProgressBarSlider).Properties.IsLeftButtonPressed)
+        // missclick must not cause seeking
+        // https://github.com/HardcoreMagazine/MusicWaffle/issues/6
+        if (DataContext is PlaybackControlsViewModel vm
+            && e.GetCurrentPoint(ProgressBarSlider).Properties.IsLeftButtonPressed
+            && _sliderTrack is { IsPointerOver: true })
         {
             _seekDebounce.Stop();
             vm.BeginSeek();

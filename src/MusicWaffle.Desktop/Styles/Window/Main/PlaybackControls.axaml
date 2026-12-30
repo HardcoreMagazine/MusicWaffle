@@ -26,6 +26,12 @@
                 <Setter Property="VerticalAlignment" Value="Top"/>
                 <!-- forces slider to be on top (inside the main window border): -->
                 <Setter Property="Padding" Value="0,0,0,10" />
+                
+                <!-- missclick must not cause seeking -->
+                <!-- https://github.com/HardcoreMagazine/MusicWaffle/issues/6 -->
+                <Style Selector="^ /template/ RepeatButton /template/ Border#FocusTarget">
+                    <Setter Property="Margin" Value="0"/>
+                </Style>
             </Style>
             
             <Style Selector="^ Popup">
